@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.2](https://github.com/miha53cevic/quiver/releases/tag/lens-v0.17.2) (2026-12-21)
+
+- feat(release): release every app in quiver, found through releases.json
+- docs: one root CLAUDE.md for every app's shared rules, and a README for developing
+- refactor(release): one @quiver/release for the three apps' releases
+- refactor(desktop): one @quiver/desktop for lens's and sprig's updater and build steps
+- refactor(theme): one @quiver/theme for the three apps' theme code
+- chore: one formatter, shared dev tools and tsconfig base at the root
+- chore: release each app from quiver onto its own repository
+- fix(lens): find TypeScript 7 beside the typescript package
+- chore: make quiver a Bun workspace
+
 ## [0.17.1](https://github.com/miha53cevic/lens/compare/v0.17.0...v0.17.1) (2026-12-19)
 
 
