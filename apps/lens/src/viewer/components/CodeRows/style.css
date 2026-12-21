@@ -1,0 +1,514 @@
+@layer components {
+  /*
+ * The code's rows, in both views. Rows are memoized and their lines are prebuilt HTML:
+ * keep these rules cheap (no :has() on rows) so big files stay fast.
+ */
+
+  .code {
+    /* an editor's density: VS Code's is about 1.5 */
+    --row-h: 1.55;
+    min-width: max-content;
+    padding: var(--space-1) 0 var(--space-3);
+    color: var(--code-fg);
+    font: var(--text-code) / var(--row-h) var(--font-code);
+  }
+
+  .row {
+    display: flex;
+    gap: 1.1rem;
+    padding: 0 var(--space-5) 0 var(--space-4);
+    white-space: pre;
+  }
+  .row:hover {
+    background: color-mix(in oklab, var(--code-fg) 5%, transparent);
+  }
+  .num {
+    flex: none;
+    min-width: 4ch;
+    color: var(--faint);
+    text-align: right;
+    user-select: none;
+  }
+  /* the gutter's sign, right after the number as VS Code draws it: + on a changed line, − on a removed
+     one (unified, a removed line's number is its −). Every row keeps the slot, so the code stays in one
+     column; a fold or a context bar draws a bar in it instead. A ::before, so a copy leaves it out */
+  .mark {
+    flex: none;
+    width: 1ch;
+    margin: 0 -0.5rem 0 -1rem;
+    user-select: none;
+  }
+  .row.changed > .mark::before {
+    content: '+';
+    color: var(--add);
+  }
+  .row.half.removed > .mark::before {
+    content: '−';
+    color: var(--del);
+  }
+
+  /* Editor layout: the sign's slot holds the change's bar; a closed removal, with no line of its own, is a
+     triangle on the edge it was at. The slot's whole width takes the click */
+  .mark.editor {
+    position: relative;
+    align-self: stretch;
+  }
+  .row.changed > .mark.editor::before {
+    content: none;
+  }
+  .gutter-bar {
+    --bar: var(--add);
+    position: absolute;
+    inset: 0 calc(-1 * var(--space-1));
+  }
+  .gutter-bar.replaced {
+    --bar: var(--mod);
+  }
+  .gutter-bar.removed {
+    --bar: var(--del);
+  }
+  .gutter-bar::before {
+    position: absolute;
+    inset: 0 auto 0 var(--space-1);
+    width: 3px;
+    background: var(--bar);
+    content: '';
+    transition: width var(--motion);
+  }
+  button.gutter-bar {
+    cursor: pointer;
+  }
+  button.gutter-bar:hover::before {
+    width: 6px;
+  }
+  /* half over the neighboring row, whose own slot would take its click */
+  .gutter-bar.above,
+  .gutter-bar.below {
+    z-index: var(--z-sticky);
+    height: var(--space-3);
+  }
+  .gutter-bar.above {
+    inset-block: calc(-0.5 * var(--space-3)) auto;
+  }
+  .gutter-bar.below {
+    inset-block: auto calc(-0.5 * var(--space-3));
+  }
+  .gutter-bar:is(.above, .below)::before {
+    inset-block: 1px;
+    width: 7px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  button.gutter-bar:is(.above, .below):hover::before {
+    width: 10px;
+  }
+
+  /* a change as VS Code stacks it: the line color under the row, the text color over a whole added or
+     removed line, or, on a replaced line, only over its changed words */
+  .row.changed {
+    background: linear-gradient(var(--diff-add-text), var(--diff-add-text)), var(--diff-add-line);
+  }
+  .row.removed {
+    background: linear-gradient(var(--diff-del-text), var(--diff-del-text)), var(--diff-del-line);
+  }
+  .row.changed.replaced {
+    background: var(--diff-add-line);
+  }
+  .row.removed.replaced {
+    background: var(--diff-del-line);
+  }
+  .row.removed .num {
+    color: var(--del);
+  }
+  .w-add {
+    background: var(--diff-add-text);
+  }
+  .w-del {
+    background: var(--diff-del-text);
+  }
+  /* hunks only: the hidden stretch, a control one click from showing */
+  .row.gap {
+    background: color-mix(in oklab, var(--surface-2) 40%, transparent);
+    color: var(--muted);
+    font: var(--text-sm) / 2.1 var(--font-sans);
+    cursor: pointer;
+    user-select: none;
+  }
+  .row.gap .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .row.gap:hover {
+    color: var(--text);
+  }
+  .row.gap .num,
+  .unit-gap .num {
+    font-family: var(--font-code);
+  }
+
+  /* a fold: a pill that quotes what it hides. A control, not code: its text can't be selected */
+  .pill-row {
+    align-items: baseline;
+    cursor: pointer;
+    user-select: none;
+  }
+  /* baseline alignment collapses the empty gutter mark: stretch it back */
+  .pill-row .mark {
+    align-self: stretch;
+  }
+  /* a fold over changed (or, old side, removed) lines: a bar in the sign's slot */
+  .pill-row .mark.changed {
+    background: linear-gradient(var(--add), var(--add)) left / 3px 100% no-repeat;
+  }
+  .pill {
+    --cat: var(--accent);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.7ch;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--muted);
+    font: var(--text-xs) / 1.75 var(--font-sans);
+    transition:
+      background var(--motion),
+      color var(--motion);
+  }
+  /* under the pointer it takes its category's tint, as a toned ui/Tag does */
+  .pill-row:hover .pill {
+    background: color-mix(in oklab, var(--cat) var(--tint), var(--surface-2));
+    color: var(--text);
+  }
+  /* one line in every layout: a description too long for its half is cut with "…", never wrapped
+     (side by side wraps its code lines, and a two-line pill read as broken code) */
+  .pill {
+    max-width: 100%;
+  }
+  .pill-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .code .srow.pill-row > .row.half {
+    white-space: pre;
+  }
+  /* the caret and the category keep their width: a long description is cut, never them ("guar/d") */
+  .pill .cat,
+  .pill .caret {
+    flex: none;
+    white-space: nowrap;
+  }
+  .pill .cat {
+    color: var(--cat);
+  }
+  .pill .caret {
+    align-self: center;
+    color: var(--cat);
+  }
+  /* category hues are picked for dark backgrounds: darken small text on light ones */
+  :root[data-appearance='light'] .pill .cat,
+  :root[data-appearance='light'] .pill .caret {
+    color: color-mix(in oklab, var(--cat) 62%, var(--text));
+  }
+  .region.open .pill .caret {
+    transform: rotate(90deg);
+  }
+  .region .body {
+    display: none;
+  }
+  .region.open .body {
+    display: block;
+    opacity: 0.62;
+  }
+  .region.pinned > .pill-row {
+    display: none;
+  }
+  .region.pinned > .body {
+    display: block;
+    opacity: 1;
+  }
+  /* a summary concern's note lives in this fold: it stays open whatever the fold controls say */
+  .region.has-note > .pill-row {
+    display: none;
+  }
+  .region.has-note > .body {
+    display: block;
+    opacity: 1;
+  }
+
+  /* a jump lands: the line flashes, then stays marked (an accent bar and number) until the next jump */
+  .row.landed {
+    background: color-mix(in oklab, var(--accent) var(--tint), transparent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .row.landed .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .row.flash {
+    animation: line-flash 2.2s ease-out;
+  }
+  /* a smooth scroll is still moving: the pop waits for it to land */
+  .row.flash.late {
+    animation-delay: 0.3s;
+  }
+  /* a slight pop, then it settles into the landed mark (a color change, not motion: it plays even with reduced motion) */
+  @keyframes line-flash {
+    0%,
+    25% {
+      background: color-mix(in oklab, var(--accent) 34%, transparent);
+      box-shadow:
+        inset 3px 0 0 var(--accent),
+        inset 0 0 0 1px var(--selected-ring);
+    }
+    100% {
+      background: color-mix(in oklab, var(--accent) var(--tint), transparent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+  }
+
+  /* the reader's selection, kept for the Ask rail */
+  .row.ask-sel {
+    background: color-mix(in oklab, var(--question) var(--tint-strong), transparent);
+  }
+  .row.ask-sel .num {
+    color: var(--question);
+  }
+
+  /* full units: the rest of the file above and below the unit, each behind one bar until opened */
+  /* a band a control high, so it reads as the way to more code and not as a blank line */
+  .row.context-bar {
+    align-items: center;
+    height: var(--control-h);
+    border-block: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font: var(--text-xs) / 1 var(--font-sans);
+    cursor: pointer;
+    user-select: none;
+  }
+  .row.context-bar:hover {
+    background: color-mix(in oklab, var(--text) 7%, var(--surface-2));
+  }
+  /* the card's own edge is the bar's outer line (open, Above's body is over its bar) */
+  .context.above:first-child:not(.open) > .context-bar {
+    margin-top: calc(-1 * var(--space-1));
+    border-top-color: transparent;
+  }
+  /* only while closed: open, the bar's body follows it and would slide up under it */
+  .context.below:last-child:not(.open) > .context-bar {
+    margin-bottom: calc(-1 * var(--space-3));
+    border-bottom-color: transparent;
+  }
+  .context.above > .context-bar {
+    margin-bottom: var(--space-1);
+  }
+  .context.below:not(.open) > .context-bar {
+    margin-top: var(--space-1);
+  }
+  /* the gutter keeps its width (the padded number) and shows which way a click moves the code: closed,
+   ⇡ or ⇣ to where the code is; open, the other way, back into the bar */
+  .row.context-bar .num {
+    position: relative;
+    color: var(--muted);
+    font-family: var(--font-code);
+  }
+  .context-arrow {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+    transition: rotate var(--motion);
+  }
+  .context.open > .context-bar .context-arrow {
+    rotate: 180deg;
+  }
+  .row.context-bar:hover .context-arrow {
+    color: var(--accent);
+  }
+  .context-bar .mark {
+    align-self: stretch;
+    background: linear-gradient(var(--line-strong), var(--line-strong)) left / 3px 100% no-repeat;
+  }
+  .context-bar .mark.changed {
+    background-image: linear-gradient(var(--add), var(--add));
+  }
+  .context-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  /* the accent is picked for the code, not for small marks on a light band: darken it there */
+  :root[data-appearance='light'] .row.context-bar:hover .context-arrow {
+    color: color-mix(in oklab, var(--accent) 80%, var(--text));
+  }
+  .context-names {
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .context-count {
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .context:not(.open) > .context-body {
+    display: none;
+  }
+
+  /* side by side: each row two halves, old on the left and new on the right; long lines wrap, so the halves stay level */
+  .code.split {
+    min-width: 0;
+  }
+  .srow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* the right half comes first in the markup (lookups by line find the new side): placed by column */
+  .srow > .left {
+    grid-area: 1 / 1;
+  }
+  .srow > .right {
+    grid-area: 1 / 2;
+    border-left: 1px solid var(--line);
+  }
+  .row.half {
+    min-width: 0;
+    padding: 0 var(--space-4) 0 var(--space-3);
+  }
+  .row.half > :last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  /* unwrapped, as VS Code: both halves stay in sight and scroll sideways together (SplitScroll.tsx).
+     A line's code is shifted by the offset and clipped where it would cover the gutter; a transform
+     and a clip, so a scroll lays nothing out again */
+  .code.split:not(.wrap) .half {
+    overflow: hidden;
+  }
+  .code.split:not(.wrap) :is(.half[data-line], .half[data-old]) > :last-child {
+    flex: none;
+    translate: calc(-1 * var(--scroll-x, 0px)) 0;
+    clip-path: inset(0 0 0 var(--scroll-x, 0px));
+  }
+  /* each bar spans its half, its track as wide as a half that would show the widest line (--widest,
+     in characters, with its gutter --gutter): its scroll is how far that half's code overflows */
+  [data-part='split-scroll'] {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: var(--surface);
+  }
+  [data-part='split-scroll-bar'] {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  [data-part='split-scroll-bar'][data-side='left'] {
+    grid-area: 1 / 1;
+  }
+  [data-part='split-scroll-bar'][data-side='right'] {
+    grid-area: 1 / 2;
+    border-left: 1px solid var(--line);
+  }
+  [data-part='split-scroll-bar'] > div {
+    width: calc((var(--widest) + var(--gutter) + 2) * 1ch + 1.1rem + var(--space-4) + var(--space-3));
+    height: 1px;
+  }
+
+  /* Wrap lines: a long line wraps instead of scrolling sideways (code rows only, not the pills) */
+  .code.wrap {
+    min-width: 0;
+  }
+  .code.wrap .row[data-line],
+  .code.wrap .row[data-old],
+  .code.wrap .row.half {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code.wrap .row[data-line] > :last-child,
+  .code.wrap .row[data-old] > :last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  /* the side a line doesn't have: VS Code's diagonal fill, under the pointer too (it holds no line) */
+  .row.half.none,
+  .row.half.none:hover {
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 5px,
+      color-mix(in oklab, var(--code-fg) 9%, transparent) 5px 6.5px
+    );
+  }
+  /* beside a fold's pill: the hidden stretch's plain fill */
+  .srow.pill-row > .row.half.none {
+    background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+  }
+  /* a fold: its pill on the new half, over the code it quotes; the old half says which of its lines
+   are folded with it, and in red how many of them were removed */
+  .srow.pill-row > .half {
+    align-items: baseline;
+  }
+  .srow.pill-row:hover > .half:not(.none) {
+    background: color-mix(in oklab, var(--code-fg) 5%, transparent);
+  }
+  .fold-old {
+    color: var(--faint);
+    font: var(--text-xs) / 1.75 var(--font-sans);
+  }
+  .fold-removed {
+    color: var(--del);
+  }
+  .pill-row .mark.del {
+    background: linear-gradient(var(--del), var(--del)) left / 3px 100% no-repeat;
+  }
+  /* hidden unchanged lines: each half numbers its own side's, and the row is one target */
+  .srow.gap-row:hover > .half {
+    color: var(--text);
+  }
+  /* a drag selects one side's code (holdSelectionSide) */
+  .code.split[data-side='left'] .half.right,
+  .code.split[data-side='right'] .half.left {
+    user-select: none;
+  }
+
+  /* the line a note is on: in its kind's color */
+  .row.noted {
+    background: color-mix(in oklab, var(--k, var(--line-strong)) var(--tint), transparent);
+  }
+  .row.noted .num {
+    color: var(--k, var(--text));
+    font-weight: 700;
+  }
+
+  /* a caller, in the peek at the code that calls it */
+  .row.call {
+    background: var(--del-bg);
+  }
+
+  /* what the summary adds to a change's rows */
+  .row.cited .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .row.hover-cite {
+    background: color-mix(in oklab, var(--accent) var(--tint), transparent);
+  }
+  .row.flagged {
+    background: color-mix(in oklab, var(--k) var(--tint), transparent);
+  }
+  .row.flagged .num {
+    color: var(--k);
+    font-weight: 700;
+  }
+  .unit-gap .num {
+    opacity: 0.6;
+  }
+
+  /* the Code tab's ruler is its scrollbar (its thumb shows what's in sight): the code's own
+     vertical one goes, so there's one track, not two. The horizontal one stays */
+  [data-part='code-card']:has([data-part='ruler-thumb']) [data-part='code-body']::-webkit-scrollbar:vertical {
+    width: 0;
+  }
+}

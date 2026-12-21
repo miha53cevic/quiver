@@ -1,0 +1,21 @@
+{
+  // Type-checks the viewer's browser code (src/viewer), which bundle.ts bundles
+  // with Bun.build when the server starts, and the page tests, which need the DOM types.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/viewer/**/*", "src/ui/**/*", "test/viewer-page.*.test.ts", "test/poll.test.ts"]
+}
