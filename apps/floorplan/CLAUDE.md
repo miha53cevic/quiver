@@ -1,17 +1,16 @@
 # floorplan — notes for Claude
 
-- Don't use Claude's memory feature for this project. Durable guidance goes in this file.
-- This file holds only what holds across files, and why. How one module works goes in its header comment, changed in the same diff.
-- README.md is for users and stays short: what it does, install, use, the commands. Update it in the same change as a command or flag.
+Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testing, code rules, design, releases, git). This file adds floorplan's own.
+
+- README.md lists: what it does, install, use, the commands. Update it in the same change as a command or flag.
 
 ## Running and testing
 
-- Bun (>= 1.4) runs the `.ts` sources directly; no build step. `bun run planner …` runs the live source. From source the server bundles the page and the SDK with `Bun.build` when it starts (`cli/bundle.ts`).
+- `bun run planner …` runs the live source. From source the server bundles the page and the SDK with `Bun.build` when it starts (`cli/bundle.ts`).
 - `bun run install-local` / `uninstall-local` (`scripts/link.ts`): symlinks the CLI onto the PATH and the skill into `~/.claude/skills`.
-- Releases are macOS arm64 binaries made by hand with `bun run release <level>` (`scripts/release.ts`), run by the user; no CI, no other platforms. It tags `floorplan-v<x.y.z>` in quiver and publishes `v<x.y.z>` on `miha53cevic/floorplan` (`REPOSITORY` in `cli/update.ts`), which holds only releases, the README and `install.sh`. In the binary `isBinary()` is true and there are no files beside it: anything the CLI reads at run time must be an import (`with { type: 'text' }`), never a path beside the sources.
+- Releases are quiver's (root `CLAUDE.md`): macOS arm64 binaries only. `scripts/release.ts` builds the binary (`bun run release build` alone tries it) and first checks every Whisper model still downloads. In the binary `isBinary()` is true.
 - `bun run bench` (`scripts/bench.ts`): run it before a release, and to back a claimed speed-up.
-- `bun run test`: typecheck, Prettier check, then `bun test test/`. Run it before calling a change done. Tests import from `bun:test`; server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom.
-- Prettier formats all code (`.prettierrc`: 2 spaces, single quotes, 120 columns). `src/cli/guide.md` is excluded: agents read its examples as written.
+- `bun run test`: the typechecks, then `bun test --isolate test/`. Server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom.
 - From source the server watches `src/page`, `src/ui` and `src/shared` and rebundles the page and the SDK; open pages reload. The server's own code (`src/cli`) needs `floorplan stop` and a new start; `floorplan ps` flags a server older than it.
 - Timings (`cli/timings.ts`): a new step worth watching gets a `record(...)`/`timed(...)` or an `addTiming(...)`; `floorplan timings` reads them.
 
@@ -22,10 +21,10 @@ src/cli/        the `floorplan` command, the server, state on disk
 src/page/       the planner page (React + Zustand: main.tsx, store.ts, actions.ts, components/, hooks/),
                 voice/ (recorder and voice actions), timings.ts, the SDK injected into plans (sdk.ts),
                 plan-base.css (planner.css's element styles)
-src/ui/         the design system, forked from lens's; ours now, changed here
+src/ui/         the design system: still a copy of lens's until it's a package (root CLAUDE.md)
 src/shared/     wire types and pure helpers both sides use
 skills/         the /floorplan skill (pastes in `floorplan guide` as it loads; embedded in the binary)
-scripts/        link.ts (install-local), release.ts, bench.ts, themes.ts (regenerates src/shared/themes.json from lens)
+scripts/        link.ts (install-local), release.ts, bench.ts
 test/           bun tests; fixtures/
 install.sh      the curl | sh installer for the release binary
 docs/           the README's logo
@@ -44,7 +43,7 @@ docs/           the README's logo
 - **Fresh over fast.** Stale data is a bug the reader can't see, so weigh it before any speed-up: read from disk (or ask the server) every time unless a before/after measurement shows the cost matters. A cache, when it must exist, has one owner that updates it on every write and a test for each way the data can change; otherwise it doesn't go in. (An in-memory plan index was dropped for this: `listPlans()` took 0.38 ms for 18 plans.)
 - **The guide has one switch.** `guide.md`'s mocks section has `fit` and `live` versions of a few passages between `<!-- mocks:… -->` markers; `cli/guideText.ts` picks by the reader's Live mocks setting. Edit both versions together.
 - **The agent writes no plumbing.** Decisions are `<fieldset data-decision>`; Send and Build it live in the page. Don't add an SDK call a plan has to make.
-- **Design**: `src/ui` started as lens's `src/ui`; it's forked and ours, with no syncing back unless the user says so. The reader's theme lives in `~/.floorplan/settings.json` and plans on `planner.css` wear it too (`cli/theme.ts`). `planner.css`'s element styles are `@scope`d to stop at `.app-mock`, where a plan's mock of the project brings its own CSS. Tooltips only where a control's look doesn't say what it does, icon-only buttons above all (their name and key); a button with words or a menu row that names itself gets none. Page and `planner.css` use tokens and lens's scales only (4px grid, closed type, radius and control-height scales), never raw colors. The SDK's few marks are the exception: they must show on any plan.
+- **Design** (root `CLAUDE.md`'s rules hold for the page and `planner.css`): the reader's theme (`@quiver/theme`) lives in `~/.floorplan/settings.json` and plans on `planner.css` wear it too (`cli/theme.ts`). `planner.css`'s element styles are `@scope`d to stop at `.app-mock`, where a plan's mock of the project brings its own CSS. The SDK's few marks are the exception to tokens only: they must show on any plan.
 - **Mocks of the planner** (plans about floorplan): build their CSS from `tailwind.css`, `tokens.css` and `base.css` imported from JS, as `main.tsx` does, never `@import`ed into one entry (Tailwind then lowers the tokens' `color-mix()`). Leave `--code-bg`, `--code-fg` and `--theme-accent` to `<html>`, where the SDK paints the reader's theme: set on `.app-mock` they clash with any theme but the default.
 - **The server is per repository** (`.floorplan/server.json`, and `~/.floorplan/servers/<pid>.json` for `ps` and `stop --all`), found by `discovery.ts`, started detached by any command that needs it, stopped after 30 idle minutes. A stopping server answers held `listen`s with `stopped`, and `listen` prints `STOPPED` and exits rather than restarting it.
 - **Voice** (`cli/whisper.ts`, `shared/voice.ts`, `page/voice/`): we ship and download nothing; the reader installs `whisper-cli` and a model (⋯ → Integrations… shows the commands). Dictated text goes in at the caret and is never sent on its own; what was dictated reaches the agent marked as such, and the guide and skill say what to do with it.
@@ -53,4 +52,4 @@ docs/           the README's logo
 
 ## Git
 
-quiver's commit rules (root `CLAUDE.md`): conventional prefixes scoped to floorplan (`feat(floorplan):`, `fix(floorplan):`), no Claude attribution. Never push: the user does that.
+quiver's rules (root `CLAUDE.md`), with commits scoped `(floorplan)`.

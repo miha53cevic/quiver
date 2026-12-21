@@ -1,46 +1,127 @@
 # quiver — notes for Claude
 
-A family of tools for building software alongside agents, one repository. Each app keeps its own
-`CLAUDE.md` with its rules: read the one for the app you're working in.
+A family of tools for building software alongside agents, in one repository. This file holds what
+every app and package follows. Each app's `CLAUDE.md` adds only what is its own: read both.
 
 - Don't use Claude's memory feature for this project. Durable guidance goes in these files.
+- These files hold what holds across files, and why. How one module works goes in its header
+  comment, changed in the same diff.
+- Each app's README is for its users and stays short: what it does, install, use, and the list its
+  `CLAUDE.md` gives. Update it in the same change as what it lists. quiver's own README is for
+  developers.
 
 ## Layout
 
 ```
-apps/lens/        the code review tool (CLI + Electron app)       released on miha53cevic/lens
-apps/floorplan/   planning with your agent in the browser (CLI)    released on miha53cevic/floorplan
-apps/sprig/       the git phase (Electron app)                     released on miha53cevic/sprig
-packages/         shared packages (the UI comes here next); none yet
+apps/lens/          the code review tool: a CLI and an Electron app    released on miha53cevic/lens
+apps/floorplan/     planning with your agent in the browser: a CLI    released on miha53cevic/floorplan
+apps/sprig/         the git phase: an Electron app                     released on miha53cevic/sprig
+packages/theme/     @quiver/theme: lens's suggested themes and how a page wears one
+packages/desktop/   @quiver/desktop: the Electron apps' updater, icon and zip steps
+packages/release/   @quiver/release: how every app releases
 ```
 
 The apps were separate repositories, imported with their history (`git log -- apps/<app>` reaches
-back to each one's first commit; their old tags are `<app>-v*`).
+each one's first commit; their old tags are `<app>-v*`). Each `src/ui/` is still a per-app copy of
+lens's design system until it becomes a package: don't copy changes between apps by hand.
 
-## Workspace
+## Running and testing
 
-- A Bun workspace: one `bun install` at the root, one `bun.lock`, one `.prettierrc`. Each app keeps
-  its own scripts, tsconfigs and tests, run from its folder (`cd apps/lens && bun run test`) or from
-  the root (`bun run lens test`, `bun run sprig app`). `bun run test` at the root runs all three apps'.
-- Installs are isolated: an app reaches only the packages its own `package.json` lists, never one
-  that another package happens to pull in. A new import gets its dependency in that app's
-  `package.json`, even a tool's sub-package (`@electron-forge/core` beside `@electron-forge/cli`).
+- Bun (>= 1.4) runs the `.ts` sources directly; there is no build step for running from source, and
+  none for the packages: an app imports a package's TypeScript as it is (`"@quiver/theme":
+  "workspace:*"`).
+- `bun install` once at the root. `bun run test` at the root checks formatting, then runs every
+  package's and app's tests, one after another (run together, the apps' server tests time out).
+  In an app or package, `bun run test` runs its typechecks and its tests. Run it before calling a
+  change done. Tests import from `bun:test`.
+- **Prettier formats all code** from the root (`.prettierrc`: 2 spaces, single quotes, 120 columns,
+  `endOfLine: auto`; `.prettierignore` lists what's read as written): `bun run format`. It covers
+  `ts`, `tsx`, `js`, `css` and `package.json`; Markdown and HTML stay as written.
+- **Installs are isolated**: an app or package reaches only what its own `package.json` lists. A new
+  import gets its dependency there, even a tool's sub-package (`@electron-forge/core` beside
+  `@electron-forge/cli`). Tools every app uses (TypeScript, Prettier, the type packages, happy-dom)
+  are root dev dependencies.
 - A package's files aren't at a fixed path under an app's `node_modules`: find one by resolving it
   (`createRequire(...).resolve`), as lens finds TypeScript's native compiler (`lsp/find.ts`).
+- **Compiled builds** (lens's CLI, floorplan's binary, the packed apps) have no files beside them:
+  anything read at run time is an import (JSON as JSON, text `with { type: 'text' }`), never a path
+  beside the sources.
+
+## Code rules
+
+- **Comments** say what the code can't: why, an invariant, a constraint or workaround, a unit or
+  format, what `null` means, who relies on it. Never what the name, type or next line says. Fix or
+  delete comments a change makes wrong.
+- **TypeScript**: every tsconfig extends `tsconfig.base.json` (`strict`, `noUnused*`,
+  `erasableSyntaxOnly`: no enums, namespaces or parameter properties). Imports carry `.ts`;
+  type-only imports use `import type`.
+- **Packages stay usable from a page**: `@quiver/theme` and `@quiver/desktop/app` import no Node, so
+  browser code and page tsconfigs (no Node types) can import them. Node-only code sits in its own
+  module (`@quiver/desktop/update`).
+
+## Design (all apps)
+
+The tokens (`src/ui/styles/tokens.css`) are the same in every app, and so are these rules.
+
+- **New UI follows the design system.** Before designing or mocking, read `tokens.css` and the
+  primitives, and match the nearest existing component. Don't invent colors, radii, shapes or tinted
+  boxes; if something is really missing, add a token or primitive and say so.
+- **Reuse a primitive** for anything clicked, picked, typed into or read as a label. Differ with a
+  `className` (merged through `cn`) or a prop, never by copying its look. When nothing fits, ask
+  before adding one (what, where else, why none fits).
+- **Styling is Tailwind v4** utilities in `className`; `clsx` for conditions.
+- **Hooks aren't classes**: tests and code find elements by `data-part`, state is `data-*`. A
+  primitive puts its `data-part` before `{...props}`.
+- **Tokens**: components use the semantic tokens (`--bg`, `--surface`, `--text`, `--muted`,
+  `--line`, `--accent`, the diff and signal colors), mixed from the code theme's colors, with a
+  light set under `data-appearance='light'`. Never raw colors. The scales are closed: type
+  `text-2xs`…`text-2xl` + `text-code`; space on a 4px grid; radius `rounded-xs`…`rounded-full`;
+  control heights `h-control-xs` 22 / `-sm` 26 / `h-control` 30 / `-lg` 36; elevation `shadow-1`
+  (card, tooltip), `-2` (menu), `-3` (dialog); layers `z-(--z-sticky|float|tip)`. Small-caps labels
+  are `.eyebrow`.
+- **Window size** is `--screen-w` / `--screen-h`, never `vw`/`vh`/`w-screen` (the UI zoom zooms
+  those). A screen length set as a style or `scrollTop` goes through `cssPx` (`src/ui/zoom.ts`).
+- **Motion** is short and only for what just changed, never what the page arrives with. Timings
+  come from the `--motion*` tokens; CSS where it can, otherwise `src/ui/motion.ts`.
+- **One highlight color**: the theme's accent. Selected is `--selected-bg` / `--selected-ring`; the
+  picked option of a switch or segmented control and primary buttons are solid `--accent`. Hover is
+  `--hover-bg` (never `--surface-2`) and never replaces a selected look. Green, red and the signal
+  colors keep their meaning.
+- **Skeletons** only for what isn't there yet; what's on screen stays while it reloads.
+- **Tooltips** are the app's own (`tipAttrs`), never a native `title` except on frames, and only
+  where a control's look doesn't say what it does (icon-only buttons above all: their name and key).
+  A button with words or a menu row that names itself gets none.
+
+## Desktop apps (lens, sprig)
+
+- **Security isn't optional** (each app's `security.ts`): app pages are served from the app's own
+  scheme under a strict CSP; every IPC call checks its sender and its arguments before anything
+  runs; commands are spawned with argument lists, never a shell. Stored state is untrusted data.
+- **Logic is tested without Electron**: only the glue (windows, menus, `security.ts`) imports
+  `electron`; everything else takes its Electron parts as arguments and has tests.
+- `bun run app:smoke` drives the real app through each screen and saves a picture of each in
+  `dist/smoke/`: run it after changing glue or packing, and say so first (it opens a window on the
+  user's screen). Look at the pictures before saying a UI change is done.
+- Packing is Forge `package` with no makers (a folder, not an installer); nothing signs the apps.
+- **Updates** are `@quiver/desktop`'s updater, given the app's identity (`APP`): it takes
+  `install.sh`'s steps, since Squirrel needs a signed app. Only GitHub's own download address of the
+  app's repository, and a check at most once a day unless the reader asks.
 
 ## Releases
 
 - Each app releases on its own, by hand from the user's Mac: `bun run release <patch|minor|major>`
-  in its folder (`scripts/release.ts`). Never by Claude, never a version bumped by hand.
-- A release tags `<app>-v<x.y.z>` here and publishes `v<x.y.z>` with the build on the app's own
-  repository (`REPOSITORY` in each app). Those repositories hold only releases, the README and
-  `install.sh`, so installs and the apps' updaters (which read their `releases/latest`) never change.
+  in its folder (`--dry-run` builds and prints the rest, changing nothing). Never by Claude, never a
+  version bumped by hand.
+- A release (`@quiver/release`) tags `<app>-v<x.y.z>` here and publishes `v<x.y.z>` with the build
+  on the app's own repository, after bringing that repository's `install.sh` and README up to
+  quiver's. Those repositories hold only releases, the README and `install.sh`, so installs and the
+  apps' updaters (which read their `releases/latest`) never change.
 - The notes are the subjects of the commits since the app's last tag that touch its folder.
 - The apps' About panels name their source here (`SOURCE_URL`), as the AGPL asks.
 
 ## Git
 
 Commit straight to `main`: no feature branches, no PRs. Conventional prefixes scoped to the app or
-package (`feat(lens):`, `fix(floorplan):`, `chore(sprig):`, `fix(ui):`; `chore:` alone for the
-root). No `Co-Authored-By` or other Claude attribution. Never push, and don't offer to: the user
+package (`feat(lens):`, `fix(floorplan):`, `chore(sprig):`, `refactor(theme):`; `chore:` alone for
+the root). No `Co-Authored-By` or other Claude attribution. Never push, and don't offer to: the user
 does that.

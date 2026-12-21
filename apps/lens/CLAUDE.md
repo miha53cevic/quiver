@@ -1,24 +1,23 @@
 # lens — notes for Claude
 
-- Don't use Claude's memory feature for this project. Durable guidance goes in this file.
+Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testing, code rules, design, desktop apps, releases, git). This file adds lens's own.
+
 - [README.md](README.md) is for users and stays as short as it can: what lens does, install, use, the commands, the config fields. No internals, walkthroughs or keys (`?` lists them). Update it in the same change as a command, flag, major feature, fold category or config field. Experimental features (Settings → Experimental) stay out of it until they graduate.
 
 ## Running and testing
 
-- Bun (>= 1.4) runs the `.ts` sources directly; there is no build step. `bun run lens …` runs the live source; `--no-open` skips the browser, `--json` dumps the fold model. The only Node is Electron's own.
-- `bun run test` runs the three typechecks (`tsconfig.json`: `src/cli-app/` and tests; `tsconfig.viewer.json`: `src/viewer/`, `src/ui/` and their page tests; `tsconfig.desktop.json`: `src/desktop/`) and then `bun test --parallel test/` (each file in a fresh global, files spread over the CPU's cores: a test that starts a process or a worker sets its own timeout, since the default 5 s isn't enough under that load). Run it before calling a change done; plain `bun test` skips the typechecks. Tests import from `bun:test`.
+- `bun run lens …` runs the live source; `--no-open` skips the browser, `--json` dumps the fold model. The only Node is Electron's own.
+- `bun run test` runs the three typechecks (`tsconfig.json`: `src/cli-app/` and tests; `tsconfig.viewer.json`: `src/viewer/`, `src/ui/` and their page tests; `tsconfig.desktop.json`: `src/desktop/`) and then `bun test --parallel test/` (each file in a fresh global, files spread over the CPU's cores: a test that starts a process or a worker sets its own timeout, since the default 5 s isn't enough under that load). Plain `bun test` skips the typechecks.
 - Rules a reading of the sources can check are tests: `test/layers.test.ts` (imports between folders), `test/tokens.test.ts` (design scales), `test/rules.test.ts` (the rest). A new rule of that kind goes there, not only here.
-- **Prettier formats all code** (`.prettierrc`: 2 spaces, single quotes, 120 columns, `endOfLine: auto` for Windows' CRLF). `bun run format`; `bun run test` fails on unformatted code.
 - **Timings** (Settings → Debug, or `"timings": true`): every step's time goes to `~/.lens/timings.jsonl`, one file for the machine, each run starting with a line about the machine; `bun run lens timings` (`--repo <name>`, `--json`) reads it. The file is what the user hands over to have speed looked at. A new step worth watching is a `timed(...)` (`src/cli-app/timings.ts`) or `measure(...)` (the viewer's `actions/timings.ts`).
 - Desktop app: `bun run app` (from the checkout; Settings → Sandbox shows every primitive), `bun run app:smoke` (scripted tour, see Desktop app), `bun run app:dist` (packs into `release/`), `bun run app:zip` (packs, then zips it as the release attaches it: `release/Lens-darwin-arm64.zip`). Package scripts stay shell-free (`bun …`, `&&` at most) so they run on Windows.
-- `bun run compile` makes `dist/lens/lens`, what the packed app runs. Anything the CLI reads at run time is imported, never read from a path beside the sources: `lens.defaults.json` and `package.json` as JSON, `viewer.html` as text, the tree-sitter wasm as files, the viewer as `lens:viewer-bundle` (`VIEWER_MODULE` in `bundle.ts`). `test/compile.test.ts` runs the compiled lens far from the checkout.
-- Releases are `bun run release <patch|minor|major>` (`scripts/release.ts`), run by the user on their Mac; never by Claude, and never a version bumped by hand. It tests, bumps `package.json`, puts the notes (lens's commit subjects since its last release) atop `CHANGELOG.md` (the app shows its own version's section), packs and zips the app, tags `lens-v<x.y.z>` in quiver and publishes `v<x.y.z>` with `Lens-darwin-arm64.zip` on `miha53cevic/lens` (`REPOSITORY`), which holds only releases, the README and `install.sh`. No CI. A build change goes in the scripts or `forge.config.ts`.
+- `bun run compile` makes `dist/lens/lens`, what the packed app runs. What the CLI reads at run time is imported (root `CLAUDE.md`): `lens.defaults.json` and `package.json` as JSON, `viewer.html` as text, the tree-sitter wasm as files, the viewer as `lens:viewer-bundle` (`VIEWER_MODULE` in `bundle.ts`). `test/compile.test.ts` runs the compiled lens far from the checkout.
+- Releases are quiver's (root `CLAUDE.md`); lens's `scripts/release.ts` also puts each release's notes atop `CHANGELOG.md` before building (the App page shows its own version's section). A build change goes in the scripts or `forge.config.ts`.
 
-## Code rules (everywhere)
+## Code rules (everywhere in lens)
 
-- **Comments** say what the code can't: why, an invariant, a constraint or workaround, a unit or format (`N<line>` / `O<line>`, 1-based), what `null` means, who relies on it. Never what the name, type or next line says. Fix or delete comments a change makes wrong.
+- Line numbers in comments are `N<line>` (the new side) / `O<line>` (the old side), 1-based.
 - **Paths** that lens shows, matches patterns against or puts in unit ids are `/`-separated: build them with `relPath` / `toPosix` (`src/cli-app/paths.ts`), never `path.relative` / `path.join` directly (Windows' `\` silently breaks `exclude`, `testFilePatterns` and unit ids). `test/rules.test.ts` keeps `relative` out of every file but `paths.ts`.
-- **TypeScript**: `erasableSyntaxOnly` (no enums, namespaces or parameter properties), imports carry `.ts`, type-only imports use `import type`, `strict` and `noUnused*` everywhere.
 
 ## Layout
 
@@ -52,17 +51,16 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 
 ### Design system (`src/ui/`)
 
-- **New UI follows it.** Before designing or mocking, read `styles/tokens.css` and the primitives, look at the sandbox, and match the nearest existing component. Mocks use the same tokens and primitives, in andromeda-italic and github-light. Don't invent colors, radii, shapes or tinted boxes; if something is really missing, add a token or primitive and say so.
-- **Reuse a primitive** for anything clicked, picked, typed into or read as a label. Differ with a `className` (merged through `cn`) or a prop, never by copying its look. When nothing fits, ask before adding a primitive (what, where else, why none fits). A new primitive gets a sandbox section (`test/launcher-page.test.ts`).
+The root `CLAUDE.md`'s design rules hold; lens adds:
+
+- Look at the sandbox (Settings → Sandbox in the app) before designing; mocks use the tokens and primitives in andromeda-italic and github-light. A new primitive gets a sandbox section (`test/launcher-page.test.ts`).
 - Primitives: `Button`, `IconButton`, `Field`, `TextArea`, `Select`, `Menu` (`MenuItem`, `MenuSwitch`, `MenuSection`, `MenuPanel`), `Segmented`, `Stepper`, `Tab` (`flat` for editor tabs; no `onClose`, no close button; a strip's tabs move by dragging with `tabSort`'s `startTabDrag` from `onPointerDown`), `Tag`, `TextLink`, `Disclosure`, `ListRow` / `listRow()`, `Chip`, `Choice` / `ChoiceList`, `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand`, `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus`, `ProgressRing`, `CopyCommand`, `Skeleton`, `ReviewSkeleton`, `ErrorBoundary`. Helpers in `styles/base.css`: `.dot` (`.pulse` for live), `.eyebrow`, `.empty`, `.no-match`, `.search-match`, `.cite`, `.sig-*` / `.k-*`; a new one only for generated HTML or many readers.
-- **Styling is Tailwind v4** utilities in `className`; `clsx` for conditions. Four stylesheets exist (`tokens.css`, `tailwind.css`, `base.css`, `CodeRows/style.css`); a new one is the rare case and joins the list in `test/tokens.test.ts`.
-- **Hooks aren't classes**: tests and code find elements by `data-part`, state is `data-*`. A primitive puts its `data-part` before `{...props}`. Exceptions: the code rows' classes and `base.css` helpers.
-- **Tokens**: components use semantic tokens (`--bg`, `--surface`, `--text`, `--muted`, `--line`, `--accent`, the diff and signal colors), mixed from the code theme's colors, with a light set under `data-appearance='light'`. Never raw colors. The scales are closed and `test/tokens.test.ts` fails a step outside them: type `text-2xs`…`text-2xl` + `text-code`; space is a 4px grid (`p-3` is the token's step; 2, 6, 10px aren't allowed); radius `rounded-xs`…`rounded-full`; control heights `h-control-xs` 22 / `-sm` 26 / `h-control` 30 / `-lg` 36; elevation `shadow-1` (card, tooltip), `-2` (menu), `-3` (dialog); layers `z-(--z-sticky|float|tip)`; tints `--tint*` over transparent (`--tone` + `bg-tone-tint`, `border-tone-line`). Small-caps labels are `.eyebrow`.
-- **Window size** is `--screen-w` / `--screen-h`, never `vw`/`vh`/`w-screen` (the UI zoom zooms those). A screen length set as a style or `scrollTop` goes through `cssPx` (`src/ui/zoom.ts`).
-- **Motion** is short and only for what just changed (never what the page arrives with). Timings come from `--motion*` tokens. CSS where it can (transitions, `starting:` for popovers and dialogs); otherwise `src/ui/motion.ts` (ref callbacks `riseIn`/`fadeIn`/`widenIn`, or after `commit()`: `slideIn`, `growOpen`, `pop`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`, cancelled by `stay`). Never animate code rows.
-- **One highlight color**: the theme's accent. Selected is `--selected-bg` / `--selected-ring`; the picked option of a switch or segmented control and primary buttons are solid `--accent`. Hover is `--hover-bg` (never `--surface-2`), and never replaces a selected look. Never invert `--text` for selection. Green, red and signal colors keep their meaning. Exceptions: a `flat` `Tab` in front is the editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
-- **Skeletons** only for what isn't there yet; what's on screen stays while it reloads. Waits under 150 ms show nothing (`animate-[wait-hidden_150ms]`).
-- **Tooltips** are lens's own (`tipAttrs`, shown by `tooltip.tsx`; each page calls `installTooltips()`), never a native `title` except on frames (`test/rules.test.ts`). An `IconButton` with a `shortcut` gets one. Otherwise only for text that's cut off (`{ cut: true }`) or that adds something; never one that repeats what's shown.
+- Four stylesheets exist (`tokens.css`, `tailwind.css`, `base.css`, `CodeRows/style.css`); a new one is the rare case and joins the list in `test/tokens.test.ts`, which also fails a step outside the scales (2, 6, 10px aren't on the grid). Tints are `--tint*` over transparent (`--tone` + `bg-tone-tint`, `border-tone-line`).
+- The code rows' classes and `base.css` helpers are the exceptions to `data-part` hooks.
+- `src/ui/motion.ts`: ref callbacks `riseIn`/`fadeIn`/`widenIn`, or after `commit()`: `slideIn`, `growOpen`, `pop`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`, cancelled by `stay`. CSS `starting:` for popovers and dialogs. Never animate code rows.
+- Never invert `--text` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
+- Waits under 150 ms show nothing (`animate-[wait-hidden_150ms]`).
+- Tooltips are shown by `tooltip.tsx`; each page calls `installTooltips()` (`test/rules.test.ts` holds the no-`title` rule). An `IconButton` with a `shortcut` gets one; otherwise only for text that's cut off (`{ cut: true }`) or that adds something.
 
 ### Viewer code rules
 
@@ -134,14 +132,14 @@ An Electron shell around the CLI. **It holds no lens logic**: it picks arguments
 - **`shared/choice.ts` is the only place that writes CLI arguments** (`test/app-choice.test.ts`). A new mode or flag that changes what is reviewed gets a picker control in the same change, unless it's meant to stay CLI-only.
 - **What the app knows of a repository comes from `lens info --json`.** Git logic lives in `src/cli-app/`. The app reads only the ready line, the failure line `lens: <reason>`, the line `lens worktree <root>` (`test/app-session.test.ts`) and `.lens/server.json`. A worktree line opens the tab's own review in that worktree, and only one `lens info` lists for the repository (`Tab.worktreeReview`).
 - **The viewer has no app-specific code.** The app only switches a viewer's theme by clicking `#theme-<name>` and hides `#theme-btn`; keep those ids.
-- **Security (`security.ts`) is not optional**: the viewer is sandboxed, has no preload, stays on its origin, has its own partition. App pages are `lens-app://app` under a strict CSP. Every IPC call checks its sender (`isAppPage`) and arguments (`shared/ipc.ts`; `test/app-ipc.test.ts`); a repository must be one the app listed or the dialog returned; a review goes through `parseChoice`. Stored tabs are untrusted data, and no command line is ever stored or sent. The CLI is spawned with an argument list, never a shell.
-- **Logic is tested without Electron**: `tab.ts`, `tabs.ts`, `tabKeys.ts`, `session.ts`, `store.ts`, `bounds.ts`, `setup.ts`, `update.ts`, `ipc.ts` and `shared/` import nothing from `electron` (`test/app-*.test.ts`). `window.ts`, `themes.ts`, `security.ts`, `menu.ts` are glue; keep logic out. `bun run app:smoke` checks what only a real window shows and saves pictures to `dist/smoke`: run it after changing glue or packing, and say so first (it opens a window on the user's screen).
+- **Security** (root `CLAUDE.md`, and `security.ts`): the viewer is sandboxed, has no preload, stays on its origin, has its own partition. App pages are `lens-app://app`. IPC checks its sender with `isAppPage` and its arguments in `shared/ipc.ts` (`test/app-ipc.test.ts`); a repository must be one the app listed or the dialog returned; a review goes through `parseChoice`. No command line is ever stored or sent.
+- Tested without Electron (root `CLAUDE.md`): `tab.ts`, `tabs.ts`, `tabKeys.ts`, `session.ts`, `store.ts`, `bounds.ts`, `setup.ts`, `ipc.ts` and `shared/` (`test/app-*.test.ts`). `window.ts`, `themes.ts`, `security.ts`, `menu.ts` are glue.
 - The app's pages follow the design system and viewer code rules, and import nothing from `src/viewer/`. A page arrives in the theme (`themeAttributes`, and the view background reported by `chrome`).
 - The app reopens as it was left (`store.ts`, `Tab.restore`), trusting none of it: a gone repository gets no tab, only the front tab starts its review.
 - The picker polls `lens info` every 5 s while in sight (front tab only); don't shorten it without a cheaper read.
 - Setup only removes what it installed (marker `lens-app-shim`, `.lens-app` in skill folders).
-- **Updates** (`update.ts`, the App page's Updates row) take `install.sh`'s steps, since Squirrel needs a signed app: GitHub's latest release, its zip downloaded and unpacked with `ditto` (nothing sets the quarantine flag), its `Info.plist` version checked, then a detached script swaps the bundle once the app quits and starts it again. The check runs once a day by itself (`checkIfDue` at start and on a 6 h tick; `state.json`'s `updateCheckedAt`, saved before asking; a failure shows nothing) unless the App page's Auto-check for updates is off, and on the reader's click; the download only on the click. Only GitHub's own download address, and no update call carries an argument but that switch's boolean. `install.sh` and `release.ts` name the same repository and asset (`test/install.test.ts`).
-- Packing is Forge `package` with no makers (a folder, not an installer); don't add one unless asked. Nothing signs the app; leave the cookie-encryption fuse off (it prompts for the Keychain).
+- **Updates** are `@quiver/desktop`'s (root `CLAUDE.md`), shown in the App page's Updates row: `checkIfDue` at start and on a 6 h tick, `state.json`'s `updateCheckedAt`, unless the App page's Auto-check for updates is off. No update call carries an argument but that switch's boolean. `install.sh` and `release.ts` name the same repository and asset (`test/install.test.ts`).
+- Leave the cookie-encryption fuse off (it prompts for the Keychain).
 
 ## Non-goals
 
@@ -149,4 +147,4 @@ lens never edits code and has no terminal UI (`--json` is for debugging). The de
 
 ## Git
 
-quiver's rules (root `CLAUDE.md`): commit straight to `main`, a conventional prefix scoped to lens (`feat(lens):`, `fix(lens):`), no `Co-Authored-By` or other Claude attribution. Never push, and don't offer to: the user does that.
+quiver's rules (root `CLAUDE.md`), with commits scoped `(lens)`.
