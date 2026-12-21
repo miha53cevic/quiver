@@ -7,8 +7,7 @@
   "type": "module",
   "exports": {
     "./build": "./src/build.ts",
-    "./icons": "./src/icons.ts",
-    "./zip": "./src/zip.ts"
+    "./icons": "./src/icons.ts"
   },
   "scripts": {
     "test": "tsc --noEmit && bun test test/"

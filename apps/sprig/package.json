@@ -13,7 +13,6 @@
   "scripts": {
     "app": "bun --bun electron-forge start",
     "app:dist": "bun --bun electron-forge package",
-    "app:zip": "bun run app:dist && bun scripts/zip.ts",
     "app:icons": "bun scripts/icons.ts",
     "app:smoke": "bun scripts/smoke.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json",
