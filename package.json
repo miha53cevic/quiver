@@ -1,0 +1,22 @@
+{
+  "name": "quiver",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "A family of tools for building software alongside agents: lens, floorplan and sprig",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "scripts": {
+    "test": "bun run --filter './apps/*' test",
+    "format": "bun run --filter './apps/*' format",
+    "format:check": "bun run --filter './apps/*' format:check",
+    "lens": "bun run --filter lens",
+    "floorplan": "bun run --filter floorplan",
+    "sprig": "bun run --filter sprig"
+  }
+}

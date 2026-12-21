@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/core": "^8.1.1",
     "@electron-forge/plugin-fuses": "^8.0.1",
     "@electron-forge/shared-types": "^8.0.1",
     "@electron/fuses": "^2.1.3",
