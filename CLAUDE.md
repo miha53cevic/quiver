@@ -16,8 +16,9 @@ every app and package follows. Each app's `CLAUDE.md` adds only what is its own:
 apps/lens/          the code review tool: a CLI and an Electron app
 apps/floorplan/     planning with your agent in the browser: a CLI
 apps/sprig/         the git phase: an Electron app
-packages/theme/     @quiver/theme: lens's suggested themes and how a page wears one
-packages/desktop/   @quiver/desktop: the Electron apps' updater, icon and zip steps
+packages/theme/     @quiver/theme: the suggested themes, how a swatch is derived, how a page wears one
+packages/update/    @quiver/update: how every app updates itself (a desktop app's bundle swap in ./bundle)
+packages/desktop/   @quiver/desktop: the Electron apps' build steps (icons, zip, release build)
 packages/release/   @quiver/release: how every app releases
 ```
 
@@ -55,9 +56,10 @@ lens's design system until it becomes a package: don't copy changes between apps
 - **TypeScript**: every tsconfig extends `tsconfig.base.json` (`strict`, `noUnused*`,
   `erasableSyntaxOnly`: no enums, namespaces or parameter properties). Imports carry `.ts`;
   type-only imports use `import type`.
-- **Packages stay usable from a page**: `@quiver/theme` and `@quiver/desktop/app` import no Node, so
+- **Packages stay usable from a page**: `@quiver/theme` and `@quiver/update` import no Node, so
   browser code and page tsconfigs (no Node types) can import them. Node-only code sits in its own
-  module (`@quiver/desktop/update`).
+  module (`@quiver/update/bundle`). A package never imports an app: what it needs moves into it
+  (`@quiver/theme` derives its own swatches, with Shiki as a dev dependency).
 
 ## Design (all apps)
 
@@ -103,10 +105,12 @@ The tokens (`src/ui/styles/tokens.css`) are the same in every app, and so are th
   `dist/smoke/`: run it after changing glue or packing, and say so first (it opens a window on the
   user's screen). Look at the pictures before saying a UI change is done.
 - Packing is Forge `package` with no makers (a folder, not an installer); nothing signs the apps.
-- **Updates** are `@quiver/desktop`'s updater, given the app's identity (`APP`): it takes
-  `install.sh`'s steps, since Squirrel needs a signed app. It reads the app's entry of quiver's
-  `releases.json` and downloads only from quiver's own releases; a check at most once a day unless
-  the reader asks.
+- **Updates** are `@quiver/update/bundle`'s updater, given the app's identity (`APP`) and its
+  Electron parts (`electronParts`, `checkDaily`): it takes `install.sh`'s steps, since Squirrel needs
+  a signed app. It reads the app's entry of quiver's `releases.json` (`latestRelease`, which
+  floorplan's `update` uses too) and downloads only from quiver's own releases; a check at most once
+  a day (`isDue`) unless the reader asks. An app's addresses in quiver (`sourceUrl`,
+  `installCommand`, `releaseUrl`) come from the package, never typed out.
 
 ## Releases
 

@@ -138,7 +138,7 @@ An Electron shell around the CLI. **It holds no lens logic**: it picks arguments
 - The app reopens as it was left (`store.ts`, `Tab.restore`), trusting none of it: a gone repository gets no tab, only the front tab starts its review.
 - The picker polls `lens info` every 5 s while in sight (front tab only); don't shorten it without a cheaper read.
 - Setup only removes what it installed (marker `lens-app-shim`, `.lens-app` in skill folders).
-- **Updates** are `@quiver/desktop`'s (root `CLAUDE.md`), shown in the App page's Updates row: `checkIfDue` at start and on a 6 h tick, `state.json`'s `updateCheckedAt`, unless the App page's Auto-check for updates is off. No update call carries an argument but that switch's boolean. `install.sh` and `release.ts` name the same asset (`test/install.test.ts`).
+- **Updates** are `@quiver/update`'s (root `CLAUDE.md`), shown in the App page's Updates row: `checkIfDue` at start and on a 6 h tick, `state.json`'s `updateCheckedAt`, unless the App page's Auto-check for updates is off. No update call carries an argument but that switch's boolean. `install.sh` and `release.ts` name the same asset (`test/install.test.ts`).
 - Leave the cookie-encryption fuse off (it prompts for the Keychain).
 
 ## Non-goals
