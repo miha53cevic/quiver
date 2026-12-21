@@ -3,8 +3,6 @@
 
 import type { DesktopApp } from '@quiver/desktop/app';
 
-/** The repository sprig was released on before quiver: only the bridge release goes there */
-export const REPOSITORY = 'miha53cevic/sprig';
 /** Its source, in quiver */
 export const SOURCE_URL = 'https://github.com/miha53cevic/quiver/tree/main/apps/sprig';
 /** The macOS app, zipped, as scripts/release.ts attaches it to each release */
