@@ -8,9 +8,9 @@ import { runSmoke } from './smoke.ts';
 import { lockDown, registerScheme } from './security.ts';
 import { Settings, sprigHome } from './settings.ts';
 import { Store } from './store.ts';
-import { CHECK_TICK_MS, Updater } from './update.ts';
+import { CHECK_TICK_MS, Updater } from '@quiver/desktop/update';
 import { AppWindow, themeHtml } from './window.ts';
-import { SOURCE_URL } from '../shared/release.ts';
+import { APP, SOURCE_URL } from '../shared/release.ts';
 
 // this file, bundled, is dist/main.mjs: the page and the preload sit next to it
 const distDir = import.meta.dirname;
@@ -37,6 +37,7 @@ async function start(): Promise<void> {
     website: SOURCE_URL,
   });
   const updater = new Updater({
+    app: APP,
     current: version,
     packed: app.isPackaged,
     platform: process.platform,

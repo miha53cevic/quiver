@@ -35,15 +35,8 @@ export interface Recent {
   branch: string | null;
 }
 
-export type UpdateState =
-  | { kind: 'source' }
-  | { kind: 'unsupported' }
-  | { kind: 'idle' }
-  | { kind: 'checking' }
-  | { kind: 'current' }
-  | { kind: 'available'; version: string; canApply: boolean; folder: string; notes: string | null }
-  | { kind: 'applying'; version: string; progress: number | null }
-  | { kind: 'failed'; label: string; detail: string };
+export type { UpdateState } from '@quiver/desktop/app';
+import type { UpdateState } from '@quiver/desktop/app';
 
 export interface AppState {
   tabs: Tab[];

@@ -1,27 +1,12 @@
 // Where sprig is published: its source (the About panel names it, as the AGPL asks of every copy)
 // and the releases the app updates from. install.sh names the same repository and asset.
 
+import type { DesktopApp } from '@quiver/desktop/app';
+
 export const REPOSITORY = 'miha53cevic/sprig';
 /** Its source, in quiver: REPOSITORY holds only the releases (and install.sh) */
 export const SOURCE_URL = 'https://github.com/miha53cevic/quiver/tree/main/apps/sprig';
 /** The macOS app, zipped, as scripts/release.ts attaches it to each release */
 export const APP_ASSET = 'Sprig-darwin-arm64.zip';
-
-/** A release's page on GitHub; null for anything but x.y.z, so no other address is ever built. */
-export function releaseUrl(version: string): string | null {
-  return /^\d+\.\d+\.\d+$/.test(version) ? `https://github.com/${REPOSITORY}/releases/tag/v${version}` : null;
-}
-
-const MAX_NOTES = 20_000;
-
-/** A release's notes (commit subjects; release-please's for older ones), without the version heading and commit links. */
-export function cleanNotes(markdown: string): string {
-  return markdown
-    .slice(0, MAX_NOTES)
-    .split(/\r?\n/)
-    .filter((line) => !/^##? \[?v?\d+\.\d+\.\d+/.test(line))
-    .join('\n')
-    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)\s]*\)\)/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
+/** Who the app is, to @quiver/desktop's updater and build steps */
+export const APP: DesktopApp = { name: 'sprig', bundle: 'Sprig', repository: REPOSITORY, asset: APP_ASSET };

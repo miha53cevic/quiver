@@ -1,24 +1,25 @@
-// The app's own update, from the latest GitHub release. Electron's autoUpdater (Squirrel.Mac) needs a
-// signed app and nothing signs sprig, so this takes install.sh's steps instead: download the zip,
-// unpack it with ditto, and once the app has quit, a small script swaps the bundle and starts it
-// again. Nothing on that path asks for the quarantine flag, so the new app opens without Gatekeeper's
-// prompt. It checks once a day by itself (`checkIfDue`, unless Settings' Check for updates is
-// off) and when the reader asks; it downloads only on the reader's click, and only the main process picks
-// what is downloaded. No Electron here: index.ts gives it the app's quit, the store and the way to start the script.
+// A desktop app's own update, from the latest GitHub release of its repository. Electron's autoUpdater
+// (Squirrel.Mac) needs a signed app and nothing signs quiver's apps, so this takes install.sh's steps
+// instead: download the zip, unpack it with ditto, and once the app has quit, a small script swaps the
+// bundle and starts it again. Nothing on that path asks for the quarantine flag, so the new app opens
+// without Gatekeeper's prompt. It checks once a day by itself (`checkIfDue`, unless the app's auto-check
+// setting is off) and when the reader asks; it downloads only on the reader's click, and only the main
+// process picks what is downloaded. No Electron here: each app's index.ts gives it the app's identity,
+// its quit, its store and the way to start the script.
 
 import { execFile } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import type { UpdateState } from '../shared/contract.ts';
-import { APP_ASSET, cleanNotes, REPOSITORY } from '../shared/release.ts';
+import { cleanNotes, type DesktopApp, type UpdateState } from './app.ts';
 
-const LATEST_URL = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
+export type { UpdateState };
+
 /** How often a download's progress reaches the pages, at most */
 const PROGRESS_MS = 250;
 /** Between two daily checks: any check counts, the reader's own and one that failed */
 export const CHECK_EVERY_MS = 24 * 60 * 60_000;
-/** How often a running app looks whether the daily check is due (index.ts's timer) */
+/** How often a running app looks whether the daily check is due (each app's index.ts runs the timer) */
 export const CHECK_TICK_MS = 6 * 60 * 60_000;
 
 export interface Release {
@@ -48,20 +49,21 @@ export function isNewer(candidate: string, current: string): boolean {
 }
 
 /** GitHub's answer for the latest release: its version and the app's zip, or null when it has neither. */
-export function parseRelease(body: unknown): Release | null {
+export function parseRelease(app: DesktopApp, body: unknown): Release | null {
   if (typeof body !== 'object' || body === null) return null;
   const { tag_name: tag, assets, body: text } = body as { tag_name?: unknown; assets?: unknown; body?: unknown };
   if (typeof tag !== 'string' || !parts(tag) || !Array.isArray(assets)) return null;
-  const asset = assets.find((item) => (item as { name?: unknown })?.name === APP_ASSET) as
+  const asset = assets.find((item) => (item as { name?: unknown })?.name === app.asset) as
     { browser_download_url?: unknown } | undefined;
   const url = asset?.browser_download_url;
   // only GitHub's own download address: what the app runs next comes from nowhere else
-  if (typeof url !== 'string' || !url.startsWith(`https://github.com/${REPOSITORY}/releases/download/`)) return null;
+  if (typeof url !== 'string' || !url.startsWith(`https://github.com/${app.repository}/releases/download/`))
+    return null;
   const notes = typeof text === 'string' ? cleanNotes(text) : '';
   return { version: tag.replace(/^v/, ''), assetUrl: url, notes: notes || null };
 }
 
-/** The .app bundle an executable runs from (`…/Sprig.app/Contents/MacOS/Sprig` → `…/Sprig.app`); null outside one */
+/** The .app bundle an executable runs from (`…/Lens.app/Contents/MacOS/Lens` → `…/Lens.app`); null outside one */
 export function appBundle(execPath: string): string | null {
   return /^(\/.+?\.app)\/Contents\/MacOS\/[^/]+$/.exec(execPath)?.[1] ?? null;
 }
@@ -90,6 +92,8 @@ export function bundleVersion(bundle: string): string | null {
 const quote = (text: string) => "'" + text.replace(/'/g, "'\\''") + "'";
 
 export interface Swap {
+  /** Whose updater wrote it, for anyone who finds it */
+  name: string;
   /** The app's process: the script waits until it is gone */
   pid: number;
   /** The bundle to replace */
@@ -103,11 +107,11 @@ export interface Swap {
 }
 
 /** The script that swaps the bundle once the app has quit. The old one comes back if the new one can't go in. */
-export function swapScript({ pid, app, staged, workDir, relaunch }: Swap): string {
+export function swapScript({ name, pid, app, staged, workDir, relaunch }: Swap): string {
   const old = join(workDir, 'old.app');
   return [
     '#!/bin/sh',
-    "# written by sprig's updater (src/main/update.ts)",
+    `# written by ${name}'s updater (@quiver/desktop)`,
     `while kill -0 ${pid} 2>/dev/null; do sleep 0.2; done`,
     `if mv ${quote(app)} ${quote(old)}; then`,
     `  if mv ${quote(staged)} ${quote(app)}; then rm -rf ${quote(old)}; else mv ${quote(old)} ${quote(app)}; fi`,
@@ -119,6 +123,8 @@ export function swapScript({ pid, app, staged, workDir, relaunch }: Swap): strin
 }
 
 export interface UpdaterDeps {
+  /** Which app this is: its repository, its zip and its bundle */
+  app: DesktopApp;
   /** This app's version */
   current: string;
   /** A packed app (from a checkout, git pull updates it) */
@@ -137,7 +143,7 @@ export interface UpdaterDeps {
   changed(): void;
   /** Start the app again after the swap (tests don't) */
   relaunch?: boolean;
-  /** The App page's Auto-check for updates is on (store.ts) */
+  /** The app's auto-check setting is on (its store) */
   daily(): boolean;
   /** When it last asked GitHub (ms); null: never */
   checkedAt(): number | null;
@@ -208,13 +214,14 @@ export class Updater {
   }
 
   private async latest(): Promise<Release> {
-    const response = await this.deps.fetch(LATEST_URL, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'sprig-app' },
+    const { app } = this.deps;
+    const response = await this.deps.fetch(`https://api.github.com/repos/${app.repository}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `${app.name}-app` },
     });
-    if (response.status === 404) throw new Error('GitHub has no release of sprig to read.');
+    if (response.status === 404) throw new Error(`GitHub has no release of ${app.name} to read.`);
     if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
-    const release = parseRelease(await response.json());
-    if (!release) throw new Error(`The latest release has no ${APP_ASSET}.`);
+    const release = parseRelease(app, await response.json());
+    if (!release) throw new Error(`The latest release has no ${app.asset}.`);
     return release;
   }
 
@@ -222,12 +229,13 @@ export class Updater {
     const { state, release, bundle } = this;
     if (state.kind !== 'available' || !state.canApply || !release || !bundle) return;
     this.set({ kind: 'applying', version: release.version, progress: null });
-    const workDir = mkdtempSync(join(this.deps.tempDir, 'sprig-update-'));
+    const { name } = this.deps.app;
+    const workDir = mkdtempSync(join(this.deps.tempDir, `${name}-update-`));
     try {
       const staged = await this.download(release, workDir);
       const script = join(workDir, 'swap.sh');
       const relaunch = this.deps.relaunch ?? true;
-      writeFileSync(script, swapScript({ pid: this.deps.pid, app: bundle, staged, workDir, relaunch }));
+      writeFileSync(script, swapScript({ name, pid: this.deps.pid, app: bundle, staged, workDir, relaunch }));
       this.deps.startScript(script);
       this.deps.quit();
     } catch (error) {
@@ -261,15 +269,16 @@ export class Updater {
 
   /** Downloads and unpacks the release's app; its path, once its own version says it is that release. */
   private async download(release: Release, workDir: string): Promise<string> {
-    const response = await this.deps.fetch(release.assetUrl, { headers: { 'User-Agent': 'sprig-app' } });
+    const { app } = this.deps;
+    const response = await this.deps.fetch(release.assetUrl, { headers: { 'User-Agent': `${app.name}-app` } });
     if (!response.ok) throw new Error(`The download answered ${response.status}.`);
-    const zip = join(workDir, APP_ASSET);
+    const zip = join(workDir, app.asset);
     writeFileSync(zip, await this.receive(release.version, response));
     await promisify(execFile)('ditto', ['-x', '-k', zip, join(workDir, 'new')]);
-    const staged = join(workDir, 'new', 'Sprig.app');
+    const staged = join(workDir, 'new', `${app.bundle}.app`);
     const version = bundleVersion(staged);
     if (version !== release.version) {
-      throw new Error(`The download is sprig ${version ?? 'of no version'}, not ${release.version}.`);
+      throw new Error(`The download is ${app.name} ${version ?? 'of no version'}, not ${release.version}.`);
     }
     return staged;
   }

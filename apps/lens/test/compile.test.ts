@@ -1,7 +1,7 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { freePort } from '../src/desktop/main/session.ts';
@@ -32,6 +32,7 @@ test('the compiled lens runs on its own, with the checkout it was compiled from 
     cpSync(join(root, 'node_modules'), join(checkout, 'node_modules'), { recursive: true, verbatimSymlinks: true });
     const packages = join(root, '..', '..', 'packages');
     for (const name of readdirSync(packages)) {
+      if (!existsSync(join(packages, name, 'package.json'))) continue;
       cpSync(join(packages, name, 'src'), join(copy, 'packages', name, 'src'), { recursive: true });
       cpSync(join(packages, name, 'package.json'), join(copy, 'packages', name, 'package.json'));
     }

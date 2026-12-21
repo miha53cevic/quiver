@@ -1,0 +1,17 @@
+{
+  "name": "@quiver/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "What quiver's Electron apps share: the updater that follows install.sh's steps, and the icon and zip steps of their builds",
+  "type": "module",
+  "exports": {
+    "./app": "./src/app.ts",
+    "./update": "./src/update.ts",
+    "./icons": "./src/icons.ts",
+    "./zip": "./src/zip.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && bun test test/"
+  }
+}

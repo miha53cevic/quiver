@@ -13,10 +13,10 @@ import { setWindowsUserPath, terminalPath, type SetupEnv } from './setup.ts';
 import { runSmoke } from './smoke.ts';
 import { openStore } from './store.ts';
 import { Themes } from './themes.ts';
-import { CHECK_TICK_MS, Updater } from './update.ts';
+import { CHECK_TICK_MS, Updater } from '@quiver/desktop/update';
 import { UiZoom } from './zoom.ts';
 import { AppWindow } from './window.ts';
-import { changelogSection, SOURCE_URL } from '../shared/release.ts';
+import { APP, changelogSection, SOURCE_URL } from '../shared/release.ts';
 // bundled into the app, as the release built it: the notes of the version that runs need no network
 import changelog from '../../../CHANGELOG.md' with { type: 'text' };
 
@@ -79,6 +79,7 @@ async function start(): Promise<void> {
   };
   const store = openStore(join(app.getPath('userData'), 'state.json'));
   const updater = new Updater({
+    app: APP,
     current: app.getVersion(),
     packed: app.isPackaged,
     platform: process.platform,

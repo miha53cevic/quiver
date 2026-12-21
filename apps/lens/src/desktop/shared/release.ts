@@ -1,38 +1,17 @@
 // Where lens is published (main process and pages alike): its source (the About panel names it, as the AGPL asks of every copy) and
 // the releases the app updates from. install.sh names the same repository and asset.
 
+import { cleanNotes, type DesktopApp } from '@quiver/desktop/app';
+
 export const REPOSITORY = 'miha53cevic/lens';
 /** Its source, in quiver: REPOSITORY holds only the releases (and install.sh) */
 export const SOURCE_URL = 'https://github.com/miha53cevic/quiver/tree/main/apps/lens';
 /** The macOS app, zipped, as scripts/release.ts attaches it to each release */
 export const APP_ASSET = 'Lens-darwin-arm64.zip';
+/** Who the app is, to @quiver/desktop's updater and build steps */
+export const APP: DesktopApp = { name: 'lens', bundle: 'Lens', repository: REPOSITORY, asset: APP_ASSET };
 /** The README's one-line install: it also updates an app the app itself can't replace */
 export const INSTALL_COMMAND = `curl -fsSL https://raw.githubusercontent.com/${REPOSITORY}/main/install.sh | sh`;
-
-/** A release's page on GitHub, its notes; null for anything but x.y.z, so no other address is ever built. */
-export function releaseUrl(version: string): string | null {
-  return /^\d+\.\d+\.\d+$/.test(version) ? `https://github.com/${REPOSITORY}/releases/tag/v${version}` : null;
-}
-
-/** More than any release's notes: a body past it is cut, not shown whole */
-const MAX_NOTES = 20_000;
-
-/**
- * Release notes (a GitHub release's body, or a CHANGELOG section): release-please's up to 0.17.1, a
- * plain list of commit subjects since (scripts/release.ts),
- * made for reading in the app: without the version's own heading (the page names it) and the commit
- * links after each line. Markdown still; empty when nothing is left.
- */
-export function cleanNotes(markdown: string): string {
-  return markdown
-    .slice(0, MAX_NOTES)
-    .split(/\r?\n/)
-    .filter((line) => !/^##? \[?v?\d+\.\d+\.\d+/.test(line))
-    .join('\n')
-    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)\s]*\)\)/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
 /** One version's section of CHANGELOG.md, cleaned; null when it has none. */
 export function changelogSection(changelog: string, version: string): string | null {

@@ -10,14 +10,15 @@ import { findGit } from '../git/run.ts';
 import { mainFolder } from '../git/worktrees.ts';
 import { RepoSession } from '../repo/session.ts';
 import type { AppState, Args, Call, Command, Events, Recent, Result, Tab } from '../shared/contract.ts';
-import { releaseUrl } from '../shared/release.ts';
+import { releaseUrl } from '@quiver/desktop/app';
+import { APP } from '../shared/release.ts';
 import { DEFAULT_SETTINGS, UI_ZOOMS, patchAppSettings, patchRepoSettings, stepped } from '../shared/settings.ts';
 import { THEMES, themeNamed } from '@quiver/theme';
 import type { GhStatus, Pr, RepoSnapshot } from '../shared/types.ts';
 import { openInEditor } from './editors.ts';
 import type { Settings } from './settings.ts';
 import type { Store } from './store.ts';
-import type { Updater } from './update.ts';
+import type { Updater } from '@quiver/desktop/update';
 
 export interface Platform {
   /** Asks for a folder (the system's dialog); null: cancelled */
@@ -402,7 +403,7 @@ export class Core {
     'app:openReleaseNotes': () => {
       const state = this.updater?.state;
       const version = state?.kind === 'available' ? state.version : this.platform.version;
-      const url = releaseUrl(version);
+      const url = releaseUrl(APP, version);
       if (url) this.platform.openExternal(url);
     },
     'app:recheckGh': () => this.recheckGh(),

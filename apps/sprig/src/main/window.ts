@@ -10,7 +10,7 @@ import { Core, type Platform } from './core.ts';
 import { APP_URL, isAppPage, pagePreferences } from './security.ts';
 import type { Settings } from './settings.ts';
 import type { Store, WindowState } from './store.ts';
-import type { Updater } from './update.ts';
+import type { Updater } from '@quiver/desktop/update';
 
 const MIN = { width: 900, height: 560 };
 const HEX = /^#[0-9a-f]{3,8}$/i;

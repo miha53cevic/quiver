@@ -22,7 +22,8 @@ import type { LensCli } from './cli.ts';
 import { tildePath } from './display.ts';
 import { dispatch, type Handlers } from './ipc.ts';
 import { APP_ORIGIN, allowOrigin, appPagePreferences, isAppPage, viewerPreferences } from './security.ts';
-import { releaseUrl } from '../shared/release.ts';
+import { releaseUrl } from '@quiver/desktop/app';
+import { APP } from '../shared/release.ts';
 import { repositoryUrl } from '../shared/github.ts';
 import { integrationNeedsYou, needsYou, SETUP_NAMES } from '../shared/setup.ts';
 import { install, setupState, uninstall, type SetupEnv } from './setup.ts';
@@ -31,7 +32,7 @@ import { Tab, type OwnScreen, type TabHost } from './tab.ts';
 import { TabKeys } from './tabKeys.ts';
 import { TabList } from './tabs.ts';
 import type { Themes } from './themes.ts';
-import type { Updater } from './update.ts';
+import type { Updater } from '@quiver/desktop/update';
 import type { UiZoom } from './zoom.ts';
 
 /** The strip's height: the views start under it. The shell's stylesheet has the same number. */
@@ -680,7 +681,7 @@ export class AppWindow implements TabHost {
         // the release the App page shows notes of: the one offered or being taken, else this one
         const { state } = this.deps.updater;
         const offered = state.kind === 'available' || state.kind === 'applying' ? state.version : null;
-        const url = releaseUrl(offered ?? this.deps.appVersion);
+        const url = releaseUrl(APP, offered ?? this.deps.appVersion);
         if (url) void shell.openExternal(url);
       },
     };
