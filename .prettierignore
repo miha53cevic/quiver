@@ -1,6 +1,6 @@
 # Build output and local data
 **/dist/
-**/release/
+apps/*/release/
 **/.floorplan/
 **/.lens/
 bun.lock

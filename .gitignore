@@ -3,6 +3,6 @@ node_modules
 .floorplan
 .lens
 dist/
-release/
+apps/*/release/
 .env*
 *.pem

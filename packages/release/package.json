@@ -1,0 +1,15 @@
+{
+  "name": "@quiver/release",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "How every quiver app releases: from the user's Mac, tagged in quiver, published on the app's own repository",
+  "type": "module",
+  "exports": {
+    ".": "./src/release.ts",
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && bun test test/"
+  }
+}
