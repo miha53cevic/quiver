@@ -18,7 +18,7 @@
     },
     "apps/floorplan": {
       "name": "floorplan",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "bin": {
         "floorplan": "src/cli/cli.ts",
       },
@@ -37,7 +37,7 @@
     },
     "apps/lens": {
       "name": "lens",
-      "version": "0.17.1",
+      "version": "0.17.2",
       "bin": {
         "lens": "src/cli-app/cli.ts",
       },
@@ -65,11 +65,12 @@
         "@quiver/release": "workspace:*",
         "@types/markdown-it": "^14.2.0",
         "electron": "^44.7.0",
+        "typescript": "^7.1.2",
       },
     },
     "apps/sprig": {
       "name": "sprig",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "dependencies": {
         "@pierre/diffs": "^1.7.3",
         "@quiver/desktop": "workspace:*",
