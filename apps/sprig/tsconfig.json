@@ -7,6 +7,5 @@
     "moduleResolution": "bundler",
     "types": ["bun"]
   },
-  "include": ["src/git/**/*", "src/repo/**/*", "src/gh/**/*", "src/main/**/*", "src/shared/**/*", "test/**/*.ts", "scripts/**/*.ts", "forge.config.ts"],
-  "exclude": ["test/page.test.ts"]
+  "include": ["src/git/**/*", "src/repo/**/*", "src/gh/**/*", "src/main/**/*", "src/shared/**/*", "test/**/*.ts", "scripts/**/*.ts", "forge.config.ts"]
 }

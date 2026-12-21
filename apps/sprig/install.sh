@@ -74,4 +74,4 @@ if ! mv "$TMP/new/Sprig.app" "$DEST/Sprig.app"; then
 fi
 
 echo "sprig $VERSION is in $DEST/Sprig.app."
-echo "Open it, then App (the plug in the tab strip) installs the sprig command and the agent skills."
+echo "Open it, then ⌘O opens a repository."

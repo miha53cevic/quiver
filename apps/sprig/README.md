@@ -2,7 +2,7 @@
 
 # sprig
 
-A small visual git for macOS, in the [lens](https://github.com/miha53cevic/lens) and floorplan family: floorplan plans, lens reviews, sprig shows what state the agents left the repository in, and tidies up after them.
+A small visual git for macOS, in the [quiver](https://github.com/miha53cevic/quiver) family, beside lens and floorplan: floorplan plans, lens reviews, sprig shows what state the agents left the repository in, and tidies up after them.
 
 - **See** every branch's state (open, merged, stacked, gone?), its PR, its counts against origin and its base, the commit graph with its tags, which of a branch's commits are already on main (cherry-picked), worktrees, stashes, and uncommitted work, with diffs.
 - **Do** switch, pull, push, create, rename and delete branches; drag one branch onto another to rebase, merge or fast-forward; clean up merged branches and worktrees. Every destructive action asks first, and most can be undone for 30 s (Undo in the bar under the toolbar, or ⌘Z).
@@ -59,7 +59,7 @@ Stored in `~/.sprig/`.
 ```sh
 bun install
 bun run app        # run from the checkout
-bun run test       # typechecks, formatting, tests
+bun run test       # typechecks and tests (formatting: bun run test at quiver's root)
 bun run app:smoke  # scripted tour of the real app; pictures in dist/smoke
 bun run app:dist   # pack into release/
 ```

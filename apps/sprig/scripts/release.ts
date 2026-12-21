@@ -3,10 +3,8 @@
 // install.sh and the app's updater download that zip from quiver's releases.
 import { join, resolve } from 'node:path';
 import { desktopBuild } from '@quiver/desktop/build';
-import { bump, release } from '@quiver/release';
+import { release } from '@quiver/release';
 import { APP } from '../src/shared/release.ts';
-
-export { bump };
 
 const REPO = resolve(import.meta.dir, '..');
 const RELEASE = join(REPO, 'release');

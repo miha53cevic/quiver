@@ -3,8 +3,12 @@
   "version": "0.1.5",
   "private": true,
   "license": "AGPL-3.0-only",
-  "repository": "github:miha53cevic/sprig",
-  "description": "The git phase of the lens family: see what state your agents left the repository in, and do the few git things that stay your call",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miha53cevic/quiver.git",
+    "directory": "apps/sprig"
+  },
+  "description": "The git phase of the quiver family: see what state your agents left the repository in, and do the few git things that stay your call",
   "type": "module",
   "main": "dist/main.mjs",
   "engines": {
