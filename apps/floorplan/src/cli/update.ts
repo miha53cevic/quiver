@@ -10,8 +10,6 @@ import { dirname, join } from 'node:path';
 import { DOWNLOAD_PREFIX, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
 import { PlannerError } from './paths.ts';
 
-/** The repository floorplan was released on before quiver: only the bridge release goes there */
-export const REPOSITORY = 'miha53cevic/floorplan';
 export const ASSET = 'floorplan-darwin-arm64';
 
 /** More than any release's notes: a longer body is cut */

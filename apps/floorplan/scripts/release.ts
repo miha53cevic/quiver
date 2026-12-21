@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { bump, output, release, ReleaseError, run } from '@quiver/release';
 import { bundles } from '../src/cli/bundle.ts';
-import { ASSET, REPOSITORY } from '../src/cli/update.ts';
+import { ASSET } from '../src/cli/update.ts';
 import { WHISPER_MODELS, WHISPER_REPO } from '../src/shared/voice.ts';
 
 export { bump };
@@ -93,7 +93,6 @@ if (import.meta.main) {
       {
         name: 'floorplan',
         dir: REPO,
-        bridge: REPOSITORY,
         asset: BINARY,
         checks: checkModels,
         build: async () => void (await build()),
