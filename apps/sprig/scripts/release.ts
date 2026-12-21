@@ -1,9 +1,9 @@
 // `bun run release <patch|minor|major> [--dry-run]`: @quiver/release (its header says every step),
 // with sprig's build: the app packed and zipped (`bun run app:zip`), checked to say the new version.
-// install.sh and the app's updater download that zip from sprig's repository.
+// install.sh and the app's updater download that zip from quiver's releases.
 import { join, resolve } from 'node:path';
 import { bump, output, release, ReleaseError, run } from '@quiver/release';
-import { APP } from '../src/shared/release.ts';
+import { APP, REPOSITORY } from '../src/shared/release.ts';
 
 export { bump };
 
@@ -16,7 +16,7 @@ if (import.meta.main) {
     {
       name: APP.name,
       dir: REPO,
-      repository: APP.repository,
+      bridge: REPOSITORY,
       asset: join(RELEASE, APP.asset),
       // an Electron app can't answer --version headless: its Info.plist says it
       build(version) {

@@ -13,7 +13,7 @@ A small visual git for macOS, in the [lens](https://github.com/miha53cevic/lens)
 Apple silicon, macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/miha53cevic/sprig/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/sprig/install.sh | sh
 ```
 
 The app is unsigned; the script installs it into `/Applications` (or `~/Applications`). sprig updates itself from Settings → Updates.

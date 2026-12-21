@@ -1,17 +1,18 @@
 // `floorplan update`, for the released binary (install.sh installs it). A
-// release is made by hand with `bun run release` (scripts/release.ts): a GitHub Release tagged
-// v<x.y.z> with one asset, the macOS (Apple silicon) binary. Update asks GitHub for the latest one,
-// and when it's newer downloads it beside this binary and renames it over (running planners keep
-// the old file open). It only ever downloads from this repository's releases.
+// release is made by hand with `bun run release` (scripts/release.ts): a release of quiver tagged
+// floorplan-v<x.y.z> with one asset, the macOS (Apple silicon) binary, listed in quiver's
+// releases.json (@quiver/release/manifest). Update reads floorplan's entry there, and when it's
+// newer downloads it beside this binary and renames it over (running planners keep the old file
+// open). It only ever downloads from quiver's releases.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { DOWNLOAD_PREFIX, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
 import { PlannerError } from './paths.ts';
 
+/** The repository floorplan was released on before quiver: only the bridge release goes there */
 export const REPOSITORY = 'miha53cevic/floorplan';
 export const ASSET = 'floorplan-darwin-arm64';
-const LATEST_URL = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
-const DOWNLOAD_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;
 
 /** More than any release's notes: a longer body is cut */
 const MAX_NOTES = 4000;
@@ -42,23 +43,17 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-/** GitHub's answer for the latest release: its version and the binary, or null when it has neither. */
-export function parseRelease(body: unknown, prefix: string = DOWNLOAD_PREFIX): Release | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const { tag_name: tag, assets, body: text } = body as { tag_name?: unknown; assets?: unknown; body?: unknown };
-  if (typeof tag !== 'string' || !parts(tag) || !Array.isArray(assets)) return null;
-  const asset = assets.find((item) => (item as { name?: unknown })?.name === ASSET) as
-    { browser_download_url?: unknown } | undefined;
-  const url = asset?.browser_download_url;
-  // only this repository's own downloads: what runs next comes from nowhere else
-  if (typeof url !== 'string' || !url.startsWith(prefix)) return null;
-  const notes = typeof text === 'string' ? text.trim().slice(0, MAX_NOTES) : '';
-  return { version: tag.replace(/^v/, ''), assetUrl: url, notes };
+/** releases.json's floorplan entry: its version, binary and notes, or null when it has none (or names a binary
+ * anywhere but quiver's releases). */
+export function parseRelease(manifest: unknown, prefix: string = DOWNLOAD_PREFIX): Release | null {
+  const entry = readEntry(manifest, 'floorplan', ASSET, prefix);
+  if (!entry) return null;
+  return { version: entry.version, assetUrl: entry.asset, notes: entry.notes.trim().slice(0, MAX_NOTES) };
 }
 
-/** The latest release, as GitHub says. */
+/** The latest release, as quiver's releases.json says. */
 export async function latestRelease(
-  url: string = LATEST_URL,
+  url: string = MANIFEST_URL,
   prefix: string = DOWNLOAD_PREFIX,
   signal?: AbortSignal,
 ): Promise<Release> {
@@ -66,16 +61,15 @@ export async function latestRelease(
   try {
     // no token: a public repository's releases need none, and the binary carries no secret
     response = await fetch(url, {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'floorplan' },
+      headers: { 'user-agent': 'floorplan' },
       signal,
     });
   } catch {
     throw new PlannerError("couldn't reach GitHub to check for an update");
   }
-  if (response.status === 404) throw new PlannerError('floorplan has no release yet');
-  if (!response.ok) throw new PlannerError(`GitHub answered ${response.status} for the latest release`);
-  const release = parseRelease(await response.json(), prefix);
-  if (!release) throw new PlannerError(`the latest release has no ${ASSET}`);
+  if (!response.ok) throw new PlannerError(`GitHub answered ${response.status} for quiver's releases.json`);
+  const release = parseRelease(await response.json().catch(() => null), prefix);
+  if (!release) throw new PlannerError(`quiver's releases.json has no floorplan release with ${ASSET}`);
   return release;
 }
 

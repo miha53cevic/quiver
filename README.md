@@ -2,12 +2,12 @@
 
 A family of tools for building software alongside agents.
 
-- **[lens](https://github.com/miha53cevic/lens)**: the code review tool for the agentic era
-- **[floorplan](https://github.com/miha53cevic/floorplan)**: plan with your agent in the browser
-- **[sprig](https://github.com/miha53cevic/sprig)**: see what state your agents left the repository in
+- **[lens](apps/lens)**: the code review tool for the agentic era
+- **[floorplan](apps/floorplan)**: plan with your agent in the browser
+- **[sprig](apps/sprig)**: see what state your agents left the repository in
 
-Install them from those pages: each holds its app's releases and one-line installer. This
-repository is where all three are developed.
+Each app's README has its one-line install. Their releases are [here](https://github.com/miha53cevic/quiver/releases),
+tagged `<app>-v<x.y.z>`.
 
 ## Developing
 
@@ -60,8 +60,9 @@ bun run release patch --dry-run   # tests, builds, and prints what a release wou
 bun run release patch             # or minor, major
 ```
 
-A release tags `<app>-v<x.y.z>` here and publishes `v<x.y.z>` with the build on the app's own
-repository, after updating that repository's `install.sh` and README to match this one's.
+A release tags `<app>-v<x.y.z>`, publishes it here with the build, and sets the app's entry in
+`releases.json`, which the apps' updaters and `install.sh` read. `main` is pushed last, so that file
+never names a release that isn't there yet.
 
 ## License
 

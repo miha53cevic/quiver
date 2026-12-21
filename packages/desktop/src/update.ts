@@ -11,6 +11,7 @@ import { execFile } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
+import { MANIFEST_URL, readEntry } from '@quiver/release/manifest';
 import { cleanNotes, type DesktopApp, type UpdateState } from './app.ts';
 
 export type { UpdateState };
@@ -48,19 +49,11 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-/** GitHub's answer for the latest release: its version and the app's zip, or null when it has neither. */
-export function parseRelease(app: DesktopApp, body: unknown): Release | null {
-  if (typeof body !== 'object' || body === null) return null;
-  const { tag_name: tag, assets, body: text } = body as { tag_name?: unknown; assets?: unknown; body?: unknown };
-  if (typeof tag !== 'string' || !parts(tag) || !Array.isArray(assets)) return null;
-  const asset = assets.find((item) => (item as { name?: unknown })?.name === app.asset) as
-    { browser_download_url?: unknown } | undefined;
-  const url = asset?.browser_download_url;
-  // only GitHub's own download address: what the app runs next comes from nowhere else
-  if (typeof url !== 'string' || !url.startsWith(`https://github.com/${app.repository}/releases/download/`))
-    return null;
-  const notes = typeof text === 'string' ? cleanNotes(text) : '';
-  return { version: tag.replace(/^v/, ''), assetUrl: url, notes: notes || null };
+/** releases.json's entry for the app: its version and zip (only on quiver's own releases), or null when it has none. */
+export function parseRelease(app: DesktopApp, manifest: unknown): Release | null {
+  const entry = readEntry(manifest, app.name, app.asset);
+  if (!entry) return null;
+  return { version: entry.version, assetUrl: entry.asset, notes: cleanNotes(entry.notes) || null };
 }
 
 /** The .app bundle an executable runs from (`…/Lens.app/Contents/MacOS/Lens` → `…/Lens.app`); null outside one */
@@ -215,13 +208,11 @@ export class Updater {
 
   private async latest(): Promise<Release> {
     const { app } = this.deps;
-    const response = await this.deps.fetch(`https://api.github.com/repos/${app.repository}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `${app.name}-app` },
-    });
-    if (response.status === 404) throw new Error(`GitHub has no release of ${app.name} to read.`);
+    // quiver's releases.json, not a repository's releases/latest: quiver releases several apps
+    const response = await this.deps.fetch(MANIFEST_URL, { headers: { 'User-Agent': `${app.name}-app` } });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
     const release = parseRelease(app, await response.json());
-    if (!release) throw new Error(`The latest release has no ${app.asset}.`);
+    if (!release) throw new Error(`quiver lists no release of ${app.name} to read.`);
     return release;
   }
 

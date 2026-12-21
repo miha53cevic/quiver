@@ -36,7 +36,7 @@ describe('report an issue', () => {
     await until(() => opened.length > 0, 'the issue opened');
     const url = new URL(opened[0]!);
     expect(url.hostname).toBe('github.com');
-    expect(url.searchParams.get('title')).toBe('The send hung');
+    expect(url.searchParams.get('title')).toBe('floorplan: The send hung');
     expect(url.searchParams.get('body')).toContain('a line of the log');
   });
 });

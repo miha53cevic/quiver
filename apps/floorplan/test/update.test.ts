@@ -6,11 +6,16 @@ import { bump } from '../scripts/release.ts';
 import { ASSET, isNewer, latestRelease, parseRelease, replaceBinary } from '../src/cli/update.ts';
 import { tempRoot } from './helpers.ts';
 
-const PREFIX = 'https://github.com/miha53cevic/floorplan/releases/download/';
-const release = (tag: string, url = `${PREFIX}${tag}/${ASSET}`, name = ASSET) => ({
-  tag_name: tag,
-  body: '- feat: something\n',
-  assets: [{ name, browser_download_url: url }],
+const PREFIX = 'https://github.com/miha53cevic/quiver/releases/download/';
+/** quiver's releases.json with floorplan at `version` (`v0.2.0`), its binary at `url`, and another app beside it */
+const release = (version: string, url = `${PREFIX}floorplan-${version}/${ASSET}`, file = ASSET) => ({
+  lens: { version: '9.0.0', tag: 'lens-v9.0.0', asset: `${PREFIX}lens-v9.0.0/Lens-darwin-arm64.zip`, notes: '' },
+  floorplan: {
+    version: version.replace(/^v/, ''),
+    tag: `floorplan-${version}`,
+    asset: file === ASSET ? url : url.replace(ASSET, file),
+    notes: '- feat: something\n',
+  },
 });
 
 /** A stand-in for the binary: a script that says `version` when asked, and records being run otherwise. */
@@ -35,17 +40,18 @@ describe('parseRelease', () => {
   test('reads the version, the binary and the notes', () => {
     expect(parseRelease(release('v0.2.0'))).toEqual({
       version: '0.2.0',
-      assetUrl: `${PREFIX}v0.2.0/${ASSET}`,
+      assetUrl: `${PREFIX}floorplan-v0.2.0/${ASSET}`,
       notes: '- feat: something',
     });
   });
-  test("refuses a binary from anywhere but the repository's releases", () => {
+  test("refuses a binary from anywhere but quiver's releases", () => {
     expect(parseRelease(release('v0.2.0', 'https://example.com/floorplan'))).toBeNull();
     expect(
-      parseRelease(release('v0.2.0', `https://github.com/someone/else/releases/download/v0.2.0/${ASSET}`)),
+      parseRelease(release('v0.2.0', `https://github.com/miha53cevic/floorplan/releases/download/v0.2.0/${ASSET}`)),
     ).toBeNull();
   });
-  test('refuses a release without the binary or with an odd tag', () => {
+  test("refuses an entry without the binary, with an odd version, or another app's", () => {
+    expect(parseRelease({ lens: release('v0.2.0').lens })).toBeNull();
     expect(parseRelease(release('v0.2.0', undefined, 'other.zip'))).toBeNull();
     expect(parseRelease(release('nightly'))).toBeNull();
     expect(parseRelease(null)).toBeNull();
@@ -59,14 +65,15 @@ describe('downloading a release', () => {
     stop = null;
   });
 
-  /** A fake GitHub: the latest release, and its binary saying `says` when asked its version. */
+  /** A fake GitHub: releases.json, and floorplan's binary saying `says` when asked its version. */
   function github(version: string, says: string): { latest: string; prefix: string } {
     const server: Bun.Server<undefined> = Bun.serve({
       port: 0,
       fetch(request): Response {
         const url = new URL(request.url);
-        if (url.pathname === '/latest') return Response.json(release(`v${version}`, `${server.url}dl/${ASSET}`));
-        if (url.pathname === `/dl/${ASSET}`) return new Response(fakeBinary(says));
+        if (url.pathname === '/latest')
+          return Response.json(release(`v${version}`, `${server.url}dl/floorplan-v${version}/${ASSET}`));
+        if (url.pathname === `/dl/floorplan-v${version}/${ASSET}`) return new Response(fakeBinary(says));
         return new Response('no', { status: 404 });
       },
     });

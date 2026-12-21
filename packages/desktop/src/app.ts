@@ -2,13 +2,13 @@
 // about it. Each app keeps its one value of this beside REPOSITORY and APP_ASSET (shared/release.ts).
 // Pure: the app's pages import it too.
 
+import { MONOREPO, tagOf } from '@quiver/release/manifest';
+
 export interface DesktopApp {
   /** As the app writes its own name: in messages and temp folders ("lens") */
   name: string;
   /** The bundle's name without .app, as Forge packs it ("Lens": release/Lens-darwin-arm64/Lens.app) */
   bundle: string;
-  /** The GitHub repository its releases are on ("miha53cevic/lens") */
-  repository: string;
   /** The zipped app each release carries ("Lens-darwin-arm64.zip") */
   asset: string;
 }
@@ -24,9 +24,11 @@ export type UpdateState =
   | { kind: 'applying'; version: string; progress: number | null }
   | { kind: 'failed'; label: string; detail: string };
 
-/** A release's page on GitHub; null for anything but x.y.z, so no other address is ever built. */
+/** A release's page on GitHub (quiver's, `<app>-v<x.y.z>`); null for anything but x.y.z, so no other address is ever built. */
 export function releaseUrl(app: DesktopApp, version: string): string | null {
-  return /^\d+\.\d+\.\d+$/.test(version) ? `https://github.com/${app.repository}/releases/tag/v${version}` : null;
+  return /^\d+\.\d+\.\d+$/.test(version)
+    ? `https://github.com/${MONOREPO}/releases/tag/${tagOf(app.name, version)}`
+    : null;
 }
 
 /** More than any release's notes: a body past it is cut, not shown whole */

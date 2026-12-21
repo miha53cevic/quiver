@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP_ASSET, INSTALL_COMMAND, REPOSITORY } from '../src/desktop/shared/release.ts';
+import { APP_ASSET, INSTALL_COMMAND } from '../src/desktop/shared/release.ts';
 import { fakeAppZip } from './fixtures/fakeApp.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -22,11 +22,11 @@ test.skipIf(process.platform === 'win32')('install.sh is plain sh that parses', 
   assert.ok(!/\bsudo\b/.test(source.replace(/^#.*$/gm, '')), 'never sudo');
 });
 
-test('install.sh fetches the asset the release script attaches, from the repository the app names', () => {
+test("install.sh fetches the asset the release script attaches, as quiver's releases.json names it", () => {
   const release = readFileSync(join(root, 'scripts', 'release.ts'), 'utf8');
   assert.match(release, /asset: join\(RELEASE, APP\.asset\)/, 'the release attaches APP.asset (APP_ASSET)');
-  assert.match(release, /repository: APP\.repository,/, 'on the repository the app updates from (REPOSITORY)');
-  assert.ok(source.includes(`https://github.com/${REPOSITORY}/releases/latest/download/${APP_ASSET}`));
+  assert.match(release, /bridge: REPOSITORY,/, 'and, for the bridge, on the repository old installs ask');
+  assert.ok(source.includes(`/releases/download/lens-v[0-9]*\\.[0-9]*\\.[0-9]*/${APP_ASSET}`));
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
   assert.ok(readme.includes(INSTALL_COMMAND), "the README's line is the one the App page offers");
 });

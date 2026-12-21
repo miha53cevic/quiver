@@ -1,4 +1,4 @@
-// The desktop apps' own update (@quiver/desktop's updater): reading GitHub's latest release,
+// The desktop apps' own update (@quiver/desktop's updater): reading quiver's releases.json,
 // comparing it, and taking it: download, unpack, check, and the script that swaps the bundle once the
 // app quits. GitHub is a stubbed fetch; the app is a made-up one, and its release a fake bundle
 // (fixtures/fakeApp.ts). Each app's own tests check the identity it passes in.
@@ -20,12 +20,16 @@ import {
   type UpdaterDeps,
   type UpdateState,
 } from '../src/update.ts';
+import { DOWNLOAD_PREFIX, MANIFEST_URL } from '@quiver/release/manifest';
 import { fakeAppZip } from './fixtures/fakeApp.ts';
 
-const APP: DesktopApp = { name: 'demo', bundle: 'Demo', repository: 'owner/demo', asset: 'Demo-darwin-arm64.zip' };
-const { repository: REPOSITORY, asset: APP_ASSET } = APP;
-const DOWNLOAD = `https://github.com/${REPOSITORY}/releases/download/v0.11.0/${APP_ASSET}`;
-const RELEASE = { tag_name: 'v0.11.0', assets: [{ name: APP_ASSET, browser_download_url: DOWNLOAD }] };
+const APP: DesktopApp = { name: 'demo', bundle: 'Demo', asset: 'Demo-darwin-arm64.zip' };
+const { asset: APP_ASSET } = APP;
+const DOWNLOAD = `${DOWNLOAD_PREFIX}demo-v0.11.0/${APP_ASSET}`;
+const ENTRY = { version: '0.11.0', tag: 'demo-v0.11.0', asset: DOWNLOAD, notes: '' };
+/** quiver's releases.json, with another app's entry beside the demo's */
+const manifest = (entry: object = ENTRY) => ({ other: { ...ENTRY, tag: 'other-v9.0.0' }, demo: entry });
+const RELEASE = manifest();
 const onMac = process.platform === 'darwin';
 
 test('versions compare as numbers, and only x.y.z counts', () => {
@@ -38,12 +42,13 @@ test('versions compare as numbers, and only x.y.z counts', () => {
   assert.ok(!isNewer('0.11.0', ''));
 });
 
-test("GitHub's release: its version and the app's zip, from GitHub's own download address only", () => {
+test("releases.json's entry for the app: its version and zip, from quiver's own releases only", () => {
   assert.deepEqual(parseRelease(APP, RELEASE), { version: '0.11.0', assetUrl: DOWNLOAD, notes: null });
-  assert.equal(parseRelease(APP, { ...RELEASE, assets: [] }), null, 'no app attached yet');
-  assert.equal(parseRelease(APP, { ...RELEASE, tag_name: 'nightly' }), null);
-  const elsewhere = [{ name: APP_ASSET, browser_download_url: 'https://example.com/Demo.zip' }];
-  assert.equal(parseRelease(APP, { ...RELEASE, assets: elsewhere }), null);
+  assert.equal(parseRelease(APP, { other: ENTRY }), null, 'no entry for this app yet');
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, version: 'nightly' })), null);
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, tag: 'other-v0.11.0' })), null, "another app's tag");
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, asset: 'https://example.com/Demo.zip' })), null);
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, asset: DOWNLOAD.replace(APP_ASSET, 'Other.zip') })), null);
   assert.equal(parseRelease(APP, 'not json'), null);
 });
 
@@ -66,14 +71,18 @@ test("release notes: without the version's heading and the commit links", () => 
     cleanNotes('- fix(demo): a thing\n- feat(demo): another'),
     '- fix(demo): a thing\n- feat(demo): another',
   );
-  assert.equal(parseRelease(APP, { ...RELEASE, body: NOTES_0_11 })?.notes, CLEAN_0_11);
-  assert.equal(parseRelease(APP, { ...RELEASE, body: '## [0.11.0](x) (2026-11-27)\n' })?.notes, null, 'nothing left');
-  assert.equal(parseRelease(APP, { ...RELEASE, body: 42 })?.notes, null);
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, notes: NOTES_0_11 }))?.notes, CLEAN_0_11);
+  assert.equal(
+    parseRelease(APP, manifest({ ...ENTRY, notes: '## [0.11.0](x) (2026-11-27)\n' }))?.notes,
+    null,
+    'nothing left',
+  );
+  assert.equal(parseRelease(APP, manifest({ ...ENTRY, notes: 42 }))?.notes, null);
   assert.ok(cleanNotes('x'.repeat(50_000)).length <= 20_000, 'a body past any release is cut');
 });
 
 test("a release's page is built only from x.y.z", () => {
-  assert.equal(releaseUrl(APP, '0.11.0'), `https://github.com/${REPOSITORY}/releases/tag/v0.11.0`);
+  assert.equal(releaseUrl(APP, '0.11.0'), 'https://github.com/miha53cevic/quiver/releases/tag/demo-v0.11.0');
   assert.equal(releaseUrl(APP, '0.11.0/../../evil'), null);
   assert.equal(releaseUrl(APP, ''), null);
 });
@@ -91,7 +100,7 @@ function setup(version = '0.10.0', answers: Record<string, () => Response> = {})
   mkdirSync(join(apps, 'Demo.app', 'Contents', 'MacOS'), { recursive: true });
   const zip = onMac ? readFileSync(fakeAppZip(dir, '0.11.0', 'Demo')) : new Uint8Array();
   const routes: Record<string, () => Response> = {
-    [`https://api.github.com/repos/${REPOSITORY}/releases/latest`]: () => Response.json(RELEASE),
+    [MANIFEST_URL]: () => Response.json(RELEASE),
     [DOWNLOAD]: () => new Response(zip, { headers: { 'content-length': String(zip.length) } }),
     ...answers,
   };
@@ -157,7 +166,7 @@ test('a check says up to date, or offers the newer release', async () => {
 });
 
 const DAY = 24 * 60 * 60_000;
-const LATEST = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
+const LATEST = MANIFEST_URL;
 const asks = (did: string[]) => did.filter((line) => line === 'fetch ' + LATEST).length;
 
 test('the daily check asks at most once a day, and never with Auto-check off', async () => {
@@ -221,15 +230,21 @@ test('a daily check that fails shows nothing; one the reader asked for says why'
   assert.equal(asked.updater.state.kind, 'failed');
 });
 
-test("a check that fails says why, and GitHub's 404 isn't an error dialog", async () => {
-  const { updater } = setup('0.10.0', {
-    [`https://api.github.com/repos/${REPOSITORY}/releases/latest`]: () => new Response('', { status: 404 }),
-  });
-  await updater.check();
-  assert.deepEqual(updater.state, {
+test('a check that fails says why: no entry for the app yet, or GitHub not answering', async () => {
+  const failed = async (answer: () => Response) => {
+    const { updater } = setup('0.10.0', { [MANIFEST_URL]: answer });
+    await updater.check();
+    return updater.state;
+  };
+  assert.deepEqual(await failed(() => Response.json({ other: ENTRY })), {
     kind: 'failed',
     label: "Couldn't check for updates",
-    detail: 'GitHub has no release of demo to read.',
+    detail: 'quiver lists no release of demo to read.',
+  });
+  assert.deepEqual(await failed(() => new Response('', { status: 503 })), {
+    kind: 'failed',
+    label: "Couldn't check for updates",
+    detail: 'GitHub answered 503.',
   });
 });
 

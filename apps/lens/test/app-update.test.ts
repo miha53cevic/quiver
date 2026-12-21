@@ -8,19 +8,14 @@ import { releaseUrl } from '@quiver/desktop/app';
 import { parseRelease } from '@quiver/desktop/update';
 import { APP, APP_ASSET, changelogSection, REPOSITORY } from '../src/desktop/shared/release.ts';
 
-test("lens's updater reads lens's releases and takes its zip", () => {
-  assert.deepEqual(APP, {
-    name: 'lens',
-    bundle: 'Lens',
-    repository: 'miha53cevic/lens',
-    asset: 'Lens-darwin-arm64.zip',
-  });
-  assert.equal(APP.repository, REPOSITORY);
+test("lens's updater reads its entry of quiver's releases.json and takes its zip", () => {
+  assert.deepEqual(APP, { name: 'lens', bundle: 'Lens', asset: 'Lens-darwin-arm64.zip' });
   assert.equal(APP.asset, APP_ASSET);
-  const download = `https://github.com/${REPOSITORY}/releases/download/v0.18.0/${APP_ASSET}`;
-  const release = { tag_name: 'v0.18.0', assets: [{ name: APP_ASSET, browser_download_url: download }] };
-  assert.deepEqual(parseRelease(APP, release), { version: '0.18.0', assetUrl: download, notes: null });
-  assert.equal(releaseUrl(APP, '0.18.0'), 'https://github.com/miha53cevic/lens/releases/tag/v0.18.0');
+  assert.equal(REPOSITORY, 'miha53cevic/lens', 'the old repository, where the bridge release goes');
+  const download = `https://github.com/miha53cevic/quiver/releases/download/lens-v0.18.0/${APP_ASSET}`;
+  const manifest = { lens: { version: '0.18.0', tag: 'lens-v0.18.0', asset: download, notes: '' } };
+  assert.deepEqual(parseRelease(APP, manifest), { version: '0.18.0', assetUrl: download, notes: null });
+  assert.equal(releaseUrl(APP, '0.18.0'), 'https://github.com/miha53cevic/quiver/releases/tag/lens-v0.18.0');
 });
 
 // as release-please wrote CHANGELOG.md up to 0.17.1, and the release script writes it since

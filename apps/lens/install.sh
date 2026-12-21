@@ -1,23 +1,22 @@
 #!/bin/sh
 # Installs or updates the lens macOS app:
 #
-#   curl -fsSL https://raw.githubusercontent.com/miha53cevic/lens/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/lens/install.sh | sh
 #
 # What it does:
 #   1. Picks /Applications, or ~/Applications if /Applications isn't writable.
-#   2. Downloads Lens.app from the latest GitHub release of miha53cevic/lens and unpacks it
-#      in a temporary folder, deleted when the script ends.
+#   2. Downloads Lens.app from lens's release that quiver's releases.json names
+#      (on miha53cevic/quiver) and unpacks it in a temporary folder, deleted when the script ends.
 #   3. Quits Lens if it's open.
 #   4. Moves the new Lens.app into the folder. An older one there is replaced, and put back
 #      if the move fails.
 #
 # What it doesn't do: use sudo, touch anything outside those two folders, or run the app.
 #
+# LENS_MANIFEST_URL overrides where releases.json is read,
 # LENS_INSTALL_URL and LENS_INSTALL_DIR override the download and the folder (used by the tests).
 
 set -eu
-
-URL="${LENS_INSTALL_URL:-https://github.com/miha53cevic/lens/releases/latest/download/Lens-darwin-arm64.zip}"
 
 fail() {
   echo "lens: $1" >&2
@@ -26,6 +25,17 @@ fail() {
 
 [ "$(uname -s)" = Darwin ] || fail "the lens app is macOS-only for now"
 [ "$(uname -m)" = arm64 ] || fail "the lens app needs Apple silicon (arm64)"
+
+# The download quiver's releases.json names for lens: only a lens-v<x.y.z> release of quiver's
+MANIFEST="${LENS_MANIFEST_URL:-https://raw.githubusercontent.com/miha53cevic/quiver/main/releases.json}"
+if [ -n "${LENS_INSTALL_URL:-}" ]; then
+  URL="$LENS_INSTALL_URL"
+else
+  # read first, then picked: in a pipe, sh would only see sed fail
+  JSON=$(curl -fsSL "$MANIFEST") || fail "couldn't read $MANIFEST"
+  URL=$(printf '%s\n' "$JSON" | sed -n 's|.*"asset": *"\(https://github.com/miha53cevic/quiver/releases/download/lens-v[0-9]*\.[0-9]*\.[0-9]*/Lens-darwin-arm64.zip\)".*|\1|p' | head -n 1)
+  [ -n "$URL" ] || fail "quiver's releases.json lists no lens release yet"
+fi
 
 # 1. Pick the folder
 if [ -n "${LENS_INSTALL_DIR:-}" ]; then

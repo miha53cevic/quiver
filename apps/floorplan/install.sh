@@ -1,11 +1,11 @@
 #!/bin/sh
 # Installs or updates floorplan:
 #
-#   curl -fsSL https://raw.githubusercontent.com/miha53cevic/floorplan/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/floorplan/install.sh | sh
 #
 # What it does:
-#   1. Downloads the floorplan binary (macOS, Apple silicon) from the latest GitHub release of
-#      miha53cevic/floorplan, beside where it goes, and checks that it runs.
+#   1. Downloads the floorplan binary (macOS, Apple silicon) from the release quiver's releases.json
+#      names, beside where it goes, and checks that it runs.
 #   2. Puts it in ~/.floorplan/bin/floorplan, replacing an older one there.
 #   3. Links it into the first writable folder on your PATH among /opt/homebrew/bin,
 #      /usr/local/bin, ~/.local/bin and ~/.bun/bin (FLOORPLAN_BIN_DIR picks another). Something
@@ -16,11 +16,11 @@
 #
 # What it doesn't do: use sudo, or touch anything but those files. `floorplan uninstall` removes them.
 #
+# FLOORPLAN_MANIFEST_URL overrides where releases.json is read,
 # FLOORPLAN_INSTALL_URL overrides the download, FLOORPLAN_HOME the ~/.floorplan folder (the tests use both).
 
 set -eu
 
-URL="${FLOORPLAN_INSTALL_URL:-https://github.com/miha53cevic/floorplan/releases/latest/download/floorplan-darwin-arm64}"
 HOME_DIR="${FLOORPLAN_HOME:-$HOME/.floorplan}"
 BIN_DIR="$HOME_DIR/bin"
 BIN="$BIN_DIR/floorplan"
@@ -32,6 +32,17 @@ fail() {
 
 [ "$(uname -s)" = Darwin ] || fail "floorplan is macOS-only for now"
 [ "$(uname -m)" = arm64 ] || fail "floorplan needs Apple silicon (arm64)"
+
+# The download quiver's releases.json names for floorplan: only a floorplan-v<x.y.z> release of quiver's
+MANIFEST="${FLOORPLAN_MANIFEST_URL:-https://raw.githubusercontent.com/miha53cevic/quiver/main/releases.json}"
+if [ -n "${FLOORPLAN_INSTALL_URL:-}" ]; then
+  URL="$FLOORPLAN_INSTALL_URL"
+else
+  # read first, then picked: in a pipe, sh would only see sed fail
+  JSON=$(curl -fsSL "$MANIFEST") || fail "couldn't read $MANIFEST"
+  URL=$(printf '%s\n' "$JSON" | sed -n 's|.*"asset": *"\(https://github.com/miha53cevic/quiver/releases/download/floorplan-v[0-9]*\.[0-9]*\.[0-9]*/floorplan-darwin-arm64\)".*|\1|p' | head -n 1)
+  [ -n "$URL" ] || fail "quiver's releases.json lists no floorplan release yet"
+fi
 
 # 1. Download beside where it goes, so the move is a rename
 mkdir -p "$BIN_DIR"

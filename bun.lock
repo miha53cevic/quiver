@@ -23,6 +23,7 @@
         "floorplan": "src/cli/cli.ts",
       },
       "dependencies": {
+        "@quiver/release": "workspace:*",
         "@quiver/theme": "workspace:*",
         "bun-plugin-tailwind": "0.1.2",
         "clsx": "^2.1.1",
@@ -32,9 +33,6 @@
         "tailwind-merge": "^3.7.0",
         "tailwindcss": "^4.3.3",
         "zustand": "^5.0.15",
-      },
-      "devDependencies": {
-        "@quiver/release": "workspace:*",
       },
     },
     "apps/lens": {
@@ -99,6 +97,9 @@
     "packages/desktop": {
       "name": "@quiver/desktop",
       "version": "0.0.0",
+      "dependencies": {
+        "@quiver/release": "workspace:*",
+      },
     },
     "packages/release": {
       "name": "@quiver/release",

@@ -29,7 +29,7 @@ questions as you read. lens needs no API key: your agent does the writing.
 ### macOS (Apple silicon)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/miha53cevic/lens/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/lens/install.sh | sh
 ```
 
 The app checks GitHub for a newer release once a day; App → Auto-check for updates turns that off.

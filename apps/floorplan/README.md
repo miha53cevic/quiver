@@ -12,7 +12,7 @@ Nothing gets built until you press **Build it**. Part of the [lens](https://gith
 macOS (Apple silicon):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/miha53cevic/floorplan/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/floorplan/install.sh | sh
 ```
 
 Installs the `floorplan` command and the `/floorplan` skill (in `~/.claude/skills` and the shared `~/.agents/skills`; ⋯ → Integrations… shows whether it's there and current). Update later with `floorplan update`. Once a day the planner asks GitHub whether a newer release is out and marks the ⋯ menu when one is; ⋯ → Check for updates turns that off.

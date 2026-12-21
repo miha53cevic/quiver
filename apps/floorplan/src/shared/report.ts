@@ -4,7 +4,8 @@
 // clipboard, and the link asks for it to be pasted.
 
 /** Where reports go: the repository's new-issue page */
-export const ISSUES_URL = 'https://github.com/miha53cevic/floorplan/issues/new';
+/** quiver's: floorplan's own repository is archived, and its issues closed */
+export const ISSUES_URL = 'https://github.com/miha53cevic/quiver/issues/new';
 /** Past about this many characters GitHub answers 414; the body goes to the clipboard instead */
 export const MAX_URL = 8000;
 /** Lines of `.floorplan/server.log` a report can include */
@@ -97,7 +98,7 @@ export function reportBody({ what, error, env, browser, log }: ReportParts): str
  */
 export function issueUrl(title: string, body: string): { url: string; fits: boolean } {
   const link = (text: string) =>
-    `${ISSUES_URL}?${new URLSearchParams({ title, body: text, labels: 'bug' }).toString().replace(/\+/g, '%20')}`;
+    `${ISSUES_URL}?${new URLSearchParams({ title: `floorplan: ${title}`, body: text, labels: 'bug' }).toString().replace(/\+/g, '%20')}`;
   const full = link(body);
   return full.length <= MAX_URL ? { url: full, fits: true } : { url: link(PASTE_BODY), fits: false };
 }

@@ -68,7 +68,7 @@ describe('issue link', () => {
     expect(fits).toBe(true);
     const parsed = new URL(url);
     expect(parsed.origin + parsed.pathname).toBe(ISSUES_URL);
-    expect(parsed.searchParams.get('title')).toBe('It broke');
+    expect(parsed.searchParams.get('title')).toBe('floorplan: It broke');
     expect(parsed.searchParams.get('body')).toBe('body text');
     expect(parsed.searchParams.get('labels')).toBe('bug');
     expect(url).not.toContain('+');

@@ -1,14 +1,14 @@
 // `bun run release <patch|minor|major> [--dry-run]`: @quiver/release (its header says every step),
 // with floorplan's own two: every model in src/shared/whisper-models.json must still download (the
 // Integrations dialog's commands), and the build is the binary below. install.sh and `floorplan
-// update` download it from floorplan's repository.
+// update` download it from quiver's releases.
 //
 // `bun run release build` only builds dist/floorplan-darwin-arm64 at the current version, to try it;
 // `build --out <dir>` builds it into another folder instead (`bun run bench` does, for each side).
 //
 // The binary: the page and the SDK bundled here (bundle.ts, as the server would), written into a
 // generated entry that hands them to the CLI, compiled with `bun build --compile` for Apple silicon
-// and ad-hoc signed. install.sh and `floorplan update` download it from the release.
+// and ad-hoc signed. install.sh and `floorplan update` download it from quiver's release of it.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { bump, output, release, ReleaseError, run } from '@quiver/release';
@@ -93,7 +93,7 @@ if (import.meta.main) {
       {
         name: 'floorplan',
         dir: REPO,
-        repository: REPOSITORY,
+        bridge: REPOSITORY,
         asset: BINARY,
         checks: checkModels,
         build: async () => void (await build()),

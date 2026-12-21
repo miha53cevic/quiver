@@ -13,15 +13,15 @@ every app and package follows. Each app's `CLAUDE.md` adds only what is its own:
 ## Layout
 
 ```
-apps/lens/          the code review tool: a CLI and an Electron app    released on miha53cevic/lens
-apps/floorplan/     planning with your agent in the browser: a CLI    released on miha53cevic/floorplan
-apps/sprig/         the git phase: an Electron app                     released on miha53cevic/sprig
+apps/lens/          the code review tool: a CLI and an Electron app
+apps/floorplan/     planning with your agent in the browser: a CLI
+apps/sprig/         the git phase: an Electron app
 packages/theme/     @quiver/theme: lens's suggested themes and how a page wears one
 packages/desktop/   @quiver/desktop: the Electron apps' updater, icon and zip steps
 packages/release/   @quiver/release: how every app releases
 ```
 
-The apps were separate repositories, imported with their history (`git log -- apps/<app>` reaches
+The apps were separate repositories (now archived), imported with their history (`git log -- apps/<app>` reaches
 each one's first commit; their old tags are `<app>-v*`). Each `src/ui/` is still a per-app copy of
 lens's design system until it becomes a package: don't copy changes between apps by hand.
 
@@ -104,18 +104,23 @@ The tokens (`src/ui/styles/tokens.css`) are the same in every app, and so are th
   user's screen). Look at the pictures before saying a UI change is done.
 - Packing is Forge `package` with no makers (a folder, not an installer); nothing signs the apps.
 - **Updates** are `@quiver/desktop`'s updater, given the app's identity (`APP`): it takes
-  `install.sh`'s steps, since Squirrel needs a signed app. Only GitHub's own download address of the
-  app's repository, and a check at most once a day unless the reader asks.
+  `install.sh`'s steps, since Squirrel needs a signed app. It reads the app's entry of quiver's
+  `releases.json` and downloads only from quiver's own releases; a check at most once a day unless
+  the reader asks.
 
 ## Releases
 
 - Each app releases on its own, by hand from the user's Mac: `bun run release <patch|minor|major>`
   in its folder (`--dry-run` builds and prints the rest, changing nothing). Never by Claude, never a
   version bumped by hand.
-- A release (`@quiver/release`) tags `<app>-v<x.y.z>` here and publishes `v<x.y.z>` with the build
-  on the app's own repository, after bringing that repository's `install.sh` and README up to
-  quiver's. Those repositories hold only releases, the README and `install.sh`, so installs and the
-  apps' updaters (which read their `releases/latest`) never change.
+- A release (`@quiver/release`) tags `<app>-v<x.y.z>` and publishes it here with the build, and
+  sets the app's entry in `releases.json` at the root. That file, not `releases/latest` (which in a
+  repository of several apps names whichever shipped last), is what every updater and `install.sh`
+  reads (`@quiver/release/manifest`); `main` is pushed after the release, so it never names a
+  missing file. Never edit `releases.json` by hand.
+- **The bridge**: installs from before quiver still ask the app's old repository. While an app's
+  `scripts/release.ts` names `bridge`, its release also goes there as `v<x.y.z>`, so they update into
+  a version that reads quiver. Delete the line once one release has gone there.
 - The notes are the subjects of the commits since the app's last tag that touch its folder.
 - The apps' About panels name their source here (`SOURCE_URL`), as the AGPL asks.
 
