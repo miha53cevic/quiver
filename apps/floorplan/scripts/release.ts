@@ -1,13 +1,7 @@
-// `bun run release <patch|minor|major>`: makes a release from this Mac, by hand (no CI).
-//
-//   1. Checks: on main, nothing uncommitted, level with origin/main, gh logged in, macOS, and every
-//      model in src/shared/whisper-models.json still downloads (the Integrations dialog's commands).
-//   2. `bun run test`.
-//   3. Bumps package.json's version and builds the binary (`build`, below); a failure puts
-//      package.json back.
-//   4. Commits `chore(floorplan): release v<x.y.z>`, tags it `floorplan-v<x.y.z>` in quiver, pushes main and the tag.
-//   5. `gh release create v<x.y.z>` on floorplan's own repository (REPOSITORY), with the binary and
-//      notes: the subjects of the commits since the last release that touch floorplan.
+// `bun run release <patch|minor|major> [--dry-run]`: @quiver/release (its header says every step),
+// with floorplan's own two: every model in src/shared/whisper-models.json must still download (the
+// Integrations dialog's commands), and the build is the binary below. install.sh and `floorplan
+// update` download it from floorplan's repository.
 //
 // `bun run release build` only builds dist/floorplan-darwin-arm64 at the current version, to try it;
 // `build --out <dir>` builds it into another folder instead (`bun run bench` does, for each side).
@@ -15,52 +9,19 @@
 // The binary: the page and the SDK bundled here (bundle.ts, as the server would), written into a
 // generated entry that hands them to the CLI, compiled with `bun build --compile` for Apple silicon
 // and ad-hoc signed. install.sh and `floorplan update` download it from the release.
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { bump, output, release, ReleaseError, run } from '@quiver/release';
 import { bundles } from '../src/cli/bundle.ts';
 import { ASSET, REPOSITORY } from '../src/cli/update.ts';
 import { WHISPER_MODELS, WHISPER_REPO } from '../src/shared/voice.ts';
 
-const APP = 'floorplan';
-/** Where floorplan's source lives; REPOSITORY only holds its releases */
-const MONOREPO = 'miha53cevic/quiver';
+export { bump };
+
 const REPO = resolve(import.meta.dir, '..');
-/** The folders whose commits are floorplan's: its own (and, once floorplan uses them, quiver's shared packages) */
-const PATHS = [REPO];
 const DIST = join(REPO, 'dist');
 const BINARY = join(DIST, ASSET);
 const PACKAGE = join(REPO, 'package.json');
-const LEVELS = ['patch', 'minor', 'major'] as const;
-type Level = (typeof LEVELS)[number];
-
-function fail(message: string): never {
-  console.error(`release: ${message}`);
-  process.exit(1);
-}
-
-/** Runs a command where the user sees it; stops the release when it fails. */
-function run(command: string, args: string[]): void {
-  console.log(`$ ${command} ${args.join(' ')}`);
-  const result = spawnSync(command, args, { cwd: REPO, stdio: 'inherit' });
-  if (result.status !== 0) fail(`${command} ${args[0]} failed`);
-}
-
-/** A command's output, trimmed; null when it fails. */
-function output(command: string, args: string[]): string | null {
-  const result = spawnSync(command, args, { cwd: REPO, encoding: 'utf8' });
-  return result.status === 0 ? result.stdout.trim() : null;
-}
-
-export function bump(version: string, level: Level): string {
-  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
-  if (!match) fail(`package.json's version isn't x.y.z: ${version}`);
-  const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  if (level === 'major') return `${major + 1}.0.0`;
-  if (level === 'minor') return `${major}.${minor + 1}.0`;
-  return `${major}.${minor}.${patch + 1}`;
-}
-
 const readVersion = (): string => (JSON.parse(readFileSync(PACKAGE, 'utf8')) as { version: string }).version;
 
 /** `<outDir>/floorplan-darwin-arm64` (dist/ by default, emptied first) at package.json's version, checked to
@@ -81,31 +42,26 @@ usePrebuilt(${JSON.stringify(built)});
 await import(${JSON.stringify(join(REPO, 'src/cli/cli.ts'))});
 `,
   );
-  run('bun', [
-    'build',
-    '--compile',
-    '--target=bun-darwin-arm64',
-    // bundle.ts imports it only to bundle from source, which the binary never does
-    '--external',
-    'bun-plugin-tailwind',
-    '--outfile',
-    binary,
-    entry,
-  ]);
-  run('codesign', ['--force', '--sign', '-', binary]);
-  const said = output(binary, ['--version']);
-  if (said !== version) fail(`the binary says ${said ?? 'nothing'}, not ${version}`);
+  run(
+    'bun',
+    [
+      'build',
+      '--compile',
+      '--target=bun-darwin-arm64',
+      // bundle.ts imports it only to bundle from source, which the binary never does
+      '--external',
+      'bun-plugin-tailwind',
+      '--outfile',
+      binary,
+      entry,
+    ],
+    REPO,
+  );
+  run('codesign', ['--force', '--sign', '-', binary], REPO);
+  const said = output(binary, ['--version'], REPO);
+  if (said !== version) throw new ReleaseError(`the binary says ${said ?? 'nothing'}, not ${version}`);
   console.log(`Built ${binary} (${version}).`);
   return binary;
-}
-
-/** The commit subjects since the last release, as a list. */
-function notes(): string {
-  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', `${APP}-v*`]);
-  const range = last ? [`${last}..HEAD`] : [];
-  const log = output('git', ['log', '--no-merges', '--format=- %s', ...range, '--', ...PATHS]) ?? '';
-  const lines = log.split('\n').filter((line) => line && !/^- chore(\(\w+\))?: release v/.test(line));
-  return lines.length ? lines.join('\n') : '- No changes listed.';
 }
 
 /** Each listed model's download answers: a file moved or gone upstream would fail every reader's command. */
@@ -115,72 +71,35 @@ async function checkModels(): Promise<void> {
     const response = await fetch(url, { method: 'HEAD', headers: { 'user-agent': 'floorplan-release' } }).catch(
       () => null,
     );
-    if (!response?.ok) fail(`${model.file}: ${response?.status ?? 'no answer'}, fix src/shared/whisper-models.json`);
+    if (!response?.ok)
+      throw new ReleaseError(`${model.file}: ${response?.status ?? 'no answer'}, fix src/shared/whisper-models.json`);
   }
   console.log(`Whisper models: all ${WHISPER_MODELS.length} download`);
-}
-
-async function release(level: Level): Promise<void> {
-  if (process.platform !== 'darwin') fail('releases are made on macOS (the binary is signed there)');
-  if (output('git', ['branch', '--show-current']) !== 'main') fail('not on main');
-  if (output('git', ['status', '--porcelain']) !== '') fail('there are uncommitted changes');
-  run('git', ['fetch', 'origin', 'main']);
-  if (output('git', ['rev-parse', 'HEAD']) !== output('git', ['rev-parse', 'origin/main'])) {
-    fail('main and origin/main differ; pull or push first');
-  }
-  if (output('gh', ['auth', 'status']) === null) fail('gh is not logged in (gh auth login)');
-  await checkModels();
-
-  run('bun', ['run', 'test']);
-
-  const before = readFileSync(PACKAGE, 'utf8');
-  const current = readVersion();
-  const next = bump(current, level);
-  const version = `v${next}`;
-  const tag = `${APP}-${version}`;
-  if (output('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]) !== null) fail(`${tag} already exists`);
-  if (output('gh', ['release', 'view', version, '--repo', REPOSITORY]) !== null) {
-    fail(`${REPOSITORY} already has a release ${version}`);
-  }
-  const body = notes();
-
-  writeFileSync(PACKAGE, before.replace(`"version": "${current}"`, `"version": "${next}"`));
-  try {
-    await build();
-  } catch (error) {
-    writeFileSync(PACKAGE, before);
-    throw error;
-  }
-
-  run('git', ['add', 'package.json']);
-  run('git', ['commit', '-m', `chore(${APP}): release ${version}`]);
-  run('git', ['tag', '-a', tag, '-m', tag]);
-  run('git', ['push', 'origin', 'main', `refs/tags/${tag}`]);
-  const notesFile = join(DIST, 'notes.md');
-  writeFileSync(notesFile, `${body}\n\nSource: https://github.com/${MONOREPO}/tree/${tag}\n`);
-  // on the app's own repository, where install.sh and the updater look; gh makes the v-tag there
-  run('gh', [
-    'release',
-    'create',
-    version,
-    BINARY,
-    '--repo',
-    REPOSITORY,
-    '--target',
-    'main',
-    '--title',
-    version,
-    '--notes-file',
-    notesFile,
-  ]);
-  console.log(`Released ${version}. Anyone can now run: floorplan update`);
 }
 
 if (import.meta.main) {
   const arg = process.argv[2];
   if (arg === 'build') {
     const out = process.argv.indexOf('--out');
-    await build(out > 0 && process.argv[out + 1] ? resolve(process.argv[out + 1]!) : DIST);
-  } else if ((LEVELS as readonly string[]).includes(arg ?? '')) await release(arg as Level);
-  else fail('usage: bun run release <patch|minor|major> | build [--out <dir>]');
+    try {
+      await build(out > 0 && process.argv[out + 1] ? resolve(process.argv[out + 1]!) : DIST);
+    } catch (error) {
+      if (!(error instanceof ReleaseError)) throw error;
+      console.error(`release: ${error.message}`);
+      process.exit(1);
+    }
+  } else {
+    await release(
+      {
+        name: 'floorplan',
+        dir: REPO,
+        repository: REPOSITORY,
+        asset: BINARY,
+        checks: checkModels,
+        build: async () => void (await build()),
+        released: 'Anyone can now run: floorplan update',
+      },
+      process.argv.slice(2),
+    );
+  }
 }

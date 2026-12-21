@@ -33,6 +33,9 @@
         "tailwindcss": "^4.3.3",
         "zustand": "^5.0.15",
       },
+      "devDependencies": {
+        "@quiver/release": "workspace:*",
+      },
     },
     "apps/lens": {
       "name": "lens",
@@ -61,6 +64,7 @@
         "@electron-forge/plugin-fuses": "^8.0.1",
         "@electron-forge/shared-types": "^8.0.1",
         "@electron/fuses": "^2.1.3",
+        "@quiver/release": "workspace:*",
         "@types/markdown-it": "^14.2.0",
         "electron": "^44.7.0",
       },
@@ -88,11 +92,16 @@
         "@electron-forge/plugin-fuses": "^8.0.1",
         "@electron-forge/shared-types": "^8.0.1",
         "@electron/fuses": "^2.1.3",
+        "@quiver/release": "workspace:*",
         "electron": "^44.7.0",
       },
     },
     "packages/desktop": {
       "name": "@quiver/desktop",
+      "version": "0.0.0",
+    },
+    "packages/release": {
+      "name": "@quiver/release",
       "version": "0.0.0",
     },
     "packages/theme": {
@@ -192,6 +201,8 @@
     "@pierre/theming": ["@pierre/theming@1.0.2", "", { "peerDependencies": { "@pierre/theme": "^1.1.0 || ^2.0.0", "@shikijs/themes": "^3.0.0 || ^4.0.0", "react": "^18.3.1 || ^19.0.0", "react-dom": "^18.3.1 || ^19.0.0", "shiki": "^3.0.0 || ^4.0.0" }, "optionalPeers": ["@pierre/theme", "@shikijs/themes", "react", "react-dom", "shiki"] }, "sha512-RmXLLqtx31UGcR8kZyO5hGAQ1EXz6loT1Cu0BFAGsbnBboIxp2BlomkLfWyvdT4WZXnBGyu25onL1gKpFQuSUw=="],
 
     "@quiver/desktop": ["@quiver/desktop@workspace:packages/desktop"],
+
+    "@quiver/release": ["@quiver/release@workspace:packages/release"],
 
     "@quiver/theme": ["@quiver/theme@workspace:packages/theme"],
 

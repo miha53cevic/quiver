@@ -24,8 +24,8 @@ test.skipIf(process.platform === 'win32')('install.sh is plain sh that parses', 
 
 test('install.sh fetches the asset the release script attaches, from the repository the app names', () => {
   const release = readFileSync(join(root, 'scripts', 'release.ts'), 'utf8');
-  assert.match(release, /const ZIP = join\(RELEASE, APP_ASSET\)/, 'the release attaches APP_ASSET');
-  assert.match(release, /'--repo',\s*REPOSITORY,/, 'on the repository the app updates from');
+  assert.match(release, /asset: join\(RELEASE, APP\.asset\)/, 'the release attaches APP.asset (APP_ASSET)');
+  assert.match(release, /repository: APP\.repository,/, 'on the repository the app updates from (REPOSITORY)');
   assert.ok(source.includes(`https://github.com/${REPOSITORY}/releases/latest/download/${APP_ASSET}`));
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
   assert.ok(readme.includes(INSTALL_COMMAND), "the README's line is the one the App page offers");
