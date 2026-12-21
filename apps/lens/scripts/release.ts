@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { bump, output, release, ReleaseError, run } from '@quiver/release';
 import { tagOf } from '@quiver/release/manifest';
-import { APP, REPOSITORY } from '../src/desktop/shared/release.ts';
+import { APP } from '../src/desktop/shared/release.ts';
 
 export { bump };
 
@@ -28,7 +28,6 @@ if (import.meta.main) {
     {
       name: APP.name,
       dir: REPO,
-      bridge: REPOSITORY,
       asset: join(RELEASE, APP.asset),
       prepare: {
         files: ['CHANGELOG.md'],

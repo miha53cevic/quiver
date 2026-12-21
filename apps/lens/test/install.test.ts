@@ -25,7 +25,6 @@ test.skipIf(process.platform === 'win32')('install.sh is plain sh that parses', 
 test("install.sh fetches the asset the release script attaches, as quiver's releases.json names it", () => {
   const release = readFileSync(join(root, 'scripts', 'release.ts'), 'utf8');
   assert.match(release, /asset: join\(RELEASE, APP\.asset\)/, 'the release attaches APP.asset (APP_ASSET)');
-  assert.match(release, /bridge: REPOSITORY,/, 'and, for the bridge, on the repository old installs ask');
   assert.ok(source.includes(`/releases/download/lens-v[0-9]*\\.[0-9]*\\.[0-9]*/${APP_ASSET}`));
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
   assert.ok(readme.includes(INSTALL_COMMAND), "the README's line is the one the App page offers");

@@ -6,12 +6,11 @@ import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { releaseUrl } from '@quiver/desktop/app';
 import { parseRelease } from '@quiver/desktop/update';
-import { APP, APP_ASSET, changelogSection, REPOSITORY } from '../src/desktop/shared/release.ts';
+import { APP, APP_ASSET, changelogSection } from '../src/desktop/shared/release.ts';
 
 test("lens's updater reads its entry of quiver's releases.json and takes its zip", () => {
   assert.deepEqual(APP, { name: 'lens', bundle: 'Lens', asset: 'Lens-darwin-arm64.zip' });
   assert.equal(APP.asset, APP_ASSET);
-  assert.equal(REPOSITORY, 'miha53cevic/lens', 'the old repository, where the bridge release goes');
   const download = `https://github.com/miha53cevic/quiver/releases/download/lens-v0.18.0/${APP_ASSET}`;
   const manifest = { lens: { version: '0.18.0', tag: 'lens-v0.18.0', asset: download, notes: '' } };
   assert.deepEqual(parseRelease(APP, manifest), { version: '0.18.0', assetUrl: download, notes: null });
