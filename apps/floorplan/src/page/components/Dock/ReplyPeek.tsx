@@ -1,0 +1,72 @@
+// A reply the chat didn't show as it came peeks over the composer: all of it, a way to the changes
+// and to the chat, and ×. It takes the agent's tab's place: it grows out of the tab, sits on the card's edge as the
+// tab does, wears the tab's mark (so it still says whether the agent listens), and morphs back into the tab when it's
+// dismissed, the chat is opened, or a send answers it (motion.ts foldInto: its mark flies home). It stays until then; the chat has no count.
+import { X } from 'lucide-react';
+import { useCallback, useRef } from 'react';
+import { Button } from '../../../ui/Button.tsx';
+import { IconButton } from '../../../ui/IconButton.tsx';
+import { Roll } from '../../../ui/Roll.tsx';
+import { flash, growFrom, popIn, riseIn } from '../../../ui/motion.ts';
+import { foldPeek, showDrawer, stepChange, tabPlace } from '../../actions.ts';
+import { usePlanner } from '../../store.ts';
+import { AgentMark, useAgentKind } from './AgentTab.tsx';
+
+/** Markdown's marks off; its line breaks kept, runs of spaces folded */
+const plain = (text: string): string =>
+  text
+    .replace(/[*_`#>]+/g, '')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+export function ReplyPeek() {
+  const unseen = usePlanner((state) => state.unseenReplies);
+  const last = usePlanner((state) => state.view?.state.conversation.findLast((entry) => entry.from === 'agent'));
+  const changes = usePlanner((state) => state.changes?.count ?? 0);
+  const { kind, dot } = useAgentKind();
+  const inner = useRef<HTMLSpanElement>(null);
+  // when it mounts: out of the tab's box (or rising in, with no tab to grow from), and the card flashes as it lands
+  const arrive = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return;
+    if (tabPlace.box) growFrom(element, inner.current, tabPlace.box);
+    else riseIn(element);
+    flash(document.querySelector('[data-part="composer"]'));
+  }, []);
+  if (!unseen || !last || last.from !== 'agent') return null;
+  return (
+    <div ref={arrive} data-part='reply-peek' role='status' className='agent-tab mx-4 flex bg-surface p-3'>
+      <span ref={inner} className='flex min-w-0 flex-1 items-start gap-3'>
+        <AgentMark kind={kind} dot={dot} />
+        <span className='flex min-w-0 flex-1 flex-col gap-1'>
+          <span className='text-2xs font-semibold tracking-caps text-accent uppercase'>
+            Agent replied
+            {unseen > 1 && (
+              <span key={unseen} ref={popIn} className='inline-block'>
+                &nbsp;· {unseen} new
+              </span>
+            )}
+          </span>
+          {/* a newer reply's text rises in over the last one's */}
+          <span key={last.at} ref={riseIn} data-part='reply-peek-text' className='text-md whitespace-pre-line'>
+            {plain(last.text)}
+          </span>
+          <span className='flex gap-2 pt-1'>
+            {changes > 0 && (
+              <Button size='xs' data-part='peek-changes' onClick={() => stepChange(0)}>
+                <span className='dot [--dot:var(--risk)]' /> Show what changed · <Roll value={changes} />
+              </Button>
+            )}
+            <Button size='xs' variant='ghost' data-part='peek-open' onClick={() => foldPeek(() => showDrawer('chat'))}>
+              Open chat
+            </Button>
+          </span>
+        </span>
+        <IconButton size='sm' label='Dismiss' data-part='peek-dismiss' onClick={() => foldPeek()}>
+          <X size={14} />
+        </IconButton>
+      </span>
+    </div>
+  );
+}
