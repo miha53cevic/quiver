@@ -5,7 +5,7 @@
 import { BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'electron';
 import { join } from 'node:path';
 import { CALLS, PARSERS, type Call, type Events } from '../shared/contract.ts';
-import { themeAttrs, themeNamed } from '../shared/theme.ts';
+import { themeAttrs, themeNamed } from '@quiver/theme';
 import { Core, type Platform } from './core.ts';
 import { APP_URL, isAppPage, pagePreferences } from './security.ts';
 import type { Settings } from './settings.ts';

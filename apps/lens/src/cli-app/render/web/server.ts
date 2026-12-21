@@ -56,7 +56,8 @@ import { buildProgressReader, type BuildProgress } from '../../summary/progress.
 import { clearKinds, describeKinds, type ClearContext, type ClearPlan } from '../../clear.ts';
 import { escapeHtml } from '../../text.ts';
 import { record, setTimings, sinceStart, timed } from '../../timings.ts';
-import { isLightColor, THEME_COOKIE } from '../../theme.ts';
+import { isLightColor } from '@quiver/theme';
+import { THEME_COOKIE } from '../../theme.ts';
 import { parsedZoom, UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT, zoomStyle } from '../../zoom.ts';
 import { bundleViewer } from './bundle.ts';
 import { highlightAll, type HighlightJob } from '../highlightPool.ts';
@@ -72,7 +73,7 @@ import {
   SUGGESTED_THEMES,
   type ViewerToken,
 } from '../highlight.ts';
-import { chromeColorProperties, diffColorProperties, type ChromeColors, type DiffColors } from '../themeColors.ts';
+import { chromeColorProperties, diffColorProperties, type ChromeColors, type DiffColors } from '@quiver/theme/colors';
 
 export type ViewerFile = FileFoldModel & {
   source: string;

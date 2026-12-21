@@ -3,7 +3,7 @@
 
 import { useEffect } from 'react';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
-import { applyTheme } from '../../shared/theme.ts';
+import { applyTheme } from '@quiver/theme';
 import { Wordmark } from '../../ui/Brand.tsx';
 import { slideIn } from '../../ui/motion.ts';
 import { Pending, Skeleton } from '../../ui/Skeleton.tsx';

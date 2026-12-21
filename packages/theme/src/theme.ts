@@ -1,8 +1,8 @@
-// The planner's themes: lens's suggested four (themes.json, written by scripts/themes.ts from lens's
-// own code). The page paints the pick on itself, and the SDK on plans that use planner.css.
-// Pure: the page and the SDK bundle this file.
+// The themes the apps offer: lens's suggested four (themes.json, written by scripts/generate.ts from
+// lens's own code, so no app but lens needs Shiki), and how a page wears one. Pure: pages, floorplan's
+// SDK and the Electron main processes all bundle this file.
 import themes from './themes.json' with { type: 'json' };
-import { chromeColorProperties, type ChromeColors } from './themeColors.ts';
+import { chromeColorProperties, type ChromeColors } from './colors.ts';
 
 export interface ThemeSwatch {
   name: string;
@@ -23,7 +23,7 @@ export const isThemeName = (name: string): boolean => THEMES.some((theme) => the
 export const themeNamed = (name: string): ThemeSwatch =>
   THEMES.find((theme) => theme.name === name) ?? THEMES.find((theme) => theme.name === DEFAULT_THEME)!;
 
-/** Copied from lens's cli-app/theme.ts: whether a theme's background is light. */
+/** Whether a theme's background is light: the page then takes the light set of the fixed colors (diff, signals). */
 export function isLightColor(color: string): boolean {
   // longest-first: themes report #rgb, #rgba, #rrggbb, or #rrggbbaa
   const hexMatch = /^#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})$/i.exec((color || '').trim());

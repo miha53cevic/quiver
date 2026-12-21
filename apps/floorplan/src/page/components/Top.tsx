@@ -25,7 +25,7 @@ import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '../../ui
 import { ThemeMenu, type ThemeOption } from '../../ui/ThemeMenu.tsx';
 import { TopBar, TopBarDivider } from '../../ui/TopBar.tsx';
 import { isClosed } from '../../shared/status.ts';
-import { THEMES } from '../../shared/theme.ts';
+import { THEMES } from '@quiver/theme';
 import type { PlanSummary } from '../../shared/types.ts';
 import { UI_ZOOMS } from '../../shared/settings.ts';
 import {

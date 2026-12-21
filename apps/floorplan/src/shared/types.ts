@@ -1,6 +1,6 @@
 // What the server, the page, the plan's SDK and the CLI say to each other. Browser code imports
 // these with `import type` only.
-import type { ThemeSwatch } from './theme.ts';
+import type { ThemeSwatch } from '@quiver/theme';
 
 /** A decision the plan declares with `<fieldset data-decision="id">`, as the SDK reads it. */
 export type Decision = {

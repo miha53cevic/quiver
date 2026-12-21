@@ -1,7 +1,7 @@
 // The settings, both sides: the app's (~/.sprig/settings.json) and each repository's
 // (~/.sprig/repos.json, by path). Every value read back is checked; anything off falls back to its default.
 
-import { DEFAULT_THEME, isThemeName } from './theme.ts';
+import { DEFAULT_THEME, isThemeName } from '@quiver/theme';
 
 export const EDITOR_IDS = ['vscode', 'cursor', 'zed'] as const;
 export type EditorId = (typeof EDITOR_IDS)[number];

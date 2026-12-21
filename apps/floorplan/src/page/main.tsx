@@ -9,7 +9,7 @@ import { motionReady } from '../ui/motion.ts';
 import { installTooltips } from '../ui/tooltip.tsx';
 import { applyZoom } from '../ui/zoom.ts';
 import { DEFAULT_SETTINGS, parseSettings } from '../shared/settings.ts';
-import { applyTheme } from '../shared/theme.ts';
+import { applyTheme } from '@quiver/theme';
 import type { FromSdk } from '../shared/types.ts';
 import {
   checkStamp,

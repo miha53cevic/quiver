@@ -1,8 +1,8 @@
 // What both of the app's pages do with the code theme: the same as the viewer's main.tsx, so the
 // design tokens (src/ui/styles/tokens.css) mix the chrome from the theme's colors here too.
 
-import { chromeColorProperties } from '../../cli-app/render/themeColors.ts';
-import { isLightColor } from '../../cli-app/theme.ts';
+import { chromeColorProperties } from '@quiver/theme/colors';
+import { isLightColor } from '@quiver/theme';
 import { UI_ZOOM_DEFAULT, zoomStyle } from '../../cli-app/zoom.ts';
 import type { LensAppApi, ThemeSwatch } from './api.ts';
 

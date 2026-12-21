@@ -21,6 +21,7 @@
     "bench": "bun scripts/bench.ts"
   },
   "dependencies": {
+    "@quiver/theme": "workspace:*",
     "bun-plugin-tailwind": "0.1.2",
     "clsx": "^2.1.1",
     "lucide-react": "1.91.0",

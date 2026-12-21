@@ -1,5 +1,6 @@
 // A theme's workbench colors, as VS Code takes them, and the CSS properties the page reads them from
-// (tokens.css). Shared by the server's first paint, the viewer and the app's pages, so no Shiki here.
+// (tokens.css). Shared by lens's server and every app's pages, so no Shiki here: lens's highlight.ts
+// reads the colors out of a theme.
 
 /** The theme's `diffEditor.*` colors as `#rrggbbaa`, alpha kept; null where it sets none (VS Code's default shows). */
 export interface DiffColors {
@@ -41,7 +42,7 @@ export const CHROME_KEYS = {
 
 export type ChromeToken = keyof typeof CHROME_KEYS;
 
-/** The theme's colors for the chrome as `#rrggbbaa`; null where it sets none, or one lens can't use (`themeChromeColors`). */
+/** The theme's colors for the chrome as `#rrggbbaa`; null where it sets none, or one lens can't use (lens's `themeChromeColors`). */
 export type ChromeColors = Record<ChromeToken, string | null>;
 
 /** Each CSS property and its value; null: the property is unset and tokens.css's mix rules. */

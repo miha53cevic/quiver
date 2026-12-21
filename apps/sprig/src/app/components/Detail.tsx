@@ -19,7 +19,7 @@ import type {
   StashDetail,
   StatusDetail,
 } from '../../shared/types.ts';
-import { isLightColor } from '../../shared/theme.ts';
+import { isLightColor } from '@quiver/theme';
 import { Button } from '../../ui/Button.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { cn } from '../../ui/cn.ts';

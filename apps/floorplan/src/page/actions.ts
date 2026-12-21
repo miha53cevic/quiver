@@ -21,7 +21,7 @@ import { DEFAULT_SETTINGS, clampDrawerWidth, steppedZoom, type Settings } from '
 import { isClosed } from '../shared/status.ts';
 import { ago, issueUrl, reportBody, reportTitle, type ErrorWhere, type ReportEnv } from '../shared/report.ts';
 import { errorOf } from '../shared/text.ts';
-import { themeNamed } from '../shared/theme.ts';
+import { themeNamed } from '@quiver/theme';
 import type {
   Answer,
   Answers,

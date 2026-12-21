@@ -5,7 +5,7 @@
  *      mixed from the inputs so the chrome matches any Shiki theme
  *   3. component — the few a part needs (--row-h, --pill-*), defined next to that part
  * Where the theme sets a VS Code workbench color for a tier-2 token, that token reads it (`--<token>-src`,
- * render/themeColors.ts) as VS Code would paint it, and its mix is the fallback.
+ * @quiver/theme/colors) as VS Code would paint it, and its mix is the fallback.
  * Components use tier 2 and the scales, never raw colors, and never a size, space, radius, shadow
  * or layer of their own: test/tokens.test.ts holds them to it.
  */

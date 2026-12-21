@@ -15,8 +15,9 @@ import manifest from '../package.json' with { type: 'json' };
 // on disk, as it is on this machine, and not on the machine the app is installed on.
 test('the compiled lens runs on its own, with the checkout it was compiled from gone: info, folds, themes, the viewer page and TypeScript', async () => {
   const root = join(import.meta.dirname, '..');
-  // the copy keeps the monorepo's shape, apps/lens beside the root's node_modules/.bun, so the
-  // links in lens's node_modules (relative, into that store) still point at the packages
+  // the copy keeps the monorepo's shape, apps/lens beside the root's node_modules/.bun and
+  // packages/, so the links in lens's node_modules (relative, into that store and to quiver's own
+  // packages) still point at them
   const copy = mkdtempSync(join(tmpdir(), 'lens-checkout-'));
   const checkout = join(copy, 'apps', 'lens');
   const out = join(mkdtempSync(join(tmpdir(), 'lens-compiled-')), 'lens');
@@ -29,6 +30,11 @@ test('the compiled lens runs on its own, with the checkout it was compiled from 
         cpSync(join(root, name), join(checkout, name), { recursive: true });
     }
     cpSync(join(root, 'node_modules'), join(checkout, 'node_modules'), { recursive: true, verbatimSymlinks: true });
+    const packages = join(root, '..', '..', 'packages');
+    for (const name of readdirSync(packages)) {
+      cpSync(join(packages, name, 'src'), join(copy, 'packages', name, 'src'), { recursive: true });
+      cpSync(join(packages, name, 'package.json'), join(copy, 'packages', name, 'package.json'));
+    }
     // only what compiling doesn't use is left out of the store: these are most of its size
     const store = join(root, '..', '..', 'node_modules', '.bun');
     const unused = /^(electron|bun|@electron|@electron-forge|happy-dom|@happy-dom|@types)[@+]/;

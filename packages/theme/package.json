@@ -1,0 +1,16 @@
+{
+  "name": "@quiver/theme",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "The code themes every quiver app paints: lens's suggested four, their colors, and how a page wears one",
+  "type": "module",
+  "exports": {
+    ".": "./src/theme.ts",
+    "./colors": "./src/colors.ts"
+  },
+  "scripts": {
+    "generate": "bun scripts/generate.ts",
+    "test": "tsc --noEmit && bun test test/"
+  }
+}

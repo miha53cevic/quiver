@@ -5,7 +5,7 @@
 import { asList } from '../shared/answers.ts';
 import { changedBlocks, collapse, type Block } from '../shared/blocks.ts';
 import { PAGE_KEYS, VOICE_KEY } from '../shared/keys.ts';
-import { applyTheme, isLightColor, type ThemeSwatch } from '../shared/theme.ts';
+import { applyTheme, isLightColor, type ThemeSwatch } from '@quiver/theme';
 import type { Answers, Decision, FromSdk, Pin, Target, ToSdk } from '../shared/types.ts';
 
 const PREFIX = '__lp';

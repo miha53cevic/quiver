@@ -1,6 +1,6 @@
 // The page's settings, per machine (~/.floorplan/settings.json): the theme, and the drawer's state
 // and width (`railOpen`/`railWidth`: the names from when it was a rail, kept so saved files still read). Pure: the page bundles this file for the limits and defaults.
-import { DEFAULT_THEME, isThemeName } from './theme.ts';
+import { DEFAULT_THEME, isThemeName } from '@quiver/theme';
 import { cleanWords, isModelFile } from './voice.ts';
 
 export type Settings = {

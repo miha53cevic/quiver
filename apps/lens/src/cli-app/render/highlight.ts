@@ -5,8 +5,8 @@ import type { Highlighter, BundledLanguage, BundledTheme, GrammarState, ThemedTo
 import { bundledThemes } from 'shiki/themes';
 import { bundledLanguages } from 'shiki/langs';
 import andromedaItalic from './themes/andromeda-italic.json' with { type: 'json' };
-import { isLightColor } from '../theme.ts';
-import { CHROME_KEYS, type ChromeColors, type ChromeToken, type DiffColors } from './themeColors.ts';
+import { isLightColor, type ThemeSwatch } from '@quiver/theme';
+import { CHROME_KEYS, type ChromeColors, type ChromeToken, type DiffColors } from '@quiver/theme/colors';
 
 // One token as shipped to the viewer: [text, color, style]. Color is a hex string or null for the
 // theme's default foreground; style, only when the theme gives one, is Shiki's FontStyle bits
@@ -230,15 +230,8 @@ function withAlpha(color: string | undefined): string | null {
   return '#' + (full.length === 6 ? full + 'ff' : full).toLowerCase();
 }
 
-/** A theme as the theme menus show it and the app's pages paint it: its name, its colors and its accent. */
-export interface ThemeSwatch {
-  name: string;
-  bg: string;
-  fg: string;
-  accent: string;
-  /** The chrome's colors from the theme's workbench ones; null: lens's own */
-  chrome: ChromeColors | null;
-}
+/** A theme as the theme menus show it and the app's pages paint it (in @quiver/theme, which every app shares) */
+export type { ThemeSwatch };
 
 export async function themeSwatch(theme: string): Promise<ThemeSwatch> {
   const [accent, chrome] = await Promise.all([themeAccent(theme), themeChromeColors(theme)]);

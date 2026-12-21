@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
 import type { Answer } from '../shared/types.ts';
-import { themeAttrs, themeNamed } from '../shared/theme.ts';
+import { themeAttrs, themeNamed } from '@quiver/theme';
 import { inside, planFile, plansDir, TYPES } from './paths.ts';
 import { readSettings } from './settings.ts';
 import { readState, requirePlan } from './store.ts';

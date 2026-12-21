@@ -2,7 +2,7 @@
 // The viewer page: the status bar, and what the page says about the server and the change.
 // The harness is test/fixtures/viewerPage.ts.
 
-import type { ChromeColors, DiffColors } from '../src/cli-app/render/themeColors.ts';
+import type { ChromeColors, DiffColors } from '@quiver/theme/colors';
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { fireEvent } from '@testing-library/dom';

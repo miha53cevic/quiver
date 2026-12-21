@@ -17,7 +17,8 @@
     "format:check": "prettier --check '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
     "lens": "bun run --filter lens",
     "floorplan": "bun run --filter floorplan",
-    "sprig": "bun run --filter sprig"
+    "sprig": "bun run --filter sprig",
+    "themes": "bun run --filter @quiver/theme generate"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",

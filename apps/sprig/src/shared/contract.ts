@@ -5,7 +5,7 @@
 
 import { EDITOR_IDS } from './settings.ts';
 import type { AppSettings, RepoSettings } from './settings.ts';
-import type { ThemeSwatch } from './theme.ts';
+import type { ThemeSwatch } from '@quiver/theme';
 import type {
   BranchDetail,
   CleanupPreview,

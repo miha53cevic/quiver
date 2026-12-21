@@ -12,7 +12,7 @@ import { RepoSession } from '../repo/session.ts';
 import type { AppState, Args, Call, Command, Events, Recent, Result, Tab } from '../shared/contract.ts';
 import { releaseUrl } from '../shared/release.ts';
 import { DEFAULT_SETTINGS, UI_ZOOMS, patchAppSettings, patchRepoSettings, stepped } from '../shared/settings.ts';
-import { THEMES, themeNamed } from '../shared/theme.ts';
+import { THEMES, themeNamed } from '@quiver/theme';
 import type { GhStatus, Pr, RepoSnapshot } from '../shared/types.ts';
 import { openInEditor } from './editors.ts';
 import type { Settings } from './settings.ts';
