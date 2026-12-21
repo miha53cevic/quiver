@@ -15,7 +15,10 @@ import manifest from '../package.json' with { type: 'json' };
 // on disk, as it is on this machine, and not on the machine the app is installed on.
 test('the compiled lens runs on its own, with the checkout it was compiled from gone: info, folds, themes, the viewer page and TypeScript', async () => {
   const root = join(import.meta.dirname, '..');
-  const checkout = mkdtempSync(join(tmpdir(), 'lens-checkout-'));
+  // the copy keeps the monorepo's shape, apps/lens beside the root's node_modules/.bun, so the
+  // links in lens's node_modules (relative, into that store) still point at the packages
+  const copy = mkdtempSync(join(tmpdir(), 'lens-checkout-'));
+  const checkout = join(copy, 'apps', 'lens');
   const out = join(mkdtempSync(join(tmpdir(), 'lens-compiled-')), 'lens');
   const repo = makeViewerRepo();
   const home = mkdtempSync(join(tmpdir(), 'lens-home-'));
@@ -25,16 +28,21 @@ test('the compiled lens runs on its own, with the checkout it was compiled from 
       if (['src', 'scripts', 'package.json', 'lens.defaults.json'].includes(name))
         cpSync(join(root, name), join(checkout, name), { recursive: true });
     }
-    // only what compiling doesn't use is left out: these are most of the folder's size
-    const unused = new Set(['electron', 'bun', '@electron', '@electron-forge', 'typescript', 'happy-dom']);
-    for (const name of readdirSync(join(root, 'node_modules'))) {
-      if (!unused.has(name))
-        cpSync(join(root, 'node_modules', name), join(checkout, 'node_modules', name), { recursive: true });
+    cpSync(join(root, 'node_modules'), join(checkout, 'node_modules'), { recursive: true, verbatimSymlinks: true });
+    // only what compiling doesn't use is left out of the store: these are most of its size
+    const store = join(root, '..', '..', 'node_modules', '.bun');
+    const unused = /^(electron|bun|@electron|@electron-forge|happy-dom|@happy-dom|@types)[@+]/;
+    for (const name of readdirSync(store)) {
+      if (!unused.test(name))
+        cpSync(join(store, name), join(copy, 'node_modules', '.bun', name), {
+          recursive: true,
+          verbatimSymlinks: true,
+        });
     }
     execFileSync(process.execPath, ['scripts/compile.ts'], { cwd: checkout, stdio: 'pipe' });
     // the executable and TypeScript beside it
     renameSync(join(checkout, 'dist', 'lens'), out);
-    rmSync(checkout, { recursive: true, force: true });
+    rmSync(copy, { recursive: true, force: true });
     const lens = join(out, process.platform === 'win32' ? 'lens.exe' : 'lens');
     const run = (...args: string[]) => execFileSync(lens, args, { cwd: repo, encoding: 'utf8' });
 
@@ -84,7 +92,7 @@ test('the compiled lens runs on its own, with the checkout it was compiled from 
       if (viewer.exitCode === null && viewer.kill()) await exited;
     }
   } finally {
-    rmSync(checkout, { recursive: true, force: true });
+    rmSync(copy, { recursive: true, force: true });
     rmSync(dirname(out), { recursive: true, force: true });
     rmSync(repo, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });
