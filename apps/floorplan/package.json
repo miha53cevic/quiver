@@ -14,22 +14,11 @@
   "scripts": {
     "planner": "bun src/cli/cli.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json",
-    "format": "prettier --write src test scripts",
-    "format:check": "prettier --check src test scripts",
-    "test": "bun run typecheck && bun run format:check && bun test --isolate test/",
+    "test": "bun run typecheck && bun test --isolate test/",
     "install-local": "bun scripts/link.ts install",
     "uninstall-local": "bun scripts/link.ts uninstall",
     "release": "bun scripts/release.ts",
     "bench": "bun scripts/bench.ts"
-  },
-  "devDependencies": {
-    "@happy-dom/global-registrator": "^21.0.4",
-    "@testing-library/dom": "^10.4.2",
-    "@types/bun": "^1.4.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
   },
   "dependencies": {
     "bun-plugin-tailwind": "0.1.2",

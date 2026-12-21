@@ -1,0 +1,15 @@
+{
+  // The compiler flags every tsconfig in quiver shares. Each one extends this and adds its own
+  // module, lib, types and include: the node side and the browser pages differ there on purpose.
+  "compilerOptions": {
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  }
+}

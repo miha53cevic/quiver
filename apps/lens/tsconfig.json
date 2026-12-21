@@ -1,17 +1,9 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "target": "es2024",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noEmit": true,
-    "erasableSyntaxOnly": true,
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "resolveJsonModule": true,
-    "skipLibCheck": true,
     "types": ["bun"]
   },
   "include": ["src/cli-app/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "forge.config.ts"],

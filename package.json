@@ -12,11 +12,22 @@
     "bun": ">=1.4"
   },
   "scripts": {
-    "test": "bun run --sequential --filter './apps/*' test",
-    "format": "bun run --filter './apps/*' format",
-    "format:check": "bun run --filter './apps/*' format:check",
+    "test": "bun run format:check && bun run --sequential --filter './packages/*' --filter './apps/*' test",
+    "format": "prettier --write '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
+    "format:check": "prettier --check '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
     "lens": "bun run --filter lens",
     "floorplan": "bun run --filter floorplan",
     "sprig": "bun run --filter sprig"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@testing-library/dom": "^10.4.2",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   }
 }

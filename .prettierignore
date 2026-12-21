@@ -1,0 +1,13 @@
+# Build output and local data
+**/dist/
+**/release/
+**/.floorplan/
+**/.lens/
+bun.lock
+
+# Read as source by apps/lens/test/classify.test.ts, which asserts its exact line ranges
+apps/lens/test/fixtures/loadConfig.ts
+# The page template lens's server fills in (placeholders and all)
+apps/lens/src/cli-app/render/web/viewer.html
+# floorplan's guide: agents read its examples as written
+apps/floorplan/src/cli/guide.md

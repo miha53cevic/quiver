@@ -2,3 +2,7 @@ node_modules
 .DS_Store
 .floorplan
 .lens
+dist/
+release/
+.env*
+*.pem
