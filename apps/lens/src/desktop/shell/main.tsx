@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import '../../ui/styles/tailwind.css';
 import '../../ui/styles/tokens.css';
 import '../../ui/styles/base.css';
-import { applyTheme } from '../shared/page.ts';
+import { applyTheme } from '@quiver/theme';
 import { motionReady } from '../../ui/motion.ts';
 import type { StripState } from '../shared/api.ts';
 import { Strip } from './Strip.tsx';
@@ -28,7 +28,7 @@ function show(strip: StripState | null): void {
   root.dataset.platform = strip.platform;
   root.toggleAttribute('data-fullscreen', strip.fullscreen);
   if (previous?.theme.name !== strip.theme.name) {
-    applyTheme(strip.theme);
+    applyTheme(document.documentElement, strip.theme);
     // the strip's own colors, as the theme mixed them: the main process paints a new tab's
     // background and the window buttons Windows draws in them
     const style = getComputedStyle(document.body);

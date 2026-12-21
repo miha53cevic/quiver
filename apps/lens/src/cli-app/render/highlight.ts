@@ -4,9 +4,10 @@ import type { Highlighter, BundledLanguage, BundledTheme, GrammarState, ThemedTo
 // command that only names themes (`lens info`) doesn't wait for it
 import { bundledThemes } from 'shiki/themes';
 import { bundledLanguages } from 'shiki/langs';
-import andromedaItalic from './themes/andromeda-italic.json' with { type: 'json' };
-import { isLightColor, type ThemeSwatch } from '@quiver/theme';
-import { CHROME_KEYS, type ChromeColors, type ChromeToken, type DiffColors } from '@quiver/theme/colors';
+import andromedaItalic from '@quiver/theme/andromeda-italic' with { type: 'json' };
+import { SUGGESTED_THEMES, type ThemeSwatch } from '@quiver/theme';
+import type { ChromeColors, DiffColors } from '@quiver/theme/colors';
+import { accentOf, chromeColorsOf, diffColorsOf, swatchOf } from '@quiver/theme/derive';
 
 // One token as shipped to the viewer: [text, color, style]. Color is a hex string or null for the
 // theme's default foreground; style, only when the theme gives one, is Shiki's FontStyle bits
@@ -14,16 +15,16 @@ import { CHROME_KEYS, type ChromeColors, type ChromeToken, type DiffColors } fro
 export type ViewerToken = [string, string | null, number?];
 
 /**
- * Themes lens ships itself, beside Shiki's: VS Code theme files, by the name lens knows them by.
- * Each one's license is next to it in themes/.
+ * Themes lens ships itself, beside Shiki's: VS Code theme files (in @quiver/theme, each one's license
+ * beside it), by the name lens knows them by.
  */
 const LENS_THEMES: Record<string, ThemeRegistration> = {
   'andromeda-italic': { ...(andromedaItalic as ThemeRegistration), name: 'andromeda-italic' },
 };
 
-// Shown in the viewer's theme dropdown; any bundled Shiki theme also works
-// via --theme or .lens.json (https://shiki.style/themes).
-export const SUGGESTED_THEMES = ['andromeda-italic', 'github-dark', 'github-light', 'monokai'];
+// Shown in the viewer's theme dropdown (@quiver/theme's, every app's); any bundled Shiki theme also
+// works via --theme or .lens.json (https://shiki.style/themes).
+export { SUGGESTED_THEMES };
 
 /** A theme lens can show: one of its own, or one Shiki bundles. */
 export function isBundledTheme(name: string): boolean {
@@ -122,121 +123,28 @@ export function shikiLangForFile(file: string): string | null {
 }
 
 /** The scopes whose color the viewer takes as its accent, best first. */
-const ACCENT_SCOPES = ['entity.name.function', 'support.function', 'entity.name.type', 'keyword'];
+// The colors come from @quiver/theme's derive.ts, from the theme as Shiki loads it.
 
-/**
- * The theme's accent for the viewer's chrome: the color it gives function names, so the
- * buttons and highlights belong to the theme. Falls back to the theme's foreground.
- */
+/** The theme's accent for the viewer's chrome (`accentOf`) */
 export async function themeAccent(theme: string): Promise<string> {
-  const { loaded } = await withTheme(theme);
-  for (const wanted of ACCENT_SCOPES) {
-    // as TextMate matches: a rule's scope covers the scopes under it ("entity.name" colors
-    // "entity.name.function"), and the most specific rule wins
-    let best: { length: number; color: string } | null = null;
-    for (const rule of loaded.settings) {
-      const color = rule.settings?.foreground;
-      if (!color) continue;
-      const scopes = typeof rule.scope === 'string' ? rule.scope.split(',') : (rule.scope ?? []);
-      for (const scope of scopes.map((candidate) => candidate.trim())) {
-        const covers = wanted === scope || wanted.startsWith(scope + '.');
-        if (covers && !scope.includes(' ') && (!best || scope.length > best.length)) {
-          best = { length: scope.length, color };
-        }
-      }
-    }
-    if (best) return best.color;
-  }
-  return loaded.fg;
+  return accentOf((await withTheme(theme)).loaded);
 }
 
-/**
- * The colors the theme gives VS Code's diff (`diffEditor.*`); null when it sets none, and VS Code's
- * defaults show.
- */
+/** The colors the theme gives VS Code's diff (`diffColorsOf`); null when it sets none */
 export async function themeDiffColors(theme: string): Promise<DiffColors | null> {
-  const { loaded } = await withTheme(theme);
-  const color = (key: string) => withAlpha(loaded.colors?.[`diffEditor.${key}Background`]);
-  const diff: DiffColors = {
-    addText: color('insertedText'),
-    delText: color('removedText'),
-    addLine: color('insertedLine'),
-    delLine: color('removedLine'),
-  };
-  return Object.values(diff).some((value) => value !== null) ? diff : null;
+  return diffColorsOf((await withTheme(theme)).loaded);
 }
 
-/** The surfaces: one the same as the code would hide what it marks (Andromeda's selection is its editor's background). */
-const SURFACES: ChromeToken[] = ['bg', 'raised', 'selected-bg', 'hover-bg'];
-
-/**
- * The colors the theme gives VS Code's workbench, for lens's chrome (`CHROME_KEYS`); null when it sets
- * none lens can use, and lens's own mixes show. A surface the same as the code's background, a line that
- * doesn't stand out from it, and a grey focus ring are left to lens.
- */
+/** The theme's workbench colors for lens's chrome (`chromeColorsOf`); null when it sets none lens can use */
 export async function themeChromeColors(theme: string): Promise<ChromeColors | null> {
-  const { loaded } = await withTheme(theme);
-  const codeBg = withAlpha(loaded.bg);
-  const chrome = {} as ChromeColors;
-  for (const [token, key] of Object.entries(CHROME_KEYS) as [ChromeToken, string][]) {
-    const color = withAlpha(loaded.colors?.[key]);
-    const hidden = SURFACES.includes(token) && color !== null && codeBg !== null && sameColor(color, codeBg);
-    const grey = token === 'focus' && color !== null && saturation(color) < 0.3;
-    const sunk = token === 'line' && color !== null && codeBg !== null && !standsOut(color, codeBg);
-    chrome[token] = hidden || grey || sunk ? null : color;
-  }
-  return Object.values(chrome).some((value) => value !== null) ? chrome : null;
-}
-
-/**
- * Whether a line stands out on lens's page, which is the code's background taken further from the text
- * (darker on a dark theme): only when the line goes the other way, toward the text. A VS Code border can
- * go either way, since its panels are lighter than it (Andromeda's and GitHub Dark's are darker than their code).
- */
-function standsOut(line: string, codeBg: string): boolean {
-  const brightness = (color: string) => {
-    const [red, green, blue] = channels(color);
-    return 0.299 * red + 0.587 * green + 0.114 * blue;
-  };
-  const towardText = isLightColor(codeBg)
-    ? brightness(codeBg) - brightness(line)
-    : brightness(line) - brightness(codeBg);
-  return towardText >= 8;
-}
-
-/** Two `#rrggbbaa` colors' red, green and blue, as 0–255 */
-function channels(color: string): number[] {
-  return [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16));
-}
-
-/** Whether two `#rrggbbaa` colors look the same, alpha aside */
-function sameColor(a: string, b: string): boolean {
-  const [ca, cb] = [channels(a), channels(b)];
-  return ca.every((value, index) => Math.abs(value - cb[index]) <= 4);
-}
-
-/** A `#rrggbbaa` color's HSL saturation, 0–1 */
-function saturation(color: string): number {
-  const [red, green, blue] = channels(color).map((value) => value / 255);
-  const [max, min] = [Math.max(red, green, blue), Math.min(red, green, blue)];
-  return max === min ? 0 : (max - min) / (1 - Math.abs(max + min - 1));
-}
-
-/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` as `#rrggbbaa`; null for anything else. */
-function withAlpha(color: string | undefined): string | null {
-  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(color ?? '')?.[1];
-  if (!hex) return null;
-  const full = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
-  return '#' + (full.length === 6 ? full + 'ff' : full).toLowerCase();
+  return chromeColorsOf((await withTheme(theme)).loaded);
 }
 
 /** A theme as the theme menus show it and the app's pages paint it (in @quiver/theme, which every app shares) */
 export type { ThemeSwatch };
 
 export async function themeSwatch(theme: string): Promise<ThemeSwatch> {
-  const [accent, chrome] = await Promise.all([themeAccent(theme), themeChromeColors(theme)]);
-  const { loaded } = await withTheme(theme);
-  return { name: theme, bg: loaded.bg, fg: loaded.fg, accent, chrome };
+  return { ...swatchOf((await withTheme(theme)).loaded), name: theme };
 }
 
 /**

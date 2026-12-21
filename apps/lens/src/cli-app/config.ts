@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import type { CallPattern, LensConfig } from './model.ts';
 import { AGENT_IDS, isAgentId } from './agents/types.ts';
 import { PR_CLI_IDS, isPrCliId } from './prcli/types.ts';
+import { DEFAULT_THEME } from '@quiver/theme';
 // The base rules are themselves just a config file (lens.defaults.json) in
 // the same shape as a project's .lens.json — the "base game" is a mod too.
 // Imported, so the compiled `lens` carries it.
@@ -34,7 +35,7 @@ export interface LoadedConfig {
 /** What a field holds when nothing sets it: "base": false starts from this. */
 const EMPTY_CONFIG: LensConfig = {
   foldLevel: 1,
-  theme: 'andromeda-italic',
+  theme: DEFAULT_THEME,
   folds: {},
   callPatterns: [],
   keepCommentMarkers: [],

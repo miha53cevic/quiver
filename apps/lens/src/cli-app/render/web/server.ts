@@ -54,9 +54,8 @@ import {
 } from '../../summary/settings.ts';
 import { buildProgressReader, type BuildProgress } from '../../summary/progress.ts';
 import { clearKinds, describeKinds, type ClearContext, type ClearPlan } from '../../clear.ts';
-import { escapeHtml } from '../../text.ts';
 import { record, setTimings, sinceStart, timed } from '../../timings.ts';
-import { isLightColor } from '@quiver/theme';
+import { rootAttributes } from '@quiver/theme';
 import { THEME_COOKIE } from '../../theme.ts';
 import { parsedZoom, UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT, zoomStyle } from '../../zoom.ts';
 import { bundleViewer } from './bundle.ts';
@@ -73,7 +72,7 @@ import {
   SUGGESTED_THEMES,
   type ViewerToken,
 } from '../highlight.ts';
-import { chromeColorProperties, diffColorProperties, type ChromeColors, type DiffColors } from '@quiver/theme/colors';
+import type { ChromeColors, DiffColors } from '@quiver/theme/colors';
 
 export type ViewerFile = FileFoldModel & {
   source: string;
@@ -340,11 +339,7 @@ export function viewerPayload(
  * sets them), so the page's first paint, before its script has run, is already in the theme and at its size.
  */
 export function renderPage(template: string, payload: ViewerPayload, zoom = UI_ZOOM_DEFAULT): string {
-  const themed = [...diffColorProperties(payload.diff), ...chromeColorProperties(payload.chrome)]
-    .flatMap(([name, value]) => (value ? [`;${name}:${value}`] : []))
-    .join('');
-  const colors = `--code-fg:${payload.fg};--code-bg:${payload.bg};--theme-accent:${payload.accent}${themed}${zoomStyle(zoom)}`;
-  const root = ` data-appearance="${isLightColor(payload.bg) ? 'light' : 'dark'}" style="${escapeHtml(colors)}"`;
+  const root = rootAttributes(payload, zoomStyle(zoom));
   const data = JSON.stringify(payload).replace(/</g, '\\u003c');
   // Function replacements: plain strings would expand $-sequences in the payload.
   return template.replace('/*__LENS_ROOT__*/', () => root).replace('/*__LENS_DATA__*/', () => data);

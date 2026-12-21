@@ -1,6 +1,14 @@
 // A theme's workbench colors, as VS Code takes them, and the CSS properties the page reads them from
-// (tokens.css). Shared by lens's server and every app's pages, so no Shiki here: lens's highlight.ts
-// reads the colors out of a theme.
+// (tokens.css). Shared by lens's server and every app's pages, so no Shiki here: derive.ts reads the
+// colors out of a loaded theme.
+
+/** `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` as lowercase `#rrggbbaa`; null for anything else (a word, an rgb(), nothing). */
+export function hexColor(color: string | null | undefined): string | null {
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(color ?? '')?.[1];
+  if (!hex) return null;
+  const full = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join('') : hex;
+  return '#' + (full.length === 6 ? full + 'ff' : full).toLowerCase();
+}
 
 /** The theme's `diffEditor.*` colors as `#rrggbbaa`, alpha kept; null where it sets none (VS Code's default shows). */
 export interface DiffColors {
@@ -42,7 +50,7 @@ export const CHROME_KEYS = {
 
 export type ChromeToken = keyof typeof CHROME_KEYS;
 
-/** The theme's colors for the chrome as `#rrggbbaa`; null where it sets none, or one lens can't use (lens's `themeChromeColors`). */
+/** The theme's colors for the chrome as `#rrggbbaa`; null where it sets none, or one the page can't use (derive.ts's `chromeColorsOf`). */
 export type ChromeColors = Record<ChromeToken, string | null>;
 
 /** Each CSS property and its value; null: the property is unset and tokens.css's mix rules. */

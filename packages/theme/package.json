@@ -3,14 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "The code themes every quiver app paints: lens's suggested four, their colors, and how a page wears one",
+  "description": "The code themes every quiver app paints: the suggested four, how a swatch is derived from a VS Code theme, and how a page wears one",
   "type": "module",
   "exports": {
     ".": "./src/theme.ts",
-    "./colors": "./src/colors.ts"
+    "./colors": "./src/colors.ts",
+    "./derive": "./src/derive.ts",
+    "./andromeda-italic": "./src/vscode/andromeda-italic.json"
   },
   "scripts": {
     "generate": "bun scripts/generate.ts",
     "test": "tsc --noEmit && bun test test/"
+  },
+  "devDependencies": {
+    "shiki": "^4.4.3"
   }
 }

@@ -109,6 +109,9 @@
     "packages/theme": {
       "name": "@quiver/theme",
       "version": "0.0.0",
+      "devDependencies": {
+        "shiki": "^4.4.3",
+      },
     },
   },
   "packages": {

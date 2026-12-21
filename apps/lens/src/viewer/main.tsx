@@ -10,11 +10,10 @@ import '../ui/styles/base.css';
 import { App } from './components/App.tsx';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
 import { getState, subscribe, type LensState } from './store.ts';
-import { isLightColor } from '@quiver/theme';
+import { applyTheme } from '@quiver/theme';
 import { CODE_SIZE_DEFAULT } from './codeSize.ts';
 import { cleanCodeFont, codeFontValue } from './codeFont.ts';
 import { applyZoom } from '../cli-app/zoom.ts';
-import { chromeColorProperties, diffColorProperties } from '@quiver/theme/colors';
 import { setView, stampWatcher } from './actions/views.ts';
 import { openFirstTreeFile } from './actions/tabs.ts';
 import { askWatcher } from './ask/rail.ts';
@@ -34,30 +33,19 @@ import { measureLoad } from './actions/timings.ts';
  * fixed colors (diff, signals) to their light set. The server writes the same on the page it sends.
  */
 function syncDocument(state: LensState, previous: LensState | null) {
-  const { fg, bg, accent, label } = state.data;
-  if (!previous || previous.data.fg !== fg || previous.data.bg !== bg || previous.data.accent !== accent) {
-    const root = document.documentElement;
-    root.style.setProperty('--code-fg', fg);
-    root.style.setProperty('--code-bg', bg);
-    root.style.setProperty('--theme-accent', accent);
-    root.dataset.appearance = isLightColor(bg) ? 'light' : 'dark';
-  }
-  // the theme's diff colors (tokens.css builds the rows' and lens's red and green from them); none, VS Code's defaults
-  if (!previous || previous.data.diff !== state.data.diff) {
-    const root = document.documentElement;
-    const { diff } = state.data;
-    for (const [name, color] of diffColorProperties(diff)) {
-      if (color) root.style.setProperty(name, color);
-      else root.style.removeProperty(name);
-    }
-  }
-  // the theme's workbench colors for the chrome (tokens.css); none, lens's own mixes
-  if (!previous || previous.data.chrome !== state.data.chrome) {
-    const root = document.documentElement;
-    for (const [name, color] of chromeColorProperties(state.data.chrome)) {
-      if (color) root.style.setProperty(name, color);
-      else root.style.removeProperty(name);
-    }
+  const { fg, bg, accent, diff, chrome, label } = state.data;
+  // the theme's colors, its diff colors (tokens.css builds the rows' and lens's red and green from them;
+  // none: VS Code's defaults) and its workbench colors for the chrome (none: lens's own mixes)
+  const data = previous?.data;
+  if (
+    !data ||
+    data.fg !== fg ||
+    data.bg !== bg ||
+    data.accent !== accent ||
+    data.diff !== diff ||
+    data.chrome !== chrome
+  ) {
+    applyTheme(document.documentElement, { fg, bg, accent, diff, chrome });
   }
   // the code's size: at the default the token itself rules
   if (!previous || previous.codeSize !== state.codeSize) {

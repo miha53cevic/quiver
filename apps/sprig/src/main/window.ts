@@ -5,7 +5,7 @@
 import { BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'electron';
 import { join } from 'node:path';
 import { CALLS, PARSERS, type Call, type Events } from '../shared/contract.ts';
-import { themeAttrs, themeNamed } from '@quiver/theme';
+import { rootAttributes, themeNamed } from '@quiver/theme';
 import { Core, type Platform } from './core.ts';
 import { APP_URL, isAppPage, pagePreferences } from './security.ts';
 import type { Settings } from './settings.ts';
@@ -13,17 +13,9 @@ import type { Store, WindowState } from './store.ts';
 import type { Updater } from '@quiver/desktop/update';
 
 const MIN = { width: 900, height: 560 };
-const HEX = /^#[0-9a-f]{3,8}$/i;
 
-/** The theme as <html> attributes, for the page's first paint (only plain hex colors are written). */
-export function themeHtml(name: string): string {
-  const { appearance, properties } = themeAttrs(themeNamed(name));
-  const style = properties
-    .filter((entry): entry is [string, string] => entry[1] !== null && HEX.test(entry[1]))
-    .map(([key, value]) => `${key}:${value}`)
-    .join(';');
-  return ` data-appearance="${appearance}" style="${style}"`;
-}
+/** The theme as <html> attributes, for the page's first paint (@quiver/theme writes only plain hex colors). */
+export const themeHtml = (name: string): string => rootAttributes(themeNamed(name));
 
 /** A saved place that's still on a display, else null (the window then centers). */
 function onScreen(state: WindowState | null): WindowState | null {

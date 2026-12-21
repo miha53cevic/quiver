@@ -7,13 +7,13 @@ import '../../ui/styles/tailwind.css';
 import '../../ui/styles/tokens.css';
 import '../../ui/styles/base.css';
 import type { MenuState } from '../shared/api.ts';
-import { applyTheme } from '../shared/page.ts';
+import { applyTheme } from '@quiver/theme';
 import { ThemeMenuSheet } from './ThemeMenuSheet.tsx';
 import { useMenu } from './store.ts';
 
 function show(menu: MenuState | null): void {
   if (!menu) return;
-  if (useMenu.getState().menu?.theme.name !== menu.theme.name) applyTheme(menu.theme);
+  if (useMenu.getState().menu?.theme.name !== menu.theme.name) applyTheme(document.documentElement, menu.theme);
   useMenu.setState({ menu });
 }
 
