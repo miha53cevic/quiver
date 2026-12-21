@@ -26,6 +26,7 @@ import {
 import { readSettings } from './settings.ts';
 import { plannerCss } from './theme.ts';
 import { record } from './timings.ts';
+import { CHECK_TICK_MS } from '@quiver/update';
 import { askLatest, checkForUpdate, newerRelease } from './updateCheck.ts';
 import { sweepTmp, transcribing } from './whisper.ts';
 import pkg from '../../package.json' with { type: 'json' };
@@ -49,8 +50,6 @@ const LISTEN_GRACE_MS = 4_000;
  * showing it; so do the first moments after the server starts, while open pages reconnect.
  */
 const VIEW_GRACE_MS = 4_000;
-/** How often a running server looks whether the day's update check is due */
-const UPDATE_TICK_MS = 6 * 60 * 60_000;
 
 // "</script" in the code would end the inline script early, "</style" the inline style; "<\/" means
 // the same in strings, template literals and regexes alike
@@ -512,7 +511,7 @@ export async function startServer(
     if (result === 'changed') bump();
   };
   void checkUpdate();
-  const updateTimer = latestVersion ? setInterval(() => void checkUpdate(), UPDATE_TICK_MS) : null;
+  const updateTimer = latestVersion ? setInterval(() => void checkUpdate(), CHECK_TICK_MS) : null;
 
   const idleMs = options.idleMs;
   const idleTimer = idleMs

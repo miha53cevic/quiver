@@ -3,8 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bump } from '../scripts/release.ts';
-import { ASSET, isNewer, latestRelease, parseRelease, replaceBinary } from '../src/cli/update.ts';
+import { readRelease } from '@quiver/update';
+import { ASSET, isNewer, latestRelease, replaceBinary } from '../src/cli/update.ts';
 import { tempRoot } from './helpers.ts';
+
+/** floorplan's entry of a releases.json, as `floorplan update` reads it */
+const parseRelease = (manifest: unknown) => readRelease(manifest, 'floorplan', ASSET);
 
 const PREFIX = 'https://github.com/miha53cevic/quiver/releases/download/';
 /** quiver's releases.json with floorplan at `version` (`v0.2.0`), its binary at `url`, and another app beside it */
@@ -36,7 +40,7 @@ describe('isNewer', () => {
   });
 });
 
-describe('parseRelease', () => {
+describe("floorplan's entry", () => {
   test('reads the version, the binary and the notes', () => {
     expect(parseRelease(release('v0.2.0'))).toEqual({
       version: '0.2.0',
@@ -86,7 +90,7 @@ describe('downloading a release', () => {
     const dir = tempRoot();
     const target = join(dir, 'floorplan');
     writeFileSync(target, fakeBinary('0.1.0'), { mode: 0o755 });
-    const found = await latestRelease(latest, prefix);
+    const found = await latestRelease({ url: latest, prefix });
     expect(found.version).toBe('0.2.0');
     await replaceBinary(target, found);
     expect(spawnSync(target, ['--version'], { encoding: 'utf8' }).stdout.trim()).toBe('0.2.0');
@@ -97,13 +101,15 @@ describe('downloading a release', () => {
     const dir = tempRoot();
     const target = join(dir, 'floorplan');
     writeFileSync(target, fakeBinary('0.1.0'), { mode: 0o755 });
-    await expect(replaceBinary(target, await latestRelease(latest, prefix))).rejects.toThrow("isn't floorplan 0.2.0");
+    await expect(replaceBinary(target, await latestRelease({ url: latest, prefix }))).rejects.toThrow(
+      "isn't floorplan 0.2.0",
+    );
     expect(spawnSync(target, ['--version'], { encoding: 'utf8' }).stdout.trim()).toBe('0.1.0');
   });
 
   test('a release whose binary is elsewhere is refused', async () => {
     const { latest } = github('0.2.0', '0.2.0');
-    await expect(latestRelease(latest)).rejects.toThrow('has no');
+    await expect(latestRelease({ url: latest })).rejects.toThrow('has no');
   });
 });
 

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CHECK_EVERY_MS, checkForUpdate, newerRelease, readUpdate, saveUpdate } from '../src/cli/updateCheck.ts';
+import { CHECK_EVERY_MS } from '@quiver/update';
+import { checkForUpdate, newerRelease, readUpdate, saveUpdate } from '../src/cli/updateCheck.ts';
 import { tempRoot } from './helpers.ts';
 
 process.env.FLOORPLAN_HOME = join(tempRoot(), '.home');

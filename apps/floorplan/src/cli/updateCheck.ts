@@ -8,6 +8,7 @@
 // Never in the agent's output.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDue } from '@quiver/update';
 import { isNewer, latestRelease } from './update.ts';
 import { plannerHome } from './settings.ts';
 
@@ -18,8 +19,6 @@ export type UpdateInfo = {
   latest: string | null;
 };
 
-/** Between two asks */
-export const CHECK_EVERY_MS = 24 * 60 * 60_000;
 /** How long one ask may take before it counts as failed */
 const TIMEOUT_MS = 5_000;
 
@@ -54,17 +53,17 @@ export function newerRelease(current: string): string | null {
 
 /** The latest release's version, from quiver's releases.json; throws when it can't say. */
 export const askLatest = async (): Promise<string> =>
-  (await latestRelease(undefined, undefined, AbortSignal.timeout(TIMEOUT_MS))).version;
+  (await latestRelease({ signal: AbortSignal.timeout(TIMEOUT_MS) })).version;
 
 export type CheckResult = 'skipped' | 'same' | 'changed' | 'failed';
 
 /**
- * Asks `ask` for the latest version unless the file says someone asked within CHECK_EVERY_MS. The
+ * Asks `ask` for the latest version when the daily check is due (`isDue`, from the file's last ask). The
  * time is written before asking, so servers starting together ask once, and a failure waits a day.
  */
 export async function checkForUpdate(ask: () => Promise<string>, now: number = Date.now()): Promise<CheckResult> {
   const before = readUpdate();
-  if (before && now - before.checkedAt < CHECK_EVERY_MS && now >= before.checkedAt) return 'skipped';
+  if (before && !isDue(before.checkedAt, now)) return 'skipped';
   saveUpdate({ checkedAt: now, latest: before?.latest ?? null });
   let latest: string;
   try {

@@ -3,9 +3,10 @@
 // browser opens the link and the reader submits the issue on github.com. A body too long for a URL goes to the
 // clipboard, and the link asks for it to be pasted.
 
-/** Where reports go: the repository's new-issue page */
-/** quiver's: floorplan's own repository is archived, and its issues closed */
-export const ISSUES_URL = 'https://github.com/miha53cevic/quiver/issues/new';
+import { MONOREPO } from '@quiver/release/manifest';
+
+/** Where reports go: quiver's new-issue page (floorplan's own repository is archived, and its issues closed) */
+export const ISSUES_URL = `https://github.com/${MONOREPO}/issues/new`;
 /** Past about this many characters GitHub answers 414; the body goes to the clipboard instead */
 export const MAX_URL = 8000;
 /** Lines of `.floorplan/server.log` a report can include */

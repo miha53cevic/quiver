@@ -1,59 +1,35 @@
 // `floorplan update`, for the released binary (install.sh installs it). A
 // release is made by hand with `bun run release` (scripts/release.ts): a release of quiver tagged
 // floorplan-v<x.y.z> with one asset, the macOS (Apple silicon) binary, listed in quiver's
-// releases.json (@quiver/release/manifest). Update reads floorplan's entry there, and when it's
-// newer downloads it beside this binary and renames it over (running planners keep the old file
-// open). It only ever downloads from quiver's releases.
+// releases.json. Update reads floorplan's entry there (@quiver/update, as the desktop apps do), and
+// when it's newer downloads it beside this binary and renames it over (running planners keep the old
+// file open). It only ever downloads from quiver's releases.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DOWNLOAD_PREFIX, isNewer, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
+import { isNewer, latestRelease as latest, type Release } from '@quiver/update';
 import { PlannerError } from './paths.ts';
 
 export const ASSET = 'floorplan-darwin-arm64';
 
-/** More than any release's notes: a longer body is cut */
+/** More than any release's notes printed in a terminal: a longer body is cut */
 const MAX_NOTES = 4000;
 
-export { isNewer };
+export { isNewer, type Release };
 
-export interface Release {
-  /** x.y.z, without the tag's v */
-  version: string;
-  /** The binary's download address */
-  assetUrl: string;
-  /** Its notes, trimmed; empty when none */
-  notes: string;
-}
-
-/** releases.json's floorplan entry: its version, binary and notes, or null when it has none (or names a binary
- * anywhere but quiver's releases). */
-export function parseRelease(manifest: unknown, prefix: string = DOWNLOAD_PREFIX): Release | null {
-  const entry = readEntry(manifest, 'floorplan', ASSET, prefix);
-  if (!entry) return null;
-  return { version: entry.version, assetUrl: entry.asset, notes: entry.notes.trim().slice(0, MAX_NOTES) };
-}
-
-/** The latest release, as quiver's releases.json says. */
+/**
+ * The latest release, as quiver's releases.json says (`url` and `prefix`: a test's own server); the
+ * package's failure as a PlannerError, so the command prints it.
+ */
 export async function latestRelease(
-  url: string = MANIFEST_URL,
-  prefix: string = DOWNLOAD_PREFIX,
-  signal?: AbortSignal,
+  options: { url?: string; prefix?: string; signal?: AbortSignal } = {},
 ): Promise<Release> {
-  let response: Response;
   try {
-    // no token: a public repository's releases need none, and the binary carries no secret
-    response = await fetch(url, {
-      headers: { 'user-agent': 'floorplan' },
-      signal,
-    });
-  } catch {
-    throw new PlannerError("couldn't reach GitHub to check for an update");
+    const release = await latest({ name: 'floorplan', asset: ASSET, userAgent: 'floorplan', ...options });
+    return { ...release, notes: release.notes?.slice(0, MAX_NOTES) ?? null };
+  } catch (error) {
+    throw new PlannerError((error as Error).message);
   }
-  if (!response.ok) throw new PlannerError(`GitHub answered ${response.status} for quiver's releases.json`);
-  const release = parseRelease(await response.json().catch(() => null), prefix);
-  if (!release) throw new PlannerError(`quiver's releases.json has no floorplan release with ${ASSET}`);
-  return release;
 }
 
 /**
