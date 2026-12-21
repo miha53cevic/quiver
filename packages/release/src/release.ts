@@ -22,7 +22,6 @@ import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
 import { assetUrl, MONOREPO, tagOf, withEntry } from './manifest.ts';
 
-export { MONOREPO };
 const LEVELS = ['patch', 'minor', 'major'] as const;
 export type Level = (typeof LEVELS)[number];
 
