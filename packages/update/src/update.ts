@@ -59,19 +59,11 @@ export function notesVersion(state: UpdateState, current: string): string {
 /** More than any release's notes: a body past it is cut, not shown whole */
 const MAX_NOTES = 20_000;
 
-/**
- * Release notes (an entry's notes in releases.json, or a CHANGELOG section) made for reading in an app:
- * without the version's own heading (`## [x.y.z]…`: the page names it) and the commit links after a
- * line (` ([sha](url))`, as release-please wrote lens's up to 0.17.1). Markdown still; empty when
- * nothing is left.
- */
+/** Release notes (an entry's notes in releases.json, or lens's own CHANGELOG section) made for reading in an app: cut past MAX_NOTES, runs of blank lines collapsed. Markdown still; empty when nothing is left. */
 export function cleanNotes(markdown: string): string {
   return markdown
     .slice(0, MAX_NOTES)
-    .split(/\r?\n/)
-    .filter((line) => !/^##? \[?v?\d+\.\d+\.\d+/.test(line))
-    .join('\n')
-    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)\s]*\)\)/g, '')
+    .replace(/\r\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

@@ -66,27 +66,13 @@ test("releases.json's entry for the app: its version and zip, from quiver's own 
   assert.equal(parse('not json'), null);
 });
 
-// what release-please wrote, as a release's body
-const NOTES_0_11 = [
-  '## [0.11.0](https://github.com/owner/demo/compare/v0.10.0...v0.11.0) (2026-11-27)',
-  '',
-  '',
-  '### Features',
-  '',
-  '* update the app from GitHub Releases ([0da62af](https://github.com/owner/demo/commit/0da62af97f104dc8))',
-  '* keep <b>tags</b> as text',
-  '',
-].join('\n');
-const CLEAN_0_11 = '### Features\n\n* update the app from GitHub Releases\n* keep <b>tags</b> as text';
+// as @quiver/release writes them: the subjects of the app's commits since its last release
+const NOTES = '- fix(demo): a thing\r\n\n\n\n- feat(demo): another\n';
 
-test("release notes: without the version's heading and the commit links", () => {
-  assert.equal(cleanNotes(NOTES_0_11), CLEAN_0_11);
-  assert.equal(
-    cleanNotes('- fix(demo): a thing\n- feat(demo): another'),
-    '- fix(demo): a thing\n- feat(demo): another',
-  );
-  assert.equal(parse(manifest({ ...ENTRY, notes: NOTES_0_11 }))?.notes, CLEAN_0_11);
-  assert.equal(parse(manifest({ ...ENTRY, notes: '## [0.11.0](x) (2026-11-27)\n' }))?.notes, null, 'nothing left');
+test('release notes: trimmed, blank runs collapsed, cut past any release', () => {
+  assert.equal(cleanNotes(NOTES), '- fix(demo): a thing\n\n- feat(demo): another');
+  assert.equal(parse(manifest({ ...ENTRY, notes: NOTES }))?.notes, '- fix(demo): a thing\n\n- feat(demo): another');
+  assert.equal(parse(manifest({ ...ENTRY, notes: '\n\n' }))?.notes, null, 'nothing left');
   assert.equal(parse(manifest({ ...ENTRY, notes: 42 }))?.notes, null);
   assert.ok(cleanNotes('x'.repeat(50_000)).length <= 20_000, 'a body past any release is cut');
 });
