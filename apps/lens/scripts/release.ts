@@ -1,150 +1,160 @@
-// bun run release: the release workflow (.github/workflows/macos-app.yml) from this Mac, for when
-// GitHub Actions can't run it. The same release-please opens the release PR; the app is tested and
-// built from it before the one question, and only a yes merges, tags and attaches the zip.
-// `--dry-run` does all of it but what changes GitHub, on main as it is there.
+// `bun run release <patch|minor|major>`: makes a release from this Mac, by hand (no CI).
 //
-// What is released is GitHub's main, built in a worktree of its own, so this checkout doesn't
-// matter. Each run starts from what GitHub has, so one that stopped halfway (or that the workflow
-// overtook) is finished by running it again.
-
+//   1. Checks: macOS, on quiver's main, nothing uncommitted, level with origin/main, gh logged in,
+//      and no release of the new version on lens's repository yet.
+//   2. `bun run test`.
+//   3. Bumps package.json's version and puts the release's notes atop CHANGELOG.md (the app shows
+//      its own version's section), then packs and zips the app (`bun run app:zip`), checking the
+//      packed Lens.app says the new version; a failure puts both files back.
+//   4. Commits `chore(lens): release v<x.y.z>`, tags it `lens-v<x.y.z>` in quiver, pushes main and
+//      the tag.
+//   5. `gh release create v<x.y.z>` on lens's own repository (REPOSITORY), with
+//      release/Lens-darwin-arm64.zip and the notes: the subjects of the commits since the last
+//      release that touch lens. install.sh and the app's updater download that zip from there.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { APP_ASSET, REPOSITORY } from '../src/desktop/shared/release.ts';
 
-const RELEASE_PLEASE = 'release-please@17.11.2';
-const PR_BRANCH = 'release-please--branches--main--components--lens';
-const MANIFEST = '.release-please-manifest.json';
+const APP = 'lens';
+/** Where lens's source lives; REPOSITORY only holds its releases */
+const MONOREPO = 'miha53cevic/quiver';
+const REPO = resolve(import.meta.dir, '..');
+/** The folders whose commits are lens's: its own (and, once lens uses them, quiver's shared packages) */
+const PATHS = [REPO];
+const RELEASE = join(REPO, 'release');
+const ZIP = join(RELEASE, APP_ASSET);
+const PLIST = join(RELEASE, 'Lens-darwin-arm64', 'Lens.app', 'Contents', 'Info.plist');
+const PACKAGE = join(REPO, 'package.json');
+const CHANGELOG = join(REPO, 'CHANGELOG.md');
+const LEVELS = ['patch', 'minor', 'major'] as const;
+type Level = (typeof LEVELS)[number];
 
-const root = resolve(import.meta.dirname, '..');
-const dryRun = process.argv.includes('--dry-run');
+/** package.json and CHANGELOG.md as they were before the bump, while a failure must put them back; null otherwise. */
+let unbumped: { pkg: string; changelog: string } | null = null;
 
-// Failures name the command without its arguments past the second: release-please's hold the token
-function run(command: string, args: string[], cwd = root): void {
-  const { status, error } = spawnSync(command, args, { cwd, stdio: 'inherit' });
-  if (status !== 0)
-    throw new Error(`${command} ${args.slice(0, 2).join(' ')} failed${error ? `: ${error.message}` : ''}`);
+function restore(): void {
+  if (unbumped === null) return;
+  writeFileSync(PACKAGE, unbumped.pkg);
+  writeFileSync(CHANGELOG, unbumped.changelog);
+  unbumped = null;
 }
 
-function read(command: string, args: string[]): string {
-  const { status, stdout, error } = spawnSync(command, args, {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-  });
-  if (status !== 0)
-    throw new Error(`${command} ${args.slice(0, 2).join(' ')} failed${error ? `: ${error.message}` : ''}`);
-  return stdout.trim();
+function fail(message: string): never {
+  restore();
+  console.error(`release: ${message}`);
+  process.exit(1);
 }
 
-const git = (...args: string[]) => read('git', args);
-const gh = (...args: string[]) => read('gh', [...args, '--repo', REPOSITORY]);
-
-function releasePlease(command: 'release-pr' | 'github-release', ...flags: string[]): void {
-  const target = [`--token=${read('gh', ['auth', 'token'])}`, `--repo-url=${REPOSITORY}`, '--target-branch=main'];
-  run(process.execPath, ['x', RELEASE_PLEASE, command, ...target, ...flags]);
+/** Runs a command where the user sees it; stops the release when it fails. */
+function run(command: string, args: string[]): void {
+  console.log(`$ ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, { cwd: REPO, stdio: 'inherit' });
+  if (result.status !== 0) fail(`${command} ${args[0]} failed`);
 }
 
-function versionAt(commit: string): string {
-  return JSON.parse(git('show', `${commit}:${MANIFEST}`))['.'];
+/** A command's output, trimmed; null when it fails. */
+function output(command: string, args: string[]): string | null {
+  const result = spawnSync(command, args, { cwd: REPO, encoding: 'utf8' });
+  return result.status === 0 ? result.stdout.trim() : null;
 }
 
-// From the list, where a release that isn't there and a GitHub that doesn't answer differ
-function isReleased(tag: string): boolean {
-  const releases: { tagName: string }[] = JSON.parse(gh('release', 'list', '--limit', '100', '--json', 'tagName'));
-  return releases.some((release) => release.tagName === tag);
+export function bump(version: string, level: Level): string {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+  if (!match) fail(`package.json's version isn't x.y.z: ${version}`);
+  const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (level === 'major') return `${major + 1}.0.0`;
+  if (level === 'minor') return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
 }
 
-function hasApp(tag: string): boolean {
-  const { assets }: { assets: { name: string }[] } = JSON.parse(gh('release', 'view', tag, '--json', 'assets'));
-  return assets.some((asset) => asset.name === APP_ASSET);
+/** The packed, zipped app, checked to carry `version`: an Electron app can't answer --version headless. */
+function build(version: string): void {
+  run('bun', ['run', 'app:zip']);
+  const said = output('plutil', ['-extract', 'CFBundleShortVersionString', 'raw', PLIST]);
+  if (said !== version) fail(`the app says ${said ?? 'nothing'}, not ${version}`);
+  console.log(`Built ${ZIP} (${version}).`);
 }
 
-function checkMachine(): void {
-  if (process.platform !== 'darwin' || process.arch !== 'arm64')
-    throw new Error('the app is built on an Apple silicon Mac');
+/** The subjects of lens's commits since its last release, as a list. */
+function notes(): string {
+  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', `${APP}-v*`]);
+  const range = last ? [`${last}..HEAD`] : [];
+  const log = output('git', ['log', '--no-merges', '--format=- %s', ...range, '--', ...PATHS]) ?? '';
+  const lines = log.split('\n').filter((line) => line && !/^- chore(\(\w+\))?: release v/.test(line));
+  return lines.length ? lines.join('\n') : '- No changes listed.';
 }
 
-/** Runs `use` with the zip of the app built from `commit`, which is gone afterwards. */
-function withApp(commit: string, use: (zip: string) => void): void {
-  const folder = realpathSync.native(mkdtempSync(join(tmpdir(), 'lens-release-')));
-  const checkout = join(folder, 'lens');
+/** CHANGELOG.md with `version`'s section on top, in the heading shape `changelogSection` reads */
+export function withSection(changelog: string, version: string, body: string, date: string): string {
+  const heading = `## [${version}](https://github.com/${REPOSITORY}/releases/tag/v${version}) (${date})`;
+  const at = changelog.search(/^## /m);
+  const section = `${heading}\n\n${body}\n\n`;
+  return at < 0 ? `${changelog.trimEnd()}\n\n${section}` : changelog.slice(0, at) + section + changelog.slice(at);
+}
+
+function release(level: Level): void {
+  if (process.platform !== 'darwin') fail('releases are made on macOS (the app is packed and zipped there)');
+  if (output('git', ['branch', '--show-current']) !== 'main') fail('not on main');
+  if (output('git', ['status', '--porcelain']) !== '') fail('there are uncommitted changes');
+  run('git', ['fetch', 'origin', 'main']);
+  if (output('git', ['rev-parse', 'HEAD']) !== output('git', ['rev-parse', 'origin/main'])) {
+    fail('main and origin/main differ; pull or push first');
+  }
+  if (output('gh', ['auth', 'status']) === null) fail('gh is not logged in (gh auth login)');
+
+  const pkg = readFileSync(PACKAGE, 'utf8');
+  const current = (JSON.parse(pkg) as { version: string }).version;
+  const next = bump(current, level);
+  const version = `v${next}`;
+  const tag = `${APP}-${version}`;
+  if (output('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]) !== null) fail(`${tag} already exists`);
+  if (output('gh', ['release', 'view', version, '--repo', REPOSITORY]) !== null) {
+    fail(`${REPOSITORY} already has a release ${version}`);
+  }
+
+  run('bun', ['run', 'test']);
+
+  const body = notes();
+  const changelog = readFileSync(CHANGELOG, 'utf8');
+  unbumped = { pkg, changelog };
+  writeFileSync(PACKAGE, pkg.replace(`"version": "${current}"`, `"version": "${next}"`));
+  writeFileSync(CHANGELOG, withSection(changelog, next, body, new Date().toISOString().slice(0, 10)));
   try {
-    run('git', ['worktree', 'add', '--detach', checkout, commit]);
-    run(process.execPath, ['install', '--frozen-lockfile'], checkout);
-    run(process.execPath, ['run', 'test'], checkout);
-    run(process.execPath, ['run', 'app:zip'], checkout);
-    use(join(checkout, 'release', APP_ASSET));
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-    spawnSync('git', ['worktree', 'prune'], { cwd: root });
+    build(next);
+  } catch (error) {
+    restore();
+    throw error;
   }
+  run('git', ['add', 'package.json', 'CHANGELOG.md']);
+  run('git', ['commit', '-m', `chore(${APP}): release ${version}`]);
+  // committed: from here a failure leaves the bump in place
+  unbumped = null;
+
+  run('git', ['tag', '-a', tag, '-m', tag]);
+  run('git', ['push', 'origin', 'main', `refs/tags/${tag}`]);
+  const notesFile = join(RELEASE, 'notes.md');
+  writeFileSync(notesFile, `${body}\n\nSource: https://github.com/${MONOREPO}/tree/${tag}\n`);
+  // on lens's own repository, where install.sh and the updater look; gh makes the v-tag there
+  run('gh', [
+    'release',
+    'create',
+    version,
+    ZIP,
+    '--repo',
+    REPOSITORY,
+    '--target',
+    'main',
+    '--title',
+    version,
+    '--notes-file',
+    notesFile,
+  ]);
+  console.log(`Released ${version}. The app offers it on its next update check.`);
 }
 
-function confirmed(question: string): void {
-  if (!confirm(question)) throw new Error('stopped; run it again to go on from here');
-}
-
-/** Tags the merged release (unless the workflow did) and attaches the app (unless it's there). */
-function publish(tag: string, zip: string): void {
-  if (!isReleased(tag)) releasePlease('github-release');
-  if (!isReleased(tag)) throw new Error(`GitHub has no ${tag} release yet: run it again in a minute`);
-  if (!hasApp(tag)) run('gh', ['release', 'upload', tag, zip, '--repo', REPOSITORY]);
-  console.log(`\nhttps://github.com/${REPOSITORY}/releases/tag/${tag}`);
-}
-
-/** A release merged on main that lacks its tag or its app. */
-function finish(tag: string): void {
-  const commit = git('log', '-1', '--format=%H', 'origin/main', '--', MANIFEST);
-  console.log(`${tag} is merged but not fully released: finishing it`);
-  withApp(commit, (zip) => {
-    if (dryRun) return;
-    confirmed(`Publish ${tag}?`);
-    publish(tag, zip);
-  });
-}
-
-function releaseNext(): void {
-  if (dryRun) {
-    releasePlease('release-pr', '--dry-run');
-    withApp('origin/main', () => {});
-    return;
-  }
-  releasePlease('release-pr');
-  const prs: { number: number; headRefOid: string; title: string; body: string }[] = JSON.parse(
-    gh('pr', 'list', '--state', 'open', '--head', PR_BRANCH, '--json', 'number,headRefOid,title,body'),
-  );
-  const pr = prs[0];
-  if (!pr) {
-    console.log('nothing to release');
-    return;
-  }
-  git('fetch', 'origin', PR_BRANCH);
-  const tag = `v${versionAt(pr.headRefOid)}`;
-  withApp(pr.headRefOid, (zip) => {
-    console.log(`\n${pr.title} (#${pr.number})\n\n${pr.body}\n`);
-    confirmed(`Merge it and publish ${tag}?`);
-    const head = ['--match-head-commit', pr.headRefOid];
-    run('gh', ['pr', 'merge', String(pr.number), '--squash', ...head, '--repo', REPOSITORY]);
-    git('fetch', 'origin', 'main');
-    const merged = git('log', '-1', '--format=%H', 'origin/main', '--', MANIFEST);
-    // main moved on under the PR (or the fetch was too early): the zip isn't what would be tagged
-    if (git('rev-parse', `${merged}^{tree}`) !== git('rev-parse', `${pr.headRefOid}^{tree}`))
-      throw new Error('what was merged is not what was built: run it again to build that');
-    publish(tag, zip);
-  });
-}
-
-try {
-  checkMachine();
-  git('fetch', 'origin', 'main');
-  const unpushed = git('log', '--oneline', 'origin/main..main');
-  if (unpushed) console.log(`not pushed, so not in this release:\n${unpushed}\n`);
-  const tag = `v${versionAt('origin/main')}`;
-  if (isReleased(tag) && hasApp(tag)) releaseNext();
-  else finish(tag);
-} catch (error) {
-  console.error(`release: ${error instanceof Error ? error.message : error}`);
-  process.exitCode = 1;
+if (import.meta.main) {
+  const arg = process.argv[2];
+  if ((LEVELS as readonly string[]).includes(arg ?? '')) release(arg as Level);
+  else fail('usage: bun run release <patch|minor|major>');
 }

@@ -4,15 +4,21 @@
 //   2. `bun run test`.
 //   3. Bumps package.json's version and packs and zips the app (`bun run app:zip`), checking the
 //      packed Sprig.app says the new version; a failure puts package.json back.
-//   4. Commits `chore: release v<x.y.z>`, tags it, pushes main and the tag.
-//   5. `gh release create` with release/Sprig-darwin-arm64.zip and notes: the commit subjects since
-//      the last tag. install.sh and the app's updater download that zip.
+//   4. Commits `chore(sprig): release v<x.y.z>`, tags it `sprig-v<x.y.z>` in quiver, pushes main and the tag.
+//   5. `gh release create v<x.y.z>` on sprig's own repository (REPOSITORY), with
+//      release/Sprig-darwin-arm64.zip and notes: the subjects of the commits since the last release
+//      that touch sprig. install.sh and the app's updater download that zip from there.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { APP_ASSET } from '../src/shared/release.ts';
+import { APP_ASSET, REPOSITORY } from '../src/shared/release.ts';
 
+const APP = 'sprig';
+/** Where sprig's source lives; REPOSITORY only holds its releases */
+const MONOREPO = 'miha53cevic/quiver';
 const REPO = resolve(import.meta.dir, '..');
+/** The folders whose commits are sprig's: its own (and, once sprig uses them, quiver's shared packages) */
+const PATHS = [REPO];
 const RELEASE = join(REPO, 'release');
 const ZIP = join(RELEASE, APP_ASSET);
 const PLIST = join(RELEASE, 'Sprig-darwin-arm64', 'Sprig.app', 'Contents', 'Info.plist');
@@ -61,9 +67,10 @@ function build(version: string): void {
 
 /** The commit subjects since the last release, as a list. */
 function notes(): string {
-  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*']);
-  const log = output('git', ['log', '--no-merges', '--format=- %s', ...(last ? [`${last}..HEAD`] : [])]) ?? '';
-  const lines = log.split('\n').filter((line) => line && !/^- chore: release v/.test(line));
+  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', `${APP}-v*`]);
+  const range = last ? [`${last}..HEAD`] : [];
+  const log = output('git', ['log', '--no-merges', '--format=- %s', ...range, '--', ...PATHS]) ?? '';
+  const lines = log.split('\n').filter((line) => line && !/^- chore(\(\w+\))?: release v/.test(line));
   return lines.length ? lines.join('\n') : '- No changes listed.';
 }
 
@@ -82,8 +89,12 @@ function release(level: Level): void {
   const before = readFileSync(PACKAGE, 'utf8');
   const current = (JSON.parse(before) as { version: string }).version;
   const next = bump(current, level);
-  const tag = `v${next}`;
+  const version = `v${next}`;
+  const tag = `${APP}-${version}`;
   if (output('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]) !== null) fail(`${tag} already exists`);
+  if (output('gh', ['release', 'view', version, '--repo', REPOSITORY]) !== null) {
+    fail(`${REPOSITORY} already has a release ${version}`);
+  }
   const body = notes();
 
   unbumped = before;
@@ -95,16 +106,30 @@ function release(level: Level): void {
     throw error;
   }
   run('git', ['add', 'package.json']);
-  run('git', ['commit', '-m', `chore: release ${tag}`]);
+  run('git', ['commit', '-m', `chore(${APP}): release ${version}`]);
   // committed: from here a failure leaves the bump in place
   unbumped = null;
 
   run('git', ['tag', '-a', tag, '-m', tag]);
   run('git', ['push', 'origin', 'main', `refs/tags/${tag}`]);
   const notesFile = join(RELEASE, 'notes.md');
-  writeFileSync(notesFile, `${body}\n`);
-  run('gh', ['release', 'create', tag, ZIP, '--title', tag, '--notes-file', notesFile, '--verify-tag']);
-  console.log(`Released ${tag}. The app offers it on its next update check.`);
+  writeFileSync(notesFile, `${body}\n\nSource: https://github.com/${MONOREPO}/tree/${tag}\n`);
+  // on the app's own repository, where install.sh and the updater look; gh makes the v-tag there
+  run('gh', [
+    'release',
+    'create',
+    version,
+    ZIP,
+    '--repo',
+    REPOSITORY,
+    '--target',
+    'main',
+    '--title',
+    version,
+    '--notes-file',
+    notesFile,
+  ]);
+  console.log(`Released ${version}. The app offers it on its next update check.`);
 }
 
 if (import.meta.main) {

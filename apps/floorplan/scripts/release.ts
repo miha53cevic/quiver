@@ -5,8 +5,9 @@
 //   2. `bun run test`.
 //   3. Bumps package.json's version and builds the binary (`build`, below); a failure puts
 //      package.json back.
-//   4. Commits `chore: release v<x.y.z>`, tags it, pushes main and the tag.
-//   5. `gh release create` with the binary and notes: the commit subjects since the last tag.
+//   4. Commits `chore(floorplan): release v<x.y.z>`, tags it `floorplan-v<x.y.z>` in quiver, pushes main and the tag.
+//   5. `gh release create v<x.y.z>` on floorplan's own repository (REPOSITORY), with the binary and
+//      notes: the subjects of the commits since the last release that touch floorplan.
 //
 // `bun run release build` only builds dist/floorplan-darwin-arm64 at the current version, to try it;
 // `build --out <dir>` builds it into another folder instead (`bun run bench` does, for each side).
@@ -18,10 +19,15 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { bundles } from '../src/cli/bundle.ts';
-import { ASSET } from '../src/cli/update.ts';
+import { ASSET, REPOSITORY } from '../src/cli/update.ts';
 import { WHISPER_MODELS, WHISPER_REPO } from '../src/shared/voice.ts';
 
+const APP = 'floorplan';
+/** Where floorplan's source lives; REPOSITORY only holds its releases */
+const MONOREPO = 'miha53cevic/quiver';
 const REPO = resolve(import.meta.dir, '..');
+/** The folders whose commits are floorplan's: its own (and, once floorplan uses them, quiver's shared packages) */
+const PATHS = [REPO];
 const DIST = join(REPO, 'dist');
 const BINARY = join(DIST, ASSET);
 const PACKAGE = join(REPO, 'package.json');
@@ -95,9 +101,10 @@ await import(${JSON.stringify(join(REPO, 'src/cli/cli.ts'))});
 
 /** The commit subjects since the last release, as a list. */
 function notes(): string {
-  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*']);
-  const log = output('git', ['log', '--no-merges', '--format=- %s', ...(last ? [`${last}..HEAD`] : [])]) ?? '';
-  const lines = log.split('\n').filter((line) => line && !/^- chore: release v/.test(line));
+  const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', `${APP}-v*`]);
+  const range = last ? [`${last}..HEAD`] : [];
+  const log = output('git', ['log', '--no-merges', '--format=- %s', ...range, '--', ...PATHS]) ?? '';
+  const lines = log.split('\n').filter((line) => line && !/^- chore(\(\w+\))?: release v/.test(line));
   return lines.length ? lines.join('\n') : '- No changes listed.';
 }
 
@@ -129,8 +136,12 @@ async function release(level: Level): Promise<void> {
   const before = readFileSync(PACKAGE, 'utf8');
   const current = readVersion();
   const next = bump(current, level);
-  const tag = `v${next}`;
+  const version = `v${next}`;
+  const tag = `${APP}-${version}`;
   if (output('git', ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]) !== null) fail(`${tag} already exists`);
+  if (output('gh', ['release', 'view', version, '--repo', REPOSITORY]) !== null) {
+    fail(`${REPOSITORY} already has a release ${version}`);
+  }
   const body = notes();
 
   writeFileSync(PACKAGE, before.replace(`"version": "${current}"`, `"version": "${next}"`));
@@ -142,13 +153,27 @@ async function release(level: Level): Promise<void> {
   }
 
   run('git', ['add', 'package.json']);
-  run('git', ['commit', '-m', `chore: release ${tag}`]);
+  run('git', ['commit', '-m', `chore(${APP}): release ${version}`]);
   run('git', ['tag', '-a', tag, '-m', tag]);
   run('git', ['push', 'origin', 'main', `refs/tags/${tag}`]);
   const notesFile = join(DIST, 'notes.md');
-  writeFileSync(notesFile, `${body}\n`);
-  run('gh', ['release', 'create', tag, BINARY, '--title', tag, '--notes-file', notesFile, '--verify-tag']);
-  console.log(`Released ${tag}. Anyone can now run: floorplan update`);
+  writeFileSync(notesFile, `${body}\n\nSource: https://github.com/${MONOREPO}/tree/${tag}\n`);
+  // on the app's own repository, where install.sh and the updater look; gh makes the v-tag there
+  run('gh', [
+    'release',
+    'create',
+    version,
+    BINARY,
+    '--repo',
+    REPOSITORY,
+    '--target',
+    'main',
+    '--title',
+    version,
+    '--notes-file',
+    notesFile,
+  ]);
+  console.log(`Released ${version}. Anyone can now run: floorplan update`);
 }
 
 if (import.meta.main) {

@@ -2,13 +2,14 @@
 // and the releases the app updates from. install.sh names the same repository and asset.
 
 export const REPOSITORY = 'miha53cevic/sprig';
-export const SOURCE_URL = `https://github.com/${REPOSITORY}`;
+/** Its source, in quiver: REPOSITORY holds only the releases (and install.sh) */
+export const SOURCE_URL = 'https://github.com/miha53cevic/quiver/tree/main/apps/sprig';
 /** The macOS app, zipped, as scripts/release.ts attaches it to each release */
 export const APP_ASSET = 'Sprig-darwin-arm64.zip';
 
 /** A release's page on GitHub; null for anything but x.y.z, so no other address is ever built. */
 export function releaseUrl(version: string): string | null {
-  return /^\d+\.\d+\.\d+$/.test(version) ? `${SOURCE_URL}/releases/tag/v${version}` : null;
+  return /^\d+\.\d+\.\d+$/.test(version) ? `https://github.com/${REPOSITORY}/releases/tag/v${version}` : null;
 }
 
 const MAX_NOTES = 20_000;

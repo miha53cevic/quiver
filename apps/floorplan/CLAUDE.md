@@ -8,7 +8,7 @@
 
 - Bun (>= 1.4) runs the `.ts` sources directly; no build step. `bun run planner …` runs the live source. From source the server bundles the page and the SDK with `Bun.build` when it starts (`cli/bundle.ts`).
 - `bun run install-local` / `uninstall-local` (`scripts/link.ts`): symlinks the CLI onto the PATH and the skill into `~/.claude/skills`.
-- Releases are macOS arm64 binaries made by hand with `bun run release <level>` (`scripts/release.ts`); no CI, no other platforms. In the binary `isBinary()` is true and there are no files beside it: anything the CLI reads at run time must be an import (`with { type: 'text' }`), never a path beside the sources.
+- Releases are macOS arm64 binaries made by hand with `bun run release <level>` (`scripts/release.ts`), run by the user; no CI, no other platforms. It tags `floorplan-v<x.y.z>` in quiver and publishes `v<x.y.z>` on `miha53cevic/floorplan` (`REPOSITORY` in `cli/update.ts`), which holds only releases, the README and `install.sh`. In the binary `isBinary()` is true and there are no files beside it: anything the CLI reads at run time must be an import (`with { type: 'text' }`), never a path beside the sources.
 - `bun run bench` (`scripts/bench.ts`): run it before a release, and to back a claimed speed-up.
 - `bun run test`: typecheck, Prettier check, then `bun test test/`. Run it before calling a change done. Tests import from `bun:test`; server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom.
 - Prettier formats all code (`.prettierrc`: 2 spaces, single quotes, 120 columns). `src/cli/guide.md` is excluded: agents read its examples as written.
@@ -53,4 +53,4 @@ docs/           the README's logo
 
 ## Git
 
-Conventional commit prefixes (`feat:`, `fix:`, `refactor:`, `chore:`). Never push: the user does that.
+quiver's commit rules (root `CLAUDE.md`): conventional prefixes scoped to floorplan (`feat(floorplan):`, `fix(floorplan):`), no Claude attribution. Never push: the user does that.

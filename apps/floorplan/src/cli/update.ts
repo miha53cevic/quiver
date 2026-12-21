@@ -8,7 +8,7 @@ import { chmodSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { PlannerError } from './paths.ts';
 
-const REPOSITORY = 'miha53cevic/floorplan';
+export const REPOSITORY = 'miha53cevic/floorplan';
 export const ASSET = 'floorplan-darwin-arm64';
 const LATEST_URL = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
 const DOWNLOAD_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;

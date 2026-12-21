@@ -1,4 +1,4 @@
-// A Lens.app with nothing in it but its Info.plist, zipped as the release workflow zips the real one
+// A Lens.app with nothing in it but its Info.plist, zipped as `bun run app:zip` zips the real one
 // (ditto, the app at the archive's top). For install.sh and the app's updater. macOS only (ditto).
 
 import { execFileSync } from 'node:child_process';
