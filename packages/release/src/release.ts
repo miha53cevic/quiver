@@ -9,9 +9,8 @@
 //      what every updater and install.sh reads), lets the app write what goes with it (`prepare`:
 //      lens's CHANGELOG.md), then `build`s; a failure puts every file back.
 //   4. Commits `chore(<app>): release v<x.y.z>` and tags it `<app>-v<x.y.z>`.
-//   5. Pushes the tag alone, publishes the GitHub release of it on quiver with the asset and the
-//      notes (the subjects of the commits since the app's last tag that touch it), and, while the app
-//      names a `bridge`, the same asset as v<x.y.z> on its old repository too.
+//   5. Pushes the tag alone and publishes the GitHub release of it on quiver with the asset and the
+//      notes (the subjects of the commits since the app's last tag that touch it).
 //   6. Pushes main last: releases.json reaches readers only once the release it names exists.
 //
 // `--dry-run` does 1–3, then prints what 4–6 would do and puts the files back: nothing is
@@ -32,12 +31,6 @@ export interface ReleaseApp {
   name: string;
   /** The app's folder in quiver */
   dir: string;
-  /**
-   * The repository it was released on before quiver ("miha53cevic/lens"): while named, each release is
-   * published there too, as v<x.y.z>, so installs that still ask it update into a version that reads
-   * quiver. Delete the line once one release has gone there.
-   */
-  bridge?: string;
   /** The file each release attaches, once built (its name is the one releases.json and install.sh name) */
   asset: string;
   /** Checks of its own, before anything changes (floorplan's model downloads) */
@@ -116,9 +109,6 @@ async function releaseApp(app: ReleaseApp, level: Level, dryRun: boolean): Promi
   if (output('gh', ['release', 'view', tag, '--repo', MONOREPO], dir) !== null) {
     throw new ReleaseError(`${MONOREPO} already has a release ${tag}`);
   }
-  if (app.bridge && output('gh', ['release', 'view', version, '--repo', app.bridge], dir) !== null) {
-    throw new ReleaseError(`${app.bridge} already has a release ${version}: delete the bridge line`);
-  }
   await app.checks?.();
 
   run('bun', ['run', 'test'], dir);
@@ -149,29 +139,27 @@ async function releaseApp(app: ReleaseApp, level: Level, dryRun: boolean): Promi
   const files = [...before.keys()].map((path) => relative(dir, path));
   const notesDir = mkdtempSync(join(tmpdir(), `${app.name}-release-`));
   const notesFile = join(notesDir, 'notes.md');
-  const publish = (repository: string, name: string) => [
+  // of the tag just pushed: --verify-tag stops gh making one of its own
+  const publish = [
     'release',
     'create',
-    name,
+    tag,
     app.asset,
     '--repo',
-    repository,
+    MONOREPO,
     '--title',
     `${app.name} ${version}`,
     '--notes-file',
     notesFile,
+    '--verify-tag',
   ];
-  // on quiver, of the tag just pushed; on the old repository gh makes the v-tag on its main
-  const onQuiver = [...publish(MONOREPO, tag), '--verify-tag'];
-  const onBridge = app.bridge ? [...publish(app.bridge, version), '--target', 'main'] : null;
   if (dryRun) {
     restore();
     rmSync(notesDir, { recursive: true, force: true });
     console.log(`\n--dry-run: built ${app.asset} at ${next}; put ${files.join(', ')} back. A release would now:`);
     console.log(`  git commit -m "chore(${app.name}): release ${version}"  (${files.join(', ')})`);
     console.log(`  git tag -a ${tag}; git push origin refs/tags/${tag}`);
-    console.log(`  gh ${onQuiver.join(' ')}`);
-    if (onBridge) console.log(`  gh ${onBridge.join(' ')}   (the bridge)`);
+    console.log(`  gh ${publish.join(' ')}`);
     console.log(`  git push origin main   (releases.json now names ${tag})`);
     console.log(`\nNotes:\n${body}`);
     return;
@@ -184,15 +172,13 @@ async function releaseApp(app: ReleaseApp, level: Level, dryRun: boolean): Promi
   run('git', ['push', 'origin', `refs/tags/${tag}`], dir);
   writeFileSync(notesFile, `${body}\n\nSource: https://github.com/${MONOREPO}/tree/${tag}\n`);
   try {
-    run('gh', onQuiver, dir);
-    if (onBridge) run('gh', onBridge, dir);
+    run('gh', publish, dir);
   } finally {
     rmSync(notesDir, { recursive: true, force: true });
   }
   // last: the updaters read releases.json from main, and the release it names now exists
   run('git', ['push', 'origin', 'main'], dir);
   console.log(`Released ${tag}. ${app.released}`);
-  if (onBridge) console.log(`The bridge went to ${app.bridge}: delete \`bridge\` from scripts/release.ts now.`);
 }
 
 /** `bun run release <patch|minor|major> [--dry-run]`, from an app's scripts/release.ts */

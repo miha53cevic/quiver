@@ -26,7 +26,7 @@ import {
 import { readSettings } from './settings.ts';
 import { plannerCss } from './theme.ts';
 import { record } from './timings.ts';
-import { askGitHub, checkForUpdate, newerRelease } from './updateCheck.ts';
+import { askLatest, checkForUpdate, newerRelease } from './updateCheck.ts';
 import { sweepTmp, transcribing } from './whisper.ts';
 import pkg from '../../package.json' with { type: 'json' };
 
@@ -133,7 +133,7 @@ export async function startServer(
   useBundles(await bundles());
   record(root, 'server', 'bundle', performance.now() - bundleStart, isBinary() ? 'prebuilt' : 'from source');
 
-  const latestVersion = options.latestVersion === undefined ? (isBinary() ? askGitHub : null) : options.latestVersion;
+  const latestVersion = options.latestVersion === undefined ? (isBinary() ? askLatest : null) : options.latestVersion;
   const appVersion = options.version ?? pkg.version;
   /** The newer release the page shows in its ⋯ menu; null when there's none, or checks are off */
   const availableUpdate = (): string | null =>

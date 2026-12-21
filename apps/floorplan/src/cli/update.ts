@@ -7,13 +7,15 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DOWNLOAD_PREFIX, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
+import { DOWNLOAD_PREFIX, isNewer, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
 import { PlannerError } from './paths.ts';
 
 export const ASSET = 'floorplan-darwin-arm64';
 
 /** More than any release's notes: a longer body is cut */
 const MAX_NOTES = 4000;
+
+export { isNewer };
 
 export interface Release {
   /** x.y.z, without the tag's v */
@@ -22,23 +24,6 @@ export interface Release {
   assetUrl: string;
   /** Its notes, trimmed; empty when none */
   notes: string;
-}
-
-/** x.y.z (a leading v allowed) as numbers; null for anything else, a pre-release among them */
-function parts(version: string): [number, number, number] | null {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
-  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
-}
-
-/** Whether `candidate` is a later release than `current`; false when either isn't x.y.z. */
-export function isNewer(candidate: string, current: string): boolean {
-  const next = parts(candidate);
-  const now = parts(current);
-  if (!next || !now) return false;
-  for (let index = 0; index < 3; index++) {
-    if (next[index] !== now[index]) return next[index]! > now[index]!;
-  }
-  return false;
 }
 
 /** releases.json's floorplan entry: its version, binary and notes, or null when it has none (or names a binary

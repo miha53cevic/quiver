@@ -1,5 +1,5 @@
 // Who a desktop app is, as its releases name it: what the updater and the build steps need to know
-// about it. Each app keeps its one value of this beside REPOSITORY and APP_ASSET (shared/release.ts).
+// about it. Each app keeps its one value of this beside APP_ASSET (shared/release.ts).
 // Pure: the app's pages import it too.
 
 import { MONOREPO, tagOf } from '@quiver/release/manifest';
@@ -35,7 +35,7 @@ export function releaseUrl(app: DesktopApp, version: string): string | null {
 const MAX_NOTES = 20_000;
 
 /**
- * Release notes (a GitHub release's body, or a CHANGELOG section): release-please's for lens up to
+ * Release notes (an entry's notes in releases.json, or a CHANGELOG section): release-please's for lens up to
  * 0.17.1, a plain list of commit subjects since (@quiver/release), made for reading in the app:
  * without the version's own heading (the page names it) and the commit links after each line.
  * Markdown still; empty when nothing is left.

@@ -1,8 +1,7 @@
 // The daily update check: whether a newer release than this binary is out, for the page's ⋯ menu and
 // `floorplan --version`. At most one request a day per machine, whichever repository's server makes
 // it: ~/.floorplan/update.json (FLOORPLAN_HOME) holds when it last asked and what it heard, and this
-// file is its only writer. It asks the same API `floorplan update` does (GitHub's terms sanction the
-// API for programs; reading the website's redirect would be scraping). Never from a checkout, never
+// file is its only writer. It reads quiver's releases.json, as `floorplan update` does. Never from a checkout, never
 // when settings.json says `"updateCheck": false`; a failed ask counts as the day's, and says nothing.
 // The server asks at start and on a 6 h tick (server.ts); a newer release reaches the page in
 // #planner-data and every stamp (`update`), as a dot on ⋯ and an item that copies `floorplan update`.
@@ -53,8 +52,8 @@ export function newerRelease(current: string): string | null {
   return latest && isNewer(latest, current) ? latest : null;
 }
 
-/** The latest release's version, from GitHub's API; throws when it can't say. */
-export const askGitHub = async (): Promise<string> =>
+/** The latest release's version, from quiver's releases.json; throws when it can't say. */
+export const askLatest = async (): Promise<string> =>
   (await latestRelease(undefined, undefined, AbortSignal.timeout(TIMEOUT_MS))).version;
 
 export type CheckResult = 'skipped' | 'same' | 'changed' | 'failed';

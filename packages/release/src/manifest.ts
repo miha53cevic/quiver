@@ -26,6 +26,23 @@ export const tagOf = (app: string, version: string): string => `${app}-v${versio
 export const assetUrl = (tag: string, file: string, prefix: string = DOWNLOAD_PREFIX): string =>
   `${prefix}${tag}/${file}`;
 
+/** x.y.z (a leading v allowed) as numbers; null for anything else, a pre-release among them */
+function parts(version: string): [number, number, number] | null {
+  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/** Whether `candidate` is a later release than `current`; false when either isn't x.y.z. */
+export function isNewer(candidate: string, current: string): boolean {
+  const next = parts(candidate);
+  const now = parts(current);
+  if (!next || !now) return false;
+  for (let index = 0; index < 3; index++) {
+    if (next[index] !== now[index]) return next[index]! > now[index]!;
+  }
+  return false;
+}
+
 /** `app`'s entry, only when it is whole and names its own tag and `file` on quiver's releases (`prefix`:
  * a test's own server); null otherwise. */
 export function readEntry(

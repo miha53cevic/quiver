@@ -118,9 +118,9 @@ The tokens (`src/ui/styles/tokens.css`) are the same in every app, and so are th
   repository of several apps names whichever shipped last), is what every updater and `install.sh`
   reads (`@quiver/release/manifest`); `main` is pushed after the release, so it never names a
   missing file. Never edit `releases.json` by hand.
-- **The bridge**: installs from before quiver still ask the app's old repository. While an app's
-  `scripts/release.ts` names `bridge`, its release also goes there as `v<x.y.z>`, so they update into
-  a version that reads quiver. Delete the line once one release has gone there.
+- The apps' old repositories (`miha53cevic/lens`, `floorplan`, `sprig`) are archived. Their last
+  release was each app's first from quiver, so installs from before updated into a version that
+  reads `releases.json`.
 - The notes are the subjects of the commits since the app's last tag that touch its folder.
 - The apps' About panels name their source here (`SOURCE_URL`), as the AGPL asks.
 

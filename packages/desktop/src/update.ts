@@ -1,4 +1,4 @@
-// A desktop app's own update, from the latest GitHub release of its repository. Electron's autoUpdater
+// A desktop app's own update, from its entry in quiver's releases.json. Electron's autoUpdater
 // (Squirrel.Mac) needs a signed app and nothing signs quiver's apps, so this takes install.sh's steps
 // instead: download the zip, unpack it with ditto, and once the app has quit, a small script swaps the
 // bundle and starts it again. Nothing on that path asks for the quarantine flag, so the new app opens
@@ -11,7 +11,7 @@ import { execFile } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { MANIFEST_URL, readEntry } from '@quiver/release/manifest';
+import { isNewer, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
 import { cleanNotes, type DesktopApp, type UpdateState } from './app.ts';
 
 export type { UpdateState };
@@ -23,6 +23,8 @@ export const CHECK_EVERY_MS = 24 * 60 * 60_000;
 /** How often a running app looks whether the daily check is due (each app's index.ts runs the timer) */
 export const CHECK_TICK_MS = 6 * 60 * 60_000;
 
+export { isNewer };
+
 export interface Release {
   /** x.y.z, without the tag's v */
   version: string;
@@ -30,23 +32,6 @@ export interface Release {
   assetUrl: string;
   /** Its notes (markdown, cleaned); null when it has none */
   notes: string | null;
-}
-
-/** x.y.z (a leading v allowed) as numbers; null for anything else, a pre-release among them */
-function parts(version: string): [number, number, number] | null {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
-  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
-}
-
-/** Whether `candidate` is a later release than `current`; false when either isn't x.y.z. */
-export function isNewer(candidate: string, current: string): boolean {
-  const next = parts(candidate);
-  const now = parts(current);
-  if (!next || !now) return false;
-  for (let index = 0; index < 3; index++) {
-    if (next[index] !== now[index]) return next[index]! > now[index]!;
-  }
-  return false;
 }
 
 /** releases.json's entry for the app: its version and zip (only on quiver's own releases), or null when it has none. */
@@ -138,7 +123,7 @@ export interface UpdaterDeps {
   relaunch?: boolean;
   /** The app's auto-check setting is on (its store) */
   daily(): boolean;
-  /** When it last asked GitHub (ms); null: never */
+  /** When it last read releases.json (ms); null: never */
   checkedAt(): number | null;
   setCheckedAt(at: number): void;
   /** ms since the epoch (tests set it) */
@@ -180,7 +165,7 @@ export class Updater {
     return this.deps.now?.() ?? Date.now();
   }
 
-  /** Asks GitHub for the latest release. `quiet`: the daily check, whose failure shows nothing. */
+  /** Reads releases.json for the newest release. `quiet`: the daily check, whose failure shows nothing. */
   async check(quiet = false): Promise<void> {
     const { kind } = this.state;
     if (kind === 'source' || kind === 'unsupported' || kind === 'checking' || kind === 'applying') return;
