@@ -2,9 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bump } from '../scripts/release.ts';
 import { readRelease } from '@quiver/update';
-import { ASSET, isNewer, latestRelease, replaceBinary } from '../src/cli/update.ts';
+import { ASSET, latestRelease, replaceBinary } from '../src/cli/update.ts';
 import { tempRoot } from './helpers.ts';
 
 /** floorplan's entry of a releases.json, as `floorplan update` reads it */
@@ -12,12 +11,12 @@ const parseRelease = (manifest: unknown) => readRelease(manifest, 'floorplan', A
 
 const PREFIX = 'https://github.com/miha53cevic/quiver/releases/download/';
 /** quiver's releases.json with floorplan at `version` (`v0.2.0`), its binary at `url`, and another app beside it */
-const release = (version: string, url = `${PREFIX}floorplan-${version}/${ASSET}`, file = ASSET) => ({
+const release = (version: string, url = `${PREFIX}floorplan-${version}/${ASSET}`) => ({
   lens: { version: '9.0.0', tag: 'lens-v9.0.0', asset: `${PREFIX}lens-v9.0.0/Lens-darwin-arm64.zip`, notes: '' },
   floorplan: {
     version: version.replace(/^v/, ''),
     tag: `floorplan-${version}`,
-    asset: file === ASSET ? url : url.replace(ASSET, file),
+    asset: url,
     notes: '- feat: something\n',
   },
 });
@@ -26,20 +25,6 @@ const release = (version: string, url = `${PREFIX}floorplan-${version}/${ASSET}`
 const fakeBinary = (version: string): string =>
   `#!/bin/sh\nif [ "$1" = --version ]; then echo ${version}; exit 0; fi\necho "$@" >> "$(dirname "$0")/ran"\n`;
 
-describe('isNewer', () => {
-  test('compares x.y.z part by part', () => {
-    expect(isNewer('0.2.0', '0.1.9')).toBe(true);
-    expect(isNewer('v1.0.0', '0.9.9')).toBe(true);
-    expect(isNewer('0.1.10', '0.1.9')).toBe(true);
-    expect(isNewer('0.1.0', '0.1.0')).toBe(false);
-    expect(isNewer('0.1.0', '0.2.0')).toBe(false);
-  });
-  test('anything but x.y.z is never newer', () => {
-    expect(isNewer('0.2.0-beta', '0.1.0')).toBe(false);
-    expect(isNewer('latest', '0.1.0')).toBe(false);
-  });
-});
-
 describe("floorplan's entry", () => {
   test('reads the version, the binary and the notes', () => {
     expect(parseRelease(release('v0.2.0'))).toEqual({
@@ -47,18 +32,6 @@ describe("floorplan's entry", () => {
       assetUrl: `${PREFIX}floorplan-v0.2.0/${ASSET}`,
       notes: '- feat: something',
     });
-  });
-  test("refuses a binary from anywhere but quiver's releases", () => {
-    expect(parseRelease(release('v0.2.0', 'https://example.com/floorplan'))).toBeNull();
-    expect(
-      parseRelease(release('v0.2.0', `https://github.com/miha53cevic/floorplan/releases/download/v0.2.0/${ASSET}`)),
-    ).toBeNull();
-  });
-  test("refuses an entry without the binary, with an odd version, or another app's", () => {
-    expect(parseRelease({ lens: release('v0.2.0').lens })).toBeNull();
-    expect(parseRelease(release('v0.2.0', undefined, 'other.zip'))).toBeNull();
-    expect(parseRelease(release('nightly'))).toBeNull();
-    expect(parseRelease(null)).toBeNull();
   });
 });
 
@@ -111,12 +84,6 @@ describe('downloading a release', () => {
     const { latest } = github('0.2.0', '0.2.0');
     await expect(latestRelease({ url: latest })).rejects.toThrow('has no');
   });
-});
-
-test('bump steps the version', () => {
-  expect(bump('0.1.9', 'patch')).toBe('0.1.10');
-  expect(bump('0.1.9', 'minor')).toBe('0.2.0');
-  expect(bump('0.1.9', 'major')).toBe('1.0.0');
 });
 
 describe('install.sh', () => {

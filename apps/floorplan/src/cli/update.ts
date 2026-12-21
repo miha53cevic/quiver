@@ -7,15 +7,13 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { isNewer, latestRelease as latest, type Release } from '@quiver/update';
+import { latestRelease as latest, type Release } from '@quiver/update';
 import { PlannerError } from './paths.ts';
 
 export const ASSET = 'floorplan-darwin-arm64';
 
 /** More than any release's notes printed in a terminal: a longer body is cut */
 const MAX_NOTES = 4000;
-
-export { isNewer, type Release };
 
 /**
  * The latest release, as quiver's releases.json says (`url` and `prefix`: a test's own server); the

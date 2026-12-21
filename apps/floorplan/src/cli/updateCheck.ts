@@ -8,8 +8,8 @@
 // Never in the agent's output.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isDue } from '@quiver/update';
-import { isNewer, latestRelease } from './update.ts';
+import { isDue, isNewer } from '@quiver/update';
+import { latestRelease } from './update.ts';
 import { plannerHome } from './settings.ts';
 
 export type UpdateInfo = {

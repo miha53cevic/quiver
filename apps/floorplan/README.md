@@ -5,7 +5,7 @@
 **Plan with your agent before it builds.**
 
 Your agent writes the plan as a page. You answer its decisions, comment on any part of it, and send.
-Nothing gets built until you press **Build it**. Part of the [lens](https://github.com/miha53cevic/lens) family.
+Nothing gets built until you press **Build it**. Part of the [quiver](https://github.com/miha53cevic/quiver) family.
 
 ## Install
 
@@ -60,7 +60,7 @@ bun install
 bun run install-local     # link this checkout's command and skill (uninstall-local removes them)
 bun run planner …         # run the live source (the page rebuilds as you edit it; floorplan ps
                           # says when the server's own code changed and it needs a restart)
-bun run test              # typecheck, format check, tests
+bun run test              # typecheck and tests (formatting: bun run test at quiver's root)
 ```
 
 ## License

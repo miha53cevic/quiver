@@ -11,12 +11,10 @@
 // and ad-hoc signed. install.sh and `floorplan update` download it from quiver's release of it.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { bump, output, release, ReleaseError, run } from '@quiver/release';
+import { output, release, ReleaseError, run } from '@quiver/release';
 import { bundles } from '../src/cli/bundle.ts';
 import { ASSET } from '../src/cli/update.ts';
 import { WHISPER_MODELS, WHISPER_REPO } from '../src/shared/voice.ts';
-
-export { bump };
 
 const REPO = resolve(import.meta.dir, '..');
 const DIST = join(REPO, 'dist');

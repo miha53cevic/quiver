@@ -36,11 +36,12 @@ import { rememberedPort, rememberPort } from './ports.ts';
 import { startServer } from './server.ts';
 import { timingsReport } from './timings.ts';
 import { installSkill, SKILL_TEXT, skillsDirs } from './skill.ts';
-import { isNewer, latestRelease, replaceBinary } from './update.ts';
+import { latestRelease, replaceBinary } from './update.ts';
 import { plannerHome, readSettings } from './settings.ts';
 import { newerRelease, saveUpdate } from './updateCheck.ts';
 import { confirmUninstall, installBinDirs, removeTargets, uninstallListing, uninstallTargets } from './uninstall.ts';
 import pkg from '../../package.json' with { type: 'json' };
+import { isNewer } from '@quiver/update';
 
 const HELP = `floorplan: plan with your agent in the browser
 
