@@ -10,7 +10,7 @@ import { Core, type Platform } from './core.ts';
 import { APP_URL, isAppPage, pagePreferences } from './security.ts';
 import type { Settings } from './settings.ts';
 import type { Store, WindowState } from './store.ts';
-import type { Updater } from '@quiver/desktop/update';
+import type { Updater } from '@quiver/update/bundle';
 
 const MIN = { width: 900, height: 560 };
 

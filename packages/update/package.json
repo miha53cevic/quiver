@@ -1,0 +1,18 @@
+{
+  "name": "@quiver/update",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "How every quiver app updates itself: its entry in releases.json, the daily check, the notes and links its pages show, and a desktop app's bundle swap",
+  "type": "module",
+  "exports": {
+    ".": "./src/update.ts",
+    "./bundle": "./src/bundle.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && bun test test/"
+  },
+  "dependencies": {
+    "@quiver/release": "workspace:*"
+  }
+}

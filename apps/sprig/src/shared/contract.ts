@@ -35,8 +35,8 @@ export interface Recent {
   branch: string | null;
 }
 
-export type { UpdateState } from '@quiver/desktop/app';
-import type { UpdateState } from '@quiver/desktop/app';
+export type { UpdateState } from '@quiver/update';
+import type { UpdateState } from '@quiver/update';
 
 export interface AppState {
   tabs: Tab[];

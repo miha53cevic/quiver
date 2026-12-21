@@ -75,16 +75,16 @@ export interface SetupItem {
 }
 
 /**
- * Where the app's own update stands (@quiver/desktop's updater). It checks once a day (unless Auto-check is off) and when the reader asks.
+ * Where the app's own update stands (@quiver/update's updater). It checks once a day (unless Auto-check is off) and when the reader asks.
  * source: run from a checkout (git pull updates it) · unsupported: a build with no release to take
  * idle: not checked yet · current: the latest release is this one
  * available: a newer release; `canApply` false when the app's folder can't be written to (install.sh instead),
- * `notes` its release notes (markdown, as GitHub has them; @quiver/desktop's `cleanNotes`), null when it has none
+ * `notes` its release notes (markdown, as GitHub has them; @quiver/update's `cleanNotes`), null when it has none
  * applying: downloading and unpacking it, then the app restarts; `progress` 0–1 of the download, null while
  * its size isn't known · failed: the check or the update didn't work
  */
-export type { UpdateState } from '@quiver/desktop/app';
-import type { UpdateState } from '@quiver/desktop/app';
+export type { UpdateState } from '@quiver/update';
+import type { UpdateState } from '@quiver/update';
 
 /** How many commits the picker can list; the first is what `lens info` lists unless asked (COMMITS_SHOWN) */
 export const COMMIT_COUNTS = [20, 40, 60] as const;

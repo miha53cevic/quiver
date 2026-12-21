@@ -44,6 +44,7 @@
       "dependencies": {
         "@quiver/desktop": "workspace:*",
         "@quiver/theme": "workspace:*",
+        "@quiver/update": "workspace:*",
         "@vscode/tree-sitter-wasm": "^0.3.1",
         "bun-plugin-tailwind": "0.1.2",
         "clsx": "^2.1.1",
@@ -75,6 +76,7 @@
         "@pierre/diffs": "^1.7.3",
         "@quiver/desktop": "workspace:*",
         "@quiver/theme": "workspace:*",
+        "@quiver/update": "workspace:*",
         "@tanstack/react-virtual": "^3.15.2",
         "bun-plugin-tailwind": "0.1.2",
         "clsx": "^2.1.1",
@@ -111,6 +113,13 @@
       "version": "0.0.0",
       "devDependencies": {
         "shiki": "^4.4.3",
+      },
+    },
+    "packages/update": {
+      "name": "@quiver/update",
+      "version": "0.0.0",
+      "dependencies": {
+        "@quiver/release": "workspace:*",
       },
     },
   },
@@ -210,6 +219,8 @@
     "@quiver/release": ["@quiver/release@workspace:packages/release"],
 
     "@quiver/theme": ["@quiver/theme@workspace:packages/theme"],
+
+    "@quiver/update": ["@quiver/update@workspace:packages/update"],
 
     "@shikijs/core": ["@shikijs/core@4.7.0", "", { "dependencies": { "@shikijs/primitive": "4.7.0", "@shikijs/types": "4.7.0", "@shikijs/vscode-textmate": "^10.1.0", "@types/hast": "^3.0.5", "hast-util-to-html": "^9.0.6" } }, "sha512-LY5M40iN+rAtwBhXewR1b+GegZRdk1wz58uGd8vP1cWcP1IBrCLKA9VcbKIBquiC1lwll18crWKNZkz64ZkEUQ=="],
 

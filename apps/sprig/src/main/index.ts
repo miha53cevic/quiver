@@ -1,14 +1,13 @@
 // The app's main process: one window, one page with the tabs in it. Git runs here (src/git), one
 // repository session per tab (src/repo); the page only asks (src/shared/contract.ts).
 
-import { spawn } from 'node:child_process';
 import { app, dialog } from 'electron';
 import { setAppMenu } from './menu.ts';
 import { runSmoke } from './smoke.ts';
 import { lockDown, registerScheme } from './security.ts';
 import { Settings, sprigHome } from './settings.ts';
 import { Store } from './store.ts';
-import { CHECK_TICK_MS, Updater } from '@quiver/desktop/update';
+import { checkDaily, electronParts, Updater } from '@quiver/update/bundle';
 import { AppWindow, themeHtml } from './window.ts';
 import { APP, SOURCE_URL } from '../shared/release.ts';
 
@@ -37,17 +36,8 @@ async function start(): Promise<void> {
     website: SOURCE_URL,
   });
   const updater = new Updater({
+    ...electronParts(app),
     app: APP,
-    current: version,
-    packed: app.isPackaged,
-    platform: process.platform,
-    arch: process.arch,
-    execPath: process.execPath,
-    pid: process.pid,
-    tempDir: app.getPath('temp'),
-    fetch: (url, init) => fetch(url, init),
-    startScript: (path) => spawn('/bin/sh', [path], { detached: true, stdio: 'ignore' }).unref(),
-    quit: () => app.quit(),
     changed: () => window?.core.changed(),
     daily: () => settings.get().dailyUpdateCheck,
     checkedAt: () => store.updateCheckedAt(),
@@ -64,8 +54,7 @@ async function start(): Promise<void> {
     void runSmoke(window, process.env.SPRIG_SMOKE);
     return;
   }
-  void updater.checkIfDue();
-  setInterval(() => void updater.checkIfDue(), CHECK_TICK_MS);
+  checkDaily(updater);
 }
 
 if (!app.requestSingleInstanceLock()) {

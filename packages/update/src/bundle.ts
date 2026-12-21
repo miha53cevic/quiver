@@ -5,41 +5,24 @@
 // without Gatekeeper's prompt. It checks once a day by itself (`checkIfDue`, unless the app's auto-check
 // setting is off) and when the reader asks; it downloads only on the reader's click, and only the main
 // process picks what is downloaded. No Electron here: each app's index.ts gives it the app's identity,
-// its quit, its store and the way to start the script.
+// its Electron parts (`electronParts`, which takes Electron's app as an argument) and its store.
 
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { accessSync, constants, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { isNewer, MANIFEST_URL, readEntry } from '@quiver/release/manifest';
-import { cleanNotes, type DesktopApp, type UpdateState } from './app.ts';
-
-export type { UpdateState };
+import {
+  CHECK_TICK_MS,
+  isDue,
+  isNewer,
+  latestRelease,
+  type AppBundle,
+  type Release,
+  type UpdateState,
+} from './update.ts';
 
 /** How often a download's progress reaches the pages, at most */
 const PROGRESS_MS = 250;
-/** Between two daily checks: any check counts, the reader's own and one that failed */
-export const CHECK_EVERY_MS = 24 * 60 * 60_000;
-/** How often a running app looks whether the daily check is due (each app's index.ts runs the timer) */
-export const CHECK_TICK_MS = 6 * 60 * 60_000;
-
-export { isNewer };
-
-export interface Release {
-  /** x.y.z, without the tag's v */
-  version: string;
-  /** The zip of the macOS app */
-  assetUrl: string;
-  /** Its notes (markdown, cleaned); null when it has none */
-  notes: string | null;
-}
-
-/** releases.json's entry for the app: its version and zip (only on quiver's own releases), or null when it has none. */
-export function parseRelease(app: DesktopApp, manifest: unknown): Release | null {
-  const entry = readEntry(manifest, app.name, app.asset);
-  if (!entry) return null;
-  return { version: entry.version, assetUrl: entry.asset, notes: cleanNotes(entry.notes) || null };
-}
 
 /** The .app bundle an executable runs from (`…/Lens.app/Contents/MacOS/Lens` → `…/Lens.app`); null outside one */
 export function appBundle(execPath: string): string | null {
@@ -89,7 +72,7 @@ export function swapScript({ name, pid, app, staged, workDir, relaunch }: Swap):
   const old = join(workDir, 'old.app');
   return [
     '#!/bin/sh',
-    `# written by ${name}'s updater (@quiver/desktop)`,
+    `# written by ${name}'s updater (@quiver/update)`,
     `while kill -0 ${pid} 2>/dev/null; do sleep 0.2; done`,
     `if mv ${quote(app)} ${quote(old)}; then`,
     `  if mv ${quote(staged)} ${quote(app)}; then rm -rf ${quote(old)}; else mv ${quote(old)} ${quote(app)}; fi`,
@@ -101,8 +84,8 @@ export function swapScript({ name, pid, app, staged, workDir, relaunch }: Swap):
 }
 
 export interface UpdaterDeps {
-  /** Which app this is: its repository, its zip and its bundle */
-  app: DesktopApp;
+  /** Which app this is: its name, its zip and its bundle */
+  app: AppBundle;
   /** This app's version */
   current: string;
   /** A packed app (from a checkout, git pull updates it) */
@@ -150,14 +133,10 @@ export class Updater {
   }
 
   /**
-   * The daily check: asks when Auto-check is on and CHECK_EVERY_MS has passed since the last ask (or the
-   * clock went back past it). Quiet: a failure leaves the state as it was, to be tried again tomorrow.
+   * The daily check: asks when Auto-check is on and the check is due (`isDue`). Quiet: a failure leaves the state as it was, to be tried again tomorrow.
    */
   async checkIfDue(): Promise<void> {
-    if (!this.deps.daily()) return;
-    const last = this.deps.checkedAt();
-    const now = this.now();
-    if (last !== null && now >= last && now - last < CHECK_EVERY_MS) return;
+    if (!this.deps.daily() || !isDue(this.deps.checkedAt(), this.now())) return;
     await this.check(true);
   }
 
@@ -191,14 +170,9 @@ export class Updater {
     }
   }
 
-  private async latest(): Promise<Release> {
-    const { app } = this.deps;
-    // quiver's releases.json, not a repository's releases/latest: quiver releases several apps
-    const response = await this.deps.fetch(MANIFEST_URL, { headers: { 'User-Agent': `${app.name}-app` } });
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
-    const release = parseRelease(app, await response.json());
-    if (!release) throw new Error(`quiver lists no release of ${app.name} to read.`);
-    return release;
+  private latest(): Promise<Release> {
+    const { app, fetch } = this.deps;
+    return latestRelease({ name: app.name, asset: app.asset, userAgent: `${app.name}-app`, fetch });
   }
 
   async apply(): Promise<void> {
@@ -258,4 +232,41 @@ export class Updater {
     }
     return staged;
   }
+}
+
+/** Electron's app, as far as the updater needs it (taken as an argument, so this file needs no Electron) */
+export interface ElectronApp {
+  getVersion(): string;
+  readonly isPackaged: boolean;
+  getPath(name: 'temp'): string;
+  quit(): void;
+}
+
+/** The updater's parts that come from Electron and the process: the same in every desktop app. */
+export function electronParts(
+  app: ElectronApp,
+): Pick<
+  UpdaterDeps,
+  'current' | 'packed' | 'platform' | 'arch' | 'execPath' | 'pid' | 'tempDir' | 'fetch' | 'startScript' | 'quit'
+> {
+  return {
+    current: app.getVersion(),
+    packed: app.isPackaged,
+    platform: process.platform,
+    arch: process.arch,
+    execPath: process.execPath,
+    pid: process.pid,
+    tempDir: app.getPath('temp'),
+    fetch: (url, init) => fetch(url, init),
+    // its own process group, so quitting the app leaves it running to swap the bundle
+    startScript: (path) => spawn('/bin/sh', [path], { detached: true, stdio: 'ignore' }).unref(),
+    quit: () => app.quit(),
+  };
+}
+
+/** The daily check while the app runs: now, then every CHECK_TICK_MS (the store says whether a day has passed). Gives the way to stop it. */
+export function checkDaily(updater: Pick<Updater, 'checkIfDue'>, tick: number = CHECK_TICK_MS): () => void {
+  void updater.checkIfDue();
+  const timer = setInterval(() => void updater.checkIfDue(), tick);
+  return () => clearInterval(timer);
 }

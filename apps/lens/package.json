@@ -39,6 +39,7 @@
   "dependencies": {
     "@quiver/desktop": "workspace:*",
     "@quiver/theme": "workspace:*",
+    "@quiver/update": "workspace:*",
     "@vscode/tree-sitter-wasm": "^0.3.1",
     "bun-plugin-tailwind": "0.1.2",
     "clsx": "^2.1.1",

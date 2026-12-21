@@ -5,10 +5,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DesktopApp } from './app.ts';
 
 /** Zips `<release>/<Bundle>-darwin-arm64/<Bundle>.app` to `<release>/<asset>`; gives the zip's path. */
-export function zipApp(app: DesktopApp, release: string): string {
+export function zipApp(app: { bundle: string; asset: string }, release: string): string {
   if (process.platform !== 'darwin') throw new Error('the app is zipped on macOS (ditto)');
   const bundle = join(release, `${app.bundle}-darwin-arm64`, `${app.bundle}.app`);
   if (!existsSync(bundle)) throw new Error('no packed app in release/: run `bun run app:dist` first');

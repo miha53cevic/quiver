@@ -3,11 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "What quiver's Electron apps share: the updater that follows install.sh's steps, and the icon and zip steps of their builds",
+  "description": "The build steps quiver's Electron apps share: their icon files, the zip each release attaches, and the release build that makes and checks it",
   "type": "module",
   "exports": {
-    "./app": "./src/app.ts",
-    "./update": "./src/update.ts",
+    "./build": "./src/build.ts",
     "./icons": "./src/icons.ts",
     "./zip": "./src/zip.ts"
   },

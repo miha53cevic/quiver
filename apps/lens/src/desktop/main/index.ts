@@ -1,7 +1,6 @@
 // The desktop app's main process. It holds no lens logic: it starts the same CLI you would type,
 // shows that CLI's viewer in a tab, and offers screens to pick what the CLI should open.
 
-import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -13,7 +12,7 @@ import { setWindowsUserPath, terminalPath, type SetupEnv } from './setup.ts';
 import { runSmoke } from './smoke.ts';
 import { openStore } from './store.ts';
 import { Themes } from './themes.ts';
-import { CHECK_TICK_MS, Updater } from '@quiver/desktop/update';
+import { checkDaily, electronParts, Updater } from '@quiver/update/bundle';
 import { UiZoom } from './zoom.ts';
 import { AppWindow } from './window.ts';
 import { APP, changelogSection, SOURCE_URL } from '../shared/release.ts';
@@ -79,18 +78,8 @@ async function start(): Promise<void> {
   };
   const store = openStore(join(app.getPath('userData'), 'state.json'));
   const updater = new Updater({
+    ...electronParts(app),
     app: APP,
-    current: app.getVersion(),
-    packed: app.isPackaged,
-    platform: process.platform,
-    arch: process.arch,
-    execPath: process.execPath,
-    pid: process.pid,
-    tempDir: app.getPath('temp'),
-    fetch: (url, init) => fetch(url, init),
-    // its own process group, so quitting the app leaves it running to swap the bundle
-    startScript: (path) => spawn('/bin/sh', [path], { detached: true, stdio: 'ignore' }).unref(),
-    quit: () => app.quit(),
     changed: () => window?.updateChanged(),
     daily: () => store.dailyUpdateCheck(),
     checkedAt: () => store.updateCheckedAt(),
@@ -114,10 +103,7 @@ async function start(): Promise<void> {
   setAppMenu(window);
   // the daily update check: at start and every few hours while open; the store says whether a day has passed.
   // Not in the smoke tour, whose pictures mustn't depend on GitHub
-  if (!process.env.LENS_APP_SMOKE) {
-    void updater.checkIfDue();
-    setInterval(() => void updater.checkIfDue(), CHECK_TICK_MS);
-  }
+  if (!process.env.LENS_APP_SMOKE) checkDaily(updater);
   if (process.env.LENS_APP_SMOKE) void runSmoke(window, themes, process.env.LENS_APP_SMOKE);
 }
 

@@ -1,11 +1,10 @@
-// lens's side of its update: the identity it gives @quiver/desktop's updater, and the release notes
+// lens's side of its update: the identity it gives @quiver/update's updater, and the release notes
 // the App page shows from the CHANGELOG.md the app was built with (the updater's own tests are the
 // package's).
 
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { releaseUrl } from '@quiver/desktop/app';
-import { parseRelease } from '@quiver/desktop/update';
+import { readRelease, releaseUrl } from '@quiver/update';
 import { APP, APP_ASSET, changelogSection } from '../src/desktop/shared/release.ts';
 
 test("lens's updater reads its entry of quiver's releases.json and takes its zip", () => {
@@ -13,8 +12,8 @@ test("lens's updater reads its entry of quiver's releases.json and takes its zip
   assert.equal(APP.asset, APP_ASSET);
   const download = `https://github.com/miha53cevic/quiver/releases/download/lens-v0.18.0/${APP_ASSET}`;
   const manifest = { lens: { version: '0.18.0', tag: 'lens-v0.18.0', asset: download, notes: '' } };
-  assert.deepEqual(parseRelease(APP, manifest), { version: '0.18.0', assetUrl: download, notes: null });
-  assert.equal(releaseUrl(APP, '0.18.0'), 'https://github.com/miha53cevic/quiver/releases/tag/lens-v0.18.0');
+  assert.deepEqual(readRelease(manifest, APP.name, APP.asset), { version: '0.18.0', assetUrl: download, notes: null });
+  assert.equal(releaseUrl(APP.name, '0.18.0'), 'https://github.com/miha53cevic/quiver/releases/tag/lens-v0.18.0');
 });
 
 // as release-please wrote CHANGELOG.md up to 0.17.1, and the release script writes it since
