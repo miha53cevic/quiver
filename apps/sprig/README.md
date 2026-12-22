@@ -36,6 +36,8 @@ Open a repository (⌘O); each one is a tab (⌘T, ⌘W, ⌘1–9). The front ta
 | ⌘⏎ / Esc | Answer / cancel the bar's question |
 | ⌘, | Settings |
 
+Help → Keyboard Shortcuts shows them in the app.
+
 Double-click a branch to switch to it. Right-click it for pull, push, new branch, rename and delete. Drag it onto another in the sidebar to rebase, merge or fast-forward.
 
 ## Settings

@@ -1,6 +1,6 @@
 // A scripted run of the real app, for `bun run app:smoke` (scripts/smoke.ts): it opens a fixture
 // repository and visits each screen (Start, the graph and its loading skeleton, every detail panel, the bar's questions and
-// results, the cleanup dialog, Settings, a light theme, the paused rebase and its Abort question), saving a picture of each,
+// results, the cleanup dialog, Settings, the keys, a light theme, the paused rebase and its Abort question), saving a picture of each,
 // and what went wrong in the page.
 
 import { execFileSync } from 'node:child_process';
@@ -77,7 +77,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
   };
 
   try {
-    await until('the page', `!!document.querySelector('[data-part="tabs"]')`);
+    await until('the page', `!!document.querySelector('[data-part="window-tabs"]')`);
     await shot('01-start');
 
     // the history held back: the repository opens on its skeleton until the graph's first page is read too
@@ -86,16 +86,16 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await window.core.openRepository(repo);
     await until(
       'the opening skeleton',
-      `!!document.querySelector('[data-part="opening"]') && !!document.querySelector('.grow-row.skel')`,
+      `!!document.querySelector('[data-part="opening"]') && !!document.querySelector('[data-part="graph-row"][data-skeleton]')`,
     );
     await shot('02a-graph-loading');
     graph();
-    await until('the graph', `document.querySelectorAll('.grow-row:not(.skel)').length > 5`);
+    await until('the graph', `document.querySelectorAll('[data-part="graph-row"]:not([data-skeleton])').length > 5`);
     await shot('02-graph');
 
     // the Graph column dragged to its narrowest: every commit pinned in one column; a double-click fits it again
     const edge = await js<{ x: number; y: number }>(
-      `(() => { const r = document.querySelector('.gsplit').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + 200) }; })()`,
+      `(() => { const r = document.querySelector('[data-part="graph-edge"]').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + 200) }; })()`,
     );
     contents.sendInputEvent({ type: 'mouseDown', x: edge.x, y: edge.y, button: 'left', clickCount: 1 });
     for (const step of [20, 60, 120, 300])
@@ -103,63 +103,79 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     contents.sendInputEvent({ type: 'mouseUp', x: edge.x - 300, y: edge.y, button: 'left', clickCount: 1 });
     await until(
       'the narrow graph',
-      `document.querySelector('.ghead').offsetParent && parseInt(getComputedStyle(document.querySelector('.graph')).getPropertyValue('--lanes-w')) <= 40`,
+      `document.querySelector('[data-part="graph-head"]').offsetParent && parseInt(getComputedStyle(document.querySelector('[data-part="graph"]')).getPropertyValue('--lanes-w')) <= 40`,
     );
     await shot('02b-graph-narrow');
-    await js(`document.querySelector('.gsplit').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
+    await js(
+      `document.querySelector('[data-part="graph-edge"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`,
+    );
     await until(
       'the graph fitting its lanes',
-      `parseInt(getComputedStyle(document.querySelector('.graph')).getPropertyValue('--lanes-w')) > 40`,
+      `parseInt(getComputedStyle(document.querySelector('[data-part="graph"]')).getPropertyValue('--lanes-w')) > 40`,
     );
 
-    await click('.grow-row.wip');
-    await until('the uncommitted files', `!!document.querySelector('.detail .file')`);
-    await click('.detail .section:nth-child(2) .file');
-    await until('a diff', `!!document.querySelector('.detail diffs-container, .detail .diff-wrap')`);
+    await click('[data-part="graph-row"][data-kind="wip"]');
+    await until('the uncommitted files', `!!document.querySelector('[data-part="detail"] [data-part="file"]')`);
+    await click('[data-part="detail"] [data-part="detail-section"]:nth-child(2) [data-part="file"]');
+    await until(
+      'a diff',
+      `!!document.querySelector('[data-part="detail"] diffs-container, [data-part="detail"] [data-part="diff-note"]')`,
+    );
     await pause(800);
     await shot('03-uncommitted');
 
     // a commit from the graph opens on its row's header at once; only its files wait
     const commit = hold('repo:commit');
-    await click('.grow-row:not(.wip):nth-child(3)');
-    await until('the commit header', `!!document.querySelector('.detail .dhead .title')`);
-    await until('its files skeleton', `!!document.querySelector('.detail [aria-label="Reading the files"]')`);
+    await click('[data-part="graph-row"]:not([data-kind="wip"]):nth-child(3)');
+    await until('the commit header', `!!document.querySelector('[data-part="detail"] [data-part="detail-title"]')`);
+    await until(
+      'its files skeleton',
+      `!!document.querySelector('[data-part="detail"] [aria-label="Reading the files"]')`,
+    );
     await shot('04a-commit-loading');
     commit();
-    await until('a commit', `!!document.querySelector('.detail .file')`);
+    await until('a commit', `!!document.querySelector('[data-part="detail"] [data-part="file"]')`);
     await shot('04-commit');
 
     // the next commit held back: the one before stays, dimmed, rather than turning into a skeleton
-    const before = await js<string>(`document.querySelector('.detail .panel .title').textContent`);
+    const before = await js<string>(
+      `document.querySelector('[data-part="detail-panel"] [data-part="detail-title"]').textContent`,
+    );
     const next = hold('repo:commit');
-    await click('.grow-row:not(.wip):nth-child(5)');
+    await click('[data-part="graph-row"]:not([data-kind="wip"]):nth-child(5)');
     await until(
       'the commit before, dimmed',
-      `document.querySelector('.detail .panel.stale .title')?.textContent === ${JSON.stringify(before)}`,
+      `document.querySelector('[data-part="detail-panel"][data-stale] [data-part="detail-title"]')?.textContent === ${JSON.stringify(before)}`,
     );
     await shot('04b-commit-switching');
     next();
     await until(
       'the next commit',
-      `!document.querySelector('.detail .panel.stale') && document.querySelector('.detail .panel .title')?.textContent !== ${JSON.stringify(before)}`,
+      `!document.querySelector('[data-part="detail-panel"][data-stale]') && document.querySelector('[data-part="detail-panel"] [data-part="detail-title"]')?.textContent !== ${JSON.stringify(before)}`,
     );
 
     await click('[data-branch="feat/graph"]');
-    await until('a branch', `document.querySelector('.detail .title')?.textContent === 'feat/graph'`);
-    await until('its commits', `!!document.querySelector('.detail .commit-row')`);
+    await until(
+      'a branch',
+      `document.querySelector('[data-part="detail"] [data-part="detail-title"]')?.textContent === 'feat/graph'`,
+    );
+    await until('its commits', `!!document.querySelector('[data-part="detail"] [data-part="commit-row"]')`);
     await shot('05-branch');
 
     await js(
-      `[...document.querySelectorAll('.side .row')].find((row) => row.textContent.includes('repo-agent')).click()`,
+      `[...document.querySelectorAll('[data-part="side"] [data-part="sidebar-row"]')].find((row) => row.textContent.includes('repo-agent')).click()`,
     );
-    await until('a worktree', `document.querySelector('.detail .title')?.textContent === 'repo-agent'`);
+    await until(
+      'a worktree',
+      `document.querySelector('[data-part="detail"] [data-part="detail-title"]')?.textContent === 'repo-agent'`,
+    );
     await pause(600);
     await shot('06-worktree');
 
     await js(
-      `[...document.querySelectorAll('.side .row')].find((row) => row.textContent.includes('bigger window')).click()`,
+      `[...document.querySelectorAll('[data-part="side"] [data-part="sidebar-row"]')].find((row) => row.textContent.includes('bigger window')).click()`,
     );
-    await until('a stash', `!!document.querySelector('.detail .file')`);
+    await until('a stash', `!!document.querySelector('[data-part="detail"] [data-part="file"]')`);
     await shot('07-stash');
 
     // drag feat/avatars onto main: the drop's choice, in the bar
@@ -204,7 +220,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     );
     await until('the confirm', `!!document.querySelector('[data-part="bar-go"]')`);
     await js(`document.querySelector('[data-part="bar"] [data-part="checkbox"] input').click()`);
-    await until('the warning', `!!document.querySelector('[data-part="bar"] .warn')`);
+    await until('the warning', `!!document.querySelector('[data-part="bar"] [data-part="bar-warning"]')`);
     await shot('10c-confirm-delete-origin');
     await cancel();
 
@@ -222,7 +238,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     );
     await until('new branch', `!!document.querySelector('[data-part="new-branch"]')`);
     await js(`(() => {
-      const input = document.querySelector('[data-part="new-branch"] input:not([type])');
+      const input = document.querySelector('[data-part="new-branch"] input:not([type=checkbox])');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'feat/');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
@@ -238,29 +254,40 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     window.core.command('settings');
     await until('settings', `!!document.querySelector('[data-part="settings"]')`);
     await shot('13-settings-repo');
-    await js(`[...document.querySelectorAll('.settings nav button')].find((b) => b.textContent === 'General').click()`);
+    await js(
+      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'General').click()`,
+    );
     await shot('14-settings-general');
+    // Help → Keyboard Shortcuts, over Settings
+    window.core.command('keys');
+    await until('the keys dialog', `!!document.querySelector('[data-part="keys"][open]')`);
+    await shot('14a-keys');
+    await escape();
     // Text size and Code size, the window zoomed: then back, for the pictures after
     await window.core.handlers['app:setSetting']('uiZoom', 125);
     await window.core.handlers['app:setSetting']('codeSize', 14);
     await pause(300);
     await shot('14b-settings-general-125');
     window.core.command('settings');
-    await until('the graph at 125%', `!!document.querySelector('.graph')`);
+    await until('the graph at 125%', `!!document.querySelector('[data-part="graph"]')`);
     await shot('14c-graph-125');
     await window.core.handlers['app:setSetting']('uiZoom', 100);
     await window.core.handlers['app:setSetting']('codeSize', null);
     window.core.command('settings');
     await until('settings again', `!!document.querySelector('[data-part="settings"]')`);
-    await js(`[...document.querySelectorAll('.settings nav button')].find((b) => b.textContent === 'General').click()`);
     await js(
-      `[...document.querySelectorAll('.settings nav button')].find((b) => b.textContent === 'Integrations').click()`,
+      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'General').click()`,
+    );
+    await js(
+      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'Integrations').click()`,
     );
     await shot('15-settings-integrations');
-    await js(`[...document.querySelectorAll('.settings nav button')].find((b) => b.textContent === 'Updates').click()`);
+    await js(
+      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'Updates').click()`,
+    );
     await shot('15b-settings-updates');
     window.core.command('settings');
-    await until('the graph again', `!!document.querySelector('.graph')`);
+    await until('the graph again', `!!document.querySelector('[data-part="graph"]')`);
     // the theme is the toolbar's swatch
     await click('#theme-btn');
     await until('the theme menu', `!!document.querySelector('[popover]:popover-open')`);
@@ -300,7 +327,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
   } catch (error) {
     report.error = (error as Error).stack ?? String(error);
     (report as Record<string, unknown>).detail = await js<string>(
-      `document.querySelector('.detail')?.innerHTML.slice(0, 4000) ?? ''`,
+      `document.querySelector('[data-part="detail"]')?.innerHTML.slice(0, 4000) ?? ''`,
     ).catch(() => '');
     await shot('99-failed').catch(() => {});
   }

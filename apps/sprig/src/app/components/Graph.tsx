@@ -8,13 +8,15 @@ import { Bot, Cloud, FolderGit2, GitBranch, Tag } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGENT_EMAIL } from '../../shared/agent.ts';
 import type { Branch, GraphRow, RepoSnapshot } from '../../shared/types.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
 import { clickSelect, loadMore, openBranchMenu, select, setPanes, switchTo } from '../actions.ts';
 import { dragEdge } from '../drag.ts';
 import { ago, plural, short, worktreeName } from '../format.ts';
-import { columnWidth, dotX, laneX, naturalWidth } from '../graphColumn.ts';
+import { columnWidth, dotX, laneTone, laneX, naturalWidth } from '../graphColumn.ts';
+import { SCROLL } from './look.ts';
 import { update, useFront, useStore, type Selection } from '../store.ts';
 import { PrMark } from './Sidebar.tsx';
 
@@ -23,7 +25,26 @@ const ROW = 34;
 const DOT_R = 13;
 /** The column's right edge: a solid bar in the commit's lane colour, ending its band */
 const EDGE = 3;
-const laneClass = (lane: number) => `lane${lane % 8}`;
+const laneClass = laneTone;
+
+/** The head's and each row's columns: the lanes (as wide as the column's edge says), the message, the date, the sha */
+const COLUMNS = 'grid grid-cols-[var(--lanes-w)_minmax(0,1fr)_80px_70px] items-center pr-3';
+/**
+ * A commit's row: Graph's own, a div placed by the virtual list (it holds chips that are clicked on their own). The
+ * selected look over the pointer's, as listRow's
+ */
+const GRAPH_ROW = cn(
+  COLUMNS,
+  'group/row absolute inset-x-0 h-[34px] cursor-default text-sm not-data-selected:not-data-skeleton:hover:bg-hover-bg data-selected:bg-selected-bg',
+);
+/** The message's cell: past its padding, cut off; while the detail pane slides, held at the width it ends at */
+const MSG =
+  'flex min-w-0 items-center gap-1 overflow-hidden pl-2 whitespace-nowrap group-data-sliding/graph:w-(--msg-hold)';
+/** The date's cell */
+const DATE = 'text-xs whitespace-nowrap text-muted';
+/** A row's slice of the lanes: those past the column's edge are cut off (dotX pins their commits inside it) */
+const LANES = 'h-[34px] overflow-hidden';
+const GRAPH = 'group/graph relative flex min-w-0 flex-1 flex-col bg-bg';
 
 interface Chip {
   name: string;
@@ -75,7 +96,7 @@ function GraphRowsSkeleton() {
   return (
     <Pending label='Reading the history' className='flex flex-col'>
       {SKELETON_WIDTHS.map((width, index) => (
-        <div key={index} className='grow-row skel'>
+        <div key={index} data-part='graph-row' data-skeleton className={cn(GRAPH_ROW, 'relative gap-3')}>
           {/* where the first lane's dots are */}
           <span className='flex pl-1'>
             <Skeleton size='icon' round className='size-[26px]' />
@@ -92,14 +113,9 @@ function GraphRowsSkeleton() {
 /** The graph pane before the repository's first snapshot: its header, then the rows' skeleton. */
 export function GraphSkeleton() {
   return (
-    <div className='graph' style={{ '--lanes-w': '60px' } as React.CSSProperties}>
-      <div className='ghead'>
-        <span>Graph</span>
-        <span>Message</span>
-        <span>Date</span>
-        <span>Commit</span>
-      </div>
-      <div className='scroll'>
+    <div className={GRAPH} style={{ '--lanes-w': '60px' } as React.CSSProperties}>
+      <GraphHead />
+      <div className={SCROLL}>
         <GraphRowsSkeleton />
       </div>
     </div>
@@ -148,17 +164,12 @@ export function Graph() {
 
   if (!snapshot) return null;
   return (
-    <div className='graph' style={{ '--lanes-w': `${width}px` } as React.CSSProperties} data-part='graph'>
+    <div className={GRAPH} style={{ '--lanes-w': `${width}px` } as React.CSSProperties} data-part='graph'>
       <ColumnEdge width={width} max={natural} />
-      <div className='ghead'>
-        <span>Graph</span>
-        <span>Message</span>
-        <span>Date</span>
-        <span>Commit</span>
-      </div>
+      <GraphHead />
       <div
         ref={scroller}
-        className='scroll relative'
+        className={cn(SCROLL, 'relative')}
         tabIndex={-1}
         onKeyDown={(event) => arrowKeys(event, rows, selection, offset)}
       >
@@ -169,11 +180,14 @@ export function Graph() {
               return (
                 <div
                   key='wip'
-                  className={selection?.kind === 'wip' ? 'grow-row wip sel' : 'grow-row wip'}
+                  data-part='graph-row'
+                  data-kind='wip'
+                  data-selected={selection?.kind === 'wip' || undefined}
+                  className={GRAPH_ROW}
                   style={style}
                   onClick={(event) => clickSelect({ kind: 'wip' }, event)}
                 >
-                  <svg className='lanes' width={width} height={ROW}>
+                  <svg className={LANES} width={width} height={ROW}>
                     <line
                       x1={dotX(headLane, width)}
                       y1={ROW / 2}
@@ -195,17 +209,25 @@ export function Graph() {
                       strokeDasharray='2 2'
                     />
                   </svg>
-                  <span className='msg'>
-                    <span className='t'>Uncommitted changes · {plural(snapshot.uncommitted, 'file')}</span>
+                  <span data-part='graph-msg' className={MSG}>
+                    <span className='truncate text-muted italic'>
+                      Uncommitted changes · {plural(snapshot.uncommitted, 'file')}
+                    </span>
                   </span>
-                  <span className='dt'>now</span>
+                  <span className={DATE}>now</span>
                   <span />
                 </div>
               );
             const row = rows[item.index - offset];
             if (!row)
               return (
-                <div key='more' className='more' style={style} aria-label='Loading older commits'>
+                <div
+                  key='more'
+                  data-part='graph-more'
+                  className='absolute inset-x-0 flex h-[34px] items-center justify-center'
+                  style={style}
+                  aria-label='Loading older commits'
+                >
                   <Skeleton width='30%' />
                 </div>
               );
@@ -214,7 +236,10 @@ export function Graph() {
             return (
               <div
                 key={commit.sha}
-                className={selection?.kind === 'commit' && selection.sha === commit.sha ? 'grow-row sel' : 'grow-row'}
+                data-part='graph-row'
+                data-sha={commit.sha}
+                data-selected={(selection?.kind === 'commit' && selection.sha === commit.sha) || undefined}
+                className={GRAPH_ROW}
                 style={style}
                 onClick={(event) => clickSelect({ kind: 'commit', sha: commit.sha }, event)}
                 onContextMenu={(event) => {
@@ -229,16 +254,16 @@ export function Graph() {
                   head={commit.sha === snapshot.headSha}
                   wipAbove={offset === 1 && commit.sha === snapshot.headSha}
                 />
-                <span className='msg'>
+                <span data-part='graph-msg' className={MSG}>
                   {(chips.get(commit.sha) ?? []).map((chip) => (
                     <RefChip key={(chip.tag ? 'tag:' : 'branch:') + chip.name} chip={chip} lane={row.lane} />
                   ))}
-                  <span className='t' {...tipAttrs(commit.subject, { cut: true })}>
+                  <span className='truncate' {...tipAttrs(commit.subject, { cut: true })}>
                     {commit.subject}
                   </span>
                 </span>
-                <span className='dt'>{ago(commit.date)}</span>
-                <span className='sha'>{short(commit.sha)}</span>
+                <span className={DATE}>{ago(commit.date)}</span>
+                <span className='font-mono text-xs text-faint'>{short(commit.sha)}</span>
               </div>
             );
           })}
@@ -265,12 +290,35 @@ function arrowKeys(event: React.KeyboardEvent, rows: GraphRow[], selection: Sele
   if (row) select({ kind: 'commit', sha: row.commit.sha });
 }
 
-/** The Graph column's edge, the pane's full height: drag to resize (the main process keeps the width), double-click
- * to fit the lanes again. */
+/** The columns' names, over the rows */
+function GraphHead() {
+  return (
+    <div
+      data-part='graph-head'
+      className={cn(
+        COLUMNS,
+        'eyebrow h-[28px] flex-none border-b border-line text-2xs font-normal text-faint select-none',
+      )}
+    >
+      <span className='truncate pl-3'>Graph</span>
+      {/* over the messages, which start past their padding */}
+      <span className='pl-2'>Message</span>
+      <span>Date</span>
+      <span>Commit</span>
+    </div>
+  );
+}
+
+/**
+ * The Graph column's edge, the pane's full height: drag to resize (the main process keeps the width), double-click
+ * to fit the lanes again. Not @quiver/ui's Resizer: that sets a panel's width, and this one a grid column's, through
+ * --lanes-w. drag.ts marks it data-dragging while it's held.
+ */
 function ColumnEdge({ width, max }: { width: number; max: number }) {
   return (
     <div
-      className='gsplit'
+      data-part='graph-edge'
+      className='absolute inset-y-0 left-[calc(var(--lanes-w)-4px)] z-(--z-sticky) w-[9px] cursor-col-resize bg-line bg-clip-content px-1 motion-bg hover:bg-accent data-dragging:bg-accent'
       role='separator'
       aria-orientation='vertical'
       onDoubleClick={() => setPanes({ graph: null })}
@@ -322,12 +370,15 @@ function Lanes({ row, width, head, wipAbove, login }: LanesProps) {
   };
   const merge = row.commit.parents.length > 1;
   return (
-    <svg className='lanes' width={width} height={ROW} aria-hidden>
+    <svg className={LANES} width={width} height={ROW} aria-hidden>
       {/* the commit's band: a soft strip in its lane's colour from its dot to the column's edge, which is the
           same colour at full strength */}
       <g className={laneClass(row.lane)}>
-        <path className='band' d={`M${x} 3H${width}V${ROW - 3}H${x}Z`} />
-        <rect className='band-edge' x={width - EDGE} y={3} width={EDGE} height={ROW - 6} />
+        <path
+          className='fill-[color-mix(in_oklab,var(--tone)_16%,transparent)] group-data-selected/row:fill-[color-mix(in_oklab,var(--tone)_30%,transparent)]'
+          d={`M${x} 3H${width}V${ROW - 3}H${x}Z`}
+        />
+        <rect className='fill-tone' x={width - EDGE} y={3} width={EDGE} height={ROW - 6} />
       </g>
       {row.top.map(([from, to], i) => edge(from, to, 0, mid, 't' + i))}
       {wipAbove && (
@@ -418,13 +469,25 @@ function AvatarDot({ x, y, lane, head, commit, login }: AvatarDotProps) {
   );
 }
 
+/**
+ * A branch, a remote branch or a tag on its commit: a soft pill in its lane's colour, the current branch's filled
+ * solid, a remote's outlined, a tag's dashed. sprig's own: no primitive draws a pill in a lane's colour, and
+ * it's clicked, double-clicked and right-clicked on a row that's clicked too.
+ */
 function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
   const local = !chip.remote && !chip.tag && chip.name !== 'HEAD';
   return (
     <span
-      className={['ref', laneClass(lane), chip.head && 'head', chip.remote && 'remote', chip.tag && 'tagref']
-        .filter(Boolean)
-        .join(' ')}
+      data-part='ref'
+      data-head={chip.head || undefined}
+      className={cn(
+        'inline-flex h-[20px] max-w-[220px] flex-none cursor-default items-center gap-1 rounded-full bg-tone-tint pr-2 pl-1 text-xs text-text select-none',
+        laneClass(lane),
+        '[&>svg]:flex-none [&>svg]:text-tone',
+        chip.head && 'bg-tone font-semibold text-accent-fg [&>svg]:text-current',
+        chip.remote && 'bg-transparent text-muted shadow-[inset_0_0_0_1px_var(--line-strong)]',
+        chip.tag && 'border border-dashed border-line-strong bg-transparent',
+      )}
       onClick={(event) => {
         if (!local) return;
         event.stopPropagation();
@@ -442,14 +505,26 @@ function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
       }}
     >
       {chip.tag ? <Tag size={11} /> : chip.remote ? <Cloud size={11} /> : <GitBranch size={11} />}
-      <span {...tipAttrs(chip.name, { cut: true })}>{chip.name}</span>
+      <span className='truncate' {...tipAttrs(chip.name, { cut: true })}>
+        {chip.name}
+      </span>
       {chip.worktree && (
-        <span className='wt' {...tipAttrs(`Checked out in ${chip.worktree}`)}>
+        <span
+          className={cn('inline-flex flex-none', chip.head ? 'text-current' : 'text-tone')}
+          {...tipAttrs(`Checked out in ${chip.worktree}`)}
+        >
           <FolderGit2 size={11} />
         </span>
       )}
-      {chip.counts && <span className='ab'>{chip.counts}</span>}
-      {chip.branch?.pr && <PrMark pr={chip.branch.pr} stacked={chip.branch.state === 'stacked'} />}
+      {chip.counts && <span className={cn('text-2xs', chip.head ? 'text-current' : 'text-muted')}>{chip.counts}</span>}
+      {chip.branch?.pr && (
+        // the graph's chips keep their PR marks smaller; on the solid fill, in the fill's text colour
+        <PrMark
+          pr={chip.branch.pr}
+          stacked={chip.branch.state === 'stacked'}
+          className={cn('text-2xs', chip.head && 'text-current opacity-100')}
+        />
+      )}
     </span>
   );
 }

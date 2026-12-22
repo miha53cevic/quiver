@@ -1,4 +1,4 @@
-// A pane's edge dragged with the pointer: the two resizable edges (App's panes, the Graph column) share it.
+// The Graph column's edge dragged with the pointer (the panes' edges are @quiver/ui's Resizer).
 
 import type { PointerEvent as ReactPointerEvent } from 'react';
 
@@ -7,10 +7,10 @@ export function dragEdge(event: ReactPointerEvent<HTMLElement>, onMove: (moved: 
   const start = event.clientX;
   const el = event.currentTarget;
   el.setPointerCapture(event.pointerId);
-  el.classList.add('on');
+  el.dataset.dragging = '';
   const move = (moved: PointerEvent) => onMove(moved.clientX - start);
   const up = () => {
-    el.classList.remove('on');
+    delete el.dataset.dragging;
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
   };

@@ -5,7 +5,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { CALLS, type Bridge } from '../shared/contract.ts';
 
 const allowed = new Set<string>(CALLS);
-const EVENTS = new Set(['app:state', 'repo:changed', 'app:command', 'app:toast']);
+const EVENTS = new Set(['app:state', 'repo:changed', 'app:command', 'app:toast', 'app:fullscreen']);
 
 const bridge: Bridge = {
   call: (name, ...args) => {

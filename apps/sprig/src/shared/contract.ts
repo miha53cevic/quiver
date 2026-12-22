@@ -50,6 +50,8 @@ export interface AppState {
   gh: GhStatus;
   git: { path: string | null; version: string | null };
   update: UpdateState;
+  /** When the app last looked for an update (ms); null: never */
+  updateCheckedAt: number | null;
   version: string;
   /** email → GitHub login with a picture on disk */
   avatars: Record<string, string>;
@@ -72,7 +74,7 @@ export const PANE_WIDTHS = {
 } as const;
 
 /** What the app menu asks of the page */
-export type Command = 'settings' | 'toggle-detail' | 'filter' | 'fetch';
+export type Command = 'settings' | 'toggle-detail' | 'filter' | 'fetch' | 'keys';
 
 /** A write's answer: what the bar says, and its Undo's id when it has one. */
 export type WriteResult =
@@ -186,6 +188,8 @@ export interface Events {
   'app:command': Command;
   /** Something the main process wants said in the bar (a folder that isn't a repository) */
   'app:toast': { message: string; error: boolean };
+  /** The window went into or out of full screen: the tab strip leaves room for the traffic lights only outside it */
+  'app:fullscreen': boolean;
 }
 
 const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;

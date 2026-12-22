@@ -5,22 +5,24 @@ import { useEffect } from 'react';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
 import { applyTheme } from '@quiver/theme';
 import { Wordmark } from '../../ui/Wordmark.tsx';
+import { Resizer } from '@quiver/ui/Resizer.tsx';
 import { slideIn } from '@quiver/ui/motion.ts';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { holdMessages, setPanes, undoLast } from '../actions.ts';
 import { call } from '../bridge.ts';
-import { dragEdge } from '../drag.ts';
 import { getState, update, useFront, useStore } from '../store.ts';
 import { Bar } from './Bar.tsx';
 import { ContextMenu } from './ContextMenu.tsx';
 import { Detail } from './Detail.tsx';
 import { Dialogs } from './Dialogs.tsx';
+import { KeysDialog } from './KeysDialog.tsx';
 import { Graph, GraphSkeleton } from './Graph.tsx';
 import { Settings } from './Settings.tsx';
 import { Sidebar, SidebarSkeleton } from './Sidebar.tsx';
 import { Start } from './Start.tsx';
 import { TabStrip } from './TabStrip.tsx';
 import { Toolbar } from './Toolbar.tsx';
+import { BODY, PANE, TOOLBAR } from './look.ts';
 
 export function App() {
   const app = useStore((state) => state.app);
@@ -67,6 +69,7 @@ export function App() {
         </>
       )}
       <Dialogs />
+      <KeysDialog />
       <ContextMenu />
     </>
   );
@@ -80,15 +83,15 @@ function Opening() {
   const panes = useStore((state) => state.panes);
   return (
     <>
-      <div className='bar' data-part='opening'>
+      <div className={TOOLBAR} data-part='opening'>
         <Wordmark className='mr-2' />
         <Pending label='Opening' className='flex gap-2'>
           <Skeleton size='sm' round width='84px' />
           <Skeleton size='sm' round width='84px' />
         </Pending>
       </div>
-      <div className='body'>
-        <div className='pane side' style={{ width: panes.side }}>
+      <div className={BODY}>
+        <div className={PANE} style={{ width: panes.side }}>
           <SidebarSkeleton />
         </div>
         <GraphSkeleton />
@@ -100,16 +103,16 @@ function Opening() {
 function Panes() {
   const panes = useStore((state) => state.panes);
   return (
-    <div className='body'>
-      <div className='pane side' style={{ width: panes.side }}>
+    <div className={BODY}>
+      <div className={PANE} id='side-pane' data-part='side' style={{ width: panes.side }}>
         <Sidebar />
       </div>
-      <Resizer edge='side' />
+      <PaneEdge edge='side' />
       <Graph />
       {panes.detailOpen && (
         <>
-          <Resizer edge='detail' />
-          <div className='pane detail' ref={slideInRight} style={{ width: panes.detail }}>
+          <PaneEdge edge='detail' />
+          <div className={PANE} id='detail-pane' data-part='detail' ref={slideInRight} style={{ width: panes.detail }}>
             <Detail />
           </div>
         </>
@@ -122,22 +125,25 @@ const slideInRight = (element: HTMLElement | null) => {
   if (element) holdMessages(() => slideIn(element, 'right'));
 };
 
-/** A pane's edge: drag it to resize (the main process keeps the widths). */
-function Resizer({ edge }: { edge: 'side' | 'detail' }) {
+/** A pane's edge: drag it, or focus it and use the arrow keys (the main process keeps the widths). */
+function PaneEdge({ edge }: { edge: 'side' | 'detail' }) {
+  const width = useStore((state) => state.panes[edge]);
+  const { min, max, initial } = PANE_WIDTHS[edge];
   return (
-    <div
-      className='resizer'
-      role='separator'
-      aria-orientation='vertical'
-      onDoubleClick={() => setPanes({ [edge]: PANE_WIDTHS[edge].initial })}
-      onPointerDown={(event) => {
-        const width = getState().panes[edge];
-        const { min, max } = PANE_WIDTHS[edge];
-        dragEdge(event, (moved) => {
-          const delta = edge === 'side' ? moved : -moved;
-          setPanes({ [edge]: Math.round(Math.min(max, Math.max(min, width + delta))) });
-        });
+    <Resizer
+      id={edge + '-resizer'}
+      label={edge === 'side' ? 'Resize the sidebar' : 'Resize the details'}
+      panelId={edge + '-pane'}
+      panel={edge === 'side' ? 'before' : 'after'}
+      width={width}
+      limits={{ min, max }}
+      initial={initial}
+      widthAt={(event, pane) => {
+        const box = pane.getBoundingClientRect();
+        const wanted = edge === 'side' ? event.clientX - box.left : box.right - event.clientX;
+        return Math.round(Math.min(max, Math.max(min, wanted)));
       }}
+      onResize={(next) => setPanes({ [edge]: next })}
     />
   );
 }

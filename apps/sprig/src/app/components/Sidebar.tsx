@@ -5,7 +5,6 @@
 
 import {
   Archive,
-  ChevronRight,
   Cloud,
   CloudOff,
   FolderGit2,
@@ -20,17 +19,29 @@ import {
 } from 'lucide-react';
 import { useState, type DragEvent } from 'react';
 import type { Branch, Pr, Worktree } from '../../shared/types.ts';
+import { Button } from '@quiver/ui/Button.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
-import { TextField } from '../../ui/TextField.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { askClearStashes, dropOn, openBranchMenu, openCleanup, select, switchTo } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { ago, plural, worktreeName } from '../format.ts';
 import { update, useFront, useStore, type Filter } from '../store.ts';
+import { ROW, ROW_META, ROW_NAME, SCROLL } from './look.ts';
+import { SectionHead } from './SectionHead.tsx';
 
 const DRAG_TYPE = 'application/x-sprig-branch';
+
+const FILTER = 'flex items-center gap-1 border-b border-line p-2';
+/** A branch another is dragged over: the accent around it, inside */
+const DROP = 'data-drop:shadow-[inset_0_0_0_2px_var(--accent)]';
+/** Gone from origin (a branch) or from disk (a worktree's folder): an icon in the warning colour */
+const GONE = 'inline-flex flex-none text-risk';
 
 /** Widths for the skeleton's names: ragged, as branch names are */
 const NAME_WIDTHS = ['46%', '64%', '38%', '58%', '50%'];
@@ -39,14 +50,14 @@ const NAME_WIDTHS = ['46%', '64%', '38%', '58%', '50%'];
 export function SidebarSkeleton() {
   return (
     <Pending label='Reading the branches'>
-      <div className='filter'>
+      <div className={FILTER}>
         <Skeleton size='sm' />
       </div>
-      <div className='eyebrow-row'>
+      <div className='px-3 pt-3 pb-1'>
         <Skeleton width='60px' />
       </div>
       {NAME_WIDTHS.map((width, index) => (
-        <div key={index} className='row'>
+        <div key={index} className={ROW}>
           <Skeleton size='icon' />
           <Skeleton width={width} />
         </div>
@@ -74,18 +85,19 @@ export function Sidebar() {
     (tree) => !tree.main && !tree.current && (tree.merged || tree.prunable),
   );
   const section = (key: string, title: string, count: number, action?: React.ReactNode) => (
-    <div className='eyebrow-row' onClick={() => setClosed((now) => ({ ...now, [key]: !now[key] }))}>
-      <ChevronRight size={12} className={closed[key] ? 'caret' : 'caret open'} />
-      <span>{title}</span>
-      <span className='count'>{count}</span>
-      <span className='grow' />
+    <SectionHead
+      title={title}
+      count={count}
+      open={!closed[key]}
+      onToggle={() => setClosed((now) => ({ ...now, [key]: !now[key] }))}
+    >
       {action}
-    </div>
+    </SectionHead>
   );
   return (
     <>
       <FilterBar />
-      <div className='scroll' data-part='sidebar'>
+      <div className={cn(SCROLL, 'pb-2')} data-part='sidebar'>
         {section(
           'local',
           'Local',
@@ -112,15 +124,16 @@ export function Sidebar() {
           remotes.map((remote) => (
             <div
               key={remote.name}
-              className='row'
+              {...listRow(false, ROW)}
+              data-part='sidebar-row'
               onDoubleClick={() => void switchTo(remote.name)}
               onContextMenu={(event) => {
                 event.preventDefault();
                 void openBranchMenu(event.clientX, event.clientY, remote.name, true);
               }}
             >
-              <Cloud size={13} />
-              <span className='name' {...tipAttrs(remote.short, { cut: true })}>
+              <Cloud size={13} className='flex-none text-muted' />
+              <span className={ROW_NAME} {...tipAttrs(remote.short, { cut: true })}>
                 {remote.short}
               </span>
             </div>
@@ -159,15 +172,14 @@ export function Sidebar() {
               'stashes',
               'Stashes',
               snapshot.stashes.length,
-              <button
-                className='act'
-                onClick={(event) => {
-                  event.stopPropagation();
-                  askClearStashes();
-                }}
+              <Button
+                variant='ghost'
+                size='xs'
+                className='opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100'
+                onClick={askClearStashes}
               >
                 Clear…
-              </button>,
+              </Button>,
             )}
             {!closed.stashes &&
               snapshot.stashes
@@ -175,13 +187,14 @@ export function Sidebar() {
                 .map((stash) => (
                   <div
                     key={stash.sha}
-                    className={selection?.kind === 'stash' && selection.sha === stash.sha ? 'row sel' : 'row'}
+                    {...listRow(selection?.kind === 'stash' && selection.sha === stash.sha, ROW)}
+                    data-part='sidebar-row'
                     onClick={() => select({ kind: 'stash', sha: stash.sha })}
                     {...tipAttrs(stash.message, { cut: true })}
                   >
-                    <Archive size={13} />
-                    <span className='name'>{stash.message}</span>
-                    <span className='meta'>{ago(stash.date)}</span>
+                    <Archive size={13} className='flex-none text-muted' />
+                    <span className={ROW_NAME}>{stash.message}</span>
+                    <span className={ROW_META}>{ago(stash.date)}</span>
                   </div>
                 ))}
           </>
@@ -216,11 +229,12 @@ function FilterBar() {
   const filter = useStore((state) => state.filter);
   const query = useStore((state) => state.query);
   return (
-    <div className='filter'>
-      <TextField
+    <div className={FILTER}>
+      <Field
+        size='sm'
         id='branch-filter'
-        boxClassName='flex-1 pr-1'
-        start={<Search size={13} />}
+        className='min-w-0 flex-1 pr-1'
+        icon={<Search size={13} />}
         end={!query && <Kbd size='sm' combo='⌘F' />}
         placeholder='Filter'
         value={query}
@@ -239,7 +253,7 @@ function FilterBar() {
             key={value}
             data-filter={value}
             label={label}
-            size='sm'
+            size='xs'
             tipSide='start'
             className={tone}
             aria-pressed={filter === value}
@@ -258,7 +272,7 @@ function BranchRow({ branch, root, selected }: { branch: Branch; root: string; s
   // only when there's something to push or pull: an empty one would push the tags off the row's end
   const counts =
     branch.upstream && (branch.ahead > 0 || branch.behind > 0) ? (
-      <span className='meta'>
+      <span className={ROW_META}>
         {branch.ahead > 0 && `↑${branch.ahead}`} {branch.behind > 0 && `↓${branch.behind}`}
       </span>
     ) : null;
@@ -282,7 +296,9 @@ function BranchRow({ branch, root, selected }: { branch: Branch; root: string; s
   };
   return (
     <div
-      className={['row', selected && 'sel', branch.head && 'head', over && 'drop'].filter(Boolean).join(' ')}
+      {...listRow(selected, cn(ROW, branch.head && 'font-semibold', DROP))}
+      data-part='sidebar-row'
+      data-drop={over || undefined}
       onClick={() => select({ kind: 'branch', name: branch.name })}
       onDoubleClick={() => !branch.head && void switchTo(branch.name)}
       onContextMenu={(event) => {
@@ -293,18 +309,18 @@ function BranchRow({ branch, root, selected }: { branch: Branch; root: string; s
       {...dragProps}
     >
       {/* every branch the same icon, the checked-out one in the accent: its PR mark says how it stands */}
-      <GitBranch size={13} className={branch.head ? 'text-accent' : undefined} />
-      <span className='name' {...tipAttrs(branch.name, { cut: true })}>
+      <GitBranch size={13} className={cn('flex-none', branch.head ? 'text-accent' : 'text-muted')} />
+      <span className={ROW_NAME} {...tipAttrs(branch.name, { cut: true })}>
         {branch.name}
       </span>
       {branch.worktree && (
         <span {...tipAttrs(`Checked out in ${worktreeName(root, branch.worktree)}`)}>
-          <FolderGit2 size={12} className='muted' />
+          <FolderGit2 size={12} className='text-muted' />
         </span>
       )}
       {branch.state === 'gone' && (
         <span
-          className='gone'
+          className={GONE}
           aria-label='Gone from origin'
           {...tipAttrs("origin deleted it, and it isn't merged into a Merged-into branch")}
         >
@@ -320,17 +336,10 @@ function BranchRow({ branch, root, selected }: { branch: Branch; root: string; s
 /** A section header's way to its cleanup: a dot and a count, always shown while there's something to clean. */
 function CleanupMark({ part, label, onClick }: { part: string; label: string; onClick: () => void }) {
   return (
-    <button
-      className='mark'
-      data-part={part}
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-    >
-      <i />
+    <Button variant='ghost' size='xs' className='gap-1' data-part={part} onClick={onClick}>
+      <span className='dot [--dot:var(--risk)]' />
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -348,24 +357,25 @@ function WorktreeRow({
 }) {
   return (
     <div
-      className={selected ? 'row tall sel' : 'row tall'}
+      {...listRow(selected, cn(ROW, 'h-[40px]'))}
+      data-part='sidebar-row'
       onClick={() => select({ kind: 'worktree', path: tree.path })}
       onDoubleClick={onOpen}
     >
       {tree.prunable ? (
-        <span className='gone' aria-label='Folder gone' {...tipAttrs("Its folder is gone: only git's record is left")}>
+        <span className={GONE} aria-label='Folder gone' {...tipAttrs("Its folder is gone: only git's record is left")}>
           <FolderX size={13} />
         </span>
       ) : (
-        <FolderGit2 size={13} />
+        <FolderGit2 size={13} className='flex-none text-muted' />
       )}
-      <span className='stack'>
-        <span className='ellipsis'>
+      <span className='flex min-w-0 flex-1 flex-col leading-[1.3]'>
+        <span className='truncate'>
           {name}
-          {tree.current && <span className='muted'> · this one</span>}
+          {tree.current && <span className='text-muted'> · this one</span>}
         </span>
         <span
-          className='sub ellipsis'
+          className='truncate text-2xs text-muted'
           {...tipAttrs(`${tree.branch ?? 'detached'} · ${tree.sha.slice(0, 7)}`, { cut: true })}
         >
           {tree.branch ?? 'detached'} · {tree.sha.slice(0, 7)}
@@ -373,12 +383,13 @@ function WorktreeRow({
         </span>
       </span>
       {!tree.prunable && !!tree.dirty && (
-        <span className='meta dirty' {...tipAttrs(plural(tree.dirty, 'changed file'))}>
+        <span className={cn(ROW_META, 'text-mod')} {...tipAttrs(plural(tree.dirty, 'changed file'))}>
           ±{tree.dirty}
         </span>
       )}
       {tree.merged && !tree.main && (
-        <span className='state merged wt-merged' {...tipAttrs('Its branch is merged')}>
+        // a worktree row has no PR number to carry the colour, so its merge icon wears it
+        <span className='inline-flex flex-none text-breaks' {...tipAttrs('Its branch is merged')}>
           <GitMerge size={13} />
         </span>
       )}
@@ -387,6 +398,9 @@ function WorktreeRow({
 }
 
 const PR_ICONS = { open: GitPullRequest, draft: GitPullRequestDraft, merged: GitMerge, closed: GitPullRequestClosed };
+const PR_TONES = { open: 'text-add', draft: 'text-muted', merged: 'text-breaks', closed: 'text-del' };
+/** merged, but into a branch outside Merged into: the merged mark, fainter */
+const PR_STACKED = 'text-breaks opacity-60';
 
 /** What a PR mark stands for; stacked: merged, but into a branch outside Merged into (hence its fainter mark) */
 function prTip(pr: Pr, stacked: boolean): string {
@@ -397,15 +411,22 @@ function prTip(pr: Pr, stacked: boolean): string {
 }
 
 /** A PR's icon (its state) and number, no #: a link to it on GitHub, underlined under the pointer. */
-export function PrMark({ pr, stacked }: { pr: Pr; stacked: boolean }) {
+export function PrMark({ pr, stacked, className }: { pr: Pr; stacked: boolean; className?: string }) {
   const Icon = PR_ICONS[pr.state];
-  const kind = stacked ? 'stacked' : pr.state;
   return (
-    <span
-      className={`pr ${kind}`}
-      role='link'
+    <TextLink
+      quiet
+      icon={null}
+      data-part='pr'
+      data-state={stacked ? 'stacked' : pr.state}
       aria-label={`PR ${pr.number}, ${pr.state}`}
       {...tipAttrs(prTip(pr, stacked))}
+      className={cn(
+        'flex-none gap-1 text-xs font-semibold [&>svg]:text-current',
+        PR_TONES[pr.state],
+        stacked && PR_STACKED,
+        className,
+      )}
       onClick={(event) => {
         event.stopPropagation();
         const tab = useStore.getState().app?.active;
@@ -414,7 +435,7 @@ export function PrMark({ pr, stacked }: { pr: Pr; stacked: boolean }) {
       onDoubleClick={(event) => event.stopPropagation()}
     >
       <Icon size={12} />
-      <span>{pr.number}</span>
-    </span>
+      {pr.number}
+    </TextLink>
   );
 }

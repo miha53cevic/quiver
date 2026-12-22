@@ -12,10 +12,11 @@ import { RepoSession } from '../repo/session.ts';
 import type { AppState, Args, Call, Command, Events, Recent, Result, Tab } from '../shared/contract.ts';
 import { notesVersion, releaseUrl } from '@quiver/update';
 import { APP } from '../shared/release.ts';
-import { DEFAULT_SETTINGS, UI_ZOOMS, patchAppSettings, patchRepoSettings, stepped } from '../shared/settings.ts';
+import { stepZoom } from '@quiver/ui/zoom.ts';
+import { DEFAULT_SETTINGS, patchAppSettings, patchRepoSettings } from '../shared/settings.ts';
 import { THEMES, themeNamed } from '@quiver/theme';
 import type { GhStatus, Pr, RepoSnapshot } from '../shared/types.ts';
-import { openInEditor } from './editors.ts';
+import { openInEditor } from '@quiver/tools/editors';
 import type { Settings } from './settings.ts';
 import type { Store } from './store.ts';
 import type { Updater } from '@quiver/update/bundle';
@@ -123,6 +124,7 @@ export class Core {
       gh: this.gh,
       git: { path: findGit(), version: this.gitVersion },
       update: this.updater?.state ?? { kind: 'source' },
+      updateCheckedAt: this.store.updateCheckedAt(),
       version: this.platform.version,
       avatars: this.avatars.known(),
       panes: this.store.panes(),
@@ -148,7 +150,7 @@ export class Core {
   /** The View menu's Bigger (1), Smaller (-1) and Actual Size (0). */
   stepZoom(by: -1 | 0 | 1): void {
     const current = this.settings.get().uiZoom;
-    const next = by === 0 ? DEFAULT_SETTINGS.uiZoom : stepped(UI_ZOOMS, current, by, DEFAULT_SETTINGS.uiZoom);
+    const next = by === 0 ? DEFAULT_SETTINGS.uiZoom : stepZoom(current, by);
     if (next !== current) void this.handlers['app:setSetting']('uiZoom', next);
   }
 
@@ -442,7 +444,11 @@ export class Core {
       const cwd = session.folder(folder);
       if (!cwd) return { ok: false, error: "That folder isn't part of this repository." };
       try {
-        await openInEditor(this.settings.get().editor, path ? [cwd, cwd + '/' + path] : [cwd]);
+        await openInEditor(
+          this.settings.get().editor,
+          { paths: path ? [cwd, cwd + '/' + path] : [cwd] },
+          { fake: process.env.SPRIG_EDITOR },
+        );
         return { ok: true, message: 'Opened in your editor', undo: null };
       } catch (error) {
         return { ok: false, error: (error as Error).message };

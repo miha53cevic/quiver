@@ -19,12 +19,14 @@ import {
 import { useEffect, useState } from 'react';
 import type { DropKind } from '../../shared/contract.ts';
 import { isValidBranchName } from '../../shared/branchName.ts';
+import { Banner, BANNER_INSET } from '@quiver/ui/Banner.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
-import { Checkbox } from '../../ui/Checkbox.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { Checkbox } from '@quiver/ui/Choice.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
-import { TextField } from '../../ui/TextField.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import {
   askOperation,
@@ -40,6 +42,63 @@ import {
 import { call } from '../bridge.ts';
 import { plural, short, worktreeName } from '../format.ts';
 import { useFront, useStore, type Ask, type ConfirmAsk } from '../store.ts';
+import type { RepoSnapshot } from '../../shared/types.ts';
+
+/** A confirm's list of what goes (the commits, the branches) */
+const NAME_LIST =
+  'm-0 max-h-[120px] list-none overflow-y-auto rounded-sm border border-line bg-bg px-3 py-2 font-mono text-xs [&>li]:truncate [&>li]:leading-[1.7]';
+/** What a confirm warns of (the work that would be lost) */
+const WARN = 'm-0 text-sm text-risk';
+/** The bar: its rows, each with the line under it */
+const BAR = 'flex flex-none flex-col bg-surface';
+/**
+ * A row of the bar that isn't a Banner (it holds a field, ticks or several answers): Banner's height and sides, so
+ * the rows line up
+ */
+const SAY_ROW = 'flex min-h-control-lg items-center gap-2 border-b border-line px-4 py-1 text-sm';
+/** A row's icon, in its tone */
+const ICON = 'inline-flex flex-none text-muted';
+
+interface StripProps {
+  tone: string;
+  /** A question that loses nothing: no tint, its title in the text's colour */
+  safe: boolean;
+  icon: React.ReactNode;
+  title: React.ReactNode;
+  text: React.ReactNode;
+  children: React.ReactNode;
+  /** What goes or is lost shows under it, in the same tint: the line under the row is under that instead */
+  more: boolean;
+  [data: `data-${string}`]: string | undefined;
+}
+
+/** A confirm's row: a Banner in the danger's tone (not an alert: it's a question), or a plain row when it's safe */
+function Strip({ tone, safe, icon, title, text, children, more, ...data }: StripProps) {
+  if (!safe)
+    return (
+      <Banner
+        tone={tone}
+        alert={false}
+        inset
+        className={cn(more && 'border-b-0')}
+        icon={icon}
+        title={title}
+        actions={children}
+        {...data}
+      >
+        {text}
+      </Banner>
+    );
+  return (
+    <div className={SAY_ROW} {...data}>
+      <span className={ICON}>{icon}</span>
+      <span className='min-w-0 flex-1'>
+        <b>{title}</b> <span className='text-muted'>{text}</span>
+      </span>
+      {children}
+    </div>
+  );
+}
 
 export function Bar() {
   const ask = useStore((state) => state.ask);
@@ -50,7 +109,7 @@ export function Bar() {
   useAskKeys(ask !== null);
   if (ask) {
     return (
-      <div className='say' data-part='bar'>
+      <div className={BAR} data-part='bar'>
         <Question key={askKey(ask)} ask={ask} />
       </div>
     );
@@ -58,7 +117,7 @@ export function Bar() {
   const under = working.length ? <Working /> : note ? <Result /> : null;
   if (!op && !under) return null;
   return (
-    <div className='say' data-part='bar' aria-live='polite'>
+    <div className={BAR} data-part='bar' aria-live='polite'>
       {op && <Paused />}
       {under}
     </div>
@@ -131,14 +190,15 @@ function Confirm({ ask }: { ask: ConfirmAsk }) {
   };
   return (
     <>
-      <div
-        className={ask.safe ? 'say-row' : 'say-row tone'}
-        style={{ '--tone': 'var(--danger)' } as React.CSSProperties}
+      <Strip
+        tone={ask.safe ? 'var(--muted)' : 'var(--danger)'}
+        safe={!!ask.safe}
+        data-part='bar-confirm'
+        icon={ask.safe ? <ArrowRightLeft size={15} /> : <Trash2 size={15} />}
+        title={ask.title}
+        text={ask.body}
+        more={!!warning || list.length > 0}
       >
-        <span className='ic'>{ask.safe ? <ArrowRightLeft size={15} /> : <Trash2 size={15} />}</span>
-        <span className='grow text'>
-          <b>{ask.title}</b> <span className='muted'>{ask.body}</span>
-        </span>
         {needsTick && (
           <Checkbox checked={tick} onChange={setTick}>
             {ask.tick}
@@ -159,12 +219,23 @@ function Confirm({ ask }: { ask: ConfirmAsk }) {
         >
           {ask.go} <Kbd size='sm' combo='⌘⏎' />
         </Button>
-      </div>
+      </Strip>
       {(warning || list.length > 0) && (
-        <div className='say-more'>
-          {warning && <p className='warn'>{warning}</p>}
+        // under the row's text: past its padding, its 15px icon and the gap after it
+        <div
+          data-part='bar-more'
+          className={cn(
+            BANNER_INSET,
+            'flex flex-col gap-2 border-b border-tone-line pr-4 pb-2 pl-[calc(var(--space-4)+15px+var(--space-2))] [--tone:var(--danger)]',
+          )}
+        >
+          {warning && (
+            <p data-part='bar-warning' className={WARN}>
+              {warning}
+            </p>
+          )}
           {list.length > 0 && (
-            <ul className='list'>
+            <ul className={NAME_LIST}>
               {list.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -196,17 +267,18 @@ function NewBranch({ from, label }: { from: string; label: string }) {
     void write(active, `Creating ${trimmed}…`, () => call('repo:create', active, trimmed, from, checkout));
   };
   return (
-    <div className='say-row' data-part='new-branch'>
-      <span className='ic'>
+    <div className={SAY_ROW} data-part='new-branch'>
+      <span className={ICON}>
         <GitBranchPlus size={15} />
       </span>
-      <span className='text'>
+      <span className='min-w-0'>
         New branch from <b>{label}</b>
       </span>
       {/* one field: the name, and at its right end whether to switch to it (⌘⏎ flips it) */}
-      <TextField
+      <Field
+        size='sm'
         autoFocus
-        boxClassName='w-[300px] flex-none'
+        className='w-[300px] flex-none'
         invalid={!!name && !valid}
         placeholder='feat/something'
         value={name}
@@ -222,7 +294,9 @@ function NewBranch({ from, label }: { from: string; label: string }) {
           </Checkbox>
         }
       />
-      <span className='grow warn'>{name && taken ? 'Name taken' : name && !valid ? 'Not a valid name' : ''}</span>
+      <span className='min-w-0 flex-1 text-xs text-risk'>
+        {name && taken ? 'Name taken' : name && !valid ? 'Not a valid name' : ''}
+      </span>
       <Button size='xs' onClick={closeAsk}>
         Cancel
       </Button>
@@ -243,24 +317,31 @@ function Rename({ name: old }: { name: string }) {
     void write(active, `Renaming ${old} to ${trimmed}…`, () => call('repo:rename', active, old, trimmed));
   };
   return (
-    <div className='say-row' data-part='rename'>
-      <span className='ic'>
+    <div className={SAY_ROW} data-part='rename'>
+      <span className={ICON}>
         <Pencil size={15} />
       </span>
-      <span className='text'>
+      <span className='min-w-0'>
         Rename <b>{old}</b>
       </span>
-      <TextField
+      <Field
+        size='sm'
         autoFocus
-        boxClassName='w-[300px] flex-none'
+        className='w-[300px] flex-none'
         invalid={!!name && !valid && name !== old}
         value={name}
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => event.key === 'Enter' && rename()}
       />
-      <span className='grow muted text'>
-        {taken ? <span className='warn'>Name taken</span> : branch?.upstream ? `${branch.upstream} keeps its name` : ''}
+      <span className='min-w-0 flex-1 text-muted'>
+        {taken ? (
+          <span className='text-xs text-risk'>Name taken</span>
+        ) : branch?.upstream ? (
+          `${branch.upstream} keeps its name`
+        ) : (
+          ''
+        )}
       </span>
       <Button size='xs' onClick={closeAsk}>
         Cancel
@@ -283,13 +364,13 @@ function Drop({ ask }: { ask: Extract<Ask, { kind: 'drop' }> }) {
   const { snapshot } = useFront();
   const first = preview.options.find((option) => option.possible)?.kind;
   return (
-    <div className='say-row' data-part='drop'>
-      <span className='ic'>
+    <div className={SAY_ROW} data-part='drop'>
+      <span className={ICON}>
         <GitMerge size={15} />
       </span>
-      <span className='grow text'>
+      <span className='min-w-0 flex-1'>
         <b>{preview.a}</b> on <b>{preview.b}</b>{' '}
-        <span className='muted'>
+        <span className='text-muted'>
           · {plural(preview.aheadA, 'commit')} ahead, {preview.behindA} behind
         </span>
       </span>
@@ -324,14 +405,14 @@ function Diverged({ name }: { name: string }) {
   const branch = snapshot?.branches.find((entry) => entry.name === name);
   const upstream = branch?.upstream ?? 'origin';
   return (
-    <div className='say-row' data-part='diverged'>
-      <span className='ic'>
+    <div className={SAY_ROW} data-part='diverged'>
+      <span className={ICON}>
         <GitPullRequestArrow size={15} />
       </span>
-      <span className='grow text'>
+      <span className='min-w-0 flex-1'>
         <b>{name}</b> and <b>{upstream}</b> have both moved{' '}
         {branch && (
-          <span className='muted'>
+          <span className='text-muted'>
             · {branch.ahead} ahead, {branch.behind} behind
           </span>
         )}
@@ -361,30 +442,30 @@ function Paused() {
   const word = op.kind === 'cherry-pick' ? 'Cherry-pick' : op.kind[0]!.toUpperCase() + op.kind.slice(1);
   const conflicts = op.conflicts.length;
   return (
-    <div
-      className='say-row tone'
-      role='alert'
-      data-part='banner'
-      style={{ '--tone': 'var(--risk)' } as React.CSSProperties}
+    <Banner
+      tone='var(--risk)'
+      data-kind='paused'
+      inset
+      icon={<CircleAlert size={15} />}
+      title={`${word} paused`}
+      actions={<PausedActions op={op} conflicts={conflicts} />}
     >
-      <span className='ic'>
-        <CircleAlert size={15} />
-      </span>
-      <span className='grow text ellipsis'>
-        <b>{word} paused</b>
-        {op.label && <> · {op.label}</>}
-        {op.step !== null && op.total !== null && (
-          <span className='muted'>
-            {' '}
-            · step {op.step} of {op.total}
-          </span>
-        )}
-        {conflicts > 0 ? (
-          <span> · {plural(conflicts, 'file has', 'files have')} conflicts</span>
-        ) : (
-          <span className='muted'> · conflicts resolved: continue</span>
-        )}
-      </span>
+      {[op.label, op.step !== null && op.total !== null && `step ${op.step} of ${op.total}`]
+        .filter(Boolean)
+        .join(' · ')}
+      {op.label || op.step !== null ? ' · ' : ''}
+      {conflicts > 0 ? (
+        <span className='text-text'>{plural(conflicts, 'file has', 'files have')} conflicts</span>
+      ) : (
+        'conflicts resolved: continue'
+      )}
+    </Banner>
+  );
+}
+
+function PausedActions({ op, conflicts }: { op: NonNullable<RepoSnapshot['operation']>; conflicts: number }) {
+  return (
+    <>
       <Button size='xs' onClick={() => void openInEditor(null, op.conflicts[0] ?? null)}>
         Open in editor
       </Button>
@@ -401,7 +482,7 @@ function Paused() {
       <Button size='xs' variant='danger' onClick={() => askOperation('abort', op.kind)}>
         Abort
       </Button>
-    </div>
+    </>
   );
 }
 
@@ -410,12 +491,12 @@ function Working() {
   const first = working[0];
   if (!first) return null;
   return (
-    <div className='say-row' data-part='working'>
-      <span className='ic accent'>
+    <div className={SAY_ROW} data-part='working'>
+      <span className={cn(ICON, 'text-accent')}>
         <Spinner size={14} />
       </span>
-      <span className='grow text ellipsis'>{first.label}</span>
-      {working.length > 1 && <span className='muted text-xs'>then {plural(working.length - 1, 'more')}</span>}
+      <span className='min-w-0 flex-1 truncate'>{first.label}</span>
+      {working.length > 1 && <span className='text-xs text-muted'>then {plural(working.length - 1, 'more')}</span>}
     </div>
   );
 }
@@ -423,24 +504,40 @@ function Working() {
 function Result() {
   const note = useStore((state) => state.note);
   if (!note) return null;
-  return (
-    <div
-      className={note.error ? 'say-row tone' : 'say-row'}
-      data-part={note.error ? 'bar-error' : 'bar-result'}
-      style={{ '--tone': 'var(--del)' } as React.CSSProperties}
-    >
-      <span className={note.error ? 'ic' : 'ic add'}>
-        {note.error ? <CircleAlert size={15} /> : <CircleCheck size={15} />}
-      </span>
-      <span className='grow text msg'>{note.message}</span>
+  const actions = (
+    <>
       {note.undo && (
         <Button size='xs' variant='ghost' onClick={() => void undo(note.undo!.tab, note.undo!.id)} data-part='bar-undo'>
           Undo <Kbd size='sm' combo='⌘Z' />
         </Button>
       )}
-      <IconButton label='Dismiss' tip={false} size='sm' onClick={() => dismiss(note.id)}>
+      <IconButton label='Dismiss' tip={false} size='xs' onClick={() => dismiss(note.id)}>
         <X size={13} />
       </IconButton>
+    </>
+  );
+  if (note.error)
+    // the bar is already a live region: it says the error, so it isn't an alert of its own
+    return (
+      <Banner
+        tone='var(--del)'
+        alert={false}
+        wrap
+        data-part='bar-error'
+        inset
+        icon={<CircleAlert size={15} />}
+        actions={actions}
+      >
+        {note.message}
+      </Banner>
+    );
+  return (
+    <div className={SAY_ROW} data-part='bar-result'>
+      <span className={cn(ICON, 'text-add')}>
+        <CircleCheck size={15} />
+      </span>
+      <span className='min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]'>{note.message}</span>
+      {actions}
     </div>
   );
 }

@@ -4,9 +4,7 @@
 // few messages sprig reads are the ones it expects. Node only: the tests run it on temp repos.
 
 import { spawn } from 'node:child_process';
-import { statSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { findBinary } from '@quiver/tools/bin';
 
 /** What a git call gave back. `code` is null when it didn't run at all. */
 export interface GitResult {
@@ -37,33 +35,12 @@ export function cleanMessage(stderr: string): string {
     .trim();
 }
 
-export const pathKey = (env: NodeJS.ProcessEnv) =>
-  Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
-
-/** Where installers put a CLI besides the PATH: an app started from the Finder gets a short PATH. */
-export const installerDirs = (home: string = homedir()): string[] => [
-  join(home, '.local', 'bin'),
-  '/opt/homebrew/bin',
-  '/usr/local/bin',
-  '/usr/bin',
-];
-
-/** The first of `names` on the PATH, else in the installers' folders; null when there is none. (lens's findBinary) */
-export function findBinary(names: string[], dirs: string[] = installerDirs(), env = process.env): string | null {
-  for (const dir of [...(env[pathKey(env)] ?? '').split(delimiter).filter(Boolean), ...dirs])
-    for (const name of names) {
-      const file = join(dir, name);
-      if (statSync(file, { throwIfNoEntry: false })?.isFile()) return file;
-    }
-  return null;
-}
-
 let gitPath: string | null | undefined;
 
 /** The git to run: SPRIG_GIT, else the PATH's, else Homebrew's or the system's. */
 export function findGit(env = process.env): string | null {
   if (env.SPRIG_GIT) return env.SPRIG_GIT;
-  if (gitPath === undefined) gitPath = findBinary(['git'], installerDirs(), env);
+  if (gitPath === undefined) gitPath = findBinary(['git'], undefined, env);
   return gitPath;
 }
 

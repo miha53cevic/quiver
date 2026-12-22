@@ -39,11 +39,13 @@ export function init(): void {
     void maybeLoadGraph(tab, snapshot);
   });
   on('app:toast', ({ message, error }) => toast(message, error));
+  on('app:fullscreen', (fullscreen) => document.documentElement.toggleAttribute('data-fullscreen', fullscreen));
   on('app:command', (command) => {
     if (command === 'settings') update((state) => ({ settingsOpen: !state.settingsOpen }));
     if (command === 'toggle-detail') toggleDetail();
     if (command === 'filter') document.getElementById('branch-filter')?.focus();
     if (command === 'fetch') void fetchNow();
+    if (command === 'keys') update({ keysOpen: true });
   });
   void call('app:state').then(async (app) => {
     update({ app, panes: app.panes });
@@ -131,14 +133,14 @@ export function toggleDetail(): void {
  * move with the pane's edge.
  */
 export function holdMessages(slide: () => Animation | null): void {
-  const graph = document.querySelector<HTMLElement>('.graph');
-  const width = graph?.querySelector<HTMLElement>('.grow-row .msg')?.offsetWidth;
+  const graph = document.querySelector<HTMLElement>('[data-part="graph"]');
+  const width = graph?.querySelector<HTMLElement>('[data-part="graph-row"] [data-part="graph-msg"]')?.offsetWidth;
   const animation = slide();
   if (!graph || !width || !animation) return;
   graph.style.setProperty('--msg-hold', width + 'px');
-  graph.classList.add('sliding');
+  graph.dataset.sliding = '';
   const release = () => {
-    graph.classList.remove('sliding');
+    delete graph.dataset.sliding;
     graph.style.removeProperty('--msg-hold');
   };
   void animation.finished.then(release, release);

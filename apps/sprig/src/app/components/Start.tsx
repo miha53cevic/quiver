@@ -1,11 +1,10 @@
 // A tab with no repository: the mark, Open (⌘O), and the repositories opened before.
 
-import { FolderGit2, FolderOpen, X } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { Brand } from '@quiver/ui/Brand.tsx';
 import { AppIcon } from '../../ui/Wordmark.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
-import { IconButton } from '@quiver/ui/IconButton.tsx';
-import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { RecentList } from '@quiver/ui/RecentList.tsx';
 import { call } from '../bridge.ts';
 import { ago } from '../format.ts';
 import { useStore } from '../store.ts';
@@ -13,47 +12,26 @@ import { useStore } from '../store.ts';
 export function Start() {
   const recents = useStore((state) => state.app?.recents ?? []);
   return (
-    <div className='start' data-part='start'>
+    <div
+      className='flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto px-4 pt-[calc(var(--screen-h)*0.1)] pb-6'
+      data-part='start'
+    >
       <AppIcon />
       <Brand name='sprig' as='h1' className='text-3xl' />
-      <p className='muted m-0 text-sm'>What state did the agents leave the repository in?</p>
+      <p className='m-0 text-sm text-muted'>What state did the agents leave the repository in?</p>
       <Button variant='primary' shortcut='⌘O' onClick={() => void call('app:openFolder')}>
         <FolderOpen size={15} /> Open a repository
       </Button>
-      {recents.length > 0 && (
-        <div className='recents'>
-          <div className='eyebrow-row'>Recent</div>
-          {recents.map((recent) => (
-            <div
-              key={recent.root}
-              className='recent'
-              onClick={() => void call('app:openRecent', recent.root)}
-              {...tipAttrs(recent.root)}
-            >
-              <FolderGit2 size={16} className='muted' />
-              <span className='grow'>
-                <span className='block text-sm font-medium'>{recent.name}</span>
-                <span className='block muted text-xs ellipsis'>
-                  {recent.branch ? `${recent.branch} · ` : ''}
-                  {recent.at ? ago(recent.at / 1000) : ''}
-                </span>
-              </span>
-              <IconButton
-                className='x'
-                size='sm'
-                label='Remove from Recent'
-                tip={false}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void call('app:forgetRecent', recent.root);
-                }}
-              >
-                <X size={13} />
-              </IconButton>
-            </div>
-          ))}
-        </div>
-      )}
+      <RecentList
+        className='w-[min(560px,100%)]'
+        items={recents.map((recent) => ({
+          id: recent.root,
+          name: recent.name,
+          detail: [recent.branch, recent.at ? ago(recent.at / 1000) : ''].filter(Boolean).join(' · '),
+        }))}
+        onOpen={(root) => void call('app:openRecent', root)}
+        onForget={(root) => void call('app:forgetRecent', root)}
+      />
     </div>
   );
 }

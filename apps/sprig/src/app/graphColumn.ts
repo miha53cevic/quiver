@@ -21,3 +21,19 @@ export const naturalWidth = (lanes: number) => Math.max(72, PAD * 2 + (Math.max(
 /** The column's width: as dragged (null: up to AUTO_MAX), never wider than the lanes need */
 export const columnWidth = (lanes: number, dragged: number | null) =>
   Math.max(PANE_WIDTHS.graph.min, Math.min(naturalWidth(lanes), dragged ?? AUTO_MAX));
+
+/**
+ * Each lane's colour, by lane number mod 8, as the `--tone` its lines, dots, band and chips draw with. Whole class
+ * strings, so Tailwind finds them.
+ */
+const LANE_TONES = [
+  '[--tone:var(--accent)]',
+  '[--tone:var(--ren)]',
+  '[--tone:var(--breaks)]',
+  '[--tone:var(--add)]',
+  '[--tone:var(--mod)]',
+  '[--tone:var(--question)]',
+  '[--tone:var(--risk)]',
+  '[--tone:var(--bug)]',
+];
+export const laneTone = (lane: number) => LANE_TONES[lane % LANE_TONES.length]!;

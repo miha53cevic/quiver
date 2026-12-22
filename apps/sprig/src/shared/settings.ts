@@ -2,28 +2,21 @@
 // (~/.sprig/repos.json, by path). Every value read back is checked; anything off falls back to its default.
 
 import { DEFAULT_THEME, isThemeName } from '@quiver/theme';
+import { EDITOR_IDS, EDITOR_NAMES, isEditorId, type EditorId } from '@quiver/tools/editorIds';
+import { UI_ZOOMS } from '@quiver/ui/zoom.ts';
 
-export const EDITOR_IDS = ['vscode', 'cursor', 'zed'] as const;
-export type EditorId = (typeof EDITOR_IDS)[number];
-export const EDITOR_NAMES: Record<EditorId, string> = { vscode: 'VS Code', cursor: 'Cursor', zed: 'Zed' };
+export { EDITOR_IDS, EDITOR_NAMES, type EditorId };
 
 /** Minutes between the front tab's fetches; 0: off */
 export const FETCH_CHOICES = [2, 5, 15, 0] as const;
 export type FetchMinutes = (typeof FETCH_CHOICES)[number];
 
-/** The window's size steps, in percent: floorplan's and lens's (the browser's own) */
-export const UI_ZOOMS = [80, 90, 100, 110, 125, 150];
+/** In percent: every app's steps (@quiver/ui) */
+export { UI_ZOOMS };
 /** The diffs' size steps, in px, before the window's zoom: lens's smaller ones */
 export const CODE_SIZES = [10, 11, 12, 13, 14, 15, 16];
 /** --text-code in @quiver/ui/styles/tokens.css: the diffs' size while it's the same as the text */
 export const CODE_SIZE_TEXT = 12;
-
-/** The step `delta` away from `value`, within `steps`; `fallback` for a value that isn't one. */
-export function stepped(steps: readonly number[], value: number, delta: number, fallback: number): number {
-  const at = steps.indexOf(value);
-  if (at < 0) return fallback;
-  return steps[Math.max(0, Math.min(steps.length - 1, at + delta))]!;
-}
 
 export interface AppSettings {
   theme: string;
@@ -73,13 +66,12 @@ const names = (value: unknown): string[] | null =>
     ? [...new Set(value as string[])]
     : null;
 const isFetch = (value: unknown): value is FetchMinutes => FETCH_CHOICES.includes(value as FetchMinutes);
-const isEditor = (value: unknown): value is EditorId => EDITOR_IDS.includes(value as EditorId);
 
 export function readAppSettings(raw: unknown): AppSettings {
   const value = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   return {
     theme: typeof value.theme === 'string' && isThemeName(value.theme) ? value.theme : DEFAULT_SETTINGS.theme,
-    editor: isEditor(value.editor) ? value.editor : DEFAULT_SETTINGS.editor,
+    editor: isEditorId(value.editor) ? value.editor : DEFAULT_SETTINGS.editor,
     fetchMinutes: isFetch(value.fetchMinutes) ? value.fetchMinutes : DEFAULT_SETTINGS.fetchMinutes,
     protectedBranches: names(value.protectedBranches) ?? DEFAULT_SETTINGS.protectedBranches,
     useGh: typeof value.useGh === 'boolean' ? value.useGh : DEFAULT_SETTINGS.useGh,

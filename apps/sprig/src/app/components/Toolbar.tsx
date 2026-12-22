@@ -8,10 +8,18 @@ import { Wordmark } from '../../ui/Wordmark.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { ThemeMenu } from '@quiver/ui/ThemeMenu.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { ask, fetchNow, openSettings, pull, push, toggleDetail, useBusy } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { agoMs, pushInfo } from '../format.ts';
 import { useFront, useStore } from '../store.ts';
+import { TOOLBAR } from './look.ts';
+
+/** A count on a toolbar button: what there is to pull or push */
+const COUNT = 'text-2xs text-muted tabular-nums';
+/** The toolbar's quiet facts at its right (gh's state, the last fetch): a ghost button in the facts' own size */
+const FACT = 'gap-2 text-xs font-normal text-muted';
 
 export function Toolbar() {
   const { snapshot } = useFront();
@@ -26,7 +34,7 @@ export function Toolbar() {
   const { publish, ahead, can } = head ? pushInfo(head, snapshot.hasOrigin) : { publish: false, ahead: 0, can: false };
   const busy = snapshot.operation !== null;
   return (
-    <div className='bar' data-part='toolbar'>
+    <div className={TOOLBAR} data-part='toolbar'>
       <Wordmark className='mr-2' />
       <Button
         size='sm'
@@ -35,7 +43,7 @@ export function Toolbar() {
         onClick={() => head && void pull(head.name)}
         tip={head?.upstream ? `Pull ${head.upstream} into ${head.name}` : 'Nothing to pull: no upstream'}
       >
-        <ArrowDown size={14} /> Pull <span className='n'>{behind}</span>
+        <ArrowDown size={14} /> Pull <span className={COUNT}>{behind}</span>
       </Button>
       <Button
         size='sm'
@@ -50,7 +58,7 @@ export function Toolbar() {
               : 'Nothing to push'
         }
       >
-        <ArrowUp size={14} /> {publish ? 'Publish' : 'Push'} {!publish && <span className='n'>{ahead}</span>}
+        <ArrowUp size={14} /> {publish ? 'Publish' : 'Push'} {!publish && <span className={COUNT}>{ahead}</span>}
       </Button>
       <Button
         size='sm'
@@ -66,8 +74,8 @@ export function Toolbar() {
       >
         <GitBranchPlus size={14} /> Branch
       </Button>
-      <span className='grow' />
-      <span className='status'>
+      <span className='min-w-0 flex-1' />
+      <span className='inline-flex items-center gap-2 text-xs text-muted'>
         <GhState />
         <FetchState />
       </span>
@@ -103,11 +111,18 @@ function GhState() {
     : "gh isn't signed in, so no PRs or avatars: gh auth login";
   return (
     <>
-      <button className='fetch' data-part='gh-state' data-tip={tip} onClick={() => openSettings('integrations')}>
-        <i className='live warn' />
+      <Button
+        variant='ghost'
+        size='xs'
+        className={FACT}
+        data-part='gh-state'
+        {...tipAttrs(tip)}
+        onClick={() => openSettings('integrations')}
+      >
+        <span className='dot [--dot:var(--risk)]' />
         {missing ? 'gh not installed' : 'gh signed out'}
-      </button>
-      <span className='sep' />
+      </Button>
+      <span className='h-[14px] w-px bg-line' />
     </>
   );
 }
@@ -118,20 +133,27 @@ export function FetchState() {
   const app = useStore((state) => state.app);
   useTick(15_000);
   if (!snapshot || !app) return null;
-  if (!snapshot.hasOrigin) return <span className='fetch'>no origin</span>;
+  if (!snapshot.hasOrigin) return <span className='px-2'>no origin</span>;
   const minutes = app.repoSettings?.fetchMinutes ?? app.settings.fetchMinutes;
   const every = minutes ? `fetches every ${minutes} min while this tab is on screen` : 'auto-fetch is off';
   return (
-    <button
-      className='fetch'
+    <Button
+      variant='ghost'
+      size='xs'
+      className={FACT}
       data-part='fetch-state'
       disabled={snapshot.fetching}
-      data-tip={snapshot.fetchError ?? every[0]!.toUpperCase() + every.slice(1)}
+      {...tipAttrs(snapshot.fetchError ?? every[0]!.toUpperCase() + every.slice(1))}
       onClick={() => void fetchNow()}
     >
-      <i className={snapshot.fetchError ? 'live err' : minutes ? 'live' : 'live off'} />
+      <span
+        className={cn(
+          'dot',
+          snapshot.fetchError ? '[--dot:var(--del)]' : minutes ? '[--dot:var(--add)]' : '[--dot:var(--faint)]',
+        )}
+      />
       {snapshot.fetchError ? 'fetch failed' : snapshot.fetching ? 'fetching…' : `fetched ${agoMs(snapshot.fetchedAt)}`}
-    </button>
+    </Button>
   );
 }
 

@@ -14,8 +14,12 @@ import type { Updater } from '@quiver/update/bundle';
 
 const MIN = { width: 900, height: 560 };
 
-/** The theme as <html> attributes, for the page's first paint (@quiver/theme writes only plain hex colors). */
-export const themeHtml = (name: string): string => rootAttributes(themeNamed(name));
+/**
+ * The theme as <html> attributes, for the page's first paint (@quiver/theme writes only plain hex colors), and the
+ * platform, which @quiver/ui's WindowTabs reads to leave room for the traffic lights.
+ */
+export const themeHtml = (name: string): string =>
+  rootAttributes(themeNamed(name)) + ` data-platform="${process.platform}"`;
 
 /** A saved place that's still on a display, else null (the window then centers). */
 function onScreen(state: WindowState | null): WindowState | null {
@@ -108,6 +112,11 @@ export class AppWindow {
     this.win.on('restore', () => this.core.shown());
     this.win.once('ready-to-show', () => this.win.show());
     this.win.on('closed', () => this.core.dispose());
+    const sendFullscreen = () => platform.emit('app:fullscreen', this.win.isFullScreen());
+    this.win.on('enter-full-screen', sendFullscreen);
+    this.win.on('leave-full-screen', sendFullscreen);
+    // a reload starts the page without it
+    this.win.webContents.on('did-finish-load', sendFullscreen);
 
     // Text size is Settings' alone: a pinch would leave the window at a size Settings doesn't show
     void this.win.webContents.setVisualZoomLevelLimits(1, 1);

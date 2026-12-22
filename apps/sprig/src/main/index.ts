@@ -4,7 +4,7 @@
 import { app, dialog } from 'electron';
 import { setAppMenu } from './menu.ts';
 import { runSmoke } from './smoke.ts';
-import { lockDown, registerScheme } from './security.ts';
+import { lockDown, registerAppScheme } from './security.ts';
 import { Settings, sprigHome } from './settings.ts';
 import { Store } from './store.ts';
 import { checkDaily, electronParts, Updater } from '@quiver/update/bundle';
@@ -20,7 +20,7 @@ if (process.env.SPRIG_SMOKE) {
   app.commandLine.appendSwitch('disable-features', 'MacWebContentsOcclusion');
   app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 }
-registerScheme();
+registerAppScheme();
 
 let window: AppWindow | null = null;
 

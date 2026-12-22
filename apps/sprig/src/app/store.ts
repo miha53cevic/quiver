@@ -97,6 +97,8 @@ export interface State {
   filter: Filter;
   query: string;
   settingsOpen: boolean;
+  /** Keyboard shortcuts' dialog */
+  keysOpen: boolean;
   /** The page Settings opens on, once; null: its usual first page */
   settingsPage: SettingsPage | null;
   dialog: Dialog | null;
@@ -117,6 +119,7 @@ export const useStore = create<State>(() => ({
   filter: 'all',
   query: '',
   settingsOpen: false,
+  keysOpen: false,
   settingsPage: null,
   dialog: null,
   menu: null,

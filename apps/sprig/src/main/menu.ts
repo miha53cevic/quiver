@@ -1,4 +1,5 @@
-// The application menu: the system's own (copy, paste, quit, About), and sprig's few keys.
+// The application menu: the system's own (copy, paste, quit, About), sprig's few keys, and Help's list of them
+// all (shared/keys.ts, which test/keys.test.ts holds to these accelerators).
 // ⌘1–⌘9 pick a tab in the page itself (one page holds the tabs), as do the panel and filter keys.
 
 import { Menu, app, type MenuItemConstructorOptions } from 'electron';
@@ -55,6 +56,7 @@ export function setAppMenu(window: AppWindow): void {
       ],
     },
     { role: 'windowMenu' },
+    { role: 'help', submenu: [{ label: 'Keyboard Shortcuts', click: () => core.command('keys') }] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

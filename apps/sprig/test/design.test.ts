@@ -6,7 +6,7 @@ import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { designFailures, missingCss, nativeTitles, readDesign, undrawnParts } from '@quiver/ui/check.ts';
-import { bundlePage } from '../scripts/bundle.ts';
+import { bundlePage } from '@quiver/ui/bundle.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -14,7 +14,8 @@ const design = readDesign({ root: ROOT, folders: ['src/app', 'src/ui'] });
 
 test('the stylesheets and class strings were found', () => {
   assert.ok(design.declarations.length > 150, `only ${design.declarations.length} declarations read`);
-  assert.ok(design.classes.length > 500, `only ${design.classes.length} classes read`);
+  // a floor that catches a reading gone wrong; ChipSelect, Checkbox and TextField went to @quiver/ui
+  assert.ok(design.classes.length > 350, `only ${design.classes.length} classes read`);
 });
 
 for (const [rule, broken] of Object.entries(designFailures(design))) test(rule, () => assert.deepEqual(broken, []));

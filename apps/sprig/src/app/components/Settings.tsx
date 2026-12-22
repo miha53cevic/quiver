@@ -3,9 +3,11 @@
 // branches, its own fetch interval, Forget). Each row: its name and hint on the left, its control
 // on the right. Every change saves at once. The theme is the toolbar's swatch.
 
-import { Check, ChevronDown, FolderOpen, Minus, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, FolderOpen, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { textParts, updateText } from '@quiver/update';
 import type { AppState } from '../../shared/contract.ts';
+import { APP } from '../../shared/release.ts';
 import {
   CODE_SIZES,
   CODE_SIZE_TEXT,
@@ -14,20 +16,28 @@ import {
   EDITOR_NAMES,
   FETCH_CHOICES,
   UI_ZOOMS,
-  stepped,
 } from '../../shared/settings.ts';
+import { stepIn } from '@quiver/ui/zoom.ts';
 import { Button } from '@quiver/ui/Button.tsx';
-import { ChipSelect } from '../../ui/ChipSelect.tsx';
+import { ChipSelect } from '@quiver/ui/ChipSelect.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
-import { IconButton } from '@quiver/ui/IconButton.tsx';
-import { listRow } from '@quiver/ui/ListRow.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { MenuItem, MenuPanel, placeUnder } from '@quiver/ui/Menu.tsx';
 import { Segmented } from '@quiver/ui/Segmented.tsx';
+import { SettingRow } from '@quiver/ui/SettingRow.tsx';
+import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
 import { confirm } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { tilde } from '../format.ts';
 import { getState, update, useFront, useStore, type SettingsPage } from '../store.ts';
+
+/** A group's name in the nav: the eyebrow's capitals, in the text's colour */
+const GROUP = 'eyebrow px-2 pt-5 pb-2 text-2xs text-text';
+/** A page's title */
+const TITLE = 'mt-0 mb-4 text-xl';
 
 const fetchLabel = (minutes: number) => (minutes ? `${minutes} min` : 'Off');
 
@@ -41,25 +51,30 @@ export function Settings() {
   }, []);
   if (!app) return null;
   const nav = (value: SettingsPage, label: string) => (
-    <button {...listRow(page === value, 'px-4 py-1 text-sm')} onClick={() => setPage(value)}>
+    <ListRow
+      selected={page === value}
+      data-part='settings-nav'
+      className='px-4 py-1 text-sm'
+      onClick={() => setPage(value)}
+    >
       {label}
-    </button>
+    </ListRow>
   );
   return (
-    <div className='settings' data-part='settings'>
-      <nav>
-        <div className='eyebrow-row'>App</div>
+    <div className='flex min-h-0 flex-1' data-part='settings'>
+      <nav className='flex w-[200px] flex-none flex-col gap-1 border-r border-line bg-surface px-2 py-3'>
+        <div className={cn(GROUP, 'pt-1')}>App</div>
         {nav('general', 'General')}
         {nav('integrations', 'Integrations')}
         {nav('updates', 'Updates')}
         {snapshot && (
           <>
-            <div className='eyebrow-row'>This repository</div>
+            <div className={GROUP}>This repository</div>
             {nav('repo', snapshot.name)}
           </>
         )}
       </nav>
-      <div className='page'>
+      <div className='min-w-0 flex-1 overflow-y-auto px-6 py-5'>
         {page === 'general' && <General app={app} />}
         {page === 'integrations' && <Integrations app={app} />}
         {page === 'updates' && <Updates app={app} />}
@@ -71,15 +86,14 @@ export function Settings() {
 
 const set = (key: string, value: unknown) => void call('app:setSetting', key, value);
 
+// a settings page is wider than a dialog: roomier rows, at most so wide, controls one under another
+const ROW = 'max-w-[820px] gap-6 py-3 text-sm [&>[data-part=setting-controls]]:max-w-[340px]';
+
 function Row({ label, hint, children }: { label: string; hint?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className='setting'>
-      <div className='label'>
-        {label}
-        {hint && <div className='hint'>{hint}</div>}
-      </div>
-      {children && <div className='controls'>{children}</div>}
-    </div>
+    <SettingRow label={label} hint={hint} stack className={ROW}>
+      {children}
+    </SettingRow>
   );
 }
 
@@ -89,8 +103,8 @@ function useLocals(): string[] {
   return snapshot?.branches.map((branch) => branch.name) ?? [];
 }
 
-/** floorplan's UI size control: smaller, the value (a click goes back to `home`), bigger. */
-function Stepper({
+/** A size among `steps`, on @quiver/ui's Stepper: a click on the value goes back to `home`. */
+function SizeStepper({
   label,
   steps,
   value,
@@ -102,25 +116,23 @@ function Stepper({
   label: string;
   steps: readonly number[];
   value: number;
-  /** Where the middle button goes back to */
+  /** Where a click on the value goes back to */
   home: number;
   homeLabel: string;
   show: (value: number) => string;
   onChange: (value: number) => void;
 }) {
-  const step = (by: number) => onChange(stepped(steps, value, by, home));
   return (
-    <div className='stepper' role='group' aria-label={label}>
-      <IconButton size='sm' label='Smaller' disabled={value === steps[0]} onClick={() => step(-1)}>
-        <Minus size={13} />
-      </IconButton>
-      <button type='button' aria-label={homeLabel} onClick={() => onChange(home)}>
-        {show(value)}
-      </button>
-      <IconButton size='sm' label='Bigger' disabled={value === steps[steps.length - 1]} onClick={() => step(1)}>
-        <Plus size={13} />
-      </IconButton>
-    </div>
+    <Stepper
+      label={label}
+      value={show(value)}
+      lessLabel='Smaller'
+      moreLabel='Bigger'
+      atMin={value === steps[0]}
+      atMax={value === steps[steps.length - 1]}
+      onStep={(by) => onChange(stepIn(steps, value, by, home))}
+      home={{ label: homeLabel, onClick: () => onChange(home) }}
+    />
   );
 }
 
@@ -129,9 +141,9 @@ function General({ app }: { app: AppState }) {
   const locals = useLocals();
   return (
     <>
-      <h2>General</h2>
+      <h2 className={TITLE}>General</h2>
       <Row label='Text size' hint='The whole window.'>
-        <Stepper
+        <SizeStepper
           label='Text size'
           steps={UI_ZOOMS}
           value={settings.uiZoom}
@@ -142,7 +154,7 @@ function General({ app }: { app: AppState }) {
         />
       </Row>
       <Row label='Code size' hint='The diffs.'>
-        <Stepper
+        <SizeStepper
           label='Code size'
           steps={CODE_SIZES}
           value={settings.codeSize ?? CODE_SIZE_TEXT}
@@ -167,6 +179,11 @@ function General({ app }: { app: AppState }) {
           value={settings.fetchMinutes}
           onChange={(value) => set('fetchMinutes', value)}
         />
+      </Row>
+      <Row label='Keyboard shortcuts'>
+        <Button size='sm' onClick={() => update({ keysOpen: true })}>
+          Show
+        </Button>
       </Row>
       <Row label='Protected branches' hint='Never offered by the cleanups.'>
         <ChipSelect
@@ -203,7 +220,7 @@ function Integrations({ app }: { app: AppState }) {
         : null;
   return (
     <>
-      <h2>Integrations</h2>
+      <h2 className={TITLE}>Integrations</h2>
       <Row
         label='git'
         hint={
@@ -217,11 +234,11 @@ function Integrations({ app }: { app: AppState }) {
         }
       >
         {git.path ? (
-          <span className='found'>
+          <span className='inline-flex items-center gap-1 text-sm'>
             <Check size={13} className='text-add' /> Found
           </span>
         ) : (
-          <span className='found'>
+          <span className='inline-flex items-center gap-1 text-sm'>
             <X size={13} className='text-danger' /> Not found
           </span>
         )}
@@ -256,51 +273,43 @@ function Integrations({ app }: { app: AppState }) {
 
 function Updates({ app }: { app: AppState }) {
   const { update, settings } = app;
-  let line: React.ReactNode;
-  switch (update.kind) {
-    case 'source':
-      line = 'Running from source: git pull updates it.';
-      break;
-    case 'unsupported':
-      line = "This build can't update itself.";
-      break;
-    case 'checking':
-      line = 'Checking…';
-      break;
-    case 'current':
-      line = 'The latest.';
-      break;
-    case 'available':
-      line = update.canApply
-        ? `${update.version} is out.`
-        : `${update.version} is out. sprig can't replace ${update.folder}: move it to a folder you can write to.`;
-      break;
-    case 'applying':
-      line = `Installing ${update.version}${update.progress !== null ? ` · ${Math.round(update.progress * 100)}%` : ''}…`;
-      break;
-    case 'failed':
-      line = `${update.label}: ${update.detail}`;
-      break;
-    default:
-      line = undefined;
-  }
-  // a build that can't update gets no button at all; Check now only while a check can run
-  const canCheck = update.kind === 'idle' || update.kind === 'current' || update.kind === 'failed';
+  const text = updateText(update, {
+    app: APP.name,
+    version: app.version,
+    checkedAt: app.updateCheckedAt,
+    daily: settings.dailyUpdateCheck,
+  });
   return (
     <>
-      <h2>Updates</h2>
-      <Row label={`sprig ${app.version}`} hint={line}>
-        {update.kind === 'available' && update.canApply ? (
-          <Button size='sm' variant='primary' onClick={() => void call('app:applyUpdate')}>
-            Update and restart
-          </Button>
-        ) : update.kind === 'checking' ? (
+      <h2 className={TITLE}>Updates</h2>
+      <Row
+        label={text.title}
+        hint={
+          <span data-part='update-line' className={update.kind === 'failed' ? 'text-danger' : undefined}>
+            {textParts(text.line).map((part, index) =>
+              part.code ? (
+                <code key={index} className='text-text'>
+                  {part.text}
+                </code>
+              ) : (
+                part.text
+              ),
+            )}
+          </span>
+        }
+      >
+        {text.command && <CopyCommand command={text.command} />}
+        {text.busy ? (
           <Button size='sm' busy>
-            Checking…
+            {text.busy}
           </Button>
-        ) : canCheck ? (
-          <Button size='sm' onClick={() => void call('app:checkUpdate')}>
-            Check now
+        ) : text.action ? (
+          <Button
+            size='sm'
+            variant={text.action.kind === 'apply' ? 'primary' : undefined}
+            onClick={() => void call(text.action?.kind === 'apply' ? 'app:applyUpdate' : 'app:checkUpdate')}
+          >
+            {text.action.label}
           </Button>
         ) : null}
       </Row>
@@ -330,12 +339,18 @@ function RepoPage({ app }: { app: AppState }) {
   const appProtected = app.settings.protectedBranches.join(', ');
   return (
     <>
-      <h2>{snapshot.name}</h2>
+      <h2 className={TITLE}>{snapshot.name}</h2>
       <Row label='Folder'>
-        <button className='folder' onClick={() => void call('repo:reveal', active, null)}>
-          <FolderOpen size={13} />
-          <span className='ellipsis'>{tilde(snapshot.root, homeOf(snapshot.root))}</span>
-        </button>
+        <TextLink
+          quiet
+          icon={null}
+          data-part='folder'
+          className='max-w-[340px] gap-2 font-mono text-sm text-muted not-disabled:hover:text-text'
+          onClick={() => void call('repo:reveal', active, null)}
+        >
+          <FolderOpen size={13} className='flex-none' />
+          <span className='truncate'>{tilde(snapshot.root, homeOf(snapshot.root))}</span>
+        </TextLink>
       </Row>
       <Row label='Compare with' hint="Or a PR's target.">
         <BranchPicker

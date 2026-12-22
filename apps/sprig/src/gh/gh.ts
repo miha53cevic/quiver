@@ -2,35 +2,16 @@
 // states and bases: the marks on branches and squash-merge detection). Always with --repo, a
 // timeout, and no prompts. SPRIG_GH points the tests at a fake.
 
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { findBinary, gitRaw, installerDirs } from '../git/run.ts';
+import { findGh as findGhAt, runGh } from '@quiver/tools/gh';
+import { gitRaw } from '../git/run.ts';
 import type { GhStatus, Pr, PrState } from '../shared/types.ts';
 
 const TIMEOUT_MS = 10_000;
-const execFileAsync = promisify(execFile);
 
-export function findGh(env = process.env): string | null {
-  if (env.SPRIG_GH) return env.SPRIG_GH;
-  return findBinary(['gh'], installerDirs(), env);
-}
+export const findGh = (env = process.env): string | null => findGhAt(env.SPRIG_GH, env);
 
-async function run(args: string[], cwd?: string): Promise<{ stdout: string; code: number | null }> {
-  const path = findGh();
-  if (!path) return { stdout: '', code: null };
-  try {
-    const { stdout } = await execFileAsync(path, args, {
-      cwd,
-      timeout: TIMEOUT_MS,
-      maxBuffer: 16 * 1024 * 1024,
-      env: { ...process.env, GH_PROMPT_DISABLED: '1', GH_PAGER: '', NO_COLOR: '1', GH_NO_UPDATE_NOTIFIER: '1' },
-    });
-    return { stdout, code: 0 };
-  } catch (error) {
-    const code = (error as { code?: unknown }).code;
-    return { stdout: '', code: typeof code === 'number' ? code : null };
-  }
-}
+const run = (args: string[], cwd?: string) =>
+  runGh(args, { path: findGh(), cwd, timeout: TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 });
 
 /** Where gh is, its version, and who's logged in. */
 export async function ghStatus(): Promise<GhStatus> {
