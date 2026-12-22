@@ -20,7 +20,7 @@
     "app:icons": "bun scripts/icons.ts",
     "app:smoke": "bun scripts/smoke.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json",
-    "test": "bun run typecheck && bun test test/",
+    "test": "bun run typecheck && bun test --parallel test/",
     "release": "bun scripts/release.ts"
   },
   "dependencies": {

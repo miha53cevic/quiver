@@ -8,7 +8,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 ## Running and testing
 
 - `bun run app` runs the app from the checkout (Forge's hooks bundle with Bun.build: `forge.config.ts`).
-- `bun run test`: both typechecks (`tsconfig.json`: main process, git, tests; `tsconfig.app.json`: the page), then `bun test test/`.
+- `bun run test`: both typechecks (`tsconfig.json`: main process, git, tests; `tsconfig.app.json`: the page), then `bun test --parallel test/` (files spread over the cores, each with its own temp repositories; a test that spawns git and times out under that load sets its own timeout).
 - `bun run app:smoke` (`scripts/smoke.ts`, `src/main/smoke.ts`) opens a fixture repository (`test/fixtures/smokeRepo.ts`) in the real app. A new screen or dialog gets a step there.
 - Git tests run against real temp repositories with a bare origin (`test/helpers.ts`), never mocks.
 
