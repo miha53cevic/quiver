@@ -4,6 +4,7 @@ import type { ViewerToken } from '../cli-app/render/highlight.ts';
 import { compilePatterns, matchesAny } from '../cli-app/glob.ts';
 import { escapeHtml } from '../cli-app/text.ts';
 import { lineHtml, pairWordDiffs, type WordDiffs } from './wordDiff.ts';
+import type { FileStatus } from '@quiver/ui/FileStatus.tsx';
 
 export type ViewFile = ViewerPayload['files'][number];
 
@@ -208,4 +209,9 @@ export function memo<Args extends unknown[], Result>(compute: (...args: Args) =>
     last = { args, result };
     return result;
   };
+}
+
+/** A file's or a unit's status, as @quiver/ui's FileStatus names it: a unit's "new" is a file's "added". */
+export function fileStatus(status: string): FileStatus {
+  return status === 'new' ? 'added' : (status as FileStatus);
 }

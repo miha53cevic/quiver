@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { designFailures, missingCss, readDesign, undrawnParts } from '@quiver/ui/check.ts';
 import { CODE_SIZE_DEFAULT } from '../src/viewer/codeSize.ts';
-import { bundlePage } from '../src/cli-app/render/web/bundle.ts';
+import { bundlePage } from '@quiver/ui/bundle.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 /** @quiver/ui's tokens, found by resolving them (root CLAUDE.md) */

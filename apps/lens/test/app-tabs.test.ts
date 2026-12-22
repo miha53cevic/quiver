@@ -358,7 +358,7 @@ test('the tab list: a new tab goes after the one in front, and closing brings a 
   const host = fakeHost();
   const store = openStore(join(tmpdir(), 'lens-never-written.json'));
   const tabs = new TabList();
-  const make = (screen: 'start' | 'setup' | 'sandbox' = 'start') => new Tab(tabs.newId(), screen, cli, store, host);
+  const make = (screen: 'start' | 'setup' = 'start') => new Tab(tabs.newId(), screen, cli, store, host);
   const [a, b, c] = [make(), make(), make()];
   tabs.add(a);
   tabs.add(b);
@@ -379,7 +379,6 @@ test('the tab list: a new tab goes after the one in front, and closing brings a 
   const setup = make('setup');
   tabs.add(setup);
   assert.equal(tabs.onScreen('setup'), setup);
-  assert.equal(tabs.onScreen('sandbox'), null);
   assert.deepEqual(tabs.strip(), {
     tabs: [
       { id: a.id, icon: 'new', title: 'New tab', detail: '', canChange: false },

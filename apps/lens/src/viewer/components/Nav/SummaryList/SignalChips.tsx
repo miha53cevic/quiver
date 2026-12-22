@@ -41,6 +41,7 @@ export function SignalChips({ counts, signal }: SignalChipsProps) {
         id='sig-filter'
         label='show only'
         fill
+        size='md'
         value={signal ?? ''}
         onChange={(id) => setSignalFilter(id as NonNullable<SignalFilter>)}
         options={ids.map((id) => ({

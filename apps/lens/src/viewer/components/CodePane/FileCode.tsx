@@ -16,15 +16,15 @@ import {
 import { askSelLabels, tintsLeftHalf } from '../../ask/selection.ts';
 import { askSelection } from '../../model/askContext.ts';
 import { fileNotes } from '../../model/notes.ts';
-import { codeLines, isTestFile, listedOnlyCount, widestLine } from '../../shared.ts';
+import { codeLines, isTestFile, listedOnlyCount, widestLine, fileStatus } from '../../shared.ts';
 import { CodeRows, holdSelectionSide, SplitRows } from '../CodeRows/index.tsx';
 import { CodeCard, removedCount } from '../CodeCard/index.tsx';
 import { OverviewRuler } from '../OverviewRuler.tsx';
 import { addNoteMarks, OutdatedNotes } from '../Notes/marks.tsx';
-import { fileStatus } from '@quiver/ui/FileStatus.tsx';
 import { restoreFileScroll, saveFileScroll } from './util.ts';
 import { SplitScrollbars, wheelHalves } from '../CodeRows/SplitScroll.tsx';
 import { findUsages, splitWidth } from '../CodeRows/util.ts';
+import { Empty } from '@quiver/ui/Empty.tsx';
 
 /** The open file's code card, or why there's none. */
 export function FileCode() {
@@ -91,18 +91,18 @@ export function FileCode() {
 
   if (!file || !plan || !items) {
     return (
-      <div className='empty'>
+      <Empty>
         {fileCount > 0
           ? 'No file open: pick one from the tree.'
           : listedOnly > 0
             ? 'Nothing to analyze: this diff only renamed, deleted or excluded files, or changed binary ones, links, submodules or modes (see the tree).'
             : // a refresh after the changes were undone: lens opens no empty diff, but one can become empty
               'Nothing changed yet. When there is, the status bar offers a refresh.'}
-      </div>
+      </Empty>
     );
   }
   if (hiddenAsTest) {
-    return <div className='empty'>Every file here is a test file. Turn off "Hide tests" in ⋯ to see them.</div>;
+    return <Empty>Every file here is a test file. Turn off "Hide tests" in ⋯ to see them.</Empty>;
   }
   const { lines, removed, replaced } = codeLines(file, wordDiff, showRemoved);
   // side by side numbers the old side too, which may be the longer one

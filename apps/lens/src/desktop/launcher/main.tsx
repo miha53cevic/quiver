@@ -1,5 +1,5 @@
-// The app's own screens, shown in a tab until a review runs there: Start, a repository's picker,
-// Setup, the design system's sandbox. The page draws what the main process says the tab shows, and asks it for everything
+// The app's own screens, shown in a tab until a review runs there: Start, a repository's picker and
+// Setup. The page draws what the main process says the tab shows, and asks it for everything
 // through window.lensApp; it reads no files and starts nothing itself.
 
 import { createRoot } from 'react-dom/client';
@@ -10,7 +10,7 @@ import '../../ui/styles/app.css';
 import { watch } from '../../ui/poll.ts';
 import type { LauncherState } from '../shared/api.ts';
 import { applyTheme } from '@quiver/theme';
-import { applyZoom } from '../../cli-app/zoom.ts';
+import { applyZoom } from '@quiver/ui/zoom.ts';
 import { motionReady } from '@quiver/ui/motion.ts';
 import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { Launcher } from './components/Launcher.tsx';

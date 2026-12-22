@@ -1,5 +1,5 @@
 import { Copy, Link, MessageSquare, NotebookPen, SquareArrowOutUpRight } from 'lucide-react';
-import { EDITOR_NAMES } from '../../cli-app/editorIds.ts';
+import { EDITOR_NAMES } from '@quiver/tools/editorIds';
 import { useLens } from '../store.ts';
 import { openInEditor } from '../actions/editor.ts';
 import { MenuItem, MenuPanel, MenuSeparator } from '@quiver/ui/Menu.tsx';

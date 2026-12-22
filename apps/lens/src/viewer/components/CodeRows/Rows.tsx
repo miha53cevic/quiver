@@ -21,7 +21,10 @@ interface GutterBarProps {
   edge?: 'above' | 'below';
 }
 
-/** Editor layout: a change in the gutter. A click shows the lines it removed, and again puts them away. */
+/**
+ * Editor layout: a change in the gutter. A click shows the lines it removed, and again puts them away. A bare button:
+ * a code row's own mark, drawn by CodeRows/style.css, on the rows' hot path.
+ */
 function GutterBar({ path, kind, changeKey, open, edge }: GutterBarProps) {
   const className = clsx('gutter-bar', kind, edge);
   if (!changeKey) return <span data-part='gutter-bar' className={className} />;

@@ -113,7 +113,7 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
         <div
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-[color-mix(in_oklab,var(--mod)_var(--tint-line),transparent)] bg-surface px-3 py-2 text-md/[1.5] text-mod'
+          className='rounded-md border border-tone-line bg-surface [--tone:var(--mod)] px-3 py-2 text-md/[1.5] text-mod'
         >
           The diff changed since this overview was written.{' '}
           {summary.checkout ? (

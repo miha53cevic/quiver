@@ -103,7 +103,7 @@ pageTest("the agent's runs: the bar says so, its dialog lists them, and Stop end
   assert.deepEqual(rows(), ['Summarydiff@main3 minStop'], 'the stamp poll takes it off');
   page.agentRuns = [];
   await poll();
-  assert.equal(dialog.querySelector('.empty')?.textContent, 'Nothing is running.');
+  assert.equal(dialog.querySelector('[data-part="empty"]')?.textContent, 'Nothing is running.');
   assert.notEqual($('#status-bar [data-part="status-label"]').textContent, 'Agent running…');
 });
 

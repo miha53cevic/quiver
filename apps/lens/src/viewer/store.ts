@@ -18,7 +18,7 @@ import type {
 import type { ViewerToken } from '../cli-app/render/highlight.ts';
 import type { HoverAnchor } from '@quiver/ui/HoverCard.tsx';
 import type { ViewerPayload } from '../cli-app/render/web/server.ts';
-import type { EditorId } from '../cli-app/editorIds.ts';
+import type { EditorId } from '@quiver/tools/editorIds';
 import type { AskSelection, AskState } from '../cli-app/ask/session.ts';
 import type { BuildProgress } from '../cli-app/summary/progress.ts';
 import type { ConcernKind } from '../cli-app/summary/store.ts';
@@ -73,6 +73,8 @@ export interface StatusNotice {
 
 /** A page of the Settings dialog: the view settings' sections, then the config in effect */
 export type SettingsPage = 'general' | 'code' | 'summary' | 'ai' | 'experimental' | 'debug' | 'config';
+/** The dialogs the store opens: their elements' ids */
+export type DialogId = 'settings-modal' | 'keys-modal' | 'clear-modal' | 'runs-modal';
 
 export interface LensState {
   data: ViewerPayload;
@@ -124,7 +126,7 @@ export interface LensState {
   codeSize: number;
   /** The code's font list as the reader typed it ('' for the default); cleanCodeFont (codeFont.ts) says what of it is used */
   codeFont: string;
-  /** The whole page's zoom in percent, one of UI_ZOOMS (cli-app/zoom.ts) */
+  /** The whole page's zoom in percent, one of UI_ZOOMS (@quiver/ui/zoom.ts) */
   uiZoom: number;
   navCollapsed: boolean;
   navWidth: number;
@@ -172,6 +174,8 @@ export interface LensState {
   clearInfo: (ClearInfoResponse & { opened: number }) | null;
   /** The Settings dialog's page: the one it was left on, or the one a notice opened it on */
   settingsPage: SettingsPage;
+  /** The dialog open now (ui/Modal), by its element's id; the search palette and a drawing keep their own */
+  dialog: DialogId | null;
   /** What TypeScript says of the name under the pointer (actions/lsp.ts); `info` null with the reason it wasn't asked */
   lspHover: {
     key: string;
@@ -227,6 +231,11 @@ function loadUiZoom(): number {
   }
 }
 
+/** The sidebar's widths, in CSS px: 0 is its stylesheet's */
+export const NAV_WIDTH = { min: 160, max: 600 };
+/** The Ask rail's widths, in CSS px */
+export const ASK_WIDTH = { min: 280, max: 720, initial: 360 };
+
 const within = (width: number | undefined, min: number, max: number) =>
   width !== undefined && width >= min && width <= max ? width : undefined;
 
@@ -267,11 +276,11 @@ function viewState(
     wrapLines: view.wrapLines ?? state.wrapLines,
     editor: view.editor === undefined ? state.editor : view.editor,
     navCollapsed: view.navCollapsed ?? state.navCollapsed,
-    navWidth: within(view.navWidth, 160, 600) ?? state.navWidth,
+    navWidth: within(view.navWidth, NAV_WIDTH.min, NAV_WIDTH.max) ?? state.navWidth,
     ask: {
       ...state.ask,
       open: view.askOpen ?? state.ask.open,
-      width: within(view.askWidth, 280, 720) ?? state.ask.width,
+      width: within(view.askWidth, ASK_WIDTH.min, ASK_WIDTH.max) ?? state.ask.width,
     },
   };
 }
@@ -335,9 +344,10 @@ const defaultState: LensState = {
   landed: null,
   clearInfo: null,
   settingsPage: 'general',
+  dialog: null,
   ask: {
     open: false,
-    width: 360,
+    width: ASK_WIDTH.initial,
     data: { listening: false, questions: [] },
     selection: null,
     error: null,

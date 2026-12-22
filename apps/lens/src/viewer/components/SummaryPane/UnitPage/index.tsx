@@ -1,12 +1,12 @@
 // One unit: the agent's headline, its concerns, what behaves differently, callers it may
 // break, and its code (CodeRows in a code card, as in the Code view).
 
+import { fileStatus } from '../../../shared.ts';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { useLens } from '../../../store.ts';
 import { type Unit, unitLabel } from '../../../model/signals.ts';
 import { openUnitInCode } from '../../../actions/summary.ts';
-import { fileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { CodeCard, removedCount } from '../../CodeCard/index.tsx';
@@ -57,7 +57,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
         <div
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-[color-mix(in_oklab,var(--mod)_var(--tint-line),transparent)] bg-surface px-3 py-2 text-md/[1.5] text-mod'
+          className='rounded-md border border-tone-line bg-surface [--tone:var(--mod)] px-3 py-2 text-md/[1.5] text-mod'
         >
           The code changed since this was summarized.{' '}
           {running ? (

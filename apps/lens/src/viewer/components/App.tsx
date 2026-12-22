@@ -1,6 +1,6 @@
 // The whole page: header, sidebar, editor (code or summary, with the review pill), Ask rail, and the modals.
 
-import { useLens } from '../store.ts';
+import { ASK_WIDTH, NAV_WIDTH, useLens } from '../store.ts';
 import { navShown } from '../model/tree.ts';
 import { setNavWidth } from '../actions/prefs.ts';
 import { askSetWidth } from '../ask/rail.ts';
@@ -10,11 +10,11 @@ import { Tabs } from './Tabs/index.tsx';
 import { CodePane } from './CodePane/index.tsx';
 import { SummaryPane } from './SummaryPane/index.tsx';
 import { AskRail } from './AskRail/index.tsx';
-import { Resizer } from './Resizer.tsx';
+import { Resizer } from '@quiver/ui/Resizer.tsx';
 import { SettingsDialog } from './SettingsDialog/index.tsx';
 import { KeysDialog } from './KeysDialog/index.tsx';
 import { SearchDialog } from './SearchDialog/index.tsx';
-import { ClearDataDialog } from './ClearDataDialog/index.tsx';
+import { ClearData } from './ClearData.tsx';
 import { RunningDialog } from './RunningDialog.tsx';
 import { ReviewPill } from './ReviewPill.tsx';
 import { StatusBar } from './StatusBar/index.tsx';
@@ -24,10 +24,12 @@ import { cssPx } from '@quiver/ui/zoom.ts';
 import { Ended } from './Ended.tsx';
 
 export function App() {
-  const { ended, navVisible, askOpen } = useLens((state) => ({
+  const { ended, navVisible, askOpen, navWidth, askWidth } = useLens((state) => ({
     ended: state.ended,
     navVisible: navShown(state),
     askOpen: state.ask.open,
+    navWidth: state.navWidth,
+    askWidth: state.ask.width,
   }));
   if (ended) return <Ended />;
 
@@ -37,7 +39,7 @@ export function App() {
       <SettingsDialog />
       <KeysDialog />
       <SearchDialog />
-      <ClearDataDialog />
+      <ClearData />
       <RunningDialog />
       <CodeMenu />
       <LspHover />
@@ -47,11 +49,15 @@ export function App() {
           id='resizer'
           label='resize the file tree'
           panelId='nav'
+          panel='before'
+          width={navWidth}
+          limits={NAV_WIDTH}
+          initial={0}
           hidden={!navVisible}
           widthAt={(event, nav) =>
-            Math.min(600, Math.max(160, cssPx(event.clientX - nav.getBoundingClientRect().left)))
+            Math.min(NAV_WIDTH.max, Math.max(NAV_WIDTH.min, cssPx(event.clientX - nav.getBoundingClientRect().left)))
           }
-          onResized={setNavWidth}
+          onResize={setNavWidth}
         />
         <div className='@container/editor relative flex min-w-0 flex-1 flex-col'>
           <Tabs />
@@ -63,11 +69,15 @@ export function App() {
           id='ask-resizer'
           label='resize the Ask rail'
           panelId='ask-rail'
+          panel='after'
+          width={askWidth}
+          limits={ASK_WIDTH}
+          initial={ASK_WIDTH.initial}
           hidden={!askOpen}
           widthAt={(event, rail) =>
-            Math.min(720, Math.max(280, cssPx(rail.getBoundingClientRect().right - event.clientX)))
+            Math.min(ASK_WIDTH.max, Math.max(ASK_WIDTH.min, cssPx(rail.getBoundingClientRect().right - event.clientX)))
           }
-          onResized={askSetWidth}
+          onResize={askSetWidth}
         />
         <AskRail />
       </div>

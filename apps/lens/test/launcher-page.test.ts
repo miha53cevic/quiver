@@ -5,11 +5,10 @@
 
 import { test, beforeAll } from 'bun:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { fireEvent } from '@testing-library/dom';
-import { bundlePage } from '../src/cli-app/render/web/bundle.ts';
+import { bundlePage } from '@quiver/ui/bundle.ts';
 import {
   type LauncherState,
   type MenuState,
@@ -22,7 +21,6 @@ import { themeAttributes } from '../src/desktop/shared/page.ts';
 import { agentIntegration, gitIntegration } from '../src/cli-app/integrations.ts';
 
 const app = join(import.meta.dirname, '..', 'src', 'desktop');
-const ui = join(import.meta.dirname, '..', 'src', 'ui');
 let launcher = '';
 let strip = '';
 let menu = '';
@@ -212,7 +210,7 @@ pageTest('Start: one button, and the recent folders with none picked for you', '
   assert.equal(text('[data-part="start-tagline"]'), 'Code review for the agentic era.');
   assert.deepEqual(
     $$('[data-part="recent-open"]').map((row) => row.textContent),
-    ['lens~/repos/lensmain · 2h ago', 'storefront~/repos/storefront'],
+    ['lensmain · 2h ago~/repos/lens', 'storefront~/repos/storefront'],
   );
   assert.equal(text('#open-repository'), 'Open repository ⌘O');
   assert.equal(text('#status'), 'Ready');
@@ -320,7 +318,7 @@ pageTest(
         ),
       ),
       [
-        ['lens~/repos/lensmain · 2h ago', '  features/plan~/repos/lens-wt/planjust now'],
+        ['lensmain · 2h ago~/repos/lens', '  features/planjust now~/repos/lens-wt/plan'],
         // only its worktree was opened here: the repository is a heading, not a row to open
         ['shop', '  fix~/repos/shop-wt/fix'],
       ],
@@ -759,6 +757,7 @@ pageTest(
   async (page) => {
     // its repository is still being read: not Start's button and recents
     assert.deepEqual(reopening(), ['Reading storefront', 'true', true, 0]);
+    assert.equal($$('#reopening .font-code > .h-\\[1\\.75em\\]').length, 48, "the review's rows of code, in shape");
     assert.equal(
       text('#reopening [data-part="brand"]'),
       'lens.',
@@ -884,9 +883,6 @@ pageTest(
     await page.push({ ...SETUP, checking: true });
     assert.ok(($('#integrations-check') as HTMLButtonElement).disabled, 'a check under way is not asked for twice');
     assert.ok($('#integrations-check').hasAttribute('data-checking'));
-
-    await click($('#setup-sandbox button'));
-    assert.deepEqual(page.calls.at(-1), ['sandbox'], 'the way to the sandbox');
   },
 );
 
@@ -1077,143 +1073,6 @@ pageTest('the update shows in the status bar of every screen but the App page', 
   await page.push({ ...SETUP, update: applying, whatsNew, justUpdated: true });
   assert.equal(notice(), undefined, 'the App page says it in its row');
 });
-
-// ---- the sandbox ----
-
-// The design system's sandbox (ui/sandbox), on the screen Setup opens. It must show every
-// primitive of src/ui, so a primitive added without a place there fails.
-
-test('the sandbox imports every primitive of ui/', () => {
-  const source = readFileSync(join(ui, 'sandbox', 'Sandbox.tsx'), 'utf8');
-  const primitives = readdirSync(ui).filter((name) => /^[A-Z].*\.tsx$/.test(name));
-  // Tip is shown through the buttons that carry it
-  const missing = primitives.filter((name) => name !== 'Tip.tsx' && !source.includes(`'../${name}'`));
-  assert.deepEqual(missing, []);
-});
-
-const SANDBOX: LauncherState = { ...START, screen: 'sandbox' };
-
-pageTest(
-  'the sandbox: each primitive renders, with the states the design system names',
-  'launcher',
-  SANDBOX,
-  async (page) => {
-    const count = (selector: string) => $$(selector).length;
-    assert.equal(text('main h1'), 'Sandbox');
-    assert.equal(count('[data-part="setup"], [data-part="start"]'), 0, 'the screen is its own');
-    assert.equal(count('#g-button [data-part="btn"]'), 9);
-    assert.equal(count('#g-button [data-variant="primary"]'), 1);
-    assert.equal(count('#g-button [data-part="btn"][data-size="xs"]'), 1, 'the size a card row uses');
-    assert.equal(count('#g-kbd [data-part="kbd-combo"][data-size="sm"]'), 1, 'a keycap for a hint');
-    assert.equal(count('#g-disclosure [data-part="disclosure"][aria-expanded="true"]'), 1);
-    assert.equal(count('#g-disclosure [data-part="disclosure"]:disabled'), 1);
-    assert.equal(count('#g-text-link p [data-part="text-link"]'), 3, 'a link inside a sentence');
-    assert.equal(count('#g-text-link [data-part="text-link"]:disabled'), 1);
-    assert.equal(
-      count('#g-button [data-part="btn"][data-tip-key="r"]:not([data-tip-side])'),
-      1,
-      'a button with a key teaches it',
-    );
-    assert.equal(count('#g-icon-button [data-part="icon-btn"]'), 4);
-    assert.equal(count('#g-icon-button [data-part="icon-btn"][data-size="sm"]'), 1);
-    assert.equal(count('#g-icon-button [data-part="icon-btn"][aria-pressed="true"]'), 1);
-    assert.equal(count('#g-segmented [data-part="seg"]'), 3);
-    assert.equal(count('#g-segmented [data-size="lg"] [aria-checked="true"]'), 1);
-    assert.equal(count('#g-stepper [data-part="stepper"]'), 2);
-    assert.equal(
-      count('#g-stepper [data-part="stepper"] [data-part="icon-btn"][data-size="sm"]:disabled'),
-      1,
-      'a stepper at its end can only go back',
-    );
-    assert.equal(count('#g-chip [data-part="chip"]'), 3);
-    assert.equal(count('#g-chip [data-part="chip"] .dot'), 2, 'a chip without a color has no dot');
-    assert.equal(count('#g-choice [role="radiogroup"] [data-part="choice"] [data-part="choice-radio"]'), 3);
-    assert.equal(count('#g-choice [role="group"] [data-part="choice"] [data-part="choice-checkbox"]'), 2);
-    assert.equal(count('#g-choice [data-part="choice"][data-checked]'), 2, 'the picked radio and the ticked box');
-    assert.equal(count('#g-choice [data-part="choice"][data-disabled] input:disabled'), 1);
-    assert.equal(count('#g-tag [data-part="tag"]'), 6);
-    assert.equal(count('#g-tag button[data-part="tag"]'), 2, 'a tag that does something is a button');
-    assert.equal(count('#g-tag [data-toned]'), 1);
-    assert.equal(count('#g-tag [data-part="tag"][aria-pressed="true"]'), 1);
-    assert.equal(
-      count('#g-tab [role="tablist"] [data-part="tab"]'),
-      6,
-      "the editor's row, and the app strip's whose tabs move",
-    );
-    assert.equal(count('#g-tab [data-part="tab"][data-active] [role="tab"][aria-selected="true"]'), 2);
-    assert.equal(count('#g-tab [data-part="tab"] [data-part="tab-close"]'), 6);
-    assert.equal(count('#g-list-row [data-part="list-row"]'), 3);
-    assert.equal(count('#g-list-row [data-part="list-row"][data-selected]'), 1);
-    assert.equal(count('#g-select [data-part="select"] select'), 2);
-    assert.equal(count('#g-select [data-part="select"] select:disabled'), 1);
-    assert.equal(count('#g-textarea textarea'), 1);
-    assert.equal(count('#g-kbd .spin'), 1);
-    assert.equal(count('#g-field [data-part="field"]'), 3);
-    assert.equal(
-      count('#g-field [data-size="md"] [data-part="icon-btn"][data-size="sm"]'),
-      1,
-      'a field with text offers to clear it',
-    );
-    assert.equal(count('#g-menu [role="menu"]:not(:has(#theme-github-light, [id^=theme-])) [role="menuitem"]'), 2);
-    assert.equal(
-      count('#g-menu [popovertarget] [data-part="swatch"]'),
-      1,
-      'the theme menu shows the theme on its button',
-    );
-    assert.equal(count('#g-menu [role="menu"]:has([id^=theme-]) [role="menuitem"] [data-part="swatch"]'), 2);
-    assert.equal(
-      count('#g-menu [role="menu"]:has([id^=theme-]) [data-part="theme-check"]'),
-      1,
-      'the theme the menu is given is checked',
-    );
-    assert.equal(count('[data-part="hover-card"]'), 0, 'a hover card waits for the pointer');
-    fireEvent.pointerOver($('#g-hover-card [data-part="hover-target"]'));
-    await settle();
-    assert.equal(count('[data-part="hover-card"][popover="manual"] pre'), 1, 'it says what the name is');
-    fireEvent.pointerOut($('#g-hover-card [data-part="hover-target"]'));
-    await settle();
-    assert.equal(count('[data-part="hover-card"]'), 0, 'and goes with it');
-    assert.equal(count('#g-status [data-part="status-letter"]'), 5);
-    assert.equal(count('#g-status [data-part="status-badge"]'), 5);
-    assert.equal(count('#g-kbd [data-part="kbd-combo"]'), 5);
-    assert.equal(count('#g-kbd [data-variant="primary"] kbd'), 2, 'keycaps on a primary button');
-    assert.equal(count('#g-kbd [data-part="copy-cmd"]'), 2);
-    assert.equal(count('#g-kbd [data-part="copy-cmd"][data-wrap]'), 1, 'a block that wraps its command');
-    assert.equal(count('#g-kbd [data-part="progress"]'), 1);
-    assert.equal(count('#g-skeleton .skeleton'), 8);
-    assert.equal(count('#g-skeleton [data-round]'), 2);
-    assert.equal(count('#g-skeleton .skeleton[aria-hidden="true"]'), 8, 'a placeholder says nothing to a reader');
-    assert.equal(count('#g-review-skeleton [data-part="review-skeleton"] header'), 1, 'the name is real');
-    assert.equal(count('#g-review-skeleton .font-code > .h-\\[1\\.75em\\]'), 48);
-    assert.equal(
-      count('#g-error-boundary [data-part="crash"][role="alert"] [data-part="copy-cmd"]'),
-      1,
-      'a crash says what broke',
-    );
-    assert.equal(count('#g-error-boundary [data-part="crash"] [data-variant="primary"]'), 1, 'and offers a reload');
-    assert.equal(count('#g-bars [data-part="header"] [data-part="brand"]'), 1);
-    assert.equal(count('#g-bars [data-part="header"] [data-part="swatch"]'), 2);
-    assert.equal(count('#g-bars #status[data-kind="failed"] #status-action'), 0, 'the action sits beside the status');
-    assert.equal(count('#g-bars [data-part="status-bar"] #status-action'), 1);
-    assert.equal(count('#g-bars [data-part="status-bar"] #status-dismiss'), 1, 'and the ×');
-    assert.equal(count('#g-bars [data-part="status-notices"] > *'), 3);
-    assert.equal(count('#g-bars [data-part="status-notices"] [data-part="notice-dot"]'), 1, 'a plain fact has no dot');
-    assert.equal(count('#g-bars [data-part="status-notices"] [data-part="notice-warn"]'), 1, 'a warning, a triangle');
-
-    // a field's clear button empties it and goes
-    const field = $('#g-field [data-size="md"]');
-    await click(field.querySelector('[data-part="icon-btn"][data-size="sm"]')!);
-    assert.equal(field.querySelector('input')!.value, '');
-    assert.equal(field.querySelector('[data-part="icon-btn"][data-size="sm"]'), null);
-
-    // its theme is the app's: the strip's button switches it, as on every page
-    assert.equal(document.documentElement.dataset.appearance, 'dark');
-    await page.push({ ...SANDBOX, theme: LIGHT });
-    assert.equal(document.documentElement.dataset.appearance, 'light');
-    assert.equal(document.documentElement.style.getPropertyValue('--code-bg'), LIGHT.bg);
-    assert.deepEqual(page.calls, [], 'nothing here asks the main process for anything');
-  },
-);
 
 test('a page is served in the theme: its colors on <html>, and nothing for a color that is not a plain one', () => {
   assert.equal(
@@ -1463,8 +1322,8 @@ pageTest(
     assert.equal($('#theme-menu').dataset.part, 'menu');
     assert.deepEqual([$('#theme-menu').style.top, $('#theme-menu').style.right], ['46px', '220px']);
     assert.deepEqual(
-      $$('#theme-menu [role=menuitem]').map(
-        (item) => item.textContent + (item.querySelector('[data-part="theme-check"]') ? ' ✓' : ''),
+      $$('#theme-menu [role=menuitemradio]').map(
+        (item) => item.textContent + (item.querySelector('[data-part="menu-check"]') ? ' ✓' : ''),
       ),
       ['vesper ✓', 'github-light'],
     );

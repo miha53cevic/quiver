@@ -12,7 +12,7 @@ import {
   type AgentPicks,
 } from '../agents/index.ts';
 import { isPrCliId, type PrCliId } from '../prcli/types.ts';
-import { isEditorId } from '../editorIds.ts';
+import { isEditorId } from '@quiver/tools/editorIds';
 import type { ViewSettings } from '../api/contract.ts';
 import { writeAtomic } from './store.ts';
 

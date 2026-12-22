@@ -134,18 +134,13 @@ export async function runSmoke(window: AppWindow, themes: Themes, repo: string):
         document.body.append(probe);
         const rect = probe.getBoundingClientRect();
         probe.remove();
-        const style = getComputedStyle(document.querySelector('[data-part="tabstrip"]'));
+        const style = getComputedStyle(document.querySelector('[data-part="window-tabs"]'));
         return { titlebarAreaX: rect.left, titlebarAreaWidth: rect.width, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight, innerWidth };
       })()`,
     );
 
     window.openSetup();
     await shot('4-setup', window.frontViews()!.launcher.webContents);
-    // the design system's sandbox, which Setup leads to: a tab of its own
-    window.openSandbox();
-    await shot('4-sandbox', window.frontViews()!.launcher.webContents);
-    report.sandboxOverflow = await pageOverflow(window.frontViews()!.launcher.webContents);
-    window.openSetup();
 
     // the strip's theme menu: the viewer's, in a view of its own over the window
     await read(strip, "document.getElementById('theme-btn').click()");
@@ -192,9 +187,7 @@ export async function runSmoke(window: AppWindow, themes: Themes, repo: string):
       report.viewerSeesApp === false &&
       String(report.viewerThemeButton).startsWith('none / ') &&
       report.themeMenuClosed === true &&
-      [report.pickerOverflow, report.sandboxOverflow].every((found) =>
-        Object.values(found as Record<string, number>).every((overflow) => overflow === 0),
-      );
+      Object.values(report.pickerOverflow as Record<string, number>).every((overflow) => overflow === 0);
   } catch (error) {
     report.error = (error as Error).stack ?? String(error);
   }

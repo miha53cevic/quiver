@@ -196,7 +196,7 @@ export class AppWindow implements TabHost {
     this.restoring = true;
     const tabs = stored.map(() => this.addTab('start'));
     const front = stored.findIndex((tab) => tab.root === session.tabs[session.active]?.root);
-    // a tab that isn't kept was in front (Start, Setup, the sandbox): a new one is, again
+    // a tab that isn't kept was in front (Start, Setup): a new one is, again
     if (front === -1) this.addTab('start');
     else this.selectTab(tabs[front].id);
     void Promise.all(tabs.map((tab, index) => tab.restore(stored[index].root, stored[index].choice))).then(
@@ -254,11 +254,6 @@ export class AppWindow implements TabHost {
         if (active) this.sendLauncher(active);
         this.sendStrip();
       });
-  }
-
-  /** The design system's sandbox: Setup leads to it. */
-  openSandbox(): void {
-    this.openOwn('sandbox');
   }
 
   /** A screen that has one tab: that tab to the front, or a new one for it. */
@@ -662,7 +657,6 @@ export class AppWindow implements TabHost {
         }
       },
       setup: () => this.openSetup(),
-      sandbox: () => this.openSandbox(),
       install: (part) => this.setup(tab, 'install', part),
       uninstall: (part) => this.setup(tab, 'uninstall', part),
       checkUpdate: () => this.deps.updater.check(),

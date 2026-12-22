@@ -1,7 +1,7 @@
 // Open in editor: the server hands the file and a line to the editor picked in Settings → General.
 // A hand-off only; with no editor picked, nothing offers it.
 
-import { EDITOR_NAMES, type EditorId } from '../../cli-app/editorIds.ts';
+import { EDITOR_NAMES, type EditorId } from '@quiver/tools/editorIds';
 import { getState, update, type LensState } from '../store.ts';
 import { askSelection } from '../model/askContext.ts';
 import { activeFile } from '../model/plans.ts';

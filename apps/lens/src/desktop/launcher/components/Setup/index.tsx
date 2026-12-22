@@ -1,6 +1,5 @@
 import clsx from 'clsx';
-import { CalendarClock, MessageSquare, RefreshCw, Shapes, Terminal } from 'lucide-react';
-import { Button } from '@quiver/ui/Button.tsx';
+import { CalendarClock, MessageSquare, RefreshCw, Terminal } from 'lucide-react';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
@@ -10,7 +9,7 @@ import { IntegrationCard } from './IntegrationCard.tsx';
 import { SetupRow } from './SetupRow.tsx';
 import { UpdateRow } from './UpdateRow.tsx';
 
-/** Setup, in a tab of its own: what your agent needs to work with lens, the outside tools lens uses, and the way to the sandbox. */
+/** Setup, in a tab of its own: what your agent needs to work with lens, and the outside tools lens uses. */
 export function Setup() {
   const setup = useApp((state) => state.setup);
   const version = useApp((state) => state.version);
@@ -95,7 +94,7 @@ export function Setup() {
               {/* logged in or installed from a terminal since: nothing else tells the app */}
               <IconButton
                 id='integrations-check'
-                size='sm'
+                size='xs'
                 label='Check again'
                 disabled={checking}
                 data-checking={checking || undefined}
@@ -111,23 +110,6 @@ export function Setup() {
             </ul>
           </>
         )}
-        <h2 className='mt-6 mb-2 px-2 eyebrow'>Design system</h2>
-        <ul className='m-0 grid list-none gap-3 p-0'>
-          <li className={clsx(ROW, 'border-line')} id='setup-sandbox'>
-            <Shapes size={16} />
-            <span className='grid min-w-0 gap-1'>
-              <span className='leading-[1.4] font-semibold'>Sandbox</span>
-              <span className='text-sm leading-[1.55] [overflow-wrap:anywhere] text-muted [&_code]:text-text'>
-                Every control lens is built from, in each of its states. It follows the code theme.
-              </span>
-            </span>
-            <span className='flex items-center gap-3 self-center'>
-              <Button size='sm' onClick={() => window.lensApp.launcher.sandbox()}>
-                Open
-              </Button>
-            </span>
-          </li>
-        </ul>
       </div>
     </main>
   );

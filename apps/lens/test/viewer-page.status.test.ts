@@ -504,6 +504,8 @@ pageTest('? opens every shortcut on one page, in groups, the view the reader is 
 
   ($('#keys-modal') as HTMLDialogElement).close();
   await settle();
+  assert.ok(!($('#keys-modal') as HTMLDialogElement).open);
+  await key('?');
   assert.equal(($('#keys-filter') as HTMLInputElement).value, '', 'closing clears the filter');
 });
 
@@ -643,7 +645,11 @@ pageTest('tabs: a double-click keeps a tab, w closes the active one, and a refre
 pageTest('a danger menu item has its own hover and focus tints, not the neutral ones', async () => {
   const classes = [...$('#end-session').classList];
   assert.ok(!classes.some((name) => name.endsWith(':bg-hover-bg')));
-  assert.equal(classes.filter((name) => name.includes('var(--danger)')).length, 2);
+  assert.ok(classes.includes('[--tone:var(--danger)]'));
+  assert.deepEqual(
+    classes.filter((name) => name.endsWith(':bg-tone-tint')),
+    ['not-disabled:hover:bg-tone-tint', 'focus-visible:bg-tone-tint'],
+  );
 });
 
 pageTest('⏻ end stops the server and leaves a note', async (page) => {
@@ -681,9 +687,9 @@ pageTest(
     assert.ok(($('#clear-modal') as HTMLDialogElement).open);
     assert.ok(($('#clear-confirm') as HTMLButtonElement).disabled, 'nothing ticked: nothing to clear');
     assert.equal(
-      ($('#clear-scope-summaries') as HTMLSelectElement).value,
+      $('#clear-scope-summaries [aria-checked="true"]').dataset.value,
       'this',
-      'the scope is in sight from the start',
+      'the scope is in sight from the start, both counts with it',
     );
     assert.equal($('[data-part="choice"][data-kind="marks"] [data-part="choice-sub"]').textContent, '1 mark');
     assert.ok(!$('[data-part="choice"][data-kind="summaries"]').hasAttribute('data-checked'));
@@ -694,8 +700,7 @@ pageTest(
       $$('[data-part="clear-gone"] li').map((item) => item.textContent),
       ['.lens/summary/diff@main/'],
     );
-    fireEvent.change($('#clear-scope-summaries'), { target: { value: 'all' } });
-    await settle();
+    await click($('#clear-scope-summaries [data-value="all"]'));
     assert.ok(
       $('[data-part="choice"][data-kind="summaries"]').hasAttribute('data-checked'),
       'picking the scope leaves the tick as it was',

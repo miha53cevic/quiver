@@ -1,12 +1,12 @@
-import { cn } from '@quiver/ui/cn.ts';
-import { DIALOG } from '../ModalHead.tsx';
 // Search in files (⌘P): a palette of every match, ↑ / ↓ to pick, ↵ to jump. Its files mode (⌘⇧P)
 // matches the files' paths instead, and ↵ opens one.
 
 import { CaseSensitive, Search, WholeWord } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { jumpToHit, moveSearchSelection, openFoundFile, setSearch } from '../../actions/dialogs.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { Field } from '@quiver/ui/Field.tsx';
+import { DIALOG, SCRIM_DIALOG } from '@quiver/ui/Modal.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Segmented } from '@quiver/ui/Segmented.tsx';
@@ -33,7 +33,12 @@ export function SearchDialog() {
   return (
     <dialog
       id='search-modal'
-      className={cn(DIALOG, 'mt-[calc(var(--screen-h)*0.07)] mb-auto w-[min(720px,calc(var(--screen-w)*0.92))]')}
+      // Modal's card and motion, anchored near the top as a palette is, with no header of its own: the query is its title
+      className={cn(
+        DIALOG,
+        SCRIM_DIALOG,
+        'mt-[calc(var(--screen-h)*0.07)] mb-auto max-h-[calc(var(--screen-h)*0.8)] w-[min(720px,calc(var(--screen-w)*0.92))]',
+      )}
     >
       {/* the query is the palette's title line: no box around it */}
       <div className='flex flex-none items-center gap-2 border-b border-line py-2 pr-2 pl-4'>

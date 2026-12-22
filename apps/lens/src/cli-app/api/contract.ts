@@ -6,10 +6,10 @@
 
 import type { AgentOptions, AgentId, AgentRunInfo } from '../agents/types.ts';
 import type { PrCliId } from '../prcli/types.ts';
-import type { EditorId } from '../editorIds.ts';
+import type { EditorId } from '@quiver/tools/editorIds';
 export type { AgentRunInfo };
 import type { AskQuestion, AskSelection, AskState } from '../ask/session.ts';
-import type { ClearKindInfo, ClearPlan, ClearScope } from '../clear.ts';
+import type { ClearKindInfo, ClearPlan, ClearScope } from '@quiver/ui/clear.ts';
 import type { MarkChange } from '../marks/store.ts';
 import type { ReaderNote } from '../notes/store.ts';
 import type { ThemeTokens, ViewerPayload } from '../render/web/server.ts';

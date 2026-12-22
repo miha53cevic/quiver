@@ -1,7 +1,5 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { toPosix } from '../paths.ts';
-import { findBinary, installerDirs, viaShell } from '../agents/run.ts';
+import { findGh as findGhAt, runGh } from '@quiver/tools/gh';
 import type { AgentStatus } from '../agents/types.ts';
 import type { OpenPr, PrCli } from './types.ts';
 
@@ -13,33 +11,11 @@ const TIMEOUT_MS = 8000;
 /** How many open pull requests the picker lists */
 const LISTED = 30;
 
-const execFileAsync = promisify(execFile);
-
 /** The `gh` to run: LENS_GH (the tests' fake), else the PATH's, else where its installers put it. */
-export function findGh(env: NodeJS.ProcessEnv = process.env): string | null {
-  if (env.LENS_GH) return env.LENS_GH;
-  return findBinary(process.platform === 'win32' ? ['gh.exe'] : ['gh'], installerDirs(process.platform), env);
-}
+export const findGh = (env: NodeJS.ProcessEnv = process.env): string | null => findGhAt(env.LENS_GH, env);
 
 /** gh's output and exit code; code null: it didn't run or answer in time */
-async function run(args: string[], cwd?: string): Promise<{ stdout: string; code: number | null }> {
-  const path = findGh();
-  if (!path) return { stdout: '', code: null };
-  try {
-    const [file, argv] = viaShell(path, args);
-    const { stdout } = await execFileAsync(file, argv, {
-      cwd,
-      timeout: TIMEOUT_MS,
-      windowsHide: true,
-      // no prompts, no pager, no colors: lens reads the answer
-      env: { ...process.env, GH_PROMPT_DISABLED: '1', GH_PAGER: '', NO_COLOR: '1' },
-    });
-    return { stdout, code: 0 };
-  } catch (error) {
-    const code = (error as { code?: unknown }).code;
-    return { stdout: '', code: typeof code === 'number' ? code : null };
-  }
-}
+const run = (args: string[], cwd?: string) => runGh(args, { path: findGh(), cwd, timeout: TIMEOUT_MS });
 
 async function json(args: string[], cwd: string): Promise<unknown> {
   const { stdout, code } = await run(args, cwd);

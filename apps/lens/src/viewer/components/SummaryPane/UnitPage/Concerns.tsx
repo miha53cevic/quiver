@@ -27,7 +27,7 @@ export function Concerns({ unit }: { unit: Unit }) {
               data-part='concern'
               data-mark={mark ?? undefined}
               className={clsx(
-                'group/concern flex min-w-0 items-center gap-3 border-l-4 border-(--k) py-1 pl-4 data-[mark=real]:rounded-[0_var(--radius-md)_var(--radius-md)_0] data-[mark=real]:bg-[color-mix(in_oklab,var(--k)_var(--tint),transparent)] data-[mark=dismissed]:border-line-strong data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100',
+                'group/concern flex min-w-0 items-center gap-3 border-l-4 border-(--k) py-1 pl-4 data-[mark=real]:rounded-[0_var(--radius-md)_var(--radius-md)_0] [--tone:var(--k)] data-[mark=real]:bg-tone-tint data-[mark=dismissed]:border-line-strong data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100',
                 'k-' + concern.kind,
               )}
             >

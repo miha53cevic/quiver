@@ -1,8 +1,9 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pathKey, viaShell } from '@quiver/tools/bin';
 import type { AgentRunInfo, AgentRunner, AgentTask } from './types.ts';
 
 // Running an agent, the same for every runner. Each run is its own process group (on Windows, its
@@ -12,36 +13,6 @@ import type { AgentRunInfo, AgentRunner, AgentTask } from './types.ts';
 
 /** A run's rejection when it was stopped (a Stop, or lens stopping): callers say "Stopped", not a failure */
 export const STOPPED = 'Stopped';
-
-export const pathKey = (env: NodeJS.ProcessEnv) =>
-  Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
-
-/**
- * The first of `names` on the PATH, else in `dirs` (where its installers put it: an app started
- * from the desktop gets a short PATH). Null when there is none.
- */
-export function findBinary(names: string[], dirs: string[], env: NodeJS.ProcessEnv = process.env): string | null {
-  for (const dir of [...(env[pathKey(env)] ?? '').split(delimiter).filter(Boolean), ...dirs])
-    for (const name of names) {
-      const file = join(dir, name);
-      if (statSync(file, { throwIfNoEntry: false })?.isFile()) return file;
-    }
-  return null;
-}
-
-/** Where installers put a CLI besides the PATH: ~/.local/bin, and on a Mac or Linux Homebrew's and /usr/local's */
-export const installerDirs = (platform: NodeJS.Platform, home: string = homedir()): string[] =>
-  platform === 'win32'
-    ? [join(home, '.local', 'bin')]
-    : [join(home, '.local', 'bin'), '/opt/homebrew/bin', '/usr/local/bin'];
-
-/** A `.cmd` runs only through cmd; anything else as it is. */
-export const viaShell = (
-  file: string,
-  args: string[],
-  platform: NodeJS.Platform = process.platform,
-): [string, string[]] =>
-  platform === 'win32' && /\.cmd$/i.test(file) ? ['cmd.exe', ['/d', '/c', file, ...args]] : [file, args];
 
 /** This lens, as a command: the compiled binary alone, or bun with the CLI's sources. */
 export function selfCommand(execPath: string = process.execPath): string[] {

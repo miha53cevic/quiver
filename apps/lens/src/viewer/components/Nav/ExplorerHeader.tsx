@@ -9,7 +9,7 @@ export function ExplorerHeader() {
       <span className='eyebrow flex-1'>Changed files</span>
       <IconButton
         id='expand-folders'
-        size='sm'
+        size='xs'
         label='Expand All'
         className='opacity-0 [transition:opacity_var(--motion)] group-hover/nav:opacity-100 focus-visible:opacity-100'
         onClick={expandFolders}
@@ -18,7 +18,7 @@ export function ExplorerHeader() {
       </IconButton>
       <IconButton
         id='collapse-folders'
-        size='sm'
+        size='xs'
         label='Collapse All'
         className='opacity-0 [transition:opacity_var(--motion)] group-hover/nav:opacity-100 focus-visible:opacity-100'
         onClick={collapseFolders}

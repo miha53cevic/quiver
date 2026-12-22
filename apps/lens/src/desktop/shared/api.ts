@@ -10,7 +10,7 @@ import type { ReviewChoice } from './choice.ts';
 
 export type { AgentInfo, IntegrationInfo, OpenPr, RepoInfo, ThemeSwatch, Worktree };
 
-export type TabIcon = 'new' | 'folder' | 'setup' | 'sandbox';
+export type TabIcon = 'new' | 'folder' | 'setup';
 
 export interface StripTab {
   id: number;
@@ -91,8 +91,7 @@ export const COMMIT_COUNTS = [20, 40, 60] as const;
 export type CommitCount = (typeof COMMIT_COUNTS)[number];
 
 export interface LauncherState {
-  /** sandbox: the design system's primitives (ui/sandbox), in a tab of its own that Setup opens */
-  screen: 'start' | 'picker' | 'setup' | 'sandbox';
+  screen: 'start' | 'picker' | 'setup';
   /** The picker over a running review: its back arrow returns to the review */
   canGoBack: boolean;
   recents: Recent[];
@@ -193,8 +192,6 @@ export interface LauncherApi {
   /** Ask about the integrations again (the App page's Check again, git's Look again) */
   recheck(): void;
   setup(): void;
-  /** The design system's sandbox, in a tab of its own */
-  sandbox(): void;
   install(part: SetupPart): void;
   uninstall(part: SetupPart): void;
   /** Ask GitHub for the latest release */

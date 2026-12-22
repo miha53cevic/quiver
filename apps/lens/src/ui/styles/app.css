@@ -1,12 +1,6 @@
 @layer base {
   /* lens's own helpers, beside @quiver/ui's base.css: what its review screens draw, in generated HTML too. */
 
-  .empty {
-    padding: var(--space-8);
-    color: var(--muted);
-    text-align: center;
-  }
-
   /* a list that came up empty: a filter or a search with nothing to show (italic is a preview tab's) */
   .no-match {
     padding: var(--space-2) var(--space-3);

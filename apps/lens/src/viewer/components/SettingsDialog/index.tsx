@@ -1,9 +1,8 @@
 import type { KeyboardEvent } from 'react';
 import { useLens, type SettingsPage } from '../../store.ts';
-import { showSettingsPage } from '../../actions/dialogs.ts';
-import { cn } from '@quiver/ui/cn.ts';
+import { closeDialog, showSettingsPage } from '../../actions/dialogs.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
-import { DIALOG, LARGE_DIALOG, ModalHead } from '../ModalHead.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
 import { VIEW_PAGES } from './const.ts';
 import { ConfigFoot, ConfigPage } from './ConfigPage.tsx';
 import { ViewPages } from './ViewPages.tsx';
@@ -14,7 +13,8 @@ import { SettingsFile } from './SettingsFile.tsx';
  * effect apart at its foot. A view setting applies as it changes; the config is read-only.
  */
 export function SettingsDialog() {
-  const { picked, summaryPage } = useLens((state) => ({
+  const { open, picked, summaryPage } = useLens((state) => ({
+    open: state.dialog === 'settings-modal',
     picked: state.settingsPage,
     // without a summary its page would be empty: it leaves the rail
     summaryPage: state.data.summary !== null,
@@ -50,35 +50,46 @@ export function SettingsDialog() {
   );
 
   return (
-    <dialog id='settings-modal' tabIndex={-1} className={cn(DIALOG, LARGE_DIALOG)}>
-      <ModalHead title='Settings' />
-      <div className='flex min-h-0 flex-1'>
-        <div
-          data-part='settings-rail'
-          role='tablist'
-          aria-orientation='vertical'
-          aria-label='settings'
-          className='flex w-[9.5rem] flex-none flex-col gap-1 border-r border-line p-2'
-          onKeyDown={onRailKey}
-        >
-          {VIEW_PAGES.filter(({ id }) => pages.includes(id)).map(({ id, label }) => railRow(id, label))}
-          <span className='flex-1' />
-          {railRow('config', 'Config')}
-        </div>
-        <div
-          data-part='modal-body'
-          id='settings-body'
-          role='tabpanel'
-          aria-labelledby={'settings-tab-' + page}
-          className='min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 text-md'
-        >
-          <ViewPages page={page} />
-          <ConfigPage shown={page === 'config'} />
-        </div>
+    <Modal
+      open={open}
+      onClose={closeDialog}
+      id='settings-modal'
+      part='settings-dialog'
+      width='lg'
+      title='Settings'
+      closeButton
+      // its controls answer their keys (z, d, l…) while it's shut, and its settings file stays read
+      keepMounted
+      // the rail and the page side by side, edge to edge under a line: the page scrolls on its own
+      bodyClassName='flex-row gap-0 overflow-hidden border-y border-line p-0'
+      footer={
+        <span className='min-w-0 flex-1 text-sm [overflow-wrap:anywhere] text-faint [&_code]:text-text'>
+          {page === 'config' ? <ConfigFoot /> : <SettingsFile />}
+        </span>
+      }
+    >
+      <div
+        data-part='settings-rail'
+        role='tablist'
+        aria-orientation='vertical'
+        aria-label='settings'
+        className='flex w-[9.5rem] flex-none flex-col gap-1 border-r border-line p-2'
+        onKeyDown={onRailKey}
+      >
+        {VIEW_PAGES.filter(({ id }) => pages.includes(id)).map(({ id, label }) => railRow(id, label))}
+        <span className='flex-1' />
+        {railRow('config', 'Config')}
       </div>
-      <div className='flex-none border-t border-line px-4 py-3 text-sm [overflow-wrap:anywhere] text-faint [&_code]:text-text'>
-        {page === 'config' ? <ConfigFoot /> : <SettingsFile />}
+      <div
+        data-part='settings-body'
+        id='settings-body'
+        role='tabpanel'
+        aria-labelledby={'settings-tab-' + page}
+        className='min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 text-md'
+      >
+        <ViewPages page={page} />
+        <ConfigPage shown={page === 'config'} />
       </div>
-    </dialog>
+    </Modal>
   );
 }

@@ -448,7 +448,8 @@ test("a drawing expands into a big dialog that shares its card's moment and outl
     await settle();
     assert.equal(dialogFrame().style.height, '');
 
-    // a click on the dim around it closes it
+    // a click on the dim around it closes it: one that was pressed there too (Modal's)
+    fireEvent.pointerDown(dialog()!);
     fireEvent.click(dialog()!);
     await settle();
     assert.equal(dialog(), null);

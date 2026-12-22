@@ -36,7 +36,7 @@ export function Breaks({ unit }: { unit: Unit }) {
               key={'head' + breakIndex}
               data-part='brk'
               data-mark={mark ?? undefined}
-              className='group/brk flex flex-wrap items-center gap-x-3 gap-y-2 data-[mark=real]:rounded-md data-[mark=real]:bg-[color-mix(in_oklab,var(--breaks)_var(--tint),transparent)] data-[mark=real]:px-2 data-[mark=real]:py-1 data-[mark=dismissed]:flex-nowrap data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100'
+              className='group/brk flex flex-wrap items-center gap-x-3 gap-y-2 data-[mark=real]:rounded-md [--tone:var(--breaks)] data-[mark=real]:bg-tone-tint data-[mark=real]:px-2 data-[mark=real]:py-1 data-[mark=dismissed]:flex-nowrap data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100'
               data-brk={breakIndex}
             >
               <Disclosure

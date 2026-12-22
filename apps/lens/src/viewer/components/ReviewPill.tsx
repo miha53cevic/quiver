@@ -86,6 +86,7 @@ export function ReviewPill() {
           <ArrowLeft size={13} /> <span className='@max-[800px]/editor:hidden'>Prev</span>
         </Button>
       )}
+      {/* the review's state where Next was, sized as that button: nothing clicks it, so a span, not a Button */}
       {pill.stage === 'all' && !pill.handoffLabel && (
         <span
           ref={riseIn}

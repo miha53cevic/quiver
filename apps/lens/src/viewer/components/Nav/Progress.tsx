@@ -8,11 +8,14 @@ import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from '../CopiedLabel.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 
+/** The ring's room at the sidebar's top */
+const RING_ROOM = 'px-2 pt-1 pb-3';
+
 /** The top of the sidebar: how many files the reader viewed. */
 export function FilesProgress() {
   const { done, total, changed } = useLens((state) => fileProgress(state));
   return (
-    <ProgressRing done={done} total={total} label={total === 1 ? 'file viewed' : 'files viewed'}>
+    <ProgressRing done={done} total={total} label={total === 1 ? 'file viewed' : 'files viewed'} className={RING_ROOM}>
       <DiffLinesLine />
       <ChangedLegend changed={changed} />
       <NotesForAgent />
@@ -77,7 +80,12 @@ function DiffLinesLine() {
 export function ChangesProgress() {
   const { done, total, changed } = useLens((state) => unitProgress(state)!);
   return (
-    <ProgressRing done={done} total={total} label={total === 1 ? 'change reviewed' : 'changes reviewed'}>
+    <ProgressRing
+      done={done}
+      total={total}
+      label={total === 1 ? 'change reviewed' : 'changes reviewed'}
+      className={RING_ROOM}
+    >
       <DiffLinesLine />
       <ChangedLegend changed={changed} />
     </ProgressRing>

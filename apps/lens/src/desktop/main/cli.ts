@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import type { LensInfo } from '../../cli-app/info.ts';
+import { findBinary, installerDirs, pathKey } from '@quiver/tools/bin';
 
 export interface LensCli {
   /** The program to start */
@@ -17,11 +18,6 @@ export interface LensCli {
   env: NodeJS.ProcessEnv;
   /** The folder that holds the CLI (its sources, or the compiled lens) and skills/ */
   root: string;
-}
-
-/** The environment's name for the PATH: Windows spells it as it likes ("Path"). */
-export function pathKey(env: NodeJS.ProcessEnv): string {
-  return Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
 }
 
 /** Where git may be when the app wasn't started from a shell (macOS gives such apps a short PATH). */
@@ -60,20 +56,17 @@ export function sourceCli(root: string, bun: string): LensCli {
 }
 
 /**
- * Where bun is, for running a checkout's sources: on the PATH, or in one of its usual homes
- * (Homebrew's, and ~/.bun/bin, where its own installer puts it), which an app started from
- * the desktop may not have on its PATH. Null when there is none.
+ * Where bun is, for running a checkout's sources: on the PATH, or where installers put a CLI (Homebrew's
+ * folder among them) and ~/.bun/bin, where its own installer puts it, which an app started from the desktop
+ * may not have on its PATH. Null when there is none.
  */
 export function findBun(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
   home: string = homedir(),
 ): string | null {
-  const key = pathKey(env);
-  const usual = platform === 'win32' ? [] : ['/opt/homebrew/bin', '/usr/local/bin'];
-  const dirs = [...(env[key] ?? '').split(delimiter).filter(Boolean), ...usual, join(home, '.bun', 'bin')];
-  const name = platform === 'win32' ? 'bun.exe' : 'bun';
-  return dirs.map((dir) => join(dir, name)).find((file) => existsSync(file)) ?? null;
+  const dirs = [...installerDirs(platform, home), join(home, '.bun', 'bin')];
+  return findBinary([platform === 'win32' ? 'bun.exe' : 'bun'], dirs, env);
 }
 
 /** Runs the CLI to its end and returns what it printed; its `lens: reason` is the error. */

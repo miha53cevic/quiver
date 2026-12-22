@@ -14,7 +14,7 @@ import { getState, subscribe, type LensState } from './store.ts';
 import { applyTheme } from '@quiver/theme';
 import { CODE_SIZE_DEFAULT } from './codeSize.ts';
 import { cleanCodeFont, codeFontValue } from './codeFont.ts';
-import { applyZoom } from '../cli-app/zoom.ts';
+import { applyZoom } from '@quiver/ui/zoom.ts';
 import { setView, stampWatcher } from './actions/views.ts';
 import { openFirstTreeFile } from './actions/tabs.ts';
 import { askWatcher } from './ask/rail.ts';

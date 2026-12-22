@@ -2,7 +2,8 @@
 
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { parsedZoom, savedZoom, steppedZoom, UI_ZOOM_DEFAULT, UI_ZOOMS, zoomStyle } from '../src/cli-app/zoom.ts';
+import { stepZoom as steppedZoom, UI_ZOOMS } from '@quiver/ui/zoom.ts';
+import { parsedZoom, savedZoom, UI_ZOOM_DEFAULT, zoomStyle } from '../src/cli-app/zoom.ts';
 
 test('a step stays within the sizes, and an unknown size steps back to the default', () => {
   assert.equal(steppedZoom(100, 1), 110);

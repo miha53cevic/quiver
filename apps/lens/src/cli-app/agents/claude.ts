@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { toPosix } from '../paths.ts';
-import { findBinary, installerDirs, viaShell } from './run.ts';
+import { findBinary, installerDirs, viaShell } from '@quiver/tools/bin';
 import type { AgentRunner, AgentStatus, AgentTask } from './types.ts';
 
 // Claude Code, run headless (`claude -p`). Nobody is there to approve a tool, so it runs in

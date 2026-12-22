@@ -18,7 +18,7 @@ import {
 } from 'node:fs';
 import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import type { SetupItem, SetupPart } from '../shared/api.ts';
-import { pathKey } from './cli.ts';
+import { pathKey } from '@quiver/tools/bin';
 import { tildePath } from './display.ts';
 
 /** In the command file the app writes: how it knows the file is its own. */

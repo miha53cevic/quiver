@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { stepCite, type AlgorithmStep, type StepPart } from '../../../model/pseudocode.ts';
 import { openCited } from '../../../actions/summary.ts';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 
 /** A step's text: control words in the accent, names as code. */
@@ -38,12 +39,12 @@ export function Step({ step, heading, whole, under, onOpen }: StepProps) {
   // where depth 0 starts: a heading's steps sit a step's indent past it
   const start = under ? 'calc(var(--space-4) + var(--space-6))' : 'var(--space-4)';
   return (
-    <button
+    <ListRow
       type='button'
       data-part={heading ? 'algo-trigger' : 'algo-row'}
       data-mark={step.mark}
       className={clsx(
-        'group/step relative block w-full cursor-pointer pr-4 text-left text-text hover:bg-hover-bg',
+        'group/step relative block w-full rounded-none pr-4 text-text',
         heading ? 'py-1 font-semibold' : 'leading-[26px]',
       )}
       style={{
@@ -73,6 +74,6 @@ export function Step({ step, heading, whole, under, onOpen }: StepProps) {
       >
         {stepCite(row)}
       </span>
-    </button>
+    </ListRow>
   );
 }

@@ -8,14 +8,18 @@ import { countMarks, MARKS_DIR, readStoredMarks } from './marks/store.ts';
 import { countText } from './text.ts';
 import { readTimings, timingsPath } from './timings.ts';
 import { toPosix } from './paths.ts';
+import {
+  clearKinds as clearAll,
+  describeKinds as describeAll,
+  type ClearKind as SharedKind,
+  type ClearKindInfo,
+  type ClearPlan,
+  type ClearScope,
+} from '@quiver/ui/clear.ts';
 
-// What lens keeps on disk that the reader can clear: one entry per kind in CLEAR_KINDS. The
-// viewer's dialog and `lens clear` both list them, so a new kind is one more entry here and
-// shows up in both. What only the browser keeps is the viewer's own list
-// (src/viewer/actions/clear.ts). Settings aren't data: nothing here touches them.
-
-/** This review's data, or every review's in the repository */
-export type ClearScope = 'this' | 'all';
+// What lens keeps on disk that the reader can clear: one entry per kind in CLEAR_KINDS (@quiver/ui's
+// clear.ts says what a kind is). The viewer's dialog and `lens clear` both list them, so a new kind is
+// one more entry here and shows up in both. Settings aren't data: nothing here touches them.
 
 export interface ClearContext {
   /** The repository: .lens/ is here */
@@ -26,35 +30,7 @@ export interface ClearContext {
   review: string | null;
 }
 
-/** What a clear would remove, or did */
-export interface ClearPlan {
-  /** In the kind's own unit (a summary is one review) */
-  count: number;
-  /** Repo-relative, `/`-separated */
-  paths: string[];
-}
-
-export interface ClearKind {
-  id: string;
-  label: string;
-  /** What one of `count` is, singular and plural */
-  unit: [string, string];
-  /** The scopes it offers here: "this" only when there is a review to name */
-  scopes(at: ClearContext): ClearScope[];
-  describe(at: ClearContext, scope: ClearScope): ClearPlan;
-  clear(at: ClearContext, scope: ClearScope): ClearPlan;
-  /** What clearing it would interrupt now, said beside it */
-  warning?(at: ClearContext): string | null;
-}
-
-/** What the viewer's dialog gets for a kind: each scope it offers, with what it would remove. */
-export interface ClearKindInfo {
-  id: string;
-  label: string;
-  unit: [string, string];
-  plans: Partial<Record<ClearScope, ClearPlan>>;
-  warning: string | null;
-}
+type ClearKind = SharedKind<ClearContext>;
 
 const SUMMARY_DIR = join('.lens', 'summary');
 
@@ -221,30 +197,14 @@ export function clearKind(id: string): ClearKind | undefined {
   return CLEAR_KINDS.find((kind) => kind.id === id);
 }
 
-export function describeKinds(at: ClearContext): ClearKindInfo[] {
-  return CLEAR_KINDS.map((kind) => ({
-    id: kind.id,
-    label: kind.label,
-    unit: kind.unit,
-    plans: Object.fromEntries(kind.scopes(at).map((scope) => [scope, kind.describe(at, scope)])),
-    warning: kind.warning?.(at) ?? null,
-  }));
-}
+export const describeKinds = (at: ClearContext): ClearKindInfo[] => describeAll(CLEAR_KINDS, at);
 
 /**
  * Clears the picked kinds, each in its scope. A kind or a scope it doesn't offer is an error
  * before anything is removed.
  */
-export function clearKinds(at: ClearContext, picks: Record<string, ClearScope>): Record<string, ClearPlan> {
-  const chosen = Object.entries(picks).map(([id, scope]) => {
-    const kind = clearKind(id);
-    if (!kind) throw new Error(`nothing called "${id}" to clear`);
-    if (!kind.scopes(at).includes(scope))
-      throw new Error(`${kind.label.toLowerCase()} can't be cleared for "${scope}" here`);
-    return { kind, scope };
-  });
-  return Object.fromEntries(chosen.map(({ kind, scope }) => [kind.id, kind.clear(at, scope)]));
-}
+export const clearKinds = (at: ClearContext, picks: Record<string, ClearScope>): Record<string, ClearPlan> =>
+  clearAll(CLEAR_KINDS, at, picks);
 
 /**
  * `lens clear`: with no kind, what each holds; `lens clear <kind> --all` clears all of it,

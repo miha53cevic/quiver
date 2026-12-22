@@ -84,7 +84,7 @@ function PrsHeader({ count }: { count: number }) {
       <IconButton
         id='prs-refresh'
         type='button'
-        size='sm'
+        size='xs'
         label='Check again'
         disabled={asking}
         data-checking={asking || undefined}

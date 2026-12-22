@@ -42,8 +42,8 @@ import type {
 } from '../../api/contract.ts';
 import { createRouter, HttpError, noBody, type RouteContext } from '../../api/router.ts';
 import { previewResponse } from '../../summary/previews.ts';
-import { openInEditor } from '../../editors.ts';
-import { isEditorId } from '../../editorIds.ts';
+import { openInEditor } from '@quiver/tools/editors';
+import { isEditorId } from '@quiver/tools/editorIds';
 import {
   checkView,
   revealFile,
@@ -53,7 +53,8 @@ import {
   writeSettings,
 } from '../../summary/settings.ts';
 import { buildProgressReader, type BuildProgress } from '../../summary/progress.ts';
-import { clearKinds, describeKinds, type ClearContext, type ClearPlan } from '../../clear.ts';
+import type { ClearPlan } from '@quiver/ui/clear.ts';
+import { clearKinds, describeKinds, type ClearContext } from '../../clear.ts';
 import { record, setTimings, sinceStart, timed } from '../../timings.ts';
 import { rootAttributes } from '@quiver/theme';
 import { THEME_COOKIE } from '../../theme.ts';
@@ -601,7 +602,7 @@ export async function serveViewer(
       // a file of this review only: the page names it, the server finds it
       if (!current.files.some((shown) => shown.file === file)) throw new HttpError(404, 'not a file of this review');
       try {
-        await openInEditor(editor, join(current.cwd, file), line);
+        await openInEditor(editor, { paths: [join(current.cwd, file)], line }, { fake: process.env.LENS_EDITOR });
       } catch (error) {
         throw new HttpError(502, (error as Error).message);
       }

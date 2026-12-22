@@ -27,7 +27,8 @@ import {
 } from '../../actions/previews.ts';
 import { setTimings } from '../../actions/timings.ts';
 import { CODE_SIZE_DEFAULT, CODE_SIZES } from '../../codeSize.ts';
-import { UI_ZOOM_DEFAULT, UI_ZOOMS } from '../../../cli-app/zoom.ts';
+import { UI_ZOOM_DEFAULT } from '../../../cli-app/zoom.ts';
+import { UI_ZOOMS } from '@quiver/ui/zoom.ts';
 import { isDiffMode } from '../../shared.ts';
 import { isEditor, isSplit, layoutOf, wrapsLines } from '../../model/plans.ts';
 import { CODE_FONT_MAX, codeFontHint } from '../../codeFont.ts';
@@ -37,13 +38,13 @@ import { Segmented } from '@quiver/ui/Segmented.tsx';
 import { Select } from '@quiver/ui/Select.tsx';
 import { isAgentId } from '../../../cli-app/agents/types.ts';
 import { isPrCliId } from '../../../cli-app/prcli/types.ts';
-import { EDITOR_IDS, EDITOR_NAMES, isEditorId } from '../../../cli-app/editorIds.ts';
+import { EDITOR_IDS, EDITOR_NAMES, isEditorId } from '@quiver/tools/editorIds';
 import { setEditor } from '../../actions/editor.ts';
 import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
 import { LEVELS, NO_PICKS } from './const.ts';
 import { Instructions } from './Instructions.tsx';
-import { PageTitle, SettingRow } from './SettingRow.tsx';
+import { SettingRow, SettingsTitle } from '@quiver/ui/SettingRow.tsx';
 import { foldLevelHint } from './util.ts';
 
 /**
@@ -90,7 +91,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
   );
   const group = (title: string, children: ReactNode) => (
     <div data-part='settings-group' className='mb-5 last:mb-0'>
-      <PageTitle>{title}</PageTitle>
+      <SettingsTitle>{title}</SettingsTitle>
       {children}
     </div>
   );

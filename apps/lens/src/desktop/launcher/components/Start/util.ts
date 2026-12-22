@@ -1,19 +1,7 @@
 import type { Recent } from '../../../shared/api.ts';
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-/** How long ago `at` was, as a person says it: "just now", "5 min ago", "2h ago", "yesterday", "3 days ago". */
-export function ago(at: number, now: number): string {
-  const since = Math.max(0, now - at);
-  if (since < MINUTE) return 'just now';
-  if (since < HOUR) return Math.floor(since / MINUTE) + ' min ago';
-  if (since < DAY) return Math.floor(since / HOUR) + 'h ago';
-  if (since < 2 * DAY) return 'yesterday';
-  if (since < 30 * DAY) return Math.floor(since / DAY) + ' days ago';
-  return new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
+/** How long ago a time was, as a person says it (@quiver/update's, which the update row says it with) */
+export { ago } from '@quiver/update';
 
 /** The keys that open a repository: ⌘O on a Mac, Ctrl O elsewhere (main.tsx listens for both). */
 export function openKeys(platform: string): string {

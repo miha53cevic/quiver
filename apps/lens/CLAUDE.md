@@ -10,7 +10,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 - `bun run test` runs the three typechecks (`tsconfig.json`: `src/cli-app/` and tests; `tsconfig.viewer.json`: `src/viewer/`, `src/ui/` and their page tests; `tsconfig.desktop.json`: `src/desktop/`) and then `bun test --parallel test/` (each file in a fresh global, files spread over the CPU's cores: a test that starts a process or a worker sets its own timeout, since the default 5 s isn't enough under that load). Plain `bun test` skips the typechecks.
 - Rules a reading of the sources can check are tests: `test/layers.test.ts` (imports between folders), `test/tokens.test.ts` (design scales), `test/rules.test.ts` (the rest). A new rule of that kind goes there, not only here.
 - **Timings** (Settings → Debug, or `"timings": true`): every step's time goes to `~/.lens/timings.jsonl`, one file for the machine, each run starting with a line about the machine; `bun run lens timings` (`--repo <name>`, `--json`) reads it. The file is what the user hands over to have speed looked at. A new step worth watching is a `timed(...)` (`src/cli-app/timings.ts`) or `measure(...)` (the viewer's `actions/timings.ts`).
-- Desktop app: `bun run app` (from the checkout; Settings → Sandbox shows every primitive), `bun run app:smoke` (scripted tour, see Desktop app), `bun run app:dist` (packs into `release/`; a release, or `bun run release patch --dry-run`, also zips it: `release/Lens-darwin-arm64.zip`). Package scripts stay shell-free (`bun …`, `&&` at most) so they run on Windows.
+- Desktop app: `bun run app` (from the checkout), `bun run app:smoke` (scripted tour, see Desktop app), `bun run app:dist` (packs into `release/`; a release, or `bun run release patch --dry-run`, also zips it: `release/Lens-darwin-arm64.zip`). Package scripts stay shell-free (`bun …`, `&&` at most) so they run on Windows.
 - `bun run compile` makes `dist/lens/lens`, what the packed app runs. What the CLI reads at run time is imported (root `CLAUDE.md`): `lens.defaults.json` and `package.json` as JSON, `viewer.html` as text, the tree-sitter wasm as files, the viewer as `lens:viewer-bundle` (`VIEWER_MODULE` in `bundle.ts`). `test/compile.test.ts` runs the compiled lens far from the checkout.
 - Releases are quiver's (root `CLAUDE.md`); lens's `scripts/release.ts` also puts each release's notes atop `CHANGELOG.md` before building (the App page shows its own version's section). A build change goes in the scripts or `forge.config.ts`.
 
@@ -23,7 +23,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 
 ```
 src/cli-app/   the `lens` command: analysis, git, summary/ask modes, the viewer's server
-src/ui/        shared by every page: its stylesheets, ReviewSkeleton, the polling loop, the sandbox
+src/ui/        shared by every page: its stylesheets, ReviewSkeleton, the polling loop
 src/viewer/    the React page the server bundles and serves
 src/desktop/   the Electron app: runs the command and shows its viewer
 ```
@@ -39,7 +39,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 
 ## Viewer (`src/viewer/`)
 
-- `render/web/bundle.ts` bundles the viewer with `Bun.build` and Tailwind when the server starts; `server.ts` inlines it into `viewer.html` with the payload in the `lens-data` script (`INITIAL_DATA` in `shared.ts`).
+- `render/web/bundle.ts` bundles the viewer (`@quiver/ui`'s `bundlePage`) when the server starts; `server.ts` inlines it into `viewer.html` with the payload in the `lens-data` script (`INITIAL_DATA` in `shared.ts`).
 - State: one immutable `LensState` in `store.ts`, read with `useLens(selector)`. `model/` derives what's shown (pure functions), `actions/` changes state (one file per area), `ask/` is the Ask rail's logic. Use `commit()` instead of `update()` when the DOM must show the new state before you touch it.
 - **Polling** is `src/ui/poll.ts`'s one loop (pauses while hidden, never runs a watcher twice at once). A new poll is a `Watcher` registered with `watch()` in `main.tsx`, with no timer of its own. Something new for the page to notice is a field of `/api/stamp`'s answer, not another request.
 - **Page tests** (`test/viewer-page.<area>.test.ts`, harness `test/fixtures/viewerPage.ts`) run the real bundle in happy-dom on a real fixture repo (`viewerRepo.ts`) with `fetch` stubbed. A behavior change gets a test there, asserting what the reader sees (`data-part`s, `data-*` state, rows). `settle()` after each action.
@@ -53,9 +53,10 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 
 `@quiver/ui`'s rules hold (its `CLAUDE.md`, through the root's); lens adds:
 
-- Mocks use the tokens and primitives in andromeda-italic and github-light. The sandbox (Settings →
-  Sandbox, `src/ui/sandbox/`) shows every `@quiver/ui` primitive and lens's `ReviewSkeleton`.
-- Helpers in `src/ui/styles/app.css`: `.empty`, `.no-match`, `.search-match`, `.cite`, `.sig-*` /
+- Mocks use the tokens and primitives in andromeda-italic and github-light, as the sandbox
+  (`bun run sandbox`) shows them. lens's own `ReviewSkeleton` isn't there: the Reopening page test
+  holds its shape.
+- Helpers in `src/ui/styles/app.css`: `.no-match`, `.search-match`, `.cite`, `.sig-*` /
   `.k-*`. lens's stylesheets are `tailwind.css`, `app.css` and `CodeRows/style.css`; a new one is the
   rare case and joins the list in `test/tokens.test.ts`.
 - The code rows' classes and the helpers are the exceptions to `data-part` hooks. Never animate code
@@ -69,7 +70,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 - **Shared state in Zustand, a component's own in `useState`.** Remount with a `key` to reset. Scroll positions and other state that shouldn't re-render go in `scrollStore`. No state in module-level `let`s or `Map`s (resources and caches are fine).
 - **Selectors** pick a slice; they may return state values or a memoized `model/` result, never build new objects or arrays.
 - **Avoid `useEffect` / `useLayoutEffect`**: put the work in the action, a handler, a `key`, a ref callback or a store subscription in `main.tsx`. When none fits, comment why right above it (`test/rules.test.ts`).
-- Names are camelCase and say what they hold (`unit`, not `u`). Icons are `lucide-react` with a `size` (`SignalIcon` for signals). Dialogs keep their own open state (`showModal()`, native close).
+- Names are camelCase and say what they hold (`unit`, not `u`). Icons are `lucide-react` with a `size` (`SignalIcon` for signals). Dialogs are `@quiver/ui`'s `Modal`, open while the store's `dialog` names them (`openDialog`, `closeDialog`); a drawing's is mounted only while open, and the search palette is a `<dialog>` of its own on Modal's `DIALOG` and `SCRIM_DIALOG`.
 - **Files**: a one-file component is `Name.tsx`, never `Name/index.tsx` alone (`test/rules.test.ts`). Past ~150 lines, split into a `Name/` folder (`index.tsx`, `const.ts`, `util.ts`, `hooks.ts`, `types.ts`, `Sub.tsx`). Shared components sit directly in `components/`. No React context today; if ever needed, provider and context in separate files.
 
 ## The Summary view extends the Code view
@@ -128,7 +129,7 @@ With `prCli` picked (`null` by default: git alone), lens asks that CLI about a p
 
 ## Desktop app (`src/desktop/`)
 
-An Electron shell around the CLI. **It holds no lens logic**: it picks arguments, runs the same `lens` command, and shows its viewer in a tab. The CLI must keep working without it. `forge.config.ts` is the whole build, as Forge hooks; a new build step goes in a hook.
+An Electron shell around the CLI. **It holds no lens logic**: it picks arguments, runs the same `lens` command, and shows its viewer in a tab. The CLI must keep working without it. `forge.config.ts` is the whole build, given to `@quiver/desktop/forge`'s `forgeConfig` (what both apps share is there); a new build step goes in one of the two.
 
 - **CLI and app stay in sync by construction**: from a checkout it runs `src/cli-app/cli.ts` with bun; packed, the same sources compiled (`compiledCli`). A new runtime dependency comes along by being imported (`bun run app:smoke -- --packed` checks).
 - **`shared/choice.ts` is the only place that writes CLI arguments** (`test/app-choice.test.ts`). A new mode or flag that changes what is reviewed gets a picker control in the same change, unless it's meant to stay CLI-only.

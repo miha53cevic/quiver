@@ -1,9 +1,11 @@
 import { useLens } from '../store.ts';
-import { DIALOG, ModalHead } from './ModalHead.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
 import { listRow } from '@quiver/ui/ListRow.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { agoText } from '../model/status.ts';
 import { stopAgentRun } from '../actions/agentRuns.ts';
+import { closeDialog } from '../actions/dialogs.ts';
 
 const KIND_LABEL = { summary: 'Summary', ask: 'Ask' };
 
@@ -11,11 +13,11 @@ const KIND_LABEL = { summary: 'Summary', ask: 'Ask' };
 export function RunningDialog() {
   const runs = useLens((state) => state.agentRuns);
   const activities = useLens((state) => state.activities);
+  const open = useLens((state) => state.dialog === 'runs-modal');
   return (
-    <dialog id='runs-modal' tabIndex={-1} className={DIALOG}>
-      <ModalHead title='Running' />
-      <div data-part='runs' className='overflow-auto p-2'>
-        {runs.length === 0 && <p className='empty'>Nothing is running.</p>}
+    <Modal open={open} onClose={closeDialog} id='runs-modal' part='runs-dialog' width='md' title='Running' closeButton>
+      <div data-part='runs' className='-mx-3 grid gap-1'>
+        {runs.length === 0 && <Empty>Nothing is running.</Empty>}
         {runs.map((run) => (
           <div
             key={run.id}
@@ -38,6 +40,6 @@ export function RunningDialog() {
           </div>
         ))}
       </div>
-    </dialog>
+    </Modal>
   );
 }

@@ -69,7 +69,6 @@ export const LAUNCHER_ARGS: Parsers<LauncherApi> = {
   showRunning: none,
   recheck: none,
   setup: none,
-  sandbox: none,
   install: part,
   uninstall: part,
   // no arguments: what is checked and downloaded is the main process's own (main/update.ts), never a page's

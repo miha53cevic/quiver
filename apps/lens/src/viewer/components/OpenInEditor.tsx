@@ -1,5 +1,5 @@
 import { SquareArrowOutUpRight } from 'lucide-react';
-import { EDITOR_NAMES } from '../../cli-app/editorIds.ts';
+import { EDITOR_NAMES } from '@quiver/tools/editorIds';
 import { useLens } from '../store.ts';
 import { openInEditor } from '../actions/editor.ts';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
@@ -11,7 +11,7 @@ export function OpenInEditor() {
   return (
     <IconButton
       id='open-in-editor'
-      size='sm'
+      size='xs'
       label={'Open in ' + EDITOR_NAMES[editor]}
       shortcut='E'
       onClick={() => void openInEditor()}

@@ -1,6 +1,7 @@
-// The dialogs (each <dialog> keeps its own open state) and the search palette.
+// The dialogs (ui/Modal, open while the store's `dialog` names them) and the search palette (a <dialog> of its own,
+// shown and closed here).
 
-import { commit, getState, type LensState, type SettingsPage, update } from '../store.ts';
+import { commit, getState, type DialogId, type LensState, type SettingsPage, update } from '../store.ts';
 import { jumpToLine, setView } from './views.ts';
 import { openFile } from './tabs.ts';
 
@@ -8,25 +9,19 @@ export function dialog(id: string): HTMLDialogElement | null {
   return document.getElementById(id) as HTMLDialogElement | null;
 }
 
-/**
- * Opens a modal holding its own focus, not its first control's: showModal() would focus the ✕, and
- * opened by a key (?, ,) Chromium draws the keyboard's ring on it. Tab still walks in from there.
- * The dialog takes focus only with tabIndex={-1}.
- */
-export function showDialog(element: HTMLDialogElement | null): void {
-  if (!element || element.open) return;
-  element.showModal();
-  element.focus({ focusVisible: false });
+/** Opens a dialog: Modal shows it, and focuses what it marks (the ? help's filter) or the dialog itself. */
+export function openDialog(id: DialogId): void {
+  update({ dialog: id });
 }
 
-export function openDialog(id: 'settings-modal' | 'keys-modal' | 'clear-modal' | 'runs-modal'): void {
-  showDialog(dialog(id));
+/** The open dialog closed, by whatever means (Esc, ✕, the dim, a finished action) */
+export function closeDialog(): void {
+  update({ dialog: null });
 }
 
-/** The ? help, with its filter taking the keys: what's typed next finds a shortcut. */
+/** The ? help, with its filter taking the keys (data-autofocus): what's typed next finds a shortcut. */
 export function openKeys(): void {
   openDialog('keys-modal');
-  document.getElementById('keys-filter')?.focus();
 }
 
 /** Settings, on the page it was left on, or on `page` (the config notice opens it on Config). */

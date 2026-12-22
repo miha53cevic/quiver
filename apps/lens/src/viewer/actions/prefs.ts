@@ -5,7 +5,8 @@ import { commit, getState, update } from '../store.ts';
 import { fileViewKey, INITIAL_DATA, type ViewFile } from '../shared.ts';
 import { CODE_SIZE_COOKIE, CODE_SIZE_DEFAULT, steppedSize } from '../codeSize.ts';
 import { CODE_FONT_COOKIE, CODE_FONT_MAX } from '../codeFont.ts';
-import { steppedZoom, UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT } from '../../cli-app/zoom.ts';
+import { stepZoom } from '@quiver/ui/zoom.ts';
+import { UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT } from '../../cli-app/zoom.ts';
 import { type Unit, unitViewKey } from '../model/signals.ts';
 import { fileProgress, type Progress, unitProgress } from '../model/progress.ts';
 import { toggledMark } from '../model/viewed.ts';
@@ -145,7 +146,7 @@ export function setUiZoom(zoom: number): void {
 }
 
 export function stepUiZoom(delta: number): void {
-  setUiZoom(steppedZoom(getState().uiZoom, delta));
+  setUiZoom(stepZoom(getState().uiZoom, delta));
 }
 
 // Viewed marks: keyed by content, so what changes after it was ticked comes back unticked (and
