@@ -18,6 +18,7 @@
     "lens": "bun run --filter lens",
     "floorplan": "bun run --filter floorplan",
     "sprig": "bun run --filter sprig",
+    "sandbox": "bun run --filter ui-sandbox start",
     "themes": "bun run --filter @quiver/theme generate"
   },
   "devDependencies": {

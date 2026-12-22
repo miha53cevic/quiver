@@ -29,6 +29,7 @@ bun run format    # format the code
 | `apps/lens` | the code review tool: a CLI and an Electron app |
 | `apps/floorplan` | planning with your agent in the browser: a CLI |
 | `apps/sprig` | the git phase: an Electron app |
+| `apps/ui-sandbox` | every `@quiver/ui` primitive in each state, on a local page: never released |
 | `packages/ui` | `@quiver/ui`: the design system every app's pages wear |
 | `packages/theme` | `@quiver/theme`: the themes every app offers, and how a page wears one |
 | `packages/update` | `@quiver/update`: how every app updates itself |
@@ -46,6 +47,7 @@ bun run lens lens <args>             # the lens CLI on the current checkout
 bun run lens app                     # lens's desktop app
 bun run floorplan planner <args>     # the floorplan CLI
 bun run sprig app                    # sprig
+bun run sandbox                      # the design system's sandbox, in your browser
 ```
 
 `bun run <app> <script>` runs any of an app's scripts from the root; inside `apps/<app>`, plain

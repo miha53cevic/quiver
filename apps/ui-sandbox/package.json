@@ -1,0 +1,24 @@
+{
+  "name": "ui-sandbox",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Every @quiver/ui primitive in each of its states, on a page a local server opens: where a control is looked at before it's used",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "scripts": {
+    "start": "bun src/server.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json",
+    "test": "bun run typecheck && bun test test/"
+  },
+  "dependencies": {
+    "@quiver/theme": "workspace:*",
+    "@quiver/ui": "workspace:*",
+    "bun-plugin-tailwind": "0.1.2",
+    "lucide-react": "1.91.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

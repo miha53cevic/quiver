@@ -1,0 +1,13 @@
+{
+  // The page (src/page) and its stylesheet's folder, as Bun's dev server bundles them: no Node, as the packages' pages.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": []
+  },
+  "include": ["src/page/**/*", "src/ui/**/*", "src/css.d.ts"]
+}

@@ -16,6 +16,7 @@ every app and package follows. Each app's `CLAUDE.md` adds only what is its own:
 apps/lens/          the code review tool: a CLI and an Electron app
 apps/floorplan/     planning with your agent in the browser: a CLI
 apps/sprig/         the git phase: an Electron app
+apps/ui-sandbox/    every @quiver/ui primitive in each state: a local dev server (`bun run sandbox`)
 packages/ui/        @quiver/ui: the design system (tokens, Tailwind theme, primitives, motion, the design checks)
 packages/theme/     @quiver/theme: the suggested themes, how a swatch is derived, how a page wears one
 packages/update/    @quiver/update: how every app updates itself (a desktop app's bundle swap in ./bundle)
@@ -101,6 +102,8 @@ Every app's UI wears `@quiver/ui`, and its rules hold everywhere:
 
 ## Releases
 
+- ui-sandbox never releases: it has no version, no release script and no `install.sh`, and runs from the
+  checkout only.
 - Each app releases on its own, by hand from the user's Mac: `bun run release <patch|minor|major>`
   in its folder (`--dry-run` builds and prints the rest, changing nothing). Never by Claude, never a
   version bumped by hand.

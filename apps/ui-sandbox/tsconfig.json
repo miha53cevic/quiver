@@ -1,0 +1,13 @@
+{
+  // The server and the tests (Bun's types). The page (React, JSX, no Node) is checked by tsconfig.page.json.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["bun"]
+  },
+  "include": ["src/server.ts", "src/html.d.ts", "test/**/*.ts"]
+}

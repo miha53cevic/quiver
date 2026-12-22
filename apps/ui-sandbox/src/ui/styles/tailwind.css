@@ -1,0 +1,7 @@
+/*
+ * Tailwind's entry: the page imports it first. @quiver/ui's theme names the layers, closes the scales and
+ * scans the package's own class strings; this adds the sandbox's page.
+ */
+
+@import '@quiver/ui/styles/tailwind.css';
+@source '../../page';
