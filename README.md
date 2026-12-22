@@ -64,8 +64,9 @@ bun run release patch --dry-run   # tests, builds, and prints what a release wou
 bun run release patch             # or minor, major
 ```
 
-A release tags `<app>-v<x.y.z>`, publishes it here with the build, and sets the app's entry in
-`releases.json`, which the apps' updaters and `install.sh` read. `main` is pushed last, so that file
+A release runs the tests of the app and of each package it ships (the `workspace:` ones its
+`dependencies` list), tags `<app>-v<x.y.z>`, publishes it here with the build, and sets the app's
+entry in `releases.json`, which the apps' updaters and `install.sh` read. `main` is pushed last, so that file
 never names a release that isn't there yet.
 
 ## License

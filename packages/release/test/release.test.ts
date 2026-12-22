@@ -1,10 +1,13 @@
-// The parts of a release that can run without GitHub: the version bump, the notes and releases.json. The whole
-// flow is tried with each app's `bun run release <level> --dry-run`.
+// The parts of a release that can run without GitHub: the version bump, the notes, the packages it tests and
+// releases.json. The whole flow is tried with each app's `bun run release <level> --dry-run`.
 
 import { expect, test } from 'bun:test';
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { assetUrl, readEntry, withEntry } from '../src/manifest.ts';
-import { bump, notesFrom, ReleaseError } from '../src/release.ts';
+import { bump, notesFrom, ReleaseError, shippedPackages } from '../src/release.ts';
 
 test('a bump steps one part and zeroes the ones after it', () => {
   assert.equal(bump('0.17.1', 'patch'), '0.17.2');
@@ -23,6 +26,26 @@ test('the notes are the commit subjects, without release commits old or new', ()
   assert.equal(notesFrom(log), '- fix(lens): a thing\n- feat: older');
   assert.equal(notesFrom(''), '- No changes listed.');
   assert.equal(notesFrom('- chore(sprig): release v0.1.5\n'), '- No changes listed.');
+});
+
+test("an app ships the quiver packages its dependencies list: not its dev dependencies, nor what isn't quiver's", () => {
+  const root = mkdtempSync(join(tmpdir(), 'release-shipped-'));
+  try {
+    const write = (path: string, json: object) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), JSON.stringify(json));
+    };
+    write('packages/ui/package.json', { name: '@quiver/ui' });
+    write('packages/release/package.json', { name: '@quiver/release' });
+    mkdirSync(join(root, 'packages', 'notes'));
+    write('apps/demo/package.json', {
+      dependencies: { '@quiver/ui': 'workspace:*', react: '^19.0.0' },
+      devDependencies: { '@quiver/release': 'workspace:*' },
+    });
+    assert.deepEqual(shippedPackages(join(root, 'apps', 'demo'), root), [join(root, 'packages', 'ui')]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("releases.json: an app's entry is set alone, and read back only when it names its own release", () => {

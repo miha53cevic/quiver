@@ -99,7 +99,8 @@ Every app's UI wears `@quiver/ui`, and its rules hold everywhere:
 - Each app releases on its own, by hand from the user's Mac: `bun run release <patch|minor|major>`
   in its folder (`--dry-run` builds and prints the rest, changing nothing). Never by Claude, never a
   version bumped by hand.
-- A release (`@quiver/release`) tags `<app>-v<x.y.z>` and publishes it here with the build, and
+- A release (`@quiver/release`) runs the tests of the app and of each package its `dependencies`
+  list (their code ships in it), tags `<app>-v<x.y.z>` and publishes it here with the build, and
   sets the app's entry in `releases.json` at the root. That file, not `releases/latest` (which in a
   repository of several apps names whichever shipped last), is what every updater and `install.sh`
   reads (`@quiver/release/manifest`); `main` is pushed after the release, so it never names a

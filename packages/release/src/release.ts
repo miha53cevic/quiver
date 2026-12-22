@@ -4,7 +4,7 @@
 //
 //   1. Checks: macOS, on quiver's main, nothing uncommitted, level with origin/main, gh logged in, no
 //      tag or release of the new version yet, and the app's own `checks`.
-//   2. `bun run test` in the app's folder.
+//   2. `bun run test` in the app's folder, then in each package it ships (`shippedPackages`).
 //   3. Bumps package.json's version, sets the app's entry in quiver's releases.json (manifest.ts:
 //      what every updater and install.sh reads), lets the app write what goes with it (`prepare`:
 //      lens's CHANGELOG.md), then `build`s; a failure puts every file back.
@@ -17,9 +17,9 @@
 // committed, pushed or published.
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { assetUrl, MONOREPO, tagOf, withEntry } from './manifest.ts';
 
 const LEVELS = ['patch', 'minor', 'major'] as const;
@@ -72,6 +72,26 @@ export function output(command: string, args: string[], cwd: string, input?: str
   return result.status === 0 ? result.stdout.trim() : null;
 }
 
+/**
+ * The folders of the quiver packages an app ships: the `workspace:` ones its package.json's `dependencies` list
+ * (its devDependencies are its scripts').
+ */
+export function shippedPackages(dir: string, root: string): string[] {
+  const read = <T>(file: string) => JSON.parse(readFileSync(file, 'utf8')) as T;
+  const folders = new Map<string, string>();
+  for (const name of readdirSync(join(root, 'packages'))) {
+    const file = join(root, 'packages', name, 'package.json');
+    if (existsSync(file)) folders.set(read<{ name: string }>(file).name, dirname(file));
+  }
+  const { dependencies = {} } = read<{ dependencies?: Record<string, string> }>(join(dir, 'package.json'));
+  return Object.entries(dependencies)
+    .flatMap(([name, version]) => {
+      const folder = folders.get(name);
+      return folder && version.startsWith('workspace:') ? [folder] : [];
+    })
+    .sort();
+}
+
 /** The subjects of the app's commits since its last release, as a list. */
 function notes(app: ReleaseApp): string {
   const last = output('git', ['describe', '--tags', '--abbrev=0', '--match', `${app.name}-v*`], app.dir);
@@ -110,14 +130,18 @@ async function releaseApp(app: ReleaseApp, level: Level, dryRun: boolean): Promi
   }
   await app.checks?.();
 
-  run('bun', ['run', 'test'], dir);
-
-  const body = notes(app);
-  /** Each file the release changes, as it was: put back on a failure, or after a dry run */
   const root = git('rev-parse', '--show-toplevel');
   if (!root) throw new ReleaseError("couldn't find quiver's root");
+  // the app's tests don't run those of the packages it ships, and their code ships with it
+  for (const folder of [dir, ...shippedPackages(dir, root)]) {
+    console.log(`\nrelease: testing ${relative(root, folder)}`);
+    run('bun', ['run', 'test'], folder);
+  }
+
+  const body = notes(app);
   const manifestPath = join(root, 'releases.json');
   const manifest = readFileSync(manifestPath, 'utf8');
+  /** Each file the release changes, as it was: put back on a failure, or after a dry run */
   const before = new Map<string, string>([
     [packagePath, pkg],
     [manifestPath, manifest],
