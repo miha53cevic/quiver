@@ -59,7 +59,7 @@ test/         the rules over the package's own sources, and its tokens against i
   `RecentList` (a start screen's recent folders, worktrees under one), `Chip`, `Choice` / `ChoiceList` /
   `Checkbox` (a tick inline), `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's `name`),
   `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus` (`StatusLetter`'s `letter`: git's
-  own), `ProgressRing`, `CopyCommand`, `Banner` (something wrong, in a `tone`, with its `actions`;
+  own), `ProgressRing`, `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `Banner` (something wrong, in a `tone`, with its `actions`;
   `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Skeleton`
   / `Pending`, `Modal` (`closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full, `keepMounted`;
   `DIALOG` and `SCRIM_DIALOG` for a dialog of an app's own, as lens's search palette), `Lightbox`,

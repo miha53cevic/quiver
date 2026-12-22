@@ -205,7 +205,7 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-tooltip [data-tip]'), 5);
   assert.equal(count('#g-tooltip [data-tip-cut]'), 2);
 
-  assert.equal(count('#g-copy-command [data-part="copy-cmd"]'), 4);
+  assert.equal(count('#g-copy-command [data-part="copy-cmd"]'), 5);
   assert.equal(count('#g-copy-command [data-part="copy-cmd"][data-wrap]'), 1, 'a block that wraps its command');
   assert.equal(count('#g-progress [data-part="progress"]'), 4);
   assert.equal(count('#g-progress [data-part="spinner"].spin'), 3);

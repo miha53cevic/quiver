@@ -38,6 +38,11 @@ export function CopyCommandSpecimens() {
       <Specimen label='shows less than it copies'>
         <CopyCommand command='curl -fsSL https://example.com/install.sh | sh' shown='curl … | sh' />
       </Specimen>
+      <Specimen label='quiet: a value in its place (a sha); "Copied" rolls in'>
+        <span className='text-xs text-muted'>
+          commit <CopyCommand quiet command='a1b2c3d4e5f60718293a4b5c6d7e8f9012345678' shown='a1b2c3d' />
+        </span>
+      </Specimen>
     </Panel>
   );
 }
