@@ -185,7 +185,7 @@ function General({ app }: { app: AppState }) {
           Show
         </Button>
       </Row>
-      <Row label='Protected branches' hint='Never offered by the cleanups.'>
+      <Row label='Protected branches' hint='Never offered by the cleanups, never deleted on origin.'>
         <ChipSelect
           label='Protected branches'
           values={settings.protectedBranches}

@@ -100,6 +100,8 @@ export interface DeletePreview {
   /** Checked out in this worktree (clean): it goes too */
   worktree: string | null;
   onOrigin: boolean;
+  /** A protected branch: deleted here only, never on origin */
+  protected: boolean;
   pr: number | null;
 }
 

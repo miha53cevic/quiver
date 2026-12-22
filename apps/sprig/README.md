@@ -51,7 +51,7 @@ Stored in `~/.sprig/`.
 | Theme | andromeda-italic, github-dark, github-light, monokai; from the swatch in the toolbar |
 | Editor | VS Code, Cursor or Zed, for Open in editor |
 | Auto-fetch | 2, 5 or 15 minutes, or off; a repository can set its own |
-| Protected branches | never offered by the cleanups |
+| Protected branches | never offered by the cleanups, never deleted on origin |
 | Use gh | PR marks, PR bases and avatars |
 | Compare with *(per repository)* | what ahead and behind count against; a branch with an open PR uses the PR's base |
 | Merged into *(per repository)* | the branches that make a branch "merged": origin's default, plus these. Merged anywhere else, it's "stacked" |

@@ -480,6 +480,7 @@ export class RepoSession {
       lostWithOrigin: await this.lostWithOrigin(branch, lost),
       worktree: branch.worktree,
       onOrigin: !!originCopy(branch),
+      protected: branch.protected,
       pr: branch.pr?.number ?? null,
     };
   }
@@ -495,6 +496,8 @@ export class RepoSession {
     return this.write(async () => {
       const branch = this.needBranch(name);
       if (branch.head) return { ok: false, error: `Switch away from ${name} first.` };
+      // the page never asks for it; a call that does (a setting changed under the question) deletes nothing
+      if (alsoRemote && branch.protected) return { ok: false, error: `${name} is protected: origin's copy stays.` };
       const copy = alsoRemote ? originCopy(branch) : null;
       if (copy && !force && (await this.lostWithOrigin(branch, [])).length) {
         return { ok: false, error: `${name} has commits only here and on origin: delete it anyway to lose them.` };

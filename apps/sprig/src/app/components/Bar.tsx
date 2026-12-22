@@ -205,9 +205,12 @@ function Confirm({ ask }: { ask: ConfirmAsk }) {
           </Checkbox>
         )}
         {ask.option && (
-          <Checkbox checked={option} onChange={setOption}>
-            {ask.option}
-          </Checkbox>
+          // a disabled tick says why in its tooltip: the span holds it, as the drop's disabled answers do
+          <span className='inline-flex' {...tipAttrs(ask.optionOff ?? undefined, { side: 'end' })}>
+            <Checkbox checked={option} onChange={setOption} disabled={!!ask.optionOff}>
+              {ask.option}
+            </Checkbox>
+          </span>
         )}
         <Cancel />
         <Button

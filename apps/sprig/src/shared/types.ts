@@ -49,7 +49,7 @@ export interface Branch {
   /** stacked: the branch it was merged into */
   stackedInto: string | null;
   pr: Pr | null;
-  /** Never offered by the cleanups */
+  /** Never offered by the cleanups, never deleted on origin */
   protected: boolean;
 }
 

@@ -15,6 +15,9 @@ beforeAll(async () => {
   repo = fixture();
   // nothing to lose: at main's own commit
   sh(repo.repo, 'branch', 'done');
+  // protected by default, and on origin: Also on origin is turned off for it
+  sh(repo.repo, 'branch', 'develop');
+  sh(repo.repo, 'push', '--quiet', '-u', 'origin', 'develop');
   // a commit nowhere else: deleting it loses that commit
   sh(repo.repo, 'checkout', '--quiet', '-b', 'feat/lost');
   repo.commit('wip: only here', { 'lost.txt': 'lost\n' });
@@ -136,6 +139,28 @@ test('a branch with commits nowhere else: they are listed, and Delete waits for 
 test("the checked-out branch can't be deleted", async () => {
   await openBranch('main');
   assert.equal((must('[aria-label="Delete branch…"]') as HTMLButtonElement).disabled, true);
+});
+
+test('a protected branch is deleted here only: Also on origin is turned off, and origin keeps it', async () => {
+  await openBranch('develop');
+  await click('[aria-label="Delete branch…"]');
+  await until(() => question() === 'Delete develop?', 'the question');
+  const onOrigin = must('[data-part="bar-confirm"] [data-part="checkbox"]');
+  assert.equal(onOrigin.textContent, 'Also on origin');
+  assert.equal(onOrigin.dataset.disabled, 'true');
+  assert.equal(onOrigin.querySelector('input')!.disabled, true);
+  const since = page.calls.length;
+  await click(go());
+  await until(() => !branchRow('develop'), 'the row gone');
+  assert.deepEqual(
+    page.calls
+      .slice(since)
+      .find(([name]) => name === 'repo:delete')?.[1]
+      .slice(1),
+    ['develop', false, false],
+    'here only',
+  );
+  assert.match(sh(repo.origin, 'branch', '--list', 'develop'), /develop/);
 });
 
 test("the branch's menu asks the same question", async () => {

@@ -371,6 +371,7 @@ export async function askDelete(name: string): Promise<void> {
     go: 'Delete',
     tick: preview.lost.length || withOrigin.length ? 'Delete anyway' : null,
     option: preview.onOrigin ? 'Also on origin' : null,
+    optionOff: preview.protected ? `${name} is protected: origin's copy stays` : null,
     withOption: { list: withOrigin, warning: wouldLose(withOrigin) },
     run: async (alsoRemote) => {
       const force = (alsoRemote ? withOrigin : preview.lost).length > 0;

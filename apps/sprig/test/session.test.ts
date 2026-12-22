@@ -186,6 +186,22 @@ test('delete also on origin: commits only there are what it would lose, and it a
   expect(sh(f.origin, 'branch', '--list', 'feat')).toBe('');
 });
 
+test('a protected branch is deleted here only: an origin delete is refused before anything goes', async () => {
+  f = fixture();
+  pushedFeat();
+  const session = await open(f.repo, { protectedBranches: () => ['feat'] });
+  expect(await session.deletePreview('feat')).toMatchObject({ protected: true, onOrigin: true });
+  expect(await session.delete('feat', true, true)).toMatchObject({
+    ok: false,
+    error: "feat is protected: origin's copy stays.",
+  });
+  expect(sh(f.repo, 'branch', '--list', 'feat')).not.toBe('');
+  expect(sh(f.origin, 'branch', '--list', 'feat')).not.toBe('');
+  expect(await session.delete('feat', true, false)).toMatchObject({ ok: true, message: 'Deleted feat' });
+  expect(sh(f.repo, 'branch', '--list', 'feat')).toBe('');
+  expect(sh(f.origin, 'branch', '--list', 'feat')).not.toBe('');
+});
+
 test('delete also on origin: a merged PR is no loss', async () => {
   f = fixture();
   pushedFeat();
