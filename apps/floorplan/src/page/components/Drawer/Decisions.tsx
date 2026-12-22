@@ -29,7 +29,7 @@ function Options({ decision }: { decision: Decision }) {
   const answered = hasAnswer(answer);
   const multi = decision.kind === 'multi';
   return (
-    <div className='grid gap-0.5'>
+    <div className='grid'>
       {decision.options.map((option) => {
         const isRecommended = suggested.includes(option.value);
         return (

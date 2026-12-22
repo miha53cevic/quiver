@@ -95,7 +95,7 @@ export const pickMic = (deviceId: string | null): void => setVoice({ deviceId, n
 
 // ---- a take ----
 
-const BOX: Record<VoiceBox, string> = { message: 'message', pick: 'pick-text', edit: 'edit-text' };
+const BOX_NAME: Record<VoiceBox, string> = { message: 'message', pick: 'pick-text', edit: 'edit-text' };
 
 function targetNow(state: PageState): VoiceBox {
   return state.editing ? 'edit' : state.pick ? 'pick' : 'message';
@@ -129,7 +129,7 @@ async function startVoice(asked?: VoiceTarget): Promise<void> {
   if (whisper?.state !== 'ready') return openIntegrations('whisper');
   let caret = 0;
   if (target !== 'try') {
-    const box = document.querySelector<HTMLTextAreaElement>(`[name=${BOX[target]}]`);
+    const box = document.querySelector<HTMLTextAreaElement>(`[name=${BOX_NAME[target]}]`);
     const text = textOf(getState(), target);
     caret = box && document.activeElement === box ? box.selectionEnd : text.length;
   } else update({ tryResult: null });
@@ -297,7 +297,7 @@ function insertTranscript(transcript: string, unsure: Unsure[]): boolean {
   }));
   // the box is the one on screen again once the message mode is back
   requestAnimationFrame(() => {
-    const box = document.querySelector<HTMLTextAreaElement>(`[name=${BOX[target]}]`);
+    const box = document.querySelector<HTMLTextAreaElement>(`[name=${BOX_NAME[target]}]`);
     if (!box) return;
     box.focus();
     box.setSelectionRange(at, at);
@@ -341,7 +341,7 @@ function replaceMark(mark: VoiceMark, word: string): void {
   setTextOf(box, before.slice(0, mark.start) + word + before.slice(mark.end));
   const at = mark.start + word.length;
   requestAnimationFrame(() => {
-    const element = document.querySelector<HTMLTextAreaElement>(`[name=${BOX[box]}]`);
+    const element = document.querySelector<HTMLTextAreaElement>(`[name=${BOX_NAME[box]}]`);
     element?.focus();
     element?.setSelectionRange(at, at);
   });
@@ -365,7 +365,7 @@ export function retypeMark(id: number): void {
   const box = getState().marks?.box;
   if (!mark || !box) return;
   openMark(null);
-  const element = document.querySelector<HTMLTextAreaElement>(`[name=${BOX[box]}]`);
+  const element = document.querySelector<HTMLTextAreaElement>(`[name=${BOX_NAME[box]}]`);
   element?.focus();
   element?.setSelectionRange(mark.start, mark.end);
 }

@@ -134,7 +134,13 @@ function Meter() {
     });
   }, []);
   return (
-    <span ref={ref} data-part='voice-meter' className='flex h-4 flex-none items-center gap-[2px]' aria-hidden>
+    // a drawing, not a layout: 24 bars of 2px, 2px apart
+    <span
+      ref={ref}
+      data-part='voice-meter'
+      className='flex h-4 w-[94px] flex-none items-center justify-between'
+      aria-hidden
+    >
       {Array.from({ length: BARS }, (_, index) => (
         <span key={index} className='h-[2px] w-[2px] rounded-full bg-accent' />
       ))}

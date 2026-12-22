@@ -108,7 +108,7 @@ function ZoomRow() {
         type='button'
         data-part='zoom-reset'
         aria-label='Back to 100%'
-        className='w-11 text-center text-sm tabular-nums text-muted hover:text-text'
+        className='w-[44px] text-center text-sm tabular-nums text-muted hover:text-text'
         onClick={() => stepZoom(0)}
       >
         {zoom}%

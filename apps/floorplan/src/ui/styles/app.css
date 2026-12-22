@@ -18,9 +18,11 @@
     border: 0 solid transparent;
     border-radius: var(--radius-full);
     background: var(--dot);
+    /* it grows into the working ring past its size and back: floorplan's own spring, beside the tokens' motion */
+    --motion-spring: 360ms cubic-bezier(0.34, 1.5, 0.64, 1);
     transition:
-      width 360ms cubic-bezier(0.34, 1.5, 0.64, 1),
-      height 360ms cubic-bezier(0.34, 1.5, 0.64, 1),
+      width var(--motion-spring),
+      height var(--motion-spring),
       background-color var(--motion-move),
       border-width var(--motion-move),
       border-color var(--motion-move);
@@ -32,7 +34,7 @@
     width: 11px;
     height: 11px;
     border-width: 2px;
-    border-color: color-mix(in oklab, var(--dot) 25%, transparent);
+    border-color: color-mix(in oklab, var(--dot) var(--tint-strong), transparent);
     border-top-color: var(--dot);
     background: transparent;
     animation: spin 0.8s linear infinite;
@@ -82,9 +84,11 @@
   /* the agent's tab on the dock's card (Dock/AgentTab): over the card's top border, which it takes the color of */
   .agent-tab {
     position: relative;
-    z-index: 1;
-    margin-bottom: calc(-1 * var(--space-2) - 1px);
-    border: 1px solid var(--line-strong);
+    z-index: var(--z-sticky);
+    /* down over the card's padding and its border, which it covers */
+    --edge: 1px;
+    margin-bottom: calc(-1 * var(--space-2) - var(--edge));
+    border: var(--edge) solid var(--line-strong);
     border-bottom: 0;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
     transition:
@@ -111,7 +115,7 @@
     height: 20px;
     padding: 0;
     cursor: pointer;
-    border: 1px solid color-mix(in oklab, var(--line-strong) 70%, transparent);
+    border: 1px solid color-mix(in oklab, var(--line-strong) var(--tint-line-strong), transparent);
     border-bottom: 0;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
     background: color-mix(in oklab, var(--surface) 55%, transparent);
@@ -149,7 +153,9 @@
     content: '';
     position: absolute;
     inset: 0;
-    padding: 1.5px;
+    /* the ring's width: the mask leaves only the padding */
+    --ring: 1.5px;
+    padding: var(--ring);
     border-radius: inherit;
     background: conic-gradient(
       from var(--orbit-angle),
@@ -163,7 +169,9 @@
       linear-gradient(#000 0 0);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 500ms ease-out;
+    /* slower than the tokens' motion: the ring comes and goes behind the work, never as news */
+    --motion-fade: 500ms var(--ease-out);
+    transition: opacity var(--motion-fade);
     animation: orbit 2.4s linear infinite;
   }
   .orbit[data-agent='working']::after {

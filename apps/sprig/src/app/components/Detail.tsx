@@ -516,7 +516,7 @@ function Section({ title, meta, children }: { title: ReactNode; meta?: ReactNode
         <ChevronRight size={12} className={open ? 'caret open' : 'caret'} />
         <span>{title}</span>
         <span className='grow' />
-        {meta && <span className='normal-case tracking-normal'>{meta}</span>}
+        {meta && <span className='normal-case tracking-[0]'>{meta}</span>}
       </div>
       {open && children}
     </div>

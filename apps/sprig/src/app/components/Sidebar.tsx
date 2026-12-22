@@ -233,11 +233,7 @@ function FilterBar() {
         }}
       />
       {/* Segmented's track, with icon buttons that always wear the state they show */}
-      <span
-        className='inline-flex flex-none gap-[2px] rounded-full bg-surface-2 p-[2px]'
-        role='group'
-        aria-label='Show'
-      >
+      <span className='inline-flex flex-none rounded-full bg-surface-2 p-1' role='group' aria-label='Show'>
         {FILTERS.map(({ value, label, icon: Icon, tone }) => (
           <IconButton
             key={value}

@@ -1,6 +1,6 @@
 // The code rules of CLAUDE.md that a reading of the sources can hold: each test names the rule it
-// keeps. What layers.test.ts (which folder imports which) and tokens.test.ts (the design scales)
-// hold isn't repeated here.
+// keeps. What layers.test.ts (which folder imports which) and tokens.test.ts (the design scales, with
+// @quiver/ui's check.ts) hold isn't repeated here.
 
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { relPath } from '../src/cli-app/paths.ts';
 import { KEY_GROUPS } from '../src/viewer/components/KeysDialog/const.ts';
+import { nativeTitles, readDesign } from '@quiver/ui/check.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const SRC = join(ROOT, 'src');
@@ -71,22 +72,16 @@ test('an effect says why it is one, in a comment right above it', () => {
   assert.deepEqual(unexplained, [], 'put the work in an action, a handler, a key or a ref callback, or say why not');
 });
 
-// "A tooltip is the page's own (ui/tooltip.tsx): give an element one with tipAttrs, never a native
+// "A tooltip is the page's own (@quiver/ui's tooltip.tsx): give an element one with tipAttrs, never a native
 // title." A frame's title is its accessible name, and the tab strip's page keeps the native one.
 test('no element of the pages has a native title, but a frame', () => {
-  const titled = PAGES.filter((file) => !file.startsWith('src/desktop/shell/')).flatMap((file) => {
-    const source = read(file).split('\n');
-    return source.flatMap((line, at) => {
-      if (!/\stitle=[{'"]/.test(line)) return [];
-      // the element the attribute is on: the nearest tag opened on this line or above it
-      const tag = source
-        .slice(0, at + 1)
-        .join('\n')
-        .match(/<([A-Za-z][\w.]*)[^<]*$/)?.[1];
-      return tag && /^[a-z]/.test(tag) && tag !== 'iframe' ? [`${file}:${at + 1}`] : [];
-    });
-  });
-  assert.deepEqual(titled, [], "spread tipAttrs(text) (src/ui/Tip.tsx) for the page's tooltip instead");
+  const design = readDesign({ root: ROOT, folders: ['src/ui', 'src/viewer', 'src/desktop'] });
+  const pages = (file: string) => !file.startsWith('src/desktop/main/') && !file.startsWith('src/desktop/shell/');
+  assert.deepEqual(
+    nativeTitles(design, (file) => !pages(file)),
+    [],
+    "spread tipAttrs(text) (@quiver/ui's Tip.tsx) for the page's tooltip instead",
+  );
 });
 
 // "Paths that lens shows, matches config patterns against, or uses in unit ids are always

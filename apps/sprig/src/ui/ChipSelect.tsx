@@ -20,7 +20,7 @@ interface ChipSelectProps {
 }
 
 const CHIP =
-  'inline-flex h-[22px] max-w-full items-center gap-1 rounded-sm border border-line bg-surface pr-1 pl-2 font-mono text-sm';
+  'inline-flex h-control-xs max-w-full items-center gap-1 rounded-sm border border-line bg-surface pr-1 pl-2 font-mono text-sm';
 
 export function ChipSelect({ label, values, onChange, options = [], fixed, placeholder, className }: ChipSelectProps) {
   const [draft, setDraft] = useState('');
@@ -47,7 +47,7 @@ export function ChipSelect({ label, values, onChange, options = [], fixed, place
   return (
     <div className={cn('relative w-full max-w-[320px]', className)} data-part='chip-select'>
       <div
-        className='flex min-h-control-sm w-full cursor-text flex-wrap items-center gap-1 rounded-sm border border-line-strong bg-bg px-1 py-[3px] focus-within:border-field-focus'
+        className='flex w-full cursor-text flex-wrap items-center gap-1 rounded-sm border border-line-strong bg-bg p-1 focus-within:border-field-focus'
         onMouseDown={(event) => {
           if (event.target !== input.current) event.preventDefault();
           input.current?.focus();
@@ -113,7 +113,7 @@ export function ChipSelect({ label, values, onChange, options = [], fixed, place
         <div
           id={listId}
           role='listbox'
-          className='absolute top-[calc(100%+4px)] right-0 left-0 z-10 max-h-[220px] overflow-y-auto rounded-lg border border-line-strong bg-raised p-1 shadow-2'
+          className='absolute top-[calc(100%+4px)] right-0 left-0 z-(--z-float) max-h-[220px] overflow-y-auto rounded-lg border border-line-strong bg-raised p-1 shadow-2'
           // a click in the list keeps the focus in the field
           onMouseDown={(event) => event.preventDefault()}
         >

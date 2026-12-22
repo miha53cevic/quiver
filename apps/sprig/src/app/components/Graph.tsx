@@ -77,7 +77,7 @@ function GraphRowsSkeleton() {
       {SKELETON_WIDTHS.map((width, index) => (
         <div key={index} className='grow-row skel'>
           {/* where the first lane's dots are */}
-          <span className='flex pl-[5px]'>
+          <span className='flex pl-1'>
             <Skeleton size='icon' round className='size-[26px]' />
           </span>
           <Skeleton width={width} />
