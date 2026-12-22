@@ -33,9 +33,14 @@ app's `src/ui/` keeps only its own stylesheets and what only it draws.
   none for the packages: an app imports a package's TypeScript as it is (`"@quiver/theme":
   "workspace:*"`).
 - `bun install` once at the root. `bun run test` at the root checks formatting, then runs every
-  package's and app's tests, one after another (run together, the apps' server tests time out).
-  In an app or package, `bun run test` runs its typechecks and its tests. Run it before calling a
-  change done. Tests import from `bun:test`.
+  package's and app's tests, one after another (run together, the apps' server tests time out),
+  in about 90 s. In an app or package, `bun run test` runs its typechecks and its tests. Tests
+  import from `bun:test`.
+- **Test as you go, the whole once at the end.** While working, run the test files the change is
+  about (`bun test test/session.test.ts` in the app) and `bun run typecheck`. When everything asked
+  for is done, run `bun run test` once in each app or package the change touched, or at the root
+  when it touches a package or more than one app, with a long timeout (it outlasts a 2-minute
+  default). After a fix, run that app's `bun run test` again, not the root's.
 - **Prettier formats all code** from the root (`.prettierrc`: 2 spaces, single quotes, 120 columns,
   `endOfLine: auto`; `.prettierignore` lists what's read as written): `bun run format`. It covers
   `ts`, `tsx`, `js`, `css` and `package.json`; Markdown and HTML stay as written.
