@@ -21,8 +21,9 @@ src/cli/        the `floorplan` command, the server, state on disk
 src/page/       the planner page (React + Zustand: main.tsx, store.ts, actions.ts, components/, hooks/),
                 voice/ (recorder and voice actions), timings.ts, the SDK injected into plans (sdk.ts),
                 plan-base.css (planner.css's element styles)
-src/ui/         floorplan's own: its Tailwind entry, app.css (the dock's helpers), motion.ts (the dock's
-                motion, on @quiver/ui's core), Lightbox, Roll, Ticker. The design system is @quiver/ui
+src/ui/         floorplan's own: its Tailwind entry, app.css (what utilities can't say: the agent's mark
+                and tab, the orbit, the loading line), motion.ts (the dock's motion, on @quiver/ui's
+                core). The design system is @quiver/ui
 src/shared/     wire types and pure helpers both sides use
 skills/         the /floorplan skill (pastes in `floorplan guide` as it loads; embedded in the binary)
 scripts/        link.ts (install-local), release.ts, bench.ts
@@ -48,7 +49,7 @@ docs/           the README's logo
 - **Mocks of the planner** (plans about floorplan): build their CSS from `src/ui/styles/tailwind.css`, `@quiver/ui/styles/tokens.css`, `@quiver/ui/styles/base.css` and `src/ui/styles/app.css` imported from JS, as `main.tsx` does, never `@import`ed into one entry (Tailwind then lowers the tokens' `color-mix()`). Leave `--code-bg`, `--code-fg` and `--theme-accent` to `<html>`, where the SDK paints the reader's theme: set on `.app-mock` they clash with any theme but the default.
 - **The server is per repository** (`.floorplan/server.json`, and `~/.floorplan/servers/<pid>.json` for `ps` and `stop --all`), found by `discovery.ts`, started detached by any command that needs it, stopped after 30 idle minutes. A stopping server answers held `listen`s with `stopped`, and `listen` prints `STOPPED` and exits rather than restarting it.
 - **Voice** (`cli/whisper.ts`, `shared/voice.ts`, `page/voice/`): we ship and download nothing; the reader installs `whisper-cli` and a model (⋯ → Integrations… shows the commands). Dictated text goes in at the caret and is never sent on its own; what was dictated reaches the agent marked as such, and the guide and skill say what to do with it.
-- **Network**: only the binary's daily update check (`cli/updateCheck.ts`) and `floorplan update` talk to the internet, never from a checkout, never in the agent's output. Reports (⋯ → Report an issue…, `shared/report.ts`) don't break this: the page opens a prefilled github.com link the reader submits; the planner sends nothing.
+- **Network**: only the binary's daily update check (`cli/updateCheck.ts`) and `floorplan update` talk to the internet, never from a checkout, never in the agent's output.
 - **`.floorplan/` is flat and ignores itself**: `.gitignore`, `server.json`, `server.log`, `<name>.html`, `<name>.assets/`, `<name>/` (state).
 
 ## Git

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { Decided } from '../../../shared/types.ts';
 import { cn } from '@quiver/ui/cn.ts';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 
 /** Long enough that three lines of the drawer may not hold it. */
 const LONG = 120;
@@ -19,9 +20,9 @@ function Answer({ decided }: { decided: Decided }) {
         {decided.answer}
       </span>
       {long && !all && (
-        <button type='button' className='self-start text-xs text-accent hover:underline' onClick={() => setAll(true)}>
+        <TextLink quiet icon={null} className='self-start text-xs text-accent' onClick={() => setAll(true)}>
           show all
-        </button>
+        </TextLink>
       )}
     </>
   );

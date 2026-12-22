@@ -484,7 +484,7 @@ describe('the drawer and the theme, saved per machine', () => {
     await call('/comments', 'POST', { target: { selector: '#goal', label: 'Goal', quote: null }, text: 'More?' });
     await until(() => drawer(), 'the drawer open');
     if (drawer()!.dataset.tab !== 'chat') await click('#drawer-chat');
-    expect(must('#drawer-chat').getAttribute('aria-pressed')).toBe('true');
+    expect(must('#drawer-chat').getAttribute('aria-selected')).toBe('true');
     await click('#drawer-decisions');
     expect(drawer()?.dataset.tab).toBe('decisions');
     await click('#drawer-decisions');
@@ -625,10 +625,10 @@ describe('keys, as lens has them', () => {
   });
 
   test('tooltips only where the look doesn’t say: Chat and Decisions have theirs, Comment and the menu’s switches none', async () => {
-    const chat = must('[data-part=drawer-toggle][data-side=chat]');
+    const chat = must('#drawer-chat');
     expect(chat.dataset.tip).toBe('Chat');
     expect(chat.dataset.tipKey).toBe('1');
-    expect(must('[data-part=drawer-toggle][data-side=decisions]').dataset.tipKey).toBe('2');
+    expect(must('#drawer-decisions').dataset.tipKey).toBe('2');
     expect(must('[data-part=comment-toggle]').hasAttribute('data-tip')).toBe(false);
   });
 
@@ -641,7 +641,7 @@ describe('keys, as lens has them', () => {
     await until(() => $$('[data-part=key-row]').length > 5, 'the keys');
     // ui/Modal: only the body scrolls, Close sits outside it and has focus, and no line shows while nothing is hidden
     const close = must('[data-part=keys] [data-part=modal-foot] [data-part=keys-close]');
-    expect(must('[data-part=keys] [data-part=modal-body] [data-part=keys-list]')).toBeTruthy();
+    expect(must('[data-part=keys] [data-part=modal-body] [data-part=key-groups]')).toBeTruthy();
     expect(document.activeElement).toBe(close);
     expect($('[data-part=keys] [data-edge]')).toBeNull();
     await click('[data-part=keys-close]');
@@ -671,7 +671,7 @@ describe('keys, as lens has them', () => {
     await key('body', '?');
     await until(() => $$('[data-part=key-row]').length > 5, 'the keys');
     const dialog = must('[data-part=keys]');
-    fireEvent.pointerDown(must('[data-part=keys-list]'));
+    fireEvent.pointerDown(must('[data-part=key-groups]'));
     fireEvent.click(dialog);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect($$('[data-part=key-row]').length).toBeGreaterThan(5);
@@ -683,11 +683,11 @@ describe('keys, as lens has them', () => {
 
 describe('UI size', () => {
   test('the ⋯ menu zooms the whole page in lens’s steps, and it is saved', async () => {
-    await click('[data-part=zoom-in]');
+    await click('[data-part=ui-zoom] [data-part=icon-btn]:last-child');
     await until(() => settings().uiZoom === 110, 'the size saved');
     expect(document.documentElement.style.getPropertyValue('zoom')).toBe('1.1');
-    expect(text('[data-part=zoom-reset]')).toBe('110%');
-    await click('[data-part=zoom-reset]');
+    expect(text('[data-part=ui-zoom] [data-part=stepper-home]')).toBe('110%');
+    await click('[data-part=ui-zoom] [data-part=stepper-home]');
     await until(() => settings().uiZoom === 100, 'back to 100%');
     expect(document.documentElement.style.getPropertyValue('zoom')).toBe('');
   });

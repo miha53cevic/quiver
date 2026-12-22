@@ -1,12 +1,20 @@
-// What floorplan keeps on disk that the reader can clear, as lens's clear.ts: one entry per kind in
-// CLEAR_KINDS. The page's Clear saved data dialog and `floorplan clear` both list them, so a new kind
-// is one more entry here and shows in both. Settings aren't data: nothing here touches them.
+// What floorplan keeps on disk that the reader can clear: one entry per kind in CLEAR_KINDS (@quiver/ui's
+// clear.ts says what a kind is). The page's Clear saved data dialog and `floorplan clear` both list them, so a
+// new kind is one more entry here and shows in both. Settings aren't data: nothing here touches them.
 import { existsSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { agentState, formatSeconds, workingFor } from '../shared/agent.ts';
 import { isClosed } from '../shared/status.ts';
-import type { ClearKindInfo, ClearPlan, ClearScope } from '../shared/types.ts';
+import {
+  clearKinds as clearAll,
+  countText,
+  describeKinds as describeAll,
+  type ClearKind as SharedKind,
+  type ClearKindInfo,
+  type ClearPlan,
+  type ClearScope,
+} from '@quiver/ui/clear.ts';
 import { PlannerError, plansDir, relPath, stateDir, toPosix } from './paths.ts';
 import { listPlans } from './store.ts';
 import { readTimings, timingsPath } from './timings.ts';
@@ -18,16 +26,7 @@ export type ClearContext = {
   plan: string | null;
 };
 
-type ClearKind = {
-  id: string;
-  label: string;
-  unit: [string, string];
-  /** The scopes it offers here: "this" only when there's a plan it applies to */
-  scopes(at: ClearContext): ClearScope[];
-  describe(at: ClearContext, scope: ClearScope): ClearPlan;
-  clear(at: ClearContext, scope: ClearScope): ClearPlan;
-  warning?(at: ClearContext): string | null;
-};
+type ClearKind = SharedKind<ClearContext>;
 
 /** `~/…` for a path in the home folder, as the CLI prints them */
 const tilde = (path: string): string => {
@@ -110,37 +109,20 @@ const timings: ClearKind = {
 
 const CLEAR_KINDS: ClearKind[] = [plans, timings];
 
-export function describeKinds(at: ClearContext): ClearKindInfo[] {
-  return CLEAR_KINDS.map((kind) => ({
-    id: kind.id,
-    label: kind.label,
-    unit: kind.unit,
-    plans: Object.fromEntries(kind.scopes(at).map((scope) => [scope, kind.describe(at, scope)])),
-    warning: kind.warning?.(at) ?? null,
-  }));
-}
+export const describeKinds = (at: ClearContext): ClearKindInfo[] => describeAll(CLEAR_KINDS, at);
 
 /**
  * Clears the picked kinds, each in its scope. A kind or a scope it doesn't offer is an error
  * before anything is removed.
  */
-export function clearKinds(at: ClearContext, picks: Record<string, unknown>): Record<string, ClearPlan> {
-  const chosen = Object.entries(picks).map(([id, scope]) => {
-    const kind = CLEAR_KINDS.find((known) => known.id === id);
-    if (!kind) throw new PlannerError(`nothing called "${id}" to clear`);
-    if (!kind.scopes(at).includes(scope as ClearScope)) {
-      if (kind === plans && scope === 'this' && at.plan) {
-        throw new PlannerError(`${at.plan} isn't built or ended: end it first (floorplan end ${at.plan})`);
-      }
-      throw new PlannerError(`${kind.label.toLowerCase()} can't be cleared for "${String(scope)}" here`);
-    }
-    return { kind, scope: scope as ClearScope };
+export const clearKinds = (at: ClearContext, picks: Record<string, unknown>): Record<string, ClearPlan> =>
+  clearAll(CLEAR_KINDS, at, picks, {
+    fail: (message) => new PlannerError(message),
+    refused: (kind, scope) =>
+      kind === plans && scope === 'this' && at.plan
+        ? `${at.plan} isn't built or ended: end it first (floorplan end ${at.plan})`
+        : null,
   });
-  return Object.fromEntries(chosen.map(({ kind, scope }) => [kind.id, kind.clear(at, scope)]));
-}
-
-const countText = (unit: [string, string], count: number): string =>
-  count === 1 ? `1 ${unit[0]}` : `${count} ${unit[1]}`;
 
 /** `floorplan clear` with no kind: what each holds. */
 export function clearListing(kinds: ClearKindInfo[]): string {

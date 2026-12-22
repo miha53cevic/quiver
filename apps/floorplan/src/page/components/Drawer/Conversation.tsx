@@ -10,6 +10,7 @@ import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { riseIn } from '@quiver/ui/motion.ts';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { onIt } from '../../../shared/agent.ts';
 import { isClosed } from '../../../shared/status.ts';
 import { plural } from '../../../shared/text.ts';
@@ -86,13 +87,14 @@ function Comments({ entry }: { entry: UserEntry }) {
       </Header>
       {entry.comments.map((comment) => (
         <div key={comment.id} data-part='sent-comment' className='flex flex-col'>
-          <button
-            type='button'
-            className='truncate text-left text-xs text-muted hover:underline'
+          <TextLink
+            quiet
+            icon={null}
+            className='block truncate text-xs text-muted'
             onClick={() => reveal(comment.target.selector)}
           >
             On “{comment.target.label}”
-          </button>
+          </TextLink>
           <span className='whitespace-pre-wrap'>
             {comment.dictated && <Dictated />}
             {comment.text}
@@ -184,14 +186,9 @@ function Divider({ revision, latest }: { revision: number; latest: boolean }) {
       {seeChanges && (
         <>
           ·
-          <button
-            type='button'
-            data-part='see-changes'
-            className='text-accent hover:underline'
-            onClick={() => stepChange(0)}
-          >
+          <TextLink quiet icon={null} data-part='see-changes' className='text-accent' onClick={() => stepChange(0)}>
             see {plural(changes.count, 'change')}
-          </button>
+          </TextLink>
         </>
       )}
       <span className='h-px flex-1 bg-line' />

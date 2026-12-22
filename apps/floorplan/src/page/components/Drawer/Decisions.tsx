@@ -2,6 +2,8 @@
 import { Button } from '@quiver/ui/Button.tsx';
 import { Choice } from '@quiver/ui/Choice.tsx';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { answerLabel, asList, hasAnswer, openRequired } from '../../../shared/answers.ts';
 import type { Decision } from '../../../shared/types.ts';
 import { closed, reveal, setAnswer } from '../../actions.ts';
@@ -112,21 +114,19 @@ export function Decisions() {
           data-required={decision.required ? '' : undefined}
           className='flex flex-col gap-1'
         >
-          <button
-            type='button'
-            className='flex items-center gap-2 text-left text-sm font-semibold text-text hover:underline'
+          <TextLink
+            quiet
+            icon={null}
+            className='flex gap-2 text-sm font-semibold'
             onClick={() => reveal(`[data-decision="${CSS.escape(decision.id)}"]`)}
           >
             {decision.title}
             {decision.required && (
-              <span
-                data-part='required'
-                className='rounded-full border border-line px-2 text-xs font-medium text-danger no-underline'
-              >
+              <Tag data-part='required' color='var(--danger)' className='font-medium'>
                 required
-              </span>
+              </Tag>
             )}
-          </button>
+          </TextLink>
           <Options decision={decision} />
         </div>
       ))}

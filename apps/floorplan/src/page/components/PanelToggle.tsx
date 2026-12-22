@@ -1,10 +1,10 @@
-// The top bar's way into the drawer: two joined icon buttons, Chat and Decisions. A click opens the drawer
-// on that side, or closes it when it's the side shown (as 1 and 2 do). Decisions carries how many are
-// open; Chat carries nothing: a new reply peeks over the composer instead. Icons alone, so each has a tooltip:
-// its name and its key.
+// The top bar's way into the drawer: two icon tabs, Chat and Decisions. A click opens the drawer on that side, or
+// closes it when it's the side shown (as 1 and 2 do), so no tab may be in front. Decisions carries how many are open;
+// Chat carries nothing: a new reply peeks over the composer instead. Icons alone: each tab's label is its tooltip,
+// with its key.
 import { MessagesSquare, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { Tab } from '@quiver/ui/Tab.tsx';
 import { answerLabel } from '../../shared/answers.ts';
 import { toggleDrawer } from '../actions.ts';
 import { usePlanner, type DrawerTab } from '../store.ts';
@@ -22,19 +22,16 @@ function Side({
 }) {
   const shown = usePlanner((state) => state.settings.railOpen && state.drawerTab === side);
   return (
-    <button
-      type='button'
+    <Tab
+      active={shown}
+      label={label}
+      shortcut={shortcut}
       id={`drawer-${side}`}
-      data-part='drawer-toggle'
       data-side={side}
-      aria-label={label}
-      {...tipAttrs(label, { shortcut, side: 'end' })}
-      aria-pressed={shown}
-      className='relative grid size-control place-items-center text-muted motion-colors first:rounded-l-md last:rounded-r-md hover:bg-hover-bg hover:text-text aria-pressed:bg-selected-bg aria-pressed:text-text'
-      onClick={() => toggleDrawer(side)}
+      onSelect={() => toggleDrawer(side)}
     >
       {children}
-    </button>
+    </Tab>
   );
 }
 
@@ -43,16 +40,10 @@ export function PanelToggle() {
     (state) => state.decisions.filter((decision) => !answerLabel(decision, state.answers[decision.id])).length,
   );
   return (
-    <span
-      data-part='drawer-toggles'
-      role='group'
-      aria-label='Drawer'
-      className='inline-flex flex-none rounded-md border border-line'
-    >
+    <span data-part='drawer-toggles' role='tablist' aria-label='Drawer' className='inline-flex flex-none gap-1'>
       <Side side='chat' label='Chat' shortcut='1'>
         <MessagesSquare size={16} />
       </Side>
-      <span className='w-px bg-line' />
       <Side side='decisions' label={open ? `Decisions · ${open} open` : 'Decisions'} shortcut='2'>
         <SquareCheck size={16} />
         {open > 0 && (

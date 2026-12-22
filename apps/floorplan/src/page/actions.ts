@@ -6,16 +6,14 @@ import { cssPx } from '@quiver/ui/zoom.ts';
 import { changedAnswers, hasAnswer } from '../shared/answers.ts';
 import { MAX_ATTACHMENT_BYTES, tooBig } from '../shared/attachments.ts';
 import { shiftSpans } from '../shared/voice.ts';
-import { DEFAULT_SETTINGS, clampDrawerWidth, steppedZoom, type Settings } from '../shared/settings.ts';
+import { stepZoom as zoomStep } from '@quiver/ui/zoom.ts';
+import { DEFAULT_SETTINGS, clampDrawerWidth, type Settings } from '../shared/settings.ts';
 import { isClosed } from '../shared/status.ts';
-import { ago, issueUrl, reportBody, reportTitle, type ErrorWhere, type ReportEnv } from '../shared/report.ts';
 import { errorOf } from '../shared/text.ts';
 import { themeNamed } from '@quiver/theme';
 import type {
   Answer,
   Answers,
-  ClearKindInfo,
-  ClearScope,
   Comment,
   FromSdk,
   PlanSummary,
@@ -24,7 +22,8 @@ import type {
   Stamp,
   ToSdk,
 } from '../shared/types.ts';
-import { getState, update, type DrawerTab, type PageState, type ReportForm, type VoiceBox } from './store.ts';
+import type { ClearKindInfo, ClearScope } from '@quiver/ui/clear.ts';
+import { getState, update, type DrawerTab, type PageState, type VoiceBox } from './store.ts';
 import { addTiming, frameReady as timeFrameReady, timeLoad } from './timings.ts';
 
 const enc = encodeURIComponent;
@@ -50,7 +49,6 @@ async function guard(work: () => Promise<unknown>): Promise<boolean> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     update({ error: message });
-    recordError('save', error);
     return false;
   }
 }
@@ -733,7 +731,7 @@ export const drawerWidthAt = (event: PointerEvent, panel: HTMLElement): number =
 
 /** The page's size a step bigger (1) or smaller (-1), or back to 100% (0). */
 export function stepZoom(by: -1 | 0 | 1): void {
-  const uiZoom = by === 0 ? DEFAULT_SETTINGS.uiZoom : steppedZoom(getState().settings.uiZoom, by);
+  const uiZoom = by === 0 ? DEFAULT_SETTINGS.uiZoom : zoomStep(getState().settings.uiZoom, by);
   if (uiZoom !== getState().settings.uiZoom) void saveSettings({ uiZoom });
 }
 
@@ -794,104 +792,4 @@ export async function sendNow(): Promise<void> {
   if (getState().editing) await saveEdit();
   if (getState().pick?.text.trim()) await addComment();
   await send('feedback');
-}
-
-// ---- reports (⋯ → Report an issue…, the banner's and the crash panel's Report it) ----
-
-/** Keeps the page's last error for a report, with when and where it happened. */
-export function recordError(where: ErrorWhere, error: unknown): void {
-  const message = error instanceof Error ? error.message || error.name : String(error);
-  const stack = error instanceof Error ? error.stack : undefined;
-  update({ lastError: { message, ...(stack && { stack }), at: Date.now(), where } });
-}
-
-/** What the server says for a report; null when it can't be asked (the report goes without it) */
-async function loadReportEnv(): Promise<ReportEnv | null> {
-  try {
-    return await api<ReportEnv>('GET', '/api/report');
-  } catch {
-    return null;
-  }
-}
-
-export function openReport(): void {
-  const opened = Date.now();
-  update({ report: { opened, env: null, what: '', include: { error: true, env: true, log: false } } });
-  void loadReportEnv().then((env) => {
-    const { report } = getState();
-    // still the same opening
-    if (report?.opened === opened) update({ report: { ...report, env } });
-  });
-}
-
-/** A change to the open report's form */
-export function editReport(
-  change: Partial<Pick<ReportForm, 'what'>> & { include?: Partial<ReportForm['include']> },
-): void {
-  const { report } = getState();
-  if (!report) return;
-  update({
-    report: {
-      ...report,
-      ...(change.what !== undefined && { what: change.what }),
-      include: { ...report.include, ...change.include },
-    },
-  });
-}
-
-/** The open report's issue body: the form, the page's last error and what the server said */
-export function reportText(state: PageState): string {
-  const report = state.report;
-  if (!report) return '';
-  const { include, env } = report;
-  return reportBody({
-    what: report.what,
-    error: include.error ? state.lastError : null,
-    env: include.env ? env : null,
-    browser: navigator.userAgent,
-    log: include.log ? (env?.log ?? null) : null,
-  });
-}
-
-export const closeReport = (): void => update({ report: null });
-
-/** “2 min ago”, for the dialog's error row */
-export const errorAgo = (at: number): string => ago(at, Date.now());
-
-/**
- * Opens the report as a new issue on github.com, in a new tab. A body too long for the link goes on the clipboard
- * first. Returns the link, for the dialog to show in case a blocker stopped the tab.
- */
-export async function openIssue(what: string, body: string): Promise<string> {
-  const { url, fits } = issueUrl(reportTitle(what), body);
-  // opened before the clipboard's await, while the click still counts as the reader's
-  window.open(url, '_blank', 'noopener');
-  if (!fits) await navigator.clipboard?.writeText(body).catch(() => undefined);
-  return url;
-}
-
-/**
- * The crash panel's Report it: the page is gone, so no dialog. The tab opens at once (a blank one, while the click
- * counts), then goes to the issue once the server has said what it knows.
- */
-export async function reportCrash(error: Error): Promise<void> {
-  const tab = window.open('', '_blank');
-  if (tab) tab.opener = null;
-  const env = await loadReportEnv();
-  const what = `The planner crashed: ${error.message || error.name}`;
-  const body = reportBody({
-    what,
-    error: {
-      message: error.message || error.name,
-      ...(error.stack && { stack: error.stack }),
-      at: Date.now(),
-      where: 'render',
-    },
-    env,
-    browser: navigator.userAgent,
-  });
-  const { url, fits } = issueUrl(reportTitle(what), body);
-  if (!fits) await navigator.clipboard?.writeText(body).catch(() => undefined);
-  if (tab) tab.location.href = url;
-  else window.open(url, '_blank', 'noopener');
 }

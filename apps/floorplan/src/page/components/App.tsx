@@ -7,8 +7,7 @@ import { Drawer } from './Drawer/index.tsx';
 import { IntegrationsDialog } from './IntegrationsDialog.tsx';
 import { KeysDialog } from './KeysDialog.tsx';
 import { PlanFrame } from './PlanFrame.tsx';
-import { ReportDialog } from './ReportDialog.tsx';
-import { Lightbox } from '../../ui/Lightbox.tsx';
+import { Lightbox } from '@quiver/ui/Lightbox.tsx';
 import { closeLightbox } from '../actions.ts';
 import { TopSkeleton } from './PlannerSkeleton.tsx';
 import { Top } from './Top.tsx';
@@ -39,7 +38,6 @@ export function App() {
       <KeysDialog />
       <ClearDialog />
       <IntegrationsDialog />
-      <ReportDialog />
       <LightboxHost />
     </div>
   );

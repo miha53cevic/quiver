@@ -62,7 +62,8 @@ export function Dock() {
       data-part='dock'
       data-agent={agent}
       data-folded={folded || undefined}
-      className='dock pointer-events-none absolute inset-x-0 z-(--z-sticky) flex justify-center px-4'
+      // folded, only its handle is there, on the pane's edge itself
+      className='pointer-events-none absolute inset-x-0 bottom-4 z-(--z-sticky) flex justify-center px-4 data-folded:bottom-0'
     >
       {folded ? (
         <DockSheet />

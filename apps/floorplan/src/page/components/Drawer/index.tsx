@@ -10,7 +10,7 @@ import { closeDrawer, drawerWidthAt, setDrawerWidth } from '../../actions.ts';
 import { useAgent } from '../../hooks/useAgent.ts';
 import { useStickToBottom } from '../../hooks/useStickToBottom.ts';
 import { usePlanner } from '../../store.ts';
-import { Resizer } from '../Resizer.tsx';
+import { Resizer } from '@quiver/ui/Resizer.tsx';
 import { Conversation } from './Conversation.tsx';
 import { Decisions } from './Decisions.tsx';
 
@@ -42,6 +42,7 @@ export function Drawer({ width }: { width: number }) {
         id='drawer-resizer'
         label='Resize the drawer'
         panelId='drawer'
+        panel='after'
         width={width}
         limits={DRAWER_WIDTH}
         initial={DEFAULT_SETTINGS.railWidth}
@@ -58,7 +59,7 @@ export function Drawer({ width }: { width: number }) {
           <h2 data-part='drawer-title' className='m-0 flex-1 text-sm font-semibold'>
             {tab === 'chat' ? 'Chat' : 'Decisions'}
           </h2>
-          <IconButton size='sm' label='Close the drawer' shortcut='Esc' data-part='drawer-close' onClick={closeDrawer}>
+          <IconButton size='xs' label='Close the drawer' shortcut='Esc' data-part='drawer-close' onClick={closeDrawer}>
             <X size={14} />
           </IconButton>
         </div>

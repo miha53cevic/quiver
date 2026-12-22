@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 import type { PlanView } from '../shared/types.ts';
 import { faviconHref } from '../shared/mark.ts';
 import { bundles, isBinary, type Bundles } from './bundle.ts';
-import { inlineScript, inlineStyle } from './export.ts';
+import { inlineScript } from './export.ts';
 import { inside, PlannerError, planFile, plansDir, relPath, TYPES } from './paths.ts';
 import { api, decode, fail, json, type ApiServer } from './routes.ts';
 import { isClosed } from '../shared/status.ts';
@@ -131,7 +131,8 @@ export async function startServer(
   /** Names the bundle the page runs: a page that sees another in the stamp reloads */
   let build = '';
   const useBundles = (built: Bundles): void => {
-    pageBundle = { script: inlineScript(built.pageScript), css: inlineStyle(built.pageCss) };
+    // the page comes from @quiver/ui's bundlePage, already safe to inline; the SDK is bundled here
+    pageBundle = { script: built.pageScript, css: built.pageCss };
     sdkJs = inlineScript(built.sdk);
     build = Bun.hash(built.pageScript + built.pageCss + built.sdk).toString(36);
   };

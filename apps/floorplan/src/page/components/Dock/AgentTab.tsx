@@ -9,8 +9,9 @@ import { ChevronDown } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { cn } from '@quiver/ui/cn.ts';
 import { riseIn } from '@quiver/ui/motion.ts';
-import { morphWidth, rollLabel } from '../../../ui/motion.ts';
-import { Ticker } from '../../../ui/Ticker.tsx';
+import { rollLabel } from '@quiver/ui/motion.ts';
+import { morphWidth } from '../../../ui/motion.ts';
+import { Ticker } from '@quiver/ui/Ticker.tsx';
 import { tabPlace, toggleDock } from '../../actions.ts';
 import { onIt } from '../../../shared/agent.ts';
 import { useAgent } from '../../hooks/useAgent.ts';
@@ -83,7 +84,7 @@ export function AgentTab({ closed = false }: { closed?: boolean }) {
             ? 'Sent · no agent is listening'
             : 'No agent listening';
   const className = cn(
-    'agent-tab ml-4 inline-flex h-control-xs flex-none items-center gap-2 self-start overflow-hidden pl-2 text-xs whitespace-nowrap',
+    'agent-tab group/agent ml-4 inline-flex h-control-xs flex-none items-center gap-2 self-start overflow-hidden pl-2 text-xs whitespace-nowrap',
     closed ? 'bg-raised pr-3' : 'bg-surface pr-2',
     agent === 'working' ? 'text-text' : 'text-muted',
   );
@@ -112,6 +113,7 @@ export function AgentTab({ closed = false }: { closed?: boolean }) {
         {content}
       </span>
     );
+  // a bare button: the agent's tab over the card's top border (.agent-tab) is floorplan's own shape, no primitive's
   return (
     <button
       ref={mount}
@@ -124,7 +126,8 @@ export function AgentTab({ closed = false }: { closed?: boolean }) {
       onClick={toggleDock}
     >
       {content}
-      <ChevronDown size={12} className='agent-tab-chevron' aria-hidden />
+      {/* its quiet sign that it folds: always there */}
+      <ChevronDown size={12} className='flex-none text-faint motion-colors group-hover/agent:text-muted' aria-hidden />
     </button>
   );
 }

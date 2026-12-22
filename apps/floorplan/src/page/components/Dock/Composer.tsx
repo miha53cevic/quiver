@@ -18,11 +18,11 @@ import {
 } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
-import { Roll } from '../../../ui/Roll.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
+import { Roll } from '@quiver/ui/Roll.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { riseIn } from '@quiver/ui/motion.ts';
 import { morphHeight, popIn } from '../../../ui/motion.ts';
-import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { changedAnswers } from '../../../shared/answers.ts';
 import {
   addComment,
@@ -67,36 +67,6 @@ const keys = (enter: () => void, escape?: () => void) => (event: KeyboardEvent<H
   if (event.key === 'Escape' && escape) escape();
 };
 
-/** What goes with the message, in the kind's color; a click shows it. */
-const Chip = ({
-  part,
-  className,
-  onClick,
-  expanded,
-  children,
-}: {
-  part: string;
-  className: string;
-  onClick: () => void;
-  /** A chip that folds something: whether it's unfolded */
-  expanded?: boolean;
-  children: ReactNode;
-}) => (
-  <button
-    type='button'
-    ref={popIn}
-    data-part={part}
-    aria-expanded={expanded}
-    className={cn(
-      'inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 text-xs leading-[1.6] motion-colors hover:bg-hover-bg aria-expanded:bg-selected-bg',
-      className,
-    )}
-    onClick={onClick}
-  >
-    {children}
-  </button>
-);
-
 /** The mode's title row: what the box is for, and × (or Esc) back to the message. */
 const ModeTitle = ({ onBack, children }: { onBack: () => void; children: ReactNode }) => (
   <span className='-mt-1 -mr-1 flex min-w-0 items-center gap-2'>
@@ -104,7 +74,7 @@ const ModeTitle = ({ onBack, children }: { onBack: () => void; children: ReactNo
       {children}
     </span>
     <KeptMessage />
-    <IconButton size='sm' label='Back to the message' shortcut='Esc' data-part='composer-back' onClick={onBack}>
+    <IconButton size='xs' label='Back to the message' shortcut='Esc' data-part='composer-back' onClick={onBack}>
       <X size={14} />
     </IconButton>
   </span>
@@ -296,33 +266,46 @@ function MessageMode() {
         <VoiceRow target='message' />
         <div data-part='send-chips' className={cn('flex min-w-0 flex-1 flex-wrap gap-2', voiceRow && 'hidden')}>
           {answers > 0 && (
-            <Chip part='chip-decisions' className='text-add' onClick={() => showDrawer('decisions')}>
-              <SquareCheck size={12} />
+            <Tag
+              ref={popIn}
+              data-part='chip-decisions'
+              color='var(--add)'
+              icon={<SquareCheck size={12} />}
+              onClick={() => showDrawer('decisions')}
+            >
               <Roll value={answers} /> {sentBefore ? 'changed ' : ''}
               {answers === 1 ? 'decision' : 'decisions'}
-            </Chip>
+            </Tag>
           )}
           {comments > 0 && (
-            <Chip part='chip-comments' className='text-accent' expanded={listed} onClick={() => setTrayOpen(!listed)}>
-              <MessageSquare size={12} />
+            <Tag
+              ref={popIn}
+              data-part='chip-comments'
+              color='var(--accent)'
+              icon={<MessageSquare size={12} />}
+              pressed={listed}
+              onClick={() => setTrayOpen(!listed)}
+            >
               <Roll value={comments} /> {comments === 1 ? 'comment' : 'comments'}
               {listed ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
-            </Chip>
+            </Tag>
           )}
         </div>
         <AttachButton to='message' />
         <MicButton target='message' />
-        <button
-          type='button'
+        <Button
+          variant='primary'
+          size='sm'
           data-part='send'
           aria-label='Send'
-          {...tipAttrs('Send (Enter in the box)', { shortcut: '⌘↵', side: 'end' })}
+          tip='Send (Enter in the box)'
+          shortcut='⌘↵'
           disabled={busy || !something || voiceOn}
-          className='inline-grid size-control-sm flex-none place-items-center rounded-full bg-accent text-accent-fg motion-colors not-disabled:hover:bg-[color-mix(in_oklab,var(--accent)_88%,var(--text))] disabled:bg-surface-2 disabled:text-faint'
+          className='w-control-sm px-0'
           onClick={() => void send('feedback')}
         >
           <ArrowUp size={15} strokeWidth={2.5} />
-        </button>
+        </Button>
       </div>
     </div>
   );

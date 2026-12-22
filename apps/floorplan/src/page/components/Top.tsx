@@ -2,7 +2,6 @@
 // on the right, ending in the theme and the ⋯ menu.
 import {
   ArrowUpCircle,
-  Bug,
   Check,
   ChevronDown,
   ChevronUp,
@@ -10,18 +9,17 @@ import {
   Ellipsis,
   Hammer,
   Keyboard,
-  Minus,
   MousePointerClick,
-  Plus,
   Power,
   Trash2,
   Plug,
 } from 'lucide-react';
 import { Brand } from '@quiver/ui/Brand.tsx';
-import { Roll } from '../../ui/Roll.tsx';
+import { Roll } from '@quiver/ui/Roll.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '@quiver/ui/Menu.tsx';
+import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { ThemeMenu, type ThemeOption } from '@quiver/ui/ThemeMenu.tsx';
 import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
 import { isClosed } from '../../shared/status.ts';
@@ -34,7 +32,6 @@ import {
   copyUpdateCommand,
   openClear,
   openPlan,
-  openReport,
   pickTheme,
   setCommenting,
   setLiveMocks,
@@ -95,33 +92,16 @@ function ZoomRow() {
   return (
     <div data-part='ui-zoom' className='flex items-center gap-1 px-2 py-1'>
       <span className='flex-1'>UI size</span>
-      <IconButton
-        size='sm'
-        label='Smaller'
-        data-part='zoom-out'
-        disabled={zoom === UI_ZOOMS[0]}
-        onClick={() => stepZoom(-1)}
-      >
-        <Minus size={13} />
-      </IconButton>
-      <button
-        type='button'
-        data-part='zoom-reset'
-        aria-label='Back to 100%'
-        className='w-[44px] text-center text-sm tabular-nums text-muted hover:text-text'
-        onClick={() => stepZoom(0)}
-      >
-        {zoom}%
-      </button>
-      <IconButton
-        size='sm'
-        label='Bigger'
-        data-part='zoom-in'
-        disabled={zoom === UI_ZOOMS[UI_ZOOMS.length - 1]}
-        onClick={() => stepZoom(1)}
-      >
-        <Plus size={13} />
-      </IconButton>
+      <Stepper
+        label='UI size'
+        value={zoom + '%'}
+        lessLabel='Smaller'
+        moreLabel='Bigger'
+        atMin={zoom === UI_ZOOMS[0]}
+        atMax={zoom === UI_ZOOMS[UI_ZOOMS.length - 1]}
+        onStep={stepZoom}
+        home={{ label: 'Back to 100%', onClick: () => stepZoom(0) }}
+      />
     </div>
   );
 }
@@ -138,9 +118,9 @@ function MoreMenu() {
   const trigger = (
     <span className='relative inline-flex'>
       <Ellipsis size={16} />
-      {newRelease && <span id='update-dot' className='absolute -top-1 -right-1 size-2 rounded-full bg-accent' />}
+      {newRelease && <span id='update-dot' className='dot absolute -top-1 -right-1 [--dot:var(--accent)]' />}
       {skillNeeded && !newRelease && (
-        <span id='skill-dot' className='absolute -top-1 -right-1 size-2 rounded-full bg-risk' />
+        <span id='skill-dot' className='dot absolute -top-1 -right-1 [--dot:var(--risk)]' />
       )}
     </span>
   );
@@ -180,9 +160,6 @@ function MoreMenu() {
           Integrations…
           {skillNeeded && <span data-part='skill-mark' className='dot [--dot:var(--risk)]' />}
         </span>
-      </MenuItem>
-      <MenuItem id='report-issue' icon={<Bug size={14} />} onSelect={openReport}>
-        Report an issue…
       </MenuItem>
       <MenuSeparator />
       <ZoomRow />

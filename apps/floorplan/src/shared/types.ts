@@ -203,28 +203,6 @@ export type ToSdk =
   /** the queued comments, as pins beside their blocks; `editing`: the one open in the composer, ringed */
   | { type: 'comments'; pins: Pin[]; editing: string | null };
 
-/** What a clear covers: the plan the tab shows, or every one there is (shared by `floorplan clear` and the page). */
-export type ClearScope = 'this' | 'all';
-
-/** What a clear would remove, or did. */
-export type ClearPlan = {
-  /** in the kind's own unit (a plan, a timing) */
-  count: number;
-  /** repo-relative, `/`-separated; `~/…` for what's in floorplan's home */
-  paths: string[];
-};
-
-/** `GET /api/clear`: one kind of saved data, with what each scope it offers would remove. */
-export type ClearKindInfo = {
-  id: string;
-  label: string;
-  /** what one of `count` is: singular and plural */
-  unit: [string, string];
-  plans: Partial<Record<ClearScope, ClearPlan>>;
-  /** what clearing it would interrupt now, said beside it */
-  warning: string | null;
-};
-
 /** Whisper's setup, as the Integrations dialog shows it (cli/whisper.ts): found fresh on every ask */
 export type WhisperStatus = {
   /** missing: no whisper-cli · nomodel: no model in `dir` · ready: both */

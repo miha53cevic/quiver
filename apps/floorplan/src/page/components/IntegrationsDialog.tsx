@@ -11,6 +11,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Choice } from '@quiver/ui/Choice.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { Modal } from '@quiver/ui/Modal.tsx';
@@ -99,12 +102,12 @@ function AgentSkills() {
   };
   const [pill, tone] =
     skill.state === 'installed'
-      ? ['Installed', 'text-add']
+      ? ['Installed', 'var(--add)']
       : skill.state === 'stale'
-        ? ['Out of date', 'text-risk']
+        ? ['Out of date', 'var(--risk)']
         : skill.state === 'missing'
-          ? ['Not installed', 'text-muted']
-          : ['Checkout', 'text-muted'];
+          ? ['Not installed', undefined]
+          : ['Checkout', undefined];
   return (
     <section
       data-part='skill'
@@ -120,16 +123,14 @@ function AgentSkills() {
           <span className='text-sm text-muted'>{SKILL_LINE[skill.state]}</span>
           <span className='text-xs [overflow-wrap:anywhere] text-faint'>{skill.where.join(' · ')}</span>
         </span>
-        <span
+        <Tag
           data-part='skill-state'
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 text-xs leading-[1.6] whitespace-nowrap',
-            tone,
-          )}
+          color={tone}
+          icon={skill.state === 'installed' ? <Check size={12} /> : undefined}
+          className='whitespace-nowrap'
         >
-          {skill.state === 'installed' && <Check size={12} />}
           {pill}
-        </span>
+        </Tag>
         {needed && (
           <Button data-part='skill-install' size='sm' variant='primary' disabled={busy} onClick={() => void install()}>
             {skill.state === 'stale' ? 'Update' : 'Install'}
@@ -246,15 +247,17 @@ function Whisper() {
   const step2: StepState = state === 'missing' ? 'todo' : ready && !changing ? 'done' : 'current';
   const step3: StepState = ready ? 'current' : 'todo';
   const [pill, tone] = !whisper
-    ? ['Checking…', 'text-muted']
+    ? ['Checking…', undefined]
     : ready
-      ? ['Ready', 'text-add']
+      ? ['Ready', 'var(--add)']
       : state === 'missing'
-        ? ['Step 1 of 3', 'text-muted']
-        : ['Step 2 of 3', 'text-muted'];
+        ? ['Step 1 of 3', undefined]
+        : ['Step 2 of 3', undefined];
   const installed = whisper?.models.find((model) => model.file === whisper.model);
   return (
     <section data-part='whisper' data-state={state} className='flex flex-col rounded-lg border border-line bg-surface'>
+      {/* a bare button: the card's own header opens it (an icon tile, two lines, its state, the chevron at the end);
+          Disclosure is a row with its chevron first */}
       <button
         type='button'
         data-part='whisper-toggle'
@@ -272,16 +275,14 @@ function Whisper() {
           <span className='text-md font-semibold'>Whisper</span>
           <span className='text-sm text-muted'>Talk instead of type: the mic in the composer, or ⌘.</span>
         </span>
-        <span
+        <Tag
           data-part='whisper-state'
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 text-xs leading-[1.6] whitespace-nowrap',
-            tone,
-          )}
+          color={tone}
+          icon={ready ? <Check size={12} /> : undefined}
+          className='whitespace-nowrap'
         >
-          {ready && <Check size={12} />}
           {pill}
-        </span>
+        </Tag>
         <ChevronDown
           size={16}
           className={cn('flex-none text-muted [transition:transform_var(--motion)]', open && 'rotate-180')}
@@ -391,9 +392,7 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
             label={
               <>
                 {row.label}
-                {row.recommended && (
-                  <span className='rounded-full bg-selected-bg px-2 text-2xs font-medium text-accent'>Recommended</span>
-                )}
+                {row.recommended && <Tag color='var(--accent)'>Recommended</Tag>}
               </>
             }
             hint={row.hint}
@@ -415,20 +414,19 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
         <div className='flex flex-col gap-1'>
           <label htmlFor='whisper-other' className='text-sm text-muted'>
             Its file name from{' '}
-            <a className='text-accent' href={`${WHISPER_REPO}/tree/main`} target='_blank' rel='noreferrer'>
+            <TextLink onClick={() => window.open(`${WHISPER_REPO}/tree/main`, '_blank', 'noopener')}>
               huggingface.co/ggerganov/whisper.cpp
-            </a>{' '}
+            </TextLink>{' '}
             (the ggml-….bin files):
           </label>
-          <input
+          <Field
             id='whisper-other'
             data-part='model-other'
+            mono
+            className='w-full'
             value={other}
             placeholder='ggml-large-v3.bin'
             onChange={(event) => setOther(event.target.value)}
-            spellCheck={false}
-            autoComplete='off'
-            className='h-control w-full rounded-md border border-line-strong bg-surface px-3 font-mono text-sm text-text [transition:border-color_var(--motion)] placeholder:text-faint focus:border-field-focus focus:outline-none'
           />
         </div>
       )}
@@ -562,10 +560,7 @@ function TryIt() {
           “
           {parts.map((part, index) =>
             index % 2 === 1 ? (
-              <mark
-                key={index}
-                className='rounded-xs bg-[color-mix(in_oklab,var(--add)_var(--tint-strong),transparent)] px-1 text-text'
-              >
+              <mark key={index} className='rounded-xs bg-tone-tint-strong [--tone:var(--add)] px-1 text-text'>
                 {part}
               </mark>
             ) : (

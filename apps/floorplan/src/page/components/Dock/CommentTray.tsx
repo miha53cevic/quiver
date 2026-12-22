@@ -5,6 +5,7 @@
 import { Paperclip, X } from 'lucide-react';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { cn } from '@quiver/ui/cn.ts';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { removeComment, startEdit } from '../../actions.ts';
 import { usePlanner } from '../../store.ts';
 
@@ -42,14 +43,15 @@ export function CommentList() {
         >
           <PinNumber n={at + 1} />
           <span className='max-w-[30%] flex-none truncate text-muted'>{comment.target.label}</span>
-          <button
-            type='button'
+          <TextLink
+            quiet
+            icon={null}
             data-part='edit-comment'
-            className='min-w-0 flex-1 truncate text-left hover:underline'
+            className='block flex-1 truncate'
             onClick={() => startEdit(comment.id)}
           >
             {comment.text}
-          </button>
+          </TextLink>
           {comment.attachments?.length ? (
             <span
               data-part='comment-attachments'
@@ -64,7 +66,7 @@ export function CommentList() {
             <span aria-hidden className='size-control-xs flex-none' />
           ) : (
             <IconButton
-              size='sm'
+              size='xs'
               label='Remove comment'
               tip={false}
               data-part='remove-comment'

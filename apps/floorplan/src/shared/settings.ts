@@ -2,6 +2,7 @@
 // and width (`railOpen`/`railWidth`: the names from when it was a rail, kept so saved files still read). Pure: the page bundles this file for the limits and defaults.
 import { DEFAULT_THEME, isThemeName } from '@quiver/theme';
 import { cleanWords, isModelFile } from './voice.ts';
+import { UI_ZOOMS } from '@quiver/ui/zoom.ts';
 
 export type Settings = {
   theme: string;
@@ -32,8 +33,8 @@ export const DRAWER_WIDTH = { min: 280, max: 720 };
 export const clampDrawerWidth = (width: number): number =>
   Math.round(Math.min(DRAWER_WIDTH.max, Math.max(DRAWER_WIDTH.min, width)));
 
-/** lens's UI size steps, in percent: the browser's own (lens's cli-app/zoom.ts) */
-export const UI_ZOOMS = [80, 90, 100, 110, 125, 150];
+/** In percent: every app's steps (@quiver/ui) */
+export { UI_ZOOMS };
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
@@ -48,13 +49,6 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceWords: [],
   whisperModel: null,
 };
-
-/** The zoom a step away, staying within the steps; the default for a zoom that isn't one. */
-export function steppedZoom(zoom: number, delta: number): number {
-  const at = UI_ZOOMS.indexOf(zoom);
-  if (at < 0) return DEFAULT_SETTINGS.uiZoom;
-  return UI_ZOOMS[Math.max(0, Math.min(UI_ZOOMS.length - 1, at + delta))]!;
-}
 
 /**
  * The fields of `input` that are valid settings, an out-of-range width clamped. Anything else is

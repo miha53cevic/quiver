@@ -108,7 +108,7 @@ describe('the planner page', () => {
     expect(await until(() => $('[data-part=chip-comments]')?.textContent)).toBe('1 comment');
     expect($('[data-part=queued-comment]')).toBeNull();
     await click('[data-part=chip-comments]');
-    expect(must('[data-part=chip-comments]').getAttribute('aria-expanded')).toBe('true');
+    expect(must('[data-part=chip-comments]').getAttribute('aria-pressed')).toBe('true');
     // the list is in the composer's card, not a card of its own
     expect(must('[data-part=composer] [data-part=tray]')).not.toBeNull();
 

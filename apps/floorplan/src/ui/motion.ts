@@ -1,4 +1,4 @@
-// floorplan's own motion: the dock unfolding and folding, the agent's tab, labels that roll, what flies into
+// floorplan's own motion: the dock unfolding and folding, the agent's tab, what flies into
 // the composer. Built on @quiver/ui's motion core (animate, leave, MOTION), which also holds what every app shares
 // (riseIn, fadeIn, slideIn, flip, crossFade, …): import those from there. Nothing here runs before the page has
 // settled, with less motion asked for, or where the browser can't animate.
@@ -46,58 +46,6 @@ export function morphWidth(element: Element | null, from: number): void {
 }
 
 const widths = new WeakMap<Element, Animation>();
-
-/**
- * A label that now says something else rolls: what it said (`was`) lifts out blurred over it, and the new
- * words rise in; `down` the other way (a number that shrank). The old words are its parent's `::after`
- * (base.css `[data-was]`), never text in the page, so what the label reads stays only what it says now.
- */
-export function rollLabel(label: Element | null, was: string, direction: 'up' | 'down' = 'up'): void {
-  const stage = label?.parentElement;
-  if (!(label instanceof HTMLElement) || !stage || !was || !motionAllowed() || typeof stage.animate !== 'function')
-    return;
-  const away = direction === 'up' ? '-70%' : '70%';
-  const from = direction === 'up' ? '70%' : '-70%';
-  stage.dataset.was = was;
-  stage.animate(
-    [
-      { opacity: 1, translate: '0 0', filter: 'blur(0)' },
-      { opacity: 0, translate: `0 ${away}`, filter: 'blur(4px)' },
-    ],
-    { duration: 220, easing: MOTION.easeIn, pseudoElement: '::after' },
-  );
-  animate(
-    label,
-    [
-      { opacity: 0, translate: `0 ${from}`, filter: 'blur(4px)' },
-      { opacity: 1, translate: '0 0', filter: 'blur(0)' },
-    ],
-    320,
-    MOTION.easeOut,
-    60,
-  );
-}
-
-/**
- * One character of a ticking number that now reads something else (Ticker): it slides up inside its own
- * clip, what it read (`was`) going out the top as its `::after` (base.css `[data-was]`), the new one coming
- * in from below. No fade and no blur, so a counter that ticks every second never blinks.
- */
-export function rollChar(cell: Element | null, was: string): void {
-  if (!(cell instanceof HTMLElement) || !motionAllowed() || typeof cell.animate !== 'function') return;
-  const options = { duration: MOTION.move + 40, easing: MOTION.easeOut };
-  if (was) {
-    cell.dataset.was = was;
-    cell.animate(
-      [
-        { opacity: 1, translate: '0 0' },
-        { opacity: 1, translate: '0 -100%' },
-      ],
-      { ...options, pseudoElement: '::after' },
-    );
-  }
-  cell.firstElementChild?.animate([{ translate: '0 100%' }, { translate: '0 0' }], options);
-}
 
 /**
  * A send leaving the box: its text lifts out (and stays hidden), the arrow flies up and comes back.

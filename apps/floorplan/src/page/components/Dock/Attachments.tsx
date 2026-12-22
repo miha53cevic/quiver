@@ -34,6 +34,7 @@ export function useAttachments(to: AttachTo): Attachment[] {
   }, [view, comment, kind]);
 }
 
+// a bare button: a 16px badge over the thumbnail's corner, smaller than any IconButton and raised over the picture
 const Remove = ({ attachment }: { attachment: Attachment }) => (
   <button
     type='button'
@@ -71,6 +72,7 @@ export function AttachmentTile({
           big ? 'w-[112px]' : 'w-[56px]',
         )}
       >
+        {/* the picture is the button: a bare one, it opens the Lightbox */}
         <button
           type='button'
           aria-label={`View ${attachment.name}`}
@@ -129,7 +131,7 @@ export function AttachmentRow({ to }: { to: AttachTo }) {
         <div data-part='attach-refused' role='alert' className='flex items-center gap-2 text-xs text-danger'>
           <CircleAlert size={13} className='flex-none' />
           <span className='min-w-0 flex-1'>{refused}</span>
-          <IconButton size='sm' label='Dismiss' tip={false} onClick={dismissRefused}>
+          <IconButton size='xs' label='Dismiss' tip={false} onClick={dismissRefused}>
             <X size={12} />
           </IconButton>
         </div>
@@ -155,16 +157,16 @@ export function AttachButton({ to }: { to: AttachTo }) {
           event.target.value = '';
         }}
       />
-      <button
-        type='button'
+      <IconButton
+        size='sm'
         data-part='attach'
-        aria-label='Attach files'
+        label='Attach files'
+        // the tooltip says more than the name: what may be attached
         {...tipAttrs(label, { side: 'end' })}
-        className='inline-grid size-control-sm flex-none place-items-center rounded-full text-muted motion-colors hover:bg-hover-bg hover:text-text'
         onClick={() => input.current?.click()}
       >
         <Paperclip size={15} />
-      </button>
+      </IconButton>
     </>
   );
 }

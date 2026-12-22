@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { MenuPanel } from '@quiver/ui/Menu.tsx';
+import { MenuItem, MenuPanel } from '@quiver/ui/Menu.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { cssPx } from '@quiver/ui/zoom.ts';
@@ -85,7 +85,7 @@ export function Notice() {
           <Settings2 size={12} /> Set up
         </Button>
       )}
-      <IconButton size='sm' label='Dismiss' tip={false} data-part='voice-dismiss' onClick={dismissVoiceNotice}>
+      <IconButton size='xs' label='Dismiss' tip={false} data-part='voice-dismiss' onClick={dismissVoiceNotice}>
         <X size={12} />
       </IconButton>
     </span>
@@ -180,76 +180,58 @@ export function MicButton({ target }: { target: VoiceTarget }) {
 
   return (
     <span className='flex flex-none items-center'>
-      <button
-        type='button'
+      <IconButton
+        size='sm'
         data-part='mic'
         data-state={recording ? 'recording' : waiting ? 'waiting' : !ready ? 'setup' : (blocked ?? 'ready')}
-        aria-label={label}
+        label={label}
+        shortcut='⌘.'
         aria-pressed={recording}
-        disabled={waiting || otherBusy}
-        {...tipAttrs(label, { shortcut: '⌘.', side: 'end' })}
+        busy={waiting}
+        disabled={otherBusy}
         className={cn(
-          'inline-grid size-control-sm place-items-center rounded-full motion-colors disabled:opacity-50',
-          recording
-            ? 'bg-danger text-accent-fg'
-            : ready && !blocked
-              ? 'text-muted not-disabled:hover:bg-hover-bg not-disabled:hover:text-text'
-              : 'text-faint not-disabled:hover:bg-hover-bg not-disabled:hover:text-muted',
+          'disabled:opacity-(--disabled)',
+          // recording stays red: red means it's listening
+          'aria-pressed:bg-danger aria-pressed:text-accent-fg aria-pressed:shadow-none',
+          !(ready && !blocked) && 'text-faint not-disabled:not-aria-pressed:hover:text-muted',
         )}
         onClick={() => void toggleVoice(target)}
       >
-        {waiting ? (
-          <Loader2 size={15} className='spin' />
-        ) : blocked && ready && !recording ? (
-          <MicOff size={15} />
-        ) : (
-          <Mic size={15} />
-        )}
-      </button>
-      <button
-        type='button'
+        {blocked && ready && !recording ? <MicOff size={15} /> : <Mic size={15} />}
+      </IconButton>
+      <IconButton
+        size='xs'
         data-part='mic-menu'
-        aria-label='Microphone'
+        label='Microphone'
         aria-haspopup='menu'
         disabled={!ready || phase !== 'idle' || otherBusy}
-        className='inline-grid h-control-sm w-4 place-items-center rounded-sm text-faint motion-colors not-disabled:hover:text-text disabled:opacity-40'
+        className='h-control-sm w-4 rounded-sm text-faint disabled:opacity-(--disabled)'
         onClick={(event) => openMenu(event.currentTarget)}
       >
         <ChevronDown size={12} />
-      </button>
+      </IconButton>
       <MicMenu panelRef={menu} />
     </span>
   );
 }
-
-const ROW =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left not-disabled:hover:bg-hover-bg focus-visible:bg-hover-bg focus-visible:-outline-offset-2';
 
 function MicMenu({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   const mics = usePlanner((state) => state.mics);
   const defaultMic = usePlanner((state) => state.defaultMic);
   const deviceId = usePlanner((state) => state.voice.deviceId);
   const named = mics.filter((mic) => mic.label);
-  const pick = (id: string | null) => {
-    pickMic(id);
-    panelRef.current?.hidePopover?.();
-  };
   const row = (id: string | null, label: string, sub?: string) => (
-    <button
+    <MenuItem
       key={id ?? 'default'}
-      type='button'
-      role='menuitemradio'
-      data-mic={id ?? 'default'}
-      aria-checked={deviceId === id}
-      className={ROW}
-      onClick={() => pick(id)}
+      checked={deviceId === id}
+      data={{ 'data-mic': id ?? 'default' }}
+      onSelect={() => pickMic(id)}
     >
-      <span className='w-[14px] flex-none text-accent'>{deviceId === id && <Check size={14} />}</span>
       <span className='flex min-w-0 flex-col'>
         <span className='truncate'>{label}</span>
         {sub && <span className='truncate text-xs text-muted'>{sub}</span>}
       </span>
-    </button>
+    </MenuItem>
   );
   return (
     <MenuPanel panelRef={panelRef} className='w-[280px]'>
@@ -271,7 +253,7 @@ function MicMenu({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
 
 /** A word Whisper wasn't sure of; tinted while its actions are open */
 const MARK = 'underline decoration-risk decoration-wavy decoration-[1.5px] underline-offset-[3px]';
-const OPEN_MARK = 'rounded-xs bg-[color-mix(in_oklab,var(--risk)_var(--tint),transparent)]';
+const OPEN_MARK = 'rounded-xs bg-tone-tint [--tone:var(--risk)]';
 
 /**
  * A composer box that shows its last take's marks: a layer behind the (transparent) textarea lays the same text
@@ -347,7 +329,7 @@ export function VoiceText({ box, ...props }: { box: VoiceBox } & ComponentProps<
 
 /** An icon-only action in the mark row: its name is its tooltip */
 const MarkAction = ({ label, ...props }: { label: string } & ComponentProps<typeof IconButton>) => (
-  <IconButton size='sm' label={label} onMouseDown={(event) => event.preventDefault()} {...props} />
+  <IconButton size='xs' label={label} onMouseDown={(event) => event.preventDefault()} {...props} />
 );
 
 /**
@@ -373,16 +355,17 @@ function MarkRow({ box }: { box: VoiceBox }) {
       </span>
       {fixes.length > 0 && <span className='mx-1 flex-none text-xs text-faint'>→</span>}
       {fixes.map((word) => (
-        <button
+        <Button
           key={word}
-          type='button'
+          variant='ghost'
+          size='xs'
           data-fix={word}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => fixMark(mark.id, word)}
-          className='h-control-xs flex-none rounded-sm px-2 text-xs font-medium text-accent motion-colors hover:bg-hover-bg'
+          className='text-accent not-disabled:hover:text-accent'
         >
           {word}
-        </button>
+        </Button>
       ))}
       <span className='ml-auto flex flex-none items-center gap-1'>
         <MarkAction label='Retype it' data-part='mark-retype' onClick={() => retypeMark(mark.id)}>
