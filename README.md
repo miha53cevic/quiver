@@ -1,3 +1,5 @@
+![](docs/logo.svg)
+
 # quiver
 
 A family of tools for building software alongside agents.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256">
+  <!-- quiver's mark: a quiver holding three arrows, the middle one in the accent. The apps' recipe: the paper tile, a
+       drawing on a 64-unit grid scaled ×9.6, 7-wide round strokes, ink #23262e and one part in the accent #e6c63a -->
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="#fbf6ef" stroke="#1d1b18" stroke-opacity=".08" stroke-width="4"/>
+  <g transform="translate(512 512) scale(9.6) translate(-32 -32)" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 28V50a8 8 0 0 0 8 8H36a8 8 0 0 0 8-8V28M16 28H48M24 28L14 10M40 28L50 10" stroke="#23262e"/>
+    <path d="M32 28V6M26 12L32 6L38 12" stroke="#e6c63a"/>
+  </g>
+</svg>

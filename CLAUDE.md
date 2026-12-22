@@ -21,6 +21,7 @@ packages/theme/     @quiver/theme: the suggested themes, how a swatch is derived
 packages/update/    @quiver/update: how every app updates itself (a desktop app's bundle swap in ./bundle)
 packages/desktop/   @quiver/desktop: the Electron apps' build steps (icons, zip, release build)
 packages/release/   @quiver/release: how every app releases
+docs/               quiver's logo (logo.svg: the README's; the sandbox's favicon draws it bare)
 ```
 
 The apps were separate repositories (now archived), imported with their history (`git log -- apps/<app>` reaches
