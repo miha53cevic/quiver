@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.17.3](https://github.com/miha53cevic/quiver/releases/tag/lens-v0.17.3) (2026-12-22)
+
+- chore(lens): trim the README to a first look
+- refactor(lens): on the shared packages
+- chore: the design rules live in @quiver/ui
+- test(ui): the design checks, for every app
+- refactor(ui): move lens's own primitives
+- refactor(ui): one motion core, floorplan's own motion built on it
+- refactor(ui): move the primitives all three apps share
+- feat(ui): @quiver/ui with the design tokens, Tailwind theme and base reset
+- chore: one version of lucide-react, electron-forge and tailwind-merge across the apps, and lens's repository in quiver
+- chore(lens): name quiver as where notes come from, and drop the bump re-export
+- refactor(desktop): the release build zips the app itself
+- refactor(update): notes are commit subjects now: drop release-please's cleanup
+- chore: name @quiver/update in the layout and the rules for packages and updates
+- feat(update): one @quiver/update for every app's update
+- refactor(theme): derive swatches and paint pages in the package, not lens
+- fix(lens): declare typescript, which lens's compile and TypeScript finder import
+- chore(lens): drop the bridge, now that v0.17.2 is on the old repository
+
 ## [0.17.2](https://github.com/miha53cevic/quiver/releases/tag/lens-v0.17.2) (2026-12-21)
 
 - feat(release): release every app in quiver, found through releases.json
