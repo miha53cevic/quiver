@@ -1,6 +1,5 @@
 // Every key sprig has, as Help → Keyboard Shortcuts lists them (app/components/KeysDialog.tsx). The menu's
 // accelerators (main/menu.ts) and the page's own keys are each in it: test/keys.test.ts holds them together.
-// README's keys table says the same for readers who haven't opened the app.
 
 export interface KeyEntry {
   action: string;

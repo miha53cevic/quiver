@@ -2,7 +2,7 @@
 
 Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testing, code rules, design, desktop apps, releases, git). This file adds sprig's own.
 
-- [README.md](README.md) lists: what sprig does, install, use, keys, settings. Update it in the same change as a key, a setting or a new area of the app. It doesn't describe each feature or interaction (resizing a column, what a chip shows); the app shows those.
+- [README.md](README.md) lists: what sprig does, install, use. Update it in the same change as a new area of the app. Keys and settings stay out of it (Help → Keyboard Shortcuts and Settings list them), and so does each feature or interaction (resizing a column, what a chip shows); the app shows those.
 - Commits are scoped `(sprig)`; the release notes list their subjects.
 
 ## Running and testing
