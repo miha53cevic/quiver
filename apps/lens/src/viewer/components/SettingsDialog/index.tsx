@@ -1,8 +1,8 @@
 import type { KeyboardEvent } from 'react';
 import { useLens, type SettingsPage } from '../../store.ts';
 import { showSettingsPage } from '../../actions/dialogs.ts';
-import { cn } from '../../../ui/cn.ts';
-import { ListRow } from '../../../ui/ListRow.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { DIALOG, LARGE_DIALOG, ModalHead } from '../ModalHead.tsx';
 import { VIEW_PAGES } from './const.ts';
 import { ConfigFoot, ConfigPage } from './ConfigPage.tsx';

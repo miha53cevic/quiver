@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { Brand } from './Brand.tsx';
-import { Skeleton } from './Skeleton.tsx';
-import { TopBar } from './TopBar.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { TopBar } from '@quiver/ui/TopBar.tsx';
 
 /** The sidebar's rows: how deep each sits, and its name's length in characters. */
 const TREE = [
@@ -58,7 +58,7 @@ export function ReviewSkeleton() {
         <span className={ICON_SLOT}>
           <Skeleton size='icon' />
         </span>
-        <Brand />
+        <Brand name='lens' />
         <span className='flex-1' />
         <Skeleton size='lg' round width='168px' />
         <span className='flex-1' />

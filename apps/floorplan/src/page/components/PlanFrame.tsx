@@ -1,7 +1,7 @@
 import { Power } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button } from '../../ui/Button.tsx';
-import { CopyCommand } from '../../ui/CopyCommand.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { fadeIn } from '../../ui/motion.ts';
 import { usePlanner } from '../store.ts';
 import { frameStart } from '../timings.ts';

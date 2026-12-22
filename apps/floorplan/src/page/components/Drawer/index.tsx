@@ -3,8 +3,8 @@
 // Its left edge is the Resizer: drag it, or focus it and use the arrow keys.
 import { X } from 'lucide-react';
 import { useRef, useState, type RefObject } from 'react';
-import { IconButton } from '../../../ui/IconButton.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { DRAWER_WIDTH, DEFAULT_SETTINGS } from '../../../shared/settings.ts';
 import { closeDrawer, drawerWidthAt, setDrawerWidth } from '../../actions.ts';
 import { useAgent } from '../../hooks/useAgent.ts';

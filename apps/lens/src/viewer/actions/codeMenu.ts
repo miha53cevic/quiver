@@ -4,7 +4,7 @@
 import { getState } from '../store.ts';
 import { askSelection } from '../model/askContext.ts';
 import { askSelLabel, codeRowAt, keepRow, selectionHas } from '../ask/selection.ts';
-import { openAt } from '../../ui/Menu.tsx';
+import { openAt } from '@quiver/ui/Menu.tsx';
 import { noteDone, noteFailure } from './status.ts';
 
 export const CODE_MENU = 'code-menu';
@@ -16,7 +16,7 @@ export function onContextMenu(event: MouseEvent): void {
   if (!row) return;
   event.preventDefault();
   if (!selectionHas(row)) keepRow(row);
-  openAt(document.getElementById(CODE_MENU), event);
+  openAt(document.getElementById(CODE_MENU), event.clientX, event.clientY);
 }
 
 export async function copy(text: string, what: string) {

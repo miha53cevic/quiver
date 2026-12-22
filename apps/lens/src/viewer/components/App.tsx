@@ -20,7 +20,7 @@ import { ReviewPill } from './ReviewPill.tsx';
 import { StatusBar } from './StatusBar/index.tsx';
 import { CodeMenu } from './CodeMenu.tsx';
 import { LspHover } from './LspHover.tsx';
-import { cssPx } from '../../ui/zoom.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 import { Ended } from './Ended.tsx';
 
 export function App() {

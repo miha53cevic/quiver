@@ -8,12 +8,12 @@
 // model once its `.bin` is there.
 import { AudioLines, Check, ChevronDown, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button } from '../../ui/Button.tsx';
-import { Choice } from '../../ui/Choice.tsx';
-import { CopyCommand } from '../../ui/CopyCommand.tsx';
-import { TextArea } from '../../ui/TextArea.tsx';
-import { cn } from '../../ui/cn.ts';
-import { Modal } from '../../ui/Modal.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { Modal } from '@quiver/ui/Modal.tsx';
 import type { SkillStatus, WhisperStatus } from '../../shared/types.ts';
 import {
   BREW_COMMAND,
@@ -481,6 +481,7 @@ function Words() {
       </label>
       <div className='rounded-md border border-line-strong bg-surface px-3 py-2 focus-within:border-field-focus'>
         <TextArea
+          grow
           bare
           rows={5}
           id='voice-words'

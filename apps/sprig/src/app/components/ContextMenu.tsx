@@ -3,7 +3,7 @@
 
 import { ArrowDown, ArrowRightLeft, ArrowUp, Copy, GitBranchPlus, GitMerge, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { MenuItem, MenuPanel, MenuSection, MenuSeparator, openAt } from '../../ui/Menu.tsx';
+import { MenuItem, MenuPanel, MenuSection, MenuSeparator, openAt } from '@quiver/ui/Menu.tsx';
 import { ask, askDelete, pull, push, switchTo } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { pushInfo, short } from '../format.ts';

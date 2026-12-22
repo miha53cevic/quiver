@@ -12,9 +12,9 @@ import type { LauncherState } from '../shared/api.ts';
 import { applyTheme } from '@quiver/theme';
 import { applyZoom } from '../../cli-app/zoom.ts';
 import { motionReady } from '../../ui/motion.ts';
-import { installTooltips } from '../../ui/tooltip.tsx';
+import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { Launcher } from './components/Launcher.tsx';
-import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
+import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
 import { useLauncher } from './store.ts';
 
 function show(state: LauncherState | null): void {
@@ -51,7 +51,7 @@ document.addEventListener('keydown', (event) => {
 });
 void window.lensApp.launcher.state().then(show);
 createRoot(document.getElementById('root')!).render(
-  <ErrorBoundary what='this screen'>
+  <ErrorBoundary app='lens' what='this screen'>
     <Launcher />
   </ErrorBoundary>,
 );

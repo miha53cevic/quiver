@@ -1,8 +1,8 @@
 import { useCallback, type ReactNode } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { DIALOG, ModalHead } from '../../ModalHead.tsx';
-import { cn } from '../../../../ui/cn.ts';
-import { IconButton } from '../../../../ui/IconButton.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { showDialog } from '../../../actions/dialogs.ts';
 
 /** The button in a drawing card's head that opens it big. */

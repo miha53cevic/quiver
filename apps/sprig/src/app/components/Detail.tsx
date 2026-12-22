@@ -20,11 +20,11 @@ import type {
   StatusDetail,
 } from '../../shared/types.ts';
 import { isLightColor } from '@quiver/theme';
-import { Button } from '../../ui/Button.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { cn } from '../../ui/cn.ts';
-import { Pending, Skeleton } from '../../ui/Skeleton.tsx';
-import { tipAttrs } from '../../ui/Tip.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { askDelete, askDropStash, askRemoveWorktree, openInEditor, select, toggleDetail } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { ago, plural, short, splitPath, toggled, worktreeName } from '../format.ts';

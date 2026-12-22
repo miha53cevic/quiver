@@ -1,7 +1,7 @@
 import type { NoteKindCount } from '../../model/notes.ts';
 import { plural } from '../../shared.ts';
 import { SignalIcon } from '../SignalIcon.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** A file's notes, the reader's own, in the tree: each kind's signal icon, as a change's card shows them, and how many past one. */
 export function NoteMark({ kinds }: { kinds: readonly NoteKindCount[] | undefined }) {

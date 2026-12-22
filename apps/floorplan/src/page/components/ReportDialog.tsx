@@ -4,10 +4,10 @@
 // itself is never included.
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '../../ui/Button.tsx';
-import { Choice } from '../../ui/Choice.tsx';
-import { Modal } from '../../ui/Modal.tsx';
-import { TextArea } from '../../ui/TextArea.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { LOG_LINES } from '../../shared/report.ts';
 import { closeReport, editReport, errorAgo, openIssue, reportText } from '../actions.ts';
 import { usePlanner, type ReportForm } from '../store.ts';
@@ -37,6 +37,7 @@ function Body({ report }: { report: ReportForm }) {
   return (
     <div className='flex flex-col gap-3'>
       <TextArea
+        grow
         name='report-text'
         data-autofocus
         rows={3}

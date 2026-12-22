@@ -5,7 +5,7 @@ import { SignalIcon } from '../../SignalIcon.tsx';
 import { Cite } from './Cite.tsx';
 import { Verdict } from './Verdict.tsx';
 import { AgentText } from '../../AgentText.tsx';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /**
  * The agent's concerns at a glance, one line each: what and where (its cite shows it in the code).

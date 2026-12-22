@@ -1,7 +1,7 @@
 import { useLens } from '../store.ts';
 import { DIALOG, ModalHead } from './ModalHead.tsx';
-import { Button } from '../../ui/Button.tsx';
-import { listRow } from '../../ui/ListRow.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
 import { agoText } from '../model/status.ts';
 import { stopAgentRun } from '../actions/agentRuns.ts';
 

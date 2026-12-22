@@ -13,14 +13,14 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
-import { Button } from '../../../ui/Button.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
-import { Kbd } from '../../../ui/Kbd.tsx';
-import { MenuPanel } from '../../../ui/Menu.tsx';
-import { cn } from '../../../ui/cn.ts';
-import { tipAttrs } from '../../../ui/Tip.tsx';
-import { cssPx } from '../../../ui/zoom.ts';
-import { TextArea } from '../../../ui/TextArea.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { MenuPanel } from '@quiver/ui/Menu.tsx';
+import { cn } from '@quiver/ui/cn.ts';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { cssPx } from '@quiver/ui/zoom.ts';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { suggestFixes } from '../../../shared/voice.ts';
 import { usePlanner, type VoiceBox, type VoiceMark, type VoiceTarget } from '../../store.ts';
 import {
@@ -85,7 +85,7 @@ export function Notice() {
           <Settings2 size={12} /> Set up
         </Button>
       )}
-      <IconButton size='sm' label='Dismiss' data-part='voice-dismiss' onClick={dismissVoiceNotice}>
+      <IconButton size='sm' label='Dismiss' tip={false} data-part='voice-dismiss' onClick={dismissVoiceNotice}>
         <X size={12} />
       </IconButton>
     </span>
@@ -319,6 +319,7 @@ export function VoiceText({ box, ...props }: { box: VoiceBox } & ComponentProps<
         </div>
       )}
       <TextArea
+        grow
         {...props}
         className={cn('relative', props.className)}
         onScroll={(event) => {
@@ -340,7 +341,7 @@ export function VoiceText({ box, ...props }: { box: VoiceBox } & ComponentProps<
 
 /** An icon-only action in the mark row: its name is its tooltip */
 const MarkAction = ({ label, ...props }: { label: string } & ComponentProps<typeof IconButton>) => (
-  <IconButton size='sm' label={label} {...tipAttrs(label)} onMouseDown={(event) => event.preventDefault()} {...props} />
+  <IconButton size='sm' label={label} onMouseDown={(event) => event.preventDefault()} {...props} />
 );
 
 /**

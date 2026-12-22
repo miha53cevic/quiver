@@ -4,8 +4,8 @@
 // Each child is a section, ruled off from the next (the declaration, then its doc).
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import { cn } from './cn.ts';
-import { cssPx } from './zoom.ts';
+import { cn } from '@quiver/ui/cn.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 
 /** What the card sits against, in screen px as getBoundingClientRect gives them */
 export interface HoverAnchor {

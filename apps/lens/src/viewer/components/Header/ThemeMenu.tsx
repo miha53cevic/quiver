@@ -1,7 +1,7 @@
 import { useLens } from '../../store.ts';
 import { saveTheme, switchTheme } from '../../actions/session.ts';
 import { isBusy } from '../../model/status.ts';
-import { ThemeMenu as ThemeMenuControl } from '../../../ui/ThemeMenu.tsx';
+import { ThemeMenu as ThemeMenuControl } from '@quiver/ui/ThemeMenu.tsx';
 
 /** The code theme (ui/ThemeMenu), on the viewer's state: a pick fetches the theme's tokens, then is remembered. */
 export function ThemeMenu() {

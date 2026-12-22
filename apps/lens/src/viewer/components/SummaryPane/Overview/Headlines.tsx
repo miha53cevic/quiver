@@ -3,7 +3,7 @@ import { unitLabel, unitSignals } from '../../../model/signals.ts';
 import { listModel } from '../../../model/summaryList.ts';
 import { openSummaryUnit } from '../../../actions/summary.ts';
 import { baseName } from '../../../shared.ts';
-import { ListRow } from '../../../../ui/ListRow.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { SignalIcon } from '../../SignalIcon.tsx';
 import { AgentText } from '../../AgentText.tsx';
 

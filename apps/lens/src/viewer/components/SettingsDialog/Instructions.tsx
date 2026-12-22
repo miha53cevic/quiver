@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLens } from '../../store.ts';
 import { setInstructions } from '../../actions/previews.ts';
 import { INSTRUCTIONS_MAX } from '../../../cli-app/agents/types.ts';
-import { TextArea } from '../../../ui/TextArea.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { INSTRUCTIONS_PLACEHOLDER } from './const.ts';
 
 /** The reader's instructions to the agent, saved on leaving the field. */

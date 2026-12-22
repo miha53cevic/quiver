@@ -13,7 +13,7 @@ import {
   slideOut,
   stay,
 } from '../ui/motion.ts';
-import { cssPx } from '../ui/zoom.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 import { changedAnswers, hasAnswer } from '../shared/answers.ts';
 import { MAX_ATTACHMENT_BYTES, tooBig } from '../shared/attachments.ts';
 import { shiftSpans } from '../shared/voice.ts';

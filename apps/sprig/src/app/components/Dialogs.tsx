@@ -2,11 +2,11 @@
 // bar (Bar.tsx), where every other question is asked. Cancel is focused; the red button names the action.
 
 import { useState, type ReactNode } from 'react';
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { Checkbox } from '../../ui/Checkbox.tsx';
-import { Choice } from '../../ui/Choice.tsx';
-import { Modal } from '../../ui/Modal.tsx';
-import { Skeleton } from '../../ui/Skeleton.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { closeDialog, write } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { plural, toggled, worktreeName } from '../format.ts';

@@ -4,19 +4,19 @@
 import { useState } from 'react';
 import { ArrowLeft, FileDiff, Folder, GitPullRequest } from 'lucide-react';
 import { choiceCommand, choiceCommandShown, choiceProblem, type ReviewChoice } from '../../../shared/choice.ts';
-import { Button } from '../../../../ui/Button.tsx';
-import { CopyCommand } from '../../../../ui/CopyCommand.tsx';
-import { IconButton } from '../../../../ui/IconButton.tsx';
-import { Kbd } from '../../../../ui/Kbd.tsx';
-import { Segmented } from '../../../../ui/Segmented.tsx';
-import { Brand } from '../../../../ui/Brand.tsx';
-import { TopBar, TopBarDivider } from '../../../../ui/TopBar.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
 import { useApp } from '../../store.ts';
 import { Changes } from './Changes.tsx';
 import { PullRequest } from './PullRequest.tsx';
 import { Worktrees } from './Worktrees.tsx';
 import { emptyRange, runChoice, startingRange, startingRun, type Mode, type Range, type Run } from './util.ts';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 const MODES = [
   { value: 'changes' as Mode, label: 'Changes', icon: <FileDiff size={13} /> },
@@ -62,7 +62,7 @@ export function ReviewPicker() {
         >
           <ArrowLeft size={16} />
         </IconButton>
-        <Brand />
+        <Brand name='lens' />
         <TopBarDivider />
         <span data-part='repo-id' className='flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted'>
           <Folder size={15} />

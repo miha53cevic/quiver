@@ -1,5 +1,5 @@
 import type { ClearScope } from '../../../cli-app/clear.ts';
-import { Choice } from '../../../ui/Choice.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
 import { Select } from '../../../ui/Select.tsx';
 
 const SCOPE_LABELS: Record<ClearScope, string> = { this: 'This review', all: 'All reviews' };

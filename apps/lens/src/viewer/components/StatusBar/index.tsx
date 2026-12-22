@@ -6,7 +6,7 @@ import { StatusBar as Bar } from '../../../ui/StatusBar.tsx';
 import type { ReactNode } from 'react';
 import { Braces } from 'lucide-react';
 import { barNotices, barStatus, type NoticeIconId } from '../../model/status.ts';
-import { Spinner } from '../../../ui/Spinner.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { NOTICE_ACTIONS, STATUS_ACTIONS } from './const.ts';
 
 // a language server's mark, as editors show it; turning while it starts

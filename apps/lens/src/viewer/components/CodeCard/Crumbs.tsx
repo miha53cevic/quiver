@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { baseName } from '../../shared.ts';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 const SEPARATOR = <ChevronRight size={12} className='flex-none text-faint' aria-hidden />;
 

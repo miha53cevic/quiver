@@ -1,11 +1,11 @@
 import { Check } from 'lucide-react';
 import type { BuildProgress } from '../../../../cli-app/summary/progress.ts';
-import { Skeleton } from '../../../../ui/Skeleton.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { useLens } from '../../../store.ts';
 import { Tag } from '../../../../ui/Tag.tsx';
 import { agoText } from '../../../model/status.ts';
-import { Button } from '../../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { stopAgentRun } from '../../../actions/agentRuns.ts';
 
 /** The run's steps, in order: what a Tag shows for each, and which stage it is */

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { ExternalLink } from 'lucide-react';
 import type { RepoInfo } from '../../../shared/api.ts';
-import { Button } from '../../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 
 // the rows the list would show, outlined and fading: how much of each row its title takes
 const GHOST_ROWS = [

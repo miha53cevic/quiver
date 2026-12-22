@@ -1,9 +1,9 @@
 // The planner on its way, in its own shape, as lens's ReviewSkeleton: what is known is real (the mark,
 // the name in the URL), the rest placeholders in the boxes the
 // page will fill, so little moves when it does. Only where nothing is on screen yet (ui/Skeleton).
-import { Brand } from '../../ui/Brand.tsx';
-import { Skeleton } from '../../ui/Skeleton.tsx';
-import { TopBar, TopBarDivider } from '../../ui/TopBar.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
 
 // where an icon button will be
 const ICON_SLOT = 'grid size-control flex-none place-items-center';
@@ -17,7 +17,7 @@ const Icon = () => (
 export function TopSkeleton({ name }: { name: string | null }) {
   return (
     <TopBar>
-      <Brand />
+      <Brand name='floorplan' />
       {name ? <span className='truncate px-2 text-md font-semibold'>{name}</span> : <Skeleton size='sm' width='14ch' />}
       <Skeleton className='text-sm' width='4ch' />
       <span className='flex-1' />

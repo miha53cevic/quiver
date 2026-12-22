@@ -7,7 +7,7 @@
 // the composer away: it drops past the pane's bottom edge, leaving a see-through handle (index.tsx, DockSheet.tsx).
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import { cn } from '../../../ui/cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { morphWidth, riseIn, rollLabel } from '../../../ui/motion.ts';
 import { Ticker } from '../../../ui/Ticker.tsx';
 import { tabPlace, toggleDock } from '../../actions.ts';

@@ -7,7 +7,7 @@ import { expandGap, toggleChange } from '../../actions/folds.ts';
 import { ChevronsUpDown } from 'lucide-react';
 import type { Change } from '../../rows.ts';
 import { plural } from '../../../cli-app/text.ts';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 const CHANGE_LABELS = { added: 'Added lines', replaced: 'Replaced lines', removed: 'Removed lines' };
 

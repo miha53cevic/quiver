@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { cn } from './cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 
 interface ChipProps {
   id?: string;

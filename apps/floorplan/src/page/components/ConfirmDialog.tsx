@@ -1,4 +1,4 @@
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { CornerDownRight } from 'lucide-react';
 import { answerLabel, openRequired } from '../../shared/answers.ts';
 import { buildCarries } from '../../shared/text.ts';
@@ -8,7 +8,7 @@ import { getState } from '../store.ts';
 import { onIt } from '../../shared/agent.ts';
 import { useAgent } from '../hooks/useAgent.ts';
 import { usePlanner } from '../store.ts';
-import { Modal } from '../../ui/Modal.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
 
 /** The confirm before Build it and End plan, and before a switch that would throw a take away (ui/Modal.tsx) */
 export function ConfirmDialog() {

@@ -13,7 +13,7 @@ import { toggleFileViewed, toggleUnitViewed } from '../actions/prefs.ts';
 import { isTestFile, plural } from '../shared.ts';
 import { confirmedLabel, handoff } from '../model/realConcerns.ts';
 import { copyForAgent } from '../actions/notes.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from './CopiedLabel.tsx';
 import { riseIn } from '../../ui/motion.ts';
 

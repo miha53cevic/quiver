@@ -4,10 +4,10 @@
 
 import { ArrowDown, ArrowUp, GitBranchPlus, PanelRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Wordmark } from '../../ui/Brand.tsx';
-import { Button } from '../../ui/Button.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { ThemeMenu } from '../../ui/ThemeMenu.tsx';
+import { Wordmark } from '../../ui/Wordmark.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { ThemeMenu } from '@quiver/ui/ThemeMenu.tsx';
 import { ask, fetchNow, openSettings, pull, push, toggleDetail, useBusy } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { agoMs, pushInfo } from '../format.ts';

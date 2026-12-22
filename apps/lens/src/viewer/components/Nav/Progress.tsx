@@ -4,7 +4,7 @@ import { diffLines, fileProgress, unitProgress } from '../../model/progress.ts';
 import { handoff } from '../../model/realConcerns.ts';
 import { copyForAgent } from '../../actions/notes.ts';
 import { plural } from '../../shared.ts';
-import { Button } from '../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from '../CopiedLabel.tsx';
 import { ProgressRing } from '../../../ui/ProgressRing.tsx';
 

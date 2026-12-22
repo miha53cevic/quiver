@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import type { SetupItem, SetupPart } from '../../../shared/api.ts';
 import { needsYou } from '../../../shared/setup.ts';
-import { Button } from '../../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { ROW } from './const.ts';
 
 interface SetupRowProps {

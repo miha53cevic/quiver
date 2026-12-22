@@ -1,7 +1,7 @@
 import { FolderOpen } from 'lucide-react';
-import { Button } from '../../../../ui/Button.tsx';
-import { Kbd } from '../../../../ui/Kbd.tsx';
-import { Brand } from '../../../../ui/Brand.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
 import { useApp } from '../../store.ts';
 import { Recents } from './Recents.tsx';
 import { openKeys } from './util.ts';
@@ -18,7 +18,7 @@ export function Start() {
     >
       <div className='mx-auto w-full max-w-[660px] px-5 pb-7'>
         <div className='mt-[calc(var(--screen-h)*0.09)] text-center'>
-          <Brand as='h1' className='m-0 text-3xl' />
+          <Brand name='lens' as='h1' className='m-0 text-3xl' />
           <p data-part='start-tagline' className='mt-2 mb-4 text-muted'>
             Code review for the agentic era.
           </p>

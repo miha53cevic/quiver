@@ -1,5 +1,5 @@
 import type { SummaryView } from '../../../../cli-app/summary/view.ts';
-import { CopyCommand } from '../../../../ui/CopyCommand.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { CheckoutFirst } from '../CheckoutFirst.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { RunProgress } from './RunProgress.tsx';

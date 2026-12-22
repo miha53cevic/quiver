@@ -2,13 +2,12 @@ import { GitPullRequest, RefreshCw } from 'lucide-react';
 import type { OpenPr, RepoInfo } from '../../../shared/api.ts';
 import { useApp } from '../../store.ts';
 import { Field } from '../../../../ui/Field.tsx';
-import { IconButton } from '../../../../ui/IconButton.tsx';
-import { ListRow } from '../../../../ui/ListRow.tsx';
-import { Skeleton } from '../../../../ui/Skeleton.tsx';
-import { Spinner } from '../../../../ui/Spinner.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '../../../../ui/Tag.tsx';
 import { TextLink } from '../../../../ui/TextLink.tsx';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
 import { NoOpenPrs } from './NoOpenPrs.tsx';
 import { ago } from '../Start/util.ts';
 
@@ -87,7 +86,6 @@ function PrsHeader({ count }: { count: number }) {
         type='button'
         size='sm'
         label='Check again'
-        {...tipAttrs('Check again')}
         disabled={asking}
         data-checking={asking || undefined}
         onClick={() => window.lensApp.launcher.loadPrs()}

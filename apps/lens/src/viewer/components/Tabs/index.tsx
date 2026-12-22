@@ -3,7 +3,7 @@ import { baseName, hiddenStyle } from '../../shared.ts';
 import { closeTab, openFile, pinTab } from '../../actions/tabs.ts';
 import { openTabMenu } from '../../actions/tabMenu.ts';
 import { StatusLetter } from '../../../ui/FileStatus.tsx';
-import { Tab } from '../../../ui/Tab.tsx';
+import { Tab } from '@quiver/ui/Tab.tsx';
 import { TabMenu } from './TabMenu.tsx';
 
 /** The tab in front stays in sight when there are more tabs than the bar has room for. */

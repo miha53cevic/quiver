@@ -3,7 +3,7 @@
 // it is the app's, not the tab's, so it never takes the status.
 
 import type { LauncherState } from '../../shared/api.ts';
-import { Spinner } from '../../../ui/Spinner.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { StatusBar, type BarNotice, type BarStatus } from '../../../ui/StatusBar.tsx';
 import { useApp } from '../store.ts';
 

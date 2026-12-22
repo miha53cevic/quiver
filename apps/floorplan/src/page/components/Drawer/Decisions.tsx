@@ -1,7 +1,7 @@
 // This revision's decisions, answered here or in the plan: one answer, shown in both.
-import { Button } from '../../../ui/Button.tsx';
-import { Choice } from '../../../ui/Choice.tsx';
-import { TextArea } from '../../../ui/TextArea.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { answerLabel, asList, hasAnswer, openRequired } from '../../../shared/answers.ts';
 import type { Decision } from '../../../shared/types.ts';
 import { closed, reveal, setAnswer } from '../../actions.ts';
@@ -14,6 +14,7 @@ function Options({ decision }: { decision: Decision }) {
   if (decision.kind === 'text') {
     return (
       <TextArea
+        grow
         name={'decision-' + decision.id}
         rows={2}
         disabled={disabled}

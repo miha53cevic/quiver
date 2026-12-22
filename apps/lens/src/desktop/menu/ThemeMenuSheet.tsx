@@ -1,5 +1,5 @@
-import { MenuPanel } from '../../ui/Menu.tsx';
-import { ThemeList } from '../../ui/ThemeMenu.tsx';
+import { MenuPanel } from '@quiver/ui/Menu.tsx';
+import { ThemeList } from '@quiver/ui/ThemeMenu.tsx';
 import { useMenu } from './store.ts';
 
 /** Places the menu where the strip's button is and opens it; the browser closes it on Esc or a click outside. */

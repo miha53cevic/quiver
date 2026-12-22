@@ -4,8 +4,8 @@
 // dismissed, the chat is opened, or a send answers it (motion.ts foldInto: its mark flies home). It stays until then; the chat has no count.
 import { X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
-import { Button } from '../../../ui/Button.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Roll } from '../../../ui/Roll.tsx';
 import { flash, growFrom, popIn, riseIn } from '../../../ui/motion.ts';
 import { foldPeek, showDrawer, stepChange, tabPlace } from '../../actions.ts';
@@ -63,7 +63,7 @@ export function ReplyPeek() {
             </Button>
           </span>
         </span>
-        <IconButton size='sm' label='Dismiss' data-part='peek-dismiss' onClick={() => foldPeek()}>
+        <IconButton size='sm' label='Dismiss' tip={false} data-part='peek-dismiss' onClick={() => foldPeek()}>
           <X size={14} />
         </IconButton>
       </span>

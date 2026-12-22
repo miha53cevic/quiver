@@ -5,7 +5,7 @@ import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { relPath } from '../src/cli-app/paths.ts';
 import { CODE_SIZE_DEFAULT } from '../src/viewer/codeSize.ts';
 import { MOTION } from '../src/ui/motion.ts';
@@ -295,9 +295,10 @@ test('a gradient over a color is [background:…], not bg-[…]', () => {
 
 // a selector that names a part nothing draws silently does nothing
 test('every data-part a selector names is drawn', () => {
-  const files = ['src/ui', 'src/viewer', 'src/desktop'].flatMap((folder) => [
-    ...sources(join(ROOT, folder)),
-    ...stylesheets(join(ROOT, folder)),
+  // lens's own, and @quiver/ui's (its primitives draw parts lens's selectors name)
+  const files = ['src/ui', 'src/viewer', 'src/desktop', join(TOKENS, '..', '..')].flatMap((folder) => [
+    ...sources(resolve(ROOT, folder)),
+    ...stylesheets(resolve(ROOT, folder)),
   ]);
   const text = files.map((file) => readFileSync(join(ROOT, file), 'utf8')).join('\n');
   const named = [...text.matchAll(/\[data-part=["']?([a-z][a-z-]*)/g)].map((match) => match[1]);

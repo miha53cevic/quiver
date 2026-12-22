@@ -4,7 +4,7 @@
 
 import { X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import { cn } from './cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 
 interface ChipSelectProps {
   /** Its accessible name */

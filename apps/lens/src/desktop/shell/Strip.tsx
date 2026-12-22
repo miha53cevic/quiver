@@ -2,12 +2,12 @@ import clsx from 'clsx';
 import { flushSync } from 'react-dom';
 import { ArrowLeftRight, Folder, Plug, Plus, Shapes } from 'lucide-react';
 import type { StripState, StripTab } from '../shared/api.ts';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
-import { Tab, TAB_BUTTON } from '../../ui/Tab.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Tab, TAB_BUTTON } from '@quiver/ui/Tab.tsx';
 import { narrowOut, widenIn } from '../../ui/motion.ts';
-import { startTabDrag } from '../../ui/tabSort.ts';
-import { THEME_TRIGGER, ThemeTrigger } from '../../ui/ThemeMenu.tsx';
+import { startTabDrag } from '@quiver/ui/tabSort.ts';
+import { THEME_TRIGGER, ThemeTrigger } from '@quiver/ui/ThemeMenu.tsx';
 import { useStrip } from './store.ts';
 
 function TabIcon({ icon }: { icon: StripTab['icon'] }) {

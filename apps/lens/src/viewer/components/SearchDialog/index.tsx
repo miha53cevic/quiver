@@ -1,4 +1,4 @@
-import { cn } from '../../../ui/cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { DIALOG } from '../ModalHead.tsx';
 // Search in files (⌘P): a palette of every match, ↑ / ↓ to pick, ↵ to jump. Its files mode (⌘⇧P)
 // matches the files' paths instead, and ↵ opens one.
@@ -7,10 +7,9 @@ import { CaseSensitive, Search, WholeWord } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { jumpToHit, moveSearchSelection, openFoundFile, setSearch } from '../../actions/dialogs.ts';
 import { Field } from '../../../ui/Field.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
-import { Kbd } from '../../../ui/Kbd.tsx';
-import { Segmented } from '../../../ui/Segmented.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 import { countText, plural } from '../../../cli-app/text.ts';
 import { Results } from './Results.tsx';
 import { FileResults } from './FileResults.tsx';
@@ -66,7 +65,6 @@ export function SearchDialog() {
               label='Match whole word'
               aria-pressed={search.word}
               onClick={() => setSearch({ word: !search.word })}
-              {...tipAttrs('Match whole word')}
             >
               <WholeWord size={16} />
             </IconButton>
@@ -75,7 +73,6 @@ export function SearchDialog() {
               label='Match case'
               aria-pressed={search.matchCase}
               onClick={() => setSearch({ matchCase: !search.matchCase })}
-              {...tipAttrs('Match case')}
             >
               <CaseSensitive size={16} />
             </IconButton>

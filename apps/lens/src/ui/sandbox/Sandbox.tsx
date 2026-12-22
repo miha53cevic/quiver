@@ -13,38 +13,38 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Brand } from '../Brand.tsx';
-import { Button } from '../Button.tsx';
-import { Choice, ChoiceList } from '../Choice.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Choice, ChoiceList } from '@quiver/ui/Choice.tsx';
 import { Chip } from '../Chip.tsx';
-import { CopyCommand } from '../CopyCommand.tsx';
-import { CrashPanel } from '../ErrorBoundary.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { CrashPanel } from '@quiver/ui/ErrorBoundary.tsx';
 import { Disclosure } from '../Disclosure.tsx';
 import { TextLink } from '../TextLink.tsx';
 import { Field } from '../Field.tsx';
 import { StatusBadge, StatusLetter, type FileStatus } from '../FileStatus.tsx';
 import { HoverCard, type HoverAnchor } from '../HoverCard.tsx';
-import { IconButton } from '../IconButton.tsx';
-import { Kbd } from '../Kbd.tsx';
-import { ListRow } from '../ListRow.tsx';
-import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '../Menu.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
+import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '@quiver/ui/Menu.tsx';
 import { ProgressRing } from '../ProgressRing.tsx';
 import { ReviewSkeleton } from '../ReviewSkeleton.tsx';
-import { Segmented } from '../Segmented.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 import { Select } from '../Select.tsx';
-import { Skeleton } from '../Skeleton.tsx';
-import { Spinner } from '../Spinner.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Stepper } from '../Stepper.tsx';
-import { Switch } from '../Switch.tsx';
+import { Switch } from '@quiver/ui/Switch.tsx';
 import { StatusBar } from '../StatusBar.tsx';
-import { Swatch } from '../Swatch.tsx';
-import { Tab, TAB_BUTTON } from '../Tab.tsx';
-import { startTabDrag } from '../tabSort.ts';
+import { Swatch } from '@quiver/ui/Swatch.tsx';
+import { Tab, TAB_BUTTON } from '@quiver/ui/Tab.tsx';
+import { startTabDrag } from '@quiver/ui/tabSort.ts';
 import { Tag } from '../Tag.tsx';
-import { TextArea } from '../TextArea.tsx';
-import { ThemeMenu } from '../ThemeMenu.tsx';
-import { TopBar, TopBarDivider } from '../TopBar.tsx';
-import { tipAttrs } from '../Tip.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
+import { ThemeMenu } from '@quiver/ui/ThemeMenu.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** Two code themes for the theme menu to list: the page itself is in the theme of the page that shows it. */
 const THEMES = {
@@ -127,7 +127,7 @@ export function Sandbox() {
         <IconButton label='Disabled' disabled>
           <RefreshCw size={15} />
         </IconButton>
-        <IconButton label='close' size='sm'>
+        <IconButton label='close' size='sm' tip={false}>
           <X size={12} />
         </IconButton>
       </Section>
@@ -452,7 +452,7 @@ export function Sandbox() {
         <h2 className='eyebrow m-0 mb-2'>TopBar, Brand, Swatch, StatusBar</h2>
         <div className='overflow-hidden rounded-lg border border-line'>
           <TopBar>
-            <Brand />
+            <Brand name='lens' />
             <TopBarDivider />
             <Swatch />
             <Swatch bg='#ffffff' accent='#6f42c1' />
@@ -498,6 +498,7 @@ export function Sandbox() {
         <h2 className='eyebrow m-0 mb-2'>ErrorBoundary</h2>
         <div className='rounded-lg border border-line'>
           <CrashPanel
+            app='lens'
             what='the review'
             error={new TypeError("Cannot read properties of undefined (reading 'hunks')")}
           />

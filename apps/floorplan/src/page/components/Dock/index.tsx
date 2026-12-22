@@ -4,10 +4,10 @@
 // Folded (h, or a click on the tab), the composer hops and drops past the pane's bottom edge (actions.ts foldDock),
 // and a see-through handle takes its place there (DockSheet); unfolded, it springs back up.
 import { useLayoutEffect, useRef } from 'react';
-import { CopyCommand } from '../../../ui/CopyCommand.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { springUp } from '../../../ui/motion.ts';
-import { cssPx } from '../../../ui/zoom.ts';
-import { cn } from '../../../ui/cn.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { closed } from '../../actions.ts';
 import { onIt } from '../../../shared/agent.ts';
 import { useAgent } from '../../hooks/useAgent.ts';

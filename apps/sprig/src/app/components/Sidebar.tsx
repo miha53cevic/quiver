@@ -20,11 +20,11 @@ import {
 } from 'lucide-react';
 import { useState, type DragEvent } from 'react';
 import type { Branch, Pr, Worktree } from '../../shared/types.ts';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
-import { Pending, Skeleton } from '../../ui/Skeleton.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { TextField } from '../../ui/TextField.tsx';
-import { tipAttrs } from '../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { askClearStashes, dropOn, openBranchMenu, openCleanup, select, switchTo } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { ago, plural, worktreeName } from '../format.ts';

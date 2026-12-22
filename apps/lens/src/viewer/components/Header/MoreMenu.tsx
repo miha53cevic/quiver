@@ -2,7 +2,7 @@ import { Keyboard, MoreHorizontal, Power, Settings, Trash2 } from 'lucide-react'
 import { collapseAll, expandAll } from '../../actions/folds.ts';
 import { openKeys, openSettings } from '../../actions/dialogs.ts';
 import { endSession } from '../../actions/session.ts';
-import { Menu, MenuItem, MenuSeparator } from '../../../ui/Menu.tsx';
+import { Menu, MenuItem, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { openClearData } from '../../actions/clear.ts';
 
 /**

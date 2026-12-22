@@ -1,5 +1,6 @@
-// lens's switch track (lens's src/ui/Switch.tsx), and the switch built on it.
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
+import { cn } from './cn.ts';
 
 /** The on / off track, drawn alone: a `MenuSwitch` puts it at the end of its row, which is the button. */
 export function SwitchTrack({ checked }: { checked: boolean }) {
@@ -16,28 +17,36 @@ export function SwitchTrack({ checked }: { checked: boolean }) {
 }
 
 interface SwitchProps {
+  id?: string;
+  /** Its name, when nothing visible gives one: no <label> around it, no words of its own */
+  label?: string;
   checked: boolean;
-  onChange: (checked: boolean) => void;
-  /** Its accessible name, and the words before the track unless `quiet` (a row whose name says it) */
-  label: string;
-  quiet?: boolean;
+  /** Can't be changed now: another setting decides it */
   disabled?: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+  /** Words before the track, which name it too (sprig's "Use gh") */
+  children?: ReactNode;
 }
 
-/** A setting turned on or off, on its own (in a menu it's a `MenuSwitch`). */
-export function Switch({ checked, onChange, label, quiet = false, disabled }: SwitchProps) {
+/** A setting turned on or off, outside a menu (Settings' rows). In a menu it is a `MenuSwitch`. */
+export function Switch({ id, label, checked, disabled, onChange, className, children }: SwitchProps) {
   return (
     <button
       type='button'
+      data-part='switch'
+      id={id}
       role='switch'
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
-      data-part='switch'
-      className='inline-flex flex-none items-center gap-2 text-sm text-muted'
+      className={cn(
+        'inline-flex flex-none items-center gap-2 rounded-full p-1 text-sm text-muted disabled:opacity-50',
+        className,
+      )}
       onClick={() => onChange(!checked)}
     >
-      {!quiet && label}
+      {children}
       <SwitchTrack checked={checked} />
     </button>
   );

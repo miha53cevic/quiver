@@ -15,7 +15,7 @@ import {
   unitPlan,
 } from '../model/plans.ts';
 import { currentUnit } from '../model/summaryList.ts';
-import { cssPx } from '../../ui/zoom.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 
 export function toggleRegion(path: string, region: FoldRegion): void {
   update((state) => {

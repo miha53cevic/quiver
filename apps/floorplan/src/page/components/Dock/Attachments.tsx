@@ -5,9 +5,9 @@
 // (actions.ts attachFiles), so the row is read from the plan's state like the queued comments.
 import { CircleAlert, FileText, Paperclip, X } from 'lucide-react';
 import { useMemo, useRef } from 'react';
-import { IconButton } from '../../../ui/IconButton.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { fileSize, isImage } from '../../../shared/attachments.ts';
 import type { Attachment } from '../../../shared/types.ts';
 import {
@@ -129,7 +129,7 @@ export function AttachmentRow({ to }: { to: AttachTo }) {
         <div data-part='attach-refused' role='alert' className='flex items-center gap-2 text-xs text-danger'>
           <CircleAlert size={13} className='flex-none' />
           <span className='min-w-0 flex-1'>{refused}</span>
-          <IconButton size='sm' label='Dismiss' onClick={dismissRefused}>
+          <IconButton size='sm' label='Dismiss' tip={false} onClick={dismissRefused}>
             <X size={12} />
           </IconButton>
         </div>

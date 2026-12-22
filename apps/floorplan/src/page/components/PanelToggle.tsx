@@ -4,7 +4,7 @@
 // its name and its key.
 import { MessagesSquare, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { tipAttrs } from '../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { answerLabel } from '../../shared/answers.ts';
 import { toggleDrawer } from '../actions.ts';
 import { usePlanner, type DrawerTab } from '../store.ts';

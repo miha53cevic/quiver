@@ -8,10 +8,10 @@ import { plural } from '../../shared.ts';
 import { askSelLabel } from '../../ask/selection.ts';
 import { waitingQuestion } from '../../model/status.ts';
 import { askSend, growInput, setAsk } from '../../ask/rail.ts';
-import { Button } from '../../../ui/Button.tsx';
-import { Kbd } from '../../../ui/Kbd.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '../../../ui/Tag.tsx';
-import { TextArea } from '../../../ui/TextArea.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 
 /** The question being written, with what goes along with it: the open change and the selection. */
 export function Composer() {

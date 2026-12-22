@@ -5,11 +5,11 @@ import { useLens } from '../../../store.ts';
 import { type TreeDir, treeModel } from '../../../model/tree.ts';
 import { toggleDir } from '../../../actions/tree.ts';
 import { fileNoteKinds } from '../../../model/notes.ts';
-import { ListRow } from '../../../../ui/ListRow.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { FileRow } from './FileRow.tsx';
 import type { TreeContext } from './types.ts';
 import { dirState, indentAt, TWISTIE } from './util.ts';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** The changed files as a folder tree, as VS Code's explorer draws one: dirs first, single-child chains merged. */
 export function Tree() {

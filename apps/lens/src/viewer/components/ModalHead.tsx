@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { IconButton } from '../../ui/IconButton.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 
 /**
  * Every dialog: a raised card over a dimmed page. The title row stays and only the body scrolls. It rises
@@ -23,7 +23,7 @@ export function ModalHead({ title, children }: { title: string; children?: React
       <span className='overflow-hidden font-serif text-lg font-bold text-ellipsis whitespace-nowrap'>{title}</span>
       {children ?? <span className='flex-1' />}
       <form method='dialog'>
-        <IconButton label='Close'>
+        <IconButton label='Close' tip={false}>
           <X size={15} />
         </IconButton>
       </form>

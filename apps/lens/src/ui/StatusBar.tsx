@@ -6,12 +6,12 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { Check, CircleAlert, MessageSquare, TriangleAlert, Unplug, X } from 'lucide-react';
 import clsx from 'clsx';
-import { Button } from './Button.tsx';
-import { MenuItem, MenuPanel } from './Menu.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { MenuItem, MenuPanel } from '@quiver/ui/Menu.tsx';
 import { riseIn } from './motion.ts';
-import { Spinner } from './Spinner.tsx';
-import { tipAttrs } from './Tip.tsx';
-import { cssPx } from './zoom.ts';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { cssPx } from '@quiver/ui/zoom.ts';
 
 export type StatusKind = 'gone' | 'failed' | 'working' | 'waiting' | 'done' | 'idle';
 

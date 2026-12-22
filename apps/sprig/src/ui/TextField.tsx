@@ -1,5 +1,5 @@
 import { useRef, type ComponentProps, type ReactNode } from 'react';
-import { cn } from './cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 
 interface TextFieldProps extends Omit<ComponentProps<'input'>, 'size'> {
   /** Before the text: an icon */

@@ -6,7 +6,7 @@ import { useLens } from '../../store.ts';
 import { isBusy } from '../../model/status.ts';
 import { editNote, resolveNote } from '../../actions/notes.ts';
 import { SignalIcon } from '../SignalIcon.tsx';
-import { Button } from '../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 
 /** What the note's top line says after its kind: where it stands. */
 function noteState(placed: PlacedNote | null): string {

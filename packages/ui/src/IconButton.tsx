@@ -45,7 +45,7 @@ export function IconButton({
       )}
       aria-label={label}
     >
-      {busy ? <Spinner /> : children}
+      {busy ? <Spinner size={14} /> : children}
     </button>
   );
 }

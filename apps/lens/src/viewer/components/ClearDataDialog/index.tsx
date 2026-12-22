@@ -6,10 +6,10 @@ import { useLens } from '../../store.ts';
 import { isBusy } from '../../model/status.ts';
 import { clearData, VIEWER_KINDS } from '../../actions/clear.ts';
 import { countText } from '../../../cli-app/text.ts';
-import { Button } from '../../../ui/Button.tsx';
-import { ChoiceList } from '../../../ui/Choice.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { ChoiceList } from '@quiver/ui/Choice.tsx';
 import { DIALOG, ModalHead } from '../ModalHead.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { KindRow } from './KindRow.tsx';
 
 /** ⋯ → Clear saved data…: what lens keeps, one row per kind; nothing goes until it's ticked and Clear is pressed. */

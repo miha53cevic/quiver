@@ -1,10 +1,11 @@
 // A tab with no repository: the mark, Open (⌘O), and the repositories opened before.
 
 import { FolderGit2, FolderOpen, X } from 'lucide-react';
-import { AppIcon, Brand } from '../../ui/Brand.tsx';
-import { Button } from '../../ui/Button.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { tipAttrs } from '../../ui/Tip.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { AppIcon } from '../../ui/Wordmark.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { call } from '../bridge.ts';
 import { ago } from '../format.ts';
 import { useStore } from '../store.ts';
@@ -14,7 +15,7 @@ export function Start() {
   return (
     <div className='start' data-part='start'>
       <AppIcon />
-      <Brand as='h1' className='text-3xl' />
+      <Brand name='sprig' as='h1' className='text-3xl' />
       <p className='muted m-0 text-sm'>What state did the agents leave the repository in?</p>
       <Button variant='primary' shortcut='⌘O' onClick={() => void call('app:openFolder')}>
         <FolderOpen size={15} /> Open a repository

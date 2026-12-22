@@ -4,6 +4,8 @@ import { Button } from './Button.tsx';
 import { CopyCommand } from './CopyCommand.tsx';
 
 interface CrashPanelProps {
+  /** The app's name, as Brand writes it: lens, floorplan, sprig */
+  app: string;
   error: Error;
   /** What the page was drawing: "the review", "this screen" */
   what: string;
@@ -11,8 +13,8 @@ interface CrashPanelProps {
   onReport?: (error: Error) => void;
 }
 
-/** What a page shows instead of itself when it failed to draw: what broke, and the way back. */
-function CrashPanel({ error, what, onReport }: CrashPanelProps) {
+/** What a page shows instead of itself when it failed to draw: what broke, and the way back (lens's sandbox draws it too). */
+export function CrashPanel({ app, error, what, onReport }: CrashPanelProps) {
   return (
     <main
       data-part='crash'
@@ -20,7 +22,9 @@ function CrashPanel({ error, what, onReport }: CrashPanelProps) {
       role='alert'
     >
       <TriangleAlert size={20} className='text-danger' />
-      <h1 className='m-0 text-lg font-semibold'>sprig couldn't draw {what}</h1>
+      <h1 className='m-0 text-lg font-semibold'>
+        {app} couldn't draw {what}
+      </h1>
       <p className='m-0 text-sm text-muted'>
         {onReport
           ? 'Reloading starts the page over. If it happens again, report it.'
@@ -44,6 +48,9 @@ function CrashPanel({ error, what, onReport }: CrashPanelProps) {
 }
 
 interface ErrorBoundaryProps {
+  /** The app's name, for the crash panel's title */
+  app: string;
+  /** What the page draws: "the review", "this screen" */
   what: string;
   /** Told of each error it catches, beside the console */
   onError?: (error: Error) => void;
@@ -55,7 +62,7 @@ interface ErrorBoundaryProps {
 /**
  * Catches an error while the page renders, so it shows CrashPanel instead of a blank page. A class
  * because React has no hook for it. It catches render errors only: an action that fails reports
- * in the page's banner.
+ * where the page says what went wrong (lens's status bar, floorplan's banner).
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, { error: Error | null }> {
   override state: { error: Error | null } = { error: null };
@@ -72,7 +79,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { error: Error 
 
   override render(): ReactNode {
     return this.state.error ? (
-      <CrashPanel error={this.state.error} what={this.props.what} onReport={this.props.onReport} />
+      <CrashPanel app={this.props.app} error={this.state.error} what={this.props.what} onReport={this.props.onReport} />
     ) : (
       this.props.children
     );

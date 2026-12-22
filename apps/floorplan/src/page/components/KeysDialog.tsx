@@ -1,8 +1,8 @@
 // The ? dialog: the planner's keys (shared/keys.ts), as lens's ? help lists its own. Its title and Close stay put;
 // only the list scrolls (ui/Modal.tsx).
-import { Button } from '../../ui/Button.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
-import { Modal } from '../../ui/Modal.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
 import { KEY_HELP } from '../../shared/keys.ts';
 import { showKeys } from '../actions.ts';
 import { usePlanner } from '../store.ts';

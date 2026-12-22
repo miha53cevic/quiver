@@ -1,10 +1,10 @@
 import { FolderGit2, GitBranch } from 'lucide-react';
 import type { SummaryView } from '../../../cli-app/summary/view.ts';
-import { CopyCommand } from '../../../ui/CopyCommand.tsx';
-import { Spinner } from '../../../ui/Spinner.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '../../../ui/Tag.tsx';
 import { TextLink } from '../../../ui/TextLink.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { useLens } from '../../store.ts';
 import { isBusy } from '../../model/status.ts';
 import { reviewInWorktree } from '../../actions/summary.ts';

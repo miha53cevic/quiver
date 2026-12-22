@@ -2,7 +2,7 @@ import { Copy, Link, MessageSquare, NotebookPen, SquareArrowOutUpRight } from 'l
 import { EDITOR_NAMES } from '../../cli-app/editorIds.ts';
 import { useLens } from '../store.ts';
 import { openInEditor } from '../actions/editor.ts';
-import { MenuItem, MenuPanel, MenuSeparator } from '../../ui/Menu.tsx';
+import { MenuItem, MenuPanel, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { askOpenAndFocus } from '../ask/rail.ts';
 import { startNote } from '../actions/notes.ts';
 import { CODE_MENU, copySelectedLines, copySelectedPlace } from '../actions/codeMenu.ts';

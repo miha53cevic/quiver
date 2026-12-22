@@ -17,13 +17,13 @@ import {
   Trash2,
   Plug,
 } from 'lucide-react';
-import { Brand } from '../../ui/Brand.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
 import { Roll } from '../../ui/Roll.tsx';
-import { Button } from '../../ui/Button.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '../../ui/Menu.tsx';
-import { ThemeMenu, type ThemeOption } from '../../ui/ThemeMenu.tsx';
-import { TopBar, TopBarDivider } from '../../ui/TopBar.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Menu, MenuItem, MenuSection, MenuSeparator, MenuSwitch } from '@quiver/ui/Menu.tsx';
+import { ThemeMenu, type ThemeOption } from '@quiver/ui/ThemeMenu.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
 import { isClosed } from '../../shared/status.ts';
 import { THEMES } from '@quiver/theme';
 import type { PlanSummary } from '../../shared/types.ts';
@@ -246,7 +246,7 @@ export function Top() {
   const open = view !== null && !isClosed(view.state.status);
   return (
     <TopBar>
-      <Brand />
+      <Brand name='floorplan' />
       <PlanMenu />
       {view && (
         <span data-part='revision' className='flex-none text-sm text-faint'>

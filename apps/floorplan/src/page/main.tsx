@@ -5,10 +5,10 @@ import '../ui/styles/tailwind.css';
 import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import '../ui/styles/app.css';
-import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
+import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
 import { motionReady } from '../ui/motion.ts';
-import { installTooltips } from '../ui/tooltip.tsx';
-import { applyZoom } from '../ui/zoom.ts';
+import { installTooltips } from '@quiver/ui/tooltip.tsx';
+import { applyZoom } from '@quiver/ui/zoom.ts';
 import { DEFAULT_SETTINGS, parseSettings } from '../shared/settings.ts';
 import { applyTheme } from '@quiver/theme';
 import type { FromSdk } from '../shared/types.ts';
@@ -101,6 +101,7 @@ void loadIntegrations();
 const root = document.getElementById('root')!;
 createRoot(root).render(
   <ErrorBoundary
+    app='floorplan'
     what='The planner'
     onError={(error) => recordError('render', error)}
     onReport={(error) => void reportCrash(error)}

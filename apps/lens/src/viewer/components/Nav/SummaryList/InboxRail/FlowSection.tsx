@@ -7,7 +7,7 @@ import { flowAlgorithm } from '../../../../model/summaryList.ts';
 import { useLens } from '../../../../store.ts';
 import { Disclosure } from '../../../../../ui/Disclosure.tsx';
 import { UnitCard } from './UnitCard.tsx';
-import { tipAttrs } from '../../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 interface FlowSectionProps {
   flow: InboxFlow;

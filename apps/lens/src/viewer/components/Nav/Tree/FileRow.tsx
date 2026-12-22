@@ -5,13 +5,13 @@ import { fileViewKey } from '../../../shared.ts';
 import { changedSinceViewed } from '../../../model/viewed.ts';
 import { ViewedBox } from '../../ViewedBox.tsx';
 import { StatusLetter } from '../../../../ui/FileStatus.tsx';
-import { ListRow } from '../../../../ui/ListRow.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { CHANGED_SINCE_VIEWED, EXCLUDED_TIP, RENAMED_FROM } from '../const.ts';
 import { NoteMark } from '../NoteMark.tsx';
 import { KindIcon } from './KindIcon.tsx';
 import type { TreeContext } from './types.ts';
 import { indentAt, TWISTIE } from './util.ts';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** The open file stays in sight as the reader steps through the tree (j / k, the review pill, a tab). */
 function keepInSight(row: HTMLElement | null) {

@@ -2,9 +2,9 @@ import { FileText } from 'lucide-react';
 import { useLens } from '../../../store.ts';
 import { listModel, summaryPage } from '../../../model/summaryList.ts';
 import { showOverview } from '../../../actions/summary.ts';
-import { Kbd } from '../../../../ui/Kbd.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { SignalChips } from './SignalChips.tsx';
-import { ListRow } from '../../../../ui/ListRow.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { InboxRail } from './InboxRail/index.tsx';
 
 /** The Summary tab's list: each flow (the agent's priority orders them) a section of cards, then the changes in no flow. */

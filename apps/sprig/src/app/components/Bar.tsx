@@ -19,13 +19,13 @@ import {
 import { useEffect, useState } from 'react';
 import type { DropKind } from '../../shared/contract.ts';
 import { isValidBranchName } from '../../shared/branchName.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { Checkbox } from '../../ui/Checkbox.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
-import { Spinner } from '../../ui/Spinner.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { TextField } from '../../ui/TextField.tsx';
-import { tipAttrs } from '../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import {
   askOperation,
   closeAsk,
@@ -412,7 +412,7 @@ function Working() {
   return (
     <div className='say-row' data-part='working'>
       <span className='ic accent'>
-        <Spinner />
+        <Spinner size={14} />
       </span>
       <span className='grow text ellipsis'>{first.label}</span>
       {working.length > 1 && <span className='muted text-xs'>then {plural(working.length - 1, 'more')}</span>}

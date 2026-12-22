@@ -4,10 +4,10 @@
 import { useRef } from 'react';
 import { ChevronDown, GitBranch } from 'lucide-react';
 import type { RepoInfo, Worktree } from '../../../shared/api.ts';
-import { MenuItem, MenuPanel, MenuSection, placeAt } from '../../../../ui/Menu.tsx';
+import { MenuItem, MenuPanel, MenuSection, placeAt } from '@quiver/ui/Menu.tsx';
 import { Tag } from '../../../../ui/Tag.tsx';
 import { useApp } from '../../store.ts';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 const where = (worktree: Pick<Worktree, 'branch' | 'head'>) =>
   worktree.branch ?? 'detached at ' + (worktree.head ?? 'no commit');

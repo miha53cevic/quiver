@@ -3,8 +3,8 @@ import { Check, RotateCcw, X } from 'lucide-react';
 import type { ConcernMark } from '../../../store.ts';
 import type { Finding } from '../../../model/signals.ts';
 import { setMark } from '../../../actions/summary.ts';
-import { Button } from '../../../../ui/Button.tsx';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 interface VerdictProps {
   finding: Finding;

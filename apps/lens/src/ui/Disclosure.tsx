@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { ChevronRight } from 'lucide-react';
 import clsx from 'clsx';
-import { cn } from './cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 
 // under the pointer: a list row's tint
 const DISCLOSURE =

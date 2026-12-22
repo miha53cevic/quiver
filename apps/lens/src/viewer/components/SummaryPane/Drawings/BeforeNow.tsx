@@ -1,4 +1,4 @@
-import { Segmented } from '../../../../ui/Segmented.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 
 export type Moment = 'before' | 'now';
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
-import { BOX, MARK } from './Choice.tsx';
-import { tipAttrs } from './Tip.tsx';
+import { BOX, MARK } from '@quiver/ui/Choice.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 interface CheckboxProps {
   checked: boolean;

@@ -6,8 +6,8 @@ import { cn } from './cn.ts';
 import { IconButton } from './IconButton.tsx';
 import { Kbd } from './Kbd.tsx';
 import { SwitchTrack } from './Switch.tsx';
-import { cssPx } from './zoom.ts';
 import { tipAttrs } from './Tip.tsx';
+import { cssPx } from './zoom.ts';
 
 // it grows from its button's corner, and goes quicker than it came
 const MENU =
@@ -26,10 +26,12 @@ interface MenuProps {
   trigger: ReactNode;
   triggerClass?: string;
   className?: string;
+  /** Which of its button's edges the menu lines up with: end (the default, for buttons on the right), start for one on the left */
+  align?: 'start' | 'end';
   children: ReactNode;
 }
 
-export function Menu({ id, label, trigger, triggerClass, className, children }: MenuProps) {
+export function Menu({ id, label, trigger, triggerClass, className, align = 'end', children }: MenuProps) {
   const popoverId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
   return (
@@ -39,7 +41,7 @@ export function Menu({ id, label, trigger, triggerClass, className, children }: 
         label={label}
         className={triggerClass}
         popoverTarget={popoverId}
-        onClick={(event) => placeUnder(menuRef.current, event.currentTarget)}
+        onClick={(event) => placeUnder(menuRef.current, event.currentTarget, align)}
       >
         {trigger}
       </IconButton>
@@ -79,48 +81,31 @@ export function MenuPanel({ id, className, panelRef, onToggle, children }: MenuP
   );
 }
 
-/** The menu opens under its trigger, right-aligned with it. */
-function placeUnder(menu: HTMLElement | null, trigger: HTMLElement) {
+/**
+ * The menu opens under its trigger, lined up with its right edge (or its left, `start`), and is kept
+ * 8px inside the window either way once it's open and has a size.
+ */
+export function placeUnder(menu: HTMLElement | null, trigger: HTMLElement, align: 'start' | 'end') {
   if (!menu) return;
   const rect = trigger.getBoundingClientRect();
   menu.style.top = cssPx(rect.bottom) + 6 + 'px';
-  menu.style.right = Math.max(8, cssPx(window.innerWidth - rect.right)) + 'px';
-}
-
-/** An open menu at a point (a right-click): its top left corner there, kept inside the window. */
-export function placeAt(menu: HTMLElement, x: number, y: number) {
-  const { width, height } = menu.getBoundingClientRect();
-  menu.style.right = 'auto';
-  // in CSS px, as the menu's own 8px margin is
-  const [left, top, right, bottom] = [x, y, window.innerWidth - width, window.innerHeight - height].map(cssPx);
-  menu.style.left = Math.max(8, Math.min(left, right - 8)) + 'px';
-  menu.style.top = Math.max(8, Math.min(top, bottom - 8)) + 'px';
-}
-
-/** Where a right-click was, and whether a button was still down (`buttons`) */
-interface MenuPoint {
-  clientX: number;
-  clientY: number;
-  buttons: number;
-}
-
-/** A menu opens where the reader right-clicked (the caller has prevented the browser's own). */
-export function openAt(menu: HTMLElement | null, { clientX, clientY, buttons }: MenuPoint) {
-  if (!menu) return;
-  const show = () => {
-    menu.showPopover?.(); // happy-dom has no popovers: the page tests click its items as they are
-    placeAt(menu, clientX, clientY); // once it's open: it has a size to keep inside the window
-  };
-  if (!buttons) return show();
-  // macOS fires contextmenu on the press, not the release: opened now, the popover's light dismiss
-  // would close it again on the pointerup that follows. So it opens once that has gone by.
-  const settle = (up: Event) => {
-    window.removeEventListener('pointerup', settle, true);
-    window.removeEventListener('pointercancel', settle, true);
-    if (up.type === 'pointerup') setTimeout(show);
-  };
-  window.addEventListener('pointerup', settle, true);
-  window.addEventListener('pointercancel', settle, true);
+  if (align === 'start') {
+    menu.style.right = 'auto';
+    menu.style.left = Math.max(8, cssPx(rect.left)) + 'px';
+  } else {
+    menu.style.left = 'auto';
+    menu.style.right = Math.max(8, cssPx(window.innerWidth - rect.right)) + 'px';
+  }
+  // the popover opens after this click: measured then
+  requestAnimationFrame(() => {
+    const box = menu.getBoundingClientRect();
+    if (!box.width) return;
+    if (box.left < 8 || box.right > window.innerWidth - 8) {
+      const most = cssPx(window.innerWidth - box.width) - 8;
+      menu.style.right = 'auto';
+      menu.style.left = Math.max(8, Math.min(cssPx(box.left), most)) + 'px';
+    }
+  });
 }
 
 function closeMenu(item: HTMLElement) {
@@ -131,6 +116,8 @@ interface MenuItemProps {
   id?: string;
   icon?: ReactNode;
   shortcut?: string;
+  /** Quiet words at its right end, where a key would be: a count, "double-click" */
+  hint?: ReactNode;
   danger?: boolean;
   disabled?: boolean;
   onSelect: () => void;
@@ -138,7 +125,7 @@ interface MenuItemProps {
 }
 
 /** An action: the menu closes once it runs. */
-export function MenuItem({ id, icon, shortcut, danger, disabled, onSelect, children }: MenuItemProps) {
+export function MenuItem({ id, icon, shortcut, hint, danger, disabled, onSelect, children }: MenuItemProps) {
   return (
     <button
       id={id}
@@ -152,9 +139,57 @@ export function MenuItem({ id, icon, shortcut, danger, disabled, onSelect, child
     >
       {icon}
       <span className='min-w-0 flex-1'>{children}</span>
+      {hint !== undefined && <span className='text-xs whitespace-nowrap text-faint'>{hint}</span>}
       {shortcut && <Kbd combo={shortcut} />}
     </button>
   );
+}
+
+/**
+ * Whether a pointer button is down now. macOS fires contextmenu on the press, not the release, and the
+ * menu is opened from an effect, a frame or so later: by then a quick tap may already be over, so the
+ * press is followed from here rather than from the event.
+ */
+let held = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => (held = true), true);
+  window.addEventListener('pointerup', () => (held = false), true);
+  window.addEventListener('pointercancel', () => (held = false), true);
+  window.addEventListener('blur', () => (held = false));
+}
+
+/** An open menu at a point (a right-click, under a row): its top left corner there, kept 8px inside the window. */
+export function placeAt(menu: HTMLElement, x: number, y: number) {
+  const { width, height } = menu.getBoundingClientRect();
+  menu.style.right = 'auto';
+  // in CSS px, as the menu's own 8px margin is
+  const [left, top, right, bottom] = [x, y, window.innerWidth - width, window.innerHeight - height].map(cssPx);
+  menu.style.left = Math.max(8, Math.min(left, right - 8)) + 'px';
+  menu.style.top = Math.max(8, Math.min(top, bottom - 8)) + 'px';
+}
+
+/**
+ * Opens a menu panel at a point (a right-click's, in screen px), kept inside the window once it has a size. Called
+ * from the contextmenu event (lens) or from an effect a frame later (sprig): either way it waits for a press that's
+ * still down. `onCancel`: the press that opened it was cancelled, so it never opened.
+ */
+export function openAt(menu: HTMLElement | null, x: number, y: number, onCancel?: () => void) {
+  if (!menu) return;
+  const show = () => {
+    // happy-dom has no popovers: the page tests click its items as they are
+    if (!menu.matches(':popover-open')) menu.showPopover?.();
+    placeAt(menu, x, y);
+  };
+  if (!held) return show();
+  // opened while the button is down, the popover's light dismiss would close it on the release
+  const settle = (event: Event) => {
+    window.removeEventListener('pointerup', settle, true);
+    window.removeEventListener('pointercancel', settle, true);
+    if (event.type === 'pointerup') setTimeout(show);
+    else onCancel?.();
+  };
+  window.addEventListener('pointerup', settle, true);
+  window.addEventListener('pointercancel', settle, true);
 }
 
 interface MenuSwitchProps {

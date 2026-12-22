@@ -2,7 +2,7 @@
 // is the reader's own prose; past three lines an answer is cut off, with "show all".
 import { useState } from 'react';
 import type { Decided } from '../../../shared/types.ts';
-import { cn } from '../../../ui/cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 
 /** Long enough that three lines of the drawer may not hold it. */
 const LONG = 120;

@@ -17,8 +17,8 @@ import { toggleUnitViewed } from '../../../../actions/prefs.ts';
 import { baseName } from '../../../../shared.ts';
 import { SignalIcon } from '../../../SignalIcon.tsx';
 import { ViewedBox } from '../../../ViewedBox.tsx';
-import { listRow } from '../../../../../ui/ListRow.tsx';
-import { tipAttrs } from '../../../../../ui/Tip.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** The open card stays in sight as the reader steps through the inbox. */
 function keepInSight(card: HTMLElement | null) {

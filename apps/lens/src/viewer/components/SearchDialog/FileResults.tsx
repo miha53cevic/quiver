@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useLens } from '../../store.ts';
 import { openFoundFile } from '../../actions/dialogs.ts';
 import { fileStatus, StatusLetter } from '../../../ui/FileStatus.tsx';
-import { listRow } from '../../../ui/ListRow.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
 import { FILE_LIMIT, type FoundFile } from './util.ts';
 import { HIT_ROW } from './GroupHead.tsx';
 

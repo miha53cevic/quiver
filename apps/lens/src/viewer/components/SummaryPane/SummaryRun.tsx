@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
-import { Button } from '../../../ui/Button.tsx';
-import { CopyCommand } from '../../../ui/CopyCommand.tsx';
-import { Spinner } from '../../../ui/Spinner.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { useLens } from '../../store.ts';
 import { isBusy } from '../../model/status.ts';
 import { runAgentSummary } from '../../actions/summary.ts';

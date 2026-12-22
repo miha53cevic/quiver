@@ -10,13 +10,13 @@ import { openSearch } from '../../actions/dialogs.ts';
 import { toggleNav } from '../../actions/prefs.ts';
 import { askToggle } from '../../ask/rail.ts';
 import { hiddenStyle } from '../../shared.ts';
-import { Brand } from '../../../ui/Brand.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { ViewSwitch } from './ViewSwitch.tsx';
 import { ThemeMenu } from './ThemeMenu.tsx';
 import { MoreMenu } from './MoreMenu.tsx';
-import { TopBar, TopBarDivider } from '../../../ui/TopBar.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 const prLabel = (label: string, title: string | null) => (title ? `${label} · ${title}` : label);
 
@@ -40,7 +40,7 @@ export function Header() {
       >
         <PanelLeft size={16} />
       </IconButton>
-      <Brand />
+      <Brand name='lens' />
       {/* PR mode: "owner/repo#N", and " · its title" when the picked CLI said it */}
       {header.label && (
         <span

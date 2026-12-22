@@ -3,7 +3,7 @@
 // the rest (transitions, @starting-style). Nothing here runs before the page has settled, with less
 // motion asked for, or where the browser can't animate (the page tests' happy-dom).
 
-import { cssPx } from './zoom.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 
 /** The tokens' numbers (tokens.css: --motion-enter, --motion-exit, --motion-move, --ease-out, --ease-in). */
 export const MOTION = {

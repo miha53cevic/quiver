@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Check, GitBranch, GitPullRequest, Sparkles } from 'lucide-react';
 import type { IntegrationInfo } from '../../../shared/api.ts';
 import { integrationNeedsYou } from '../../../shared/setup.ts';
-import { CopyCommand } from '../../../../ui/CopyCommand.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { ROW } from './const.ts';
 
 // by what lens uses it for: the app names no integration

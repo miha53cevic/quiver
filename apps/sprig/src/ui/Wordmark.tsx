@@ -1,23 +1,8 @@
+// sprig's own marks, drawn from its logo (shared/logo.ts): the bar's wordmark and the app icon. The name itself
+// is @quiver/ui's Brand.
+import { Brand } from '@quiver/ui/Brand.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { LOGO } from '../shared/logo.ts';
-import { cn } from './cn.ts';
-
-interface BrandProps {
-  /** A heading where the name is the screen's title (Start), a span in a bar */
-  as?: 'span' | 'h1';
-  className?: string;
-}
-
-/** The name, as every page writes it: sprig with lens's accent dot. */
-export function Brand({ as: Tag = 'span', className }: BrandProps) {
-  return (
-    <Tag
-      data-part='brand'
-      className={cn('m-0 mr-1 flex-none font-serif text-xl leading-none font-bold tracking-[-0.01em]', className)}
-    >
-      sprig<em className='text-accent not-italic'>.</em>
-    </Tag>
-  );
-}
 
 /** The bar's wordmark: the leaf drawn in the theme's text and accent, then the name. */
 export function Wordmark({ className }: { className?: string }) {
@@ -36,7 +21,7 @@ export function Wordmark({ className }: { className?: string }) {
         <path d={LOGO.stem} stroke='var(--text)' />
         <path d={LOGO.leaf} stroke='var(--accent)' />
       </svg>
-      <Brand />
+      <Brand name='sprig' />
     </span>
   );
 }

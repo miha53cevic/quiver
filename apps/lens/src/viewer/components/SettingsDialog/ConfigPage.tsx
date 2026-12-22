@@ -5,11 +5,11 @@ import { useLens } from '../../store.ts';
 import { catColor } from '../../shared.ts';
 import { isBusy } from '../../model/status.ts';
 import { revealConfigFile } from '../../actions/viewSettings.ts';
-import { Button } from '../../../ui/Button.tsx';
-import { Kbd } from '../../../ui/Kbd.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '../../../ui/Tag.tsx';
 import { TextLink } from '../../../ui/TextLink.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { CATEGORY_WHAT, LIST_SHOWN } from './const.ts';
 
 /** Values as code chips; a long list shows its first few and "+N more", which opens the rest in place. */

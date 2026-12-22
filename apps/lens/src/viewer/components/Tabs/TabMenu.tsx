@@ -1,5 +1,5 @@
 import { useLens } from '../../store.ts';
-import { MenuItem, MenuPanel, MenuSeparator } from '../../../ui/Menu.tsx';
+import { MenuItem, MenuPanel, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { closeAllTabs, closeOtherTabs, closeTab, closeTabsToTheRight, closeViewedTabs } from '../../actions/tabs.ts';
 import { copyTabPath, revealTab, TAB_MENU_ID } from '../../actions/tabMenu.ts';
 

@@ -9,7 +9,7 @@ import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import '../ui/styles/app.css';
 import { App } from './components/App.tsx';
-import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
+import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
 import { getState, subscribe, type LensState } from './store.ts';
 import { applyTheme } from '@quiver/theme';
 import { CODE_SIZE_DEFAULT } from './codeSize.ts';
@@ -25,7 +25,7 @@ import { onContextMenu } from './actions/codeMenu.ts';
 import { hideLspHover, onCodeClick, onCodePointerMove, onScrollHide } from './actions/lsp.ts';
 import { check, watch } from '../ui/poll.ts';
 import { motionReady } from '../ui/motion.ts';
-import { installTooltips } from '../ui/tooltip.tsx';
+import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { measureLoad } from './actions/timings.ts';
 
 /**
@@ -92,7 +92,7 @@ watch(askWatcher);
 watch(stampWatcher);
 if (getState().ask.open) void check(askWatcher.id);
 createRoot(document.getElementById('root')!).render(
-  <ErrorBoundary what='the review'>
+  <ErrorBoundary app='lens' what='the review'>
     <App />
   </ErrorBoundary>,
 );

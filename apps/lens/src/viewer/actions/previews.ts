@@ -6,7 +6,7 @@ import { stampWatcher } from './views.ts';
 import { check } from '../../ui/poll.ts';
 import { askWatcher } from '../ask/rail.ts';
 import { api, noteDone, tracked } from './status.ts';
-import { cssPx } from '../../ui/zoom.ts';
+import { cssPx } from '@quiver/ui/zoom.ts';
 import type { AgentId, AgentPicks } from '../../cli-app/agents/types.ts';
 import type { PrCliId } from '../../cli-app/prcli/types.ts';
 

@@ -2,7 +2,7 @@ import type { SignalFilter, SignalId } from '../../../store.ts';
 import { SIGNALS } from '../../../model/signals.ts';
 import { setSignalFilter } from '../../../actions/summary.ts';
 import { SignalIcon } from '../../SignalIcon.tsx';
-import { Segmented } from '../../../../ui/Segmented.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 
 interface SignalChipsProps {
   counts: Record<NonNullable<SignalFilter>, number>;

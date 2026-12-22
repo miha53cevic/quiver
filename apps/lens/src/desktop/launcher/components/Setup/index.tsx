@@ -1,10 +1,9 @@
 import clsx from 'clsx';
 import { CalendarClock, MessageSquare, RefreshCw, Shapes, Terminal } from 'lucide-react';
-import { Button } from '../../../../ui/Button.tsx';
-import { IconButton } from '../../../../ui/IconButton.tsx';
-import { Spinner } from '../../../../ui/Spinner.tsx';
-import { Switch } from '../../../../ui/Switch.tsx';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
+import { Switch } from '@quiver/ui/Switch.tsx';
 import { useApp } from '../../store.ts';
 import { ROW } from './const.ts';
 import { IntegrationCard } from './IntegrationCard.tsx';
@@ -98,7 +97,6 @@ export function Setup() {
                 id='integrations-check'
                 size='sm'
                 label='Check again'
-                {...tipAttrs('Check again')}
                 disabled={checking}
                 data-checking={checking || undefined}
                 onClick={() => window.lensApp.launcher.recheck()}

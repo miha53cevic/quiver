@@ -16,12 +16,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Button } from '../../../ui/Button.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Roll } from '../../../ui/Roll.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { morphHeight, popIn, riseIn } from '../../../ui/motion.ts';
-import { tipAttrs } from '../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { changedAnswers } from '../../../shared/answers.ts';
 import {
   addComment,

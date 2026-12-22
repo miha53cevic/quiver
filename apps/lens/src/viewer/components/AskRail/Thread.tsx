@@ -4,9 +4,9 @@ import { useLens } from '../../store.ts';
 import { askGoto, askOpenCite } from '../../ask/answers.ts';
 import { askMarkdown } from '../../ask/markdown.ts';
 import { askSelLabel } from '../../ask/selection.ts';
-import { CopyCommand } from '../../../ui/CopyCommand.tsx';
-import { Skeleton } from '../../../ui/Skeleton.tsx';
-import { Spinner } from '../../../ui/Spinner.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '../../../ui/Tag.tsx';
 import { fadeIn, riseIn } from '../../../ui/motion.ts';
 

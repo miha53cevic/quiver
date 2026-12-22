@@ -1,7 +1,7 @@
 // Across the top of the pane, when something is wrong with the server: the planner stopped, or a change
 // wasn't saved, with Report it (ReportDialog). Nothing when all is well; the agent's state is the tab on the dock's card.
 import { CircleAlert, Unplug } from 'lucide-react';
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { openReport } from '../actions.ts';
 import { usePlanner } from '../store.ts';
 

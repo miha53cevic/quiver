@@ -1,7 +1,7 @@
 import type { CSSProperties, InputHTMLAttributes, ReactNode, Ref } from 'react';
-import { cn } from './cn.ts';
+import { cn } from '@quiver/ui/cn.ts';
 import { X } from 'lucide-react';
-import { IconButton } from './IconButton.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 
 const HEIGHTS = { sm: 'h-control-sm', md: 'h-control', lg: 'h-control-lg' };
 
@@ -66,7 +66,7 @@ export function Field({
         )}
       />
       {onClear && String(props.value ?? '').trim() !== '' && (
-        <IconButton id={clearId} size='sm' label={clearLabel} onClick={onClear}>
+        <IconButton id={clearId} size='sm' label={clearLabel} tip={false} onClick={onClear}>
           <X size={12} />
         </IconButton>
       )}

@@ -3,8 +3,8 @@
 // edit, × removes it. The one being edited has none: the composer has Delete for that, and its mode chip's
 // × (back to the message) sits just below, where a second × would read as the same thing.
 import { Paperclip, X } from 'lucide-react';
-import { IconButton } from '../../../ui/IconButton.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { removeComment, startEdit } from '../../actions.ts';
 import { usePlanner } from '../../store.ts';
 
@@ -66,6 +66,7 @@ export function CommentList() {
             <IconButton
               size='sm'
               label='Remove comment'
+              tip={false}
               data-part='remove-comment'
               onClick={() => void removeComment(comment.id)}
             >

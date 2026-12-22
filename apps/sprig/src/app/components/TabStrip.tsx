@@ -4,11 +4,11 @@
 
 import { Folder, Plus, Settings as Gear } from 'lucide-react';
 import { flushSync } from 'react-dom';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { Kbd } from '../../ui/Kbd.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { narrowOut, widenIn } from '../../ui/motion.ts';
-import { Tab } from '../../ui/Tab.tsx';
-import { startTabDrag } from '../../ui/tabSort.ts';
+import { Tab } from '@quiver/ui/Tab.tsx';
+import { startTabDrag } from '@quiver/ui/tabSort.ts';
 import { call } from '../bridge.ts';
 import { update, useStore } from '../store.ts';
 

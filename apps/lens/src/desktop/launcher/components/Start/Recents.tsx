@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 import { Folder, GitBranch, X } from 'lucide-react';
 import type { Recent } from '../../../shared/api.ts';
-import { IconButton } from '../../../../ui/IconButton.tsx';
-import { listRow } from '../../../../ui/ListRow.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
 import { useApp } from '../../store.ts';
 import { ago, groupRecents } from './util.ts';
-import { tipAttrs } from '../../../../ui/Tip.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** The folders opened before, a repository's linked worktrees under it. */
 export function Recents() {
@@ -81,6 +81,7 @@ function RecentRow({ recent, worktree = false }: { recent: Recent; worktree?: bo
       <IconButton
         size='sm'
         label={'Forget ' + name}
+        tip={false}
         className='mr-2'
         onClick={() => launcher.forgetRecent(recent.root)}
       >

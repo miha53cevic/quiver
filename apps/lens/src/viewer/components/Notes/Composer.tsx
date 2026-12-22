@@ -8,10 +8,10 @@ import { NOTE_KINDS } from '../../model/notes.ts';
 import { cancelNote, saveNote } from '../../actions/notes.ts';
 import { baseName } from '../../shared.ts';
 import { growInput } from '../../ask/rail.ts';
-import { Button } from '../../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { Chip } from '../../../ui/Chip.tsx';
-import { Kbd } from '../../../ui/Kbd.tsx';
-import { TextArea } from '../../../ui/TextArea.tsx';
+import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { TextArea } from '@quiver/ui/TextArea.tsx';
 
 /** "app.ts:50–51", or "app.ts: removed 16": the lines the note is on. */
 function draftPlace(draft: NoteDraft): string {

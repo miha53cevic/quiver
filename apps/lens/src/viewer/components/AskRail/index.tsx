@@ -5,7 +5,7 @@ import { useLens } from '../../store.ts';
 import { askSetOpen } from '../../ask/rail.ts';
 import { Thread } from './Thread.tsx';
 import { Composer } from './Composer.tsx';
-import { IconButton } from '../../../ui/IconButton.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 
 export function AskRail() {
   const { open, width, listening } = useLens((state) => ({
@@ -27,7 +27,7 @@ export function AskRail() {
           <span className={listening ? 'dot pulse [--dot:var(--add)]' : 'dot [--dot:var(--faint)]'} />
           {listening ? 'agent listening' : 'no agent'}
         </span>
-        <IconButton id='ask-close' label='Hide the Ask rail' onClick={() => askSetOpen(false)}>
+        <IconButton id='ask-close' label='Hide the Ask rail' tip={false} onClick={() => askSetOpen(false)}>
           <X size={14} />
         </IconButton>
       </div>

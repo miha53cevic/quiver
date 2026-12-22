@@ -6,16 +6,16 @@ import '../ui/styles/tailwind.css';
 import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import './app.css';
-import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
+import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
 import { motionReady } from '../ui/motion.ts';
-import { installTooltips } from '../ui/tooltip.tsx';
+import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { init } from './actions.ts';
 import { App } from './components/App.tsx';
 
 init();
 installTooltips();
 createRoot(document.getElementById('root')!).render(
-  <ErrorBoundary what='this window'>
+  <ErrorBoundary app='sprig' what='this window'>
     <App />
   </ErrorBoundary>,
 );

@@ -2,7 +2,7 @@
 // editor reveals a match: unified, the code pane scrolls; side by side unwrapped, both halves do
 // (their bars, SplitScroll.tsx). Wrapped lines are always in sight.
 
-import { cssPx, pageZoom } from '../../ui/zoom.ts';
+import { cssPx, pageZoom } from '@quiver/ui/zoom.ts';
 import { revealScroll } from '../model/reveal.ts';
 
 /** `row`'s characters `[column, column + length)` (0-based, of the line's text) scrolled into sight sideways. */

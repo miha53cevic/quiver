@@ -5,10 +5,10 @@
 // dock's tray and the plan's pins, not here.
 import { Clock, Hammer, MessageSquare, Mic, Paperclip, Power, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { CopyCommand } from '../../../ui/CopyCommand.tsx';
-import { Skeleton } from '../../../ui/Skeleton.tsx';
-import { tipAttrs } from '../../../ui/Tip.tsx';
-import { cn } from '../../../ui/cn.ts';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Skeleton } from '@quiver/ui/Skeleton.tsx';
+import { tipAttrs } from '@quiver/ui/Tip.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { riseIn } from '../../../ui/motion.ts';
 import { onIt } from '../../../shared/agent.ts';
 import { isClosed } from '../../../shared/status.ts';

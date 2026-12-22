@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { useLens } from '../../../store.ts';
 import { openSummaryFlow } from '../../../actions/summary.ts';
 import { algorithmCounts } from '../../../model/pseudocode.ts';
-import { ListRow } from '../../../../ui/ListRow.tsx';
+import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { AgentText } from '../../AgentText.tsx';
 
 /** The flows the agent wrote as algorithms, in the flows' order: each opens its flow's page. */

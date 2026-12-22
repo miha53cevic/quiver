@@ -16,14 +16,14 @@ import {
   UI_ZOOMS,
   stepped,
 } from '../../shared/settings.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { ChipSelect } from '../../ui/ChipSelect.tsx';
-import { CopyCommand } from '../../ui/CopyCommand.tsx';
-import { IconButton } from '../../ui/IconButton.tsx';
-import { listRow } from '../../ui/ListRow.tsx';
-import { MenuItem, MenuPanel, placeUnder } from '../../ui/Menu.tsx';
-import { Segmented } from '../../ui/Segmented.tsx';
-import { Switch } from '../../ui/Switch.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { listRow } from '@quiver/ui/ListRow.tsx';
+import { MenuItem, MenuPanel, placeUnder } from '@quiver/ui/Menu.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
+import { Switch } from '@quiver/ui/Switch.tsx';
 import { confirm } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { tilde } from '../format.ts';
@@ -246,7 +246,9 @@ function Integrations({ app }: { app: AppState }) {
           </>
         }
       >
-        <Switch checked={settings.useGh} onChange={(value) => set('useGh', value)} label='Use gh' />
+        <Switch checked={settings.useGh} onChange={(value) => set('useGh', value)}>
+          Use gh
+        </Switch>
       </Row>
     </>
   );
@@ -307,7 +309,6 @@ function Updates({ app }: { app: AppState }) {
           checked={settings.dailyUpdateCheck}
           onChange={(value) => set('dailyUpdateCheck', value)}
           label='Check daily'
-          quiet
         />
       </Row>
       <Row label="What's new">

@@ -67,7 +67,7 @@ export function Button({
       aria-busy={busy || undefined}
       className={cn(BUTTON, VARIANTS[variant], SIZES[size], BUSY, className)}
     >
-      {busy && <Spinner />}
+      {busy && <Spinner size={14} />}
       {children}
     </button>
   );

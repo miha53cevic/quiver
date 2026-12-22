@@ -2,13 +2,13 @@
 // Nothing goes until it's ticked and Clear is pressed.
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '../../ui/Button.tsx';
-import { Choice } from '../../ui/Choice.tsx';
-import { Segmented } from '../../ui/Segmented.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { Choice } from '@quiver/ui/Choice.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 import type { ClearKindInfo, ClearScope } from '../../shared/types.ts';
 import { clearData, closeClear } from '../actions.ts';
 import { usePlanner } from '../store.ts';
-import { Modal } from '../../ui/Modal.tsx';
+import { Modal } from '@quiver/ui/Modal.tsx';
 
 const SCOPE_LABELS: Record<ClearScope, string> = { this: 'This plan', all: 'All' };
 

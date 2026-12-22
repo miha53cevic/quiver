@@ -1,6 +1,6 @@
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { collapseFolders, expandFolders } from '../../actions/tree.ts';
-import { IconButton } from '../../../ui/IconButton.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 
 /** The tree's title row, as VS Code's explorer has one: its actions show while the pointer is on the sidebar. */
 export function ExplorerHeader() {

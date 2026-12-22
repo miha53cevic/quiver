@@ -1,6 +1,6 @@
 import { useLens } from '../../store.ts';
 import { setView } from '../../actions/views.ts';
-import { Segmented } from '../../../ui/Segmented.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 
 /** Code | Summary, in diff and PR mode. The Summary tab gets a dot when a newer summary waits. */
 export function ViewSwitch() {
