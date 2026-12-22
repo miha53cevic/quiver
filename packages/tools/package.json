@@ -1,0 +1,17 @@
+{
+  "name": "@quiver/tools",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "The command-line tools quiver's apps run for the reader: finding a binary as a desktop app's short PATH can't, the editors Open in editor hands a file to, and GitHub's CLI",
+  "type": "module",
+  "exports": {
+    "./bin": "./src/bin.ts",
+    "./editorIds": "./src/editorIds.ts",
+    "./editors": "./src/editors.ts",
+    "./gh": "./src/gh.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && tsc -p tsconfig.page.json && bun test test/"
+  }
+}
