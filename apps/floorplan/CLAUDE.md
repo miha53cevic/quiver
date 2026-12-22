@@ -2,7 +2,7 @@
 
 Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testing, code rules, design, releases, git). This file adds floorplan's own.
 
-- README.md lists: what it does, install, use, the commands. Update it in the same change as a command or flag.
+- README.md lists: what it does, install, use, the main commands (`floorplan help` lists the rest). Update it in the same change as one of those.
 
 ## Running and testing
 

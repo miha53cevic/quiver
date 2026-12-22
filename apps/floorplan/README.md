@@ -15,7 +15,7 @@ macOS (Apple silicon):
 curl -fsSL https://raw.githubusercontent.com/miha53cevic/quiver/main/apps/floorplan/install.sh | sh
 ```
 
-Installs the `floorplan` command and the `/floorplan` skill (in `~/.claude/skills` and the shared `~/.agents/skills`; ⋯ → Integrations… shows whether it's there and current). Update later with `floorplan update`. Once a day the planner asks GitHub whether a newer release is out and marks the ⋯ menu when one is; ⋯ → Check for updates turns that off.
+Installs the `floorplan` command and the `/floorplan` skill for your agent.
 
 ## Use it
 
@@ -25,41 +25,19 @@ In your agent, in the repository you're planning for:
 /floorplan add a keyboard shortcut for the theme menu
 ```
 
-The plan opens in your browser. Plans live in `.floorplan/`, which git ignores; ⋯ → Clear saved data… (or `floorplan clear`) removes the closed ones.
-
-Dictate with the mic or ⌘. — local, via [whisper.cpp](https://github.com/ggml-org/whisper.cpp); set it up in ⋯ → Integrations….
+The plan opens in your browser. Plans live in `.floorplan/`, which git ignores.
 
 ## Commands
 
-| Command                   | What it does                                                   |
-| ------------------------- | -------------------------------------------------------------- |
-| `floorplan open <plan>`   | show a plan (reopens a closed one)                             |
-| `floorplan export <plan>` | the plan as one self-contained file to send                    |
-| `floorplan list`          | this repository's plans                                        |
-| `floorplan ps`            | every running planner, its plans and agents                    |
-| `floorplan stop [--all]`  | stop this repository's planner (`--all`: every one)            |
-| `floorplan clear`         | closed plans and timings kept; `clear plans --all` clears them |
-| `floorplan timings`       | how long each step took (`--repo <name>`, `--json`)            |
-| `floorplan update`        | install the latest release                                     |
-| `floorplan uninstall`     | remove the command, the skill and `~/.floorplan` (plans stay)  |
-| `floorplan --version`     | the version                                                    |
+| Command                   | What it does                                                  |
+| ------------------------- | ------------------------------------------------------------- |
+| `floorplan open <plan>`   | show a plan (reopens a closed one)                            |
+| `floorplan list`          | this repository's plans                                       |
+| `floorplan export <plan>` | the plan as one self-contained file to send                   |
+| `floorplan update`        | install the latest release                                    |
+| `floorplan uninstall`     | remove the command, the skill and `~/.floorplan` (plans stay) |
 
-The agent uses `open --listen`, `listen`, `reply`, `end` and `guide`; `floorplan help` lists them all.
-
-Each step's time goes to `~/.floorplan/timings.jsonl`, to hand over when something is slow
-(`"timings": false` in `~/.floorplan/settings.json` turns it off).
-
-## Development
-
-Needs [Bun](https://bun.com) 1.4+.
-
-```bash
-bun install
-bun run install-local     # link this checkout's command and skill (uninstall-local removes them)
-bun run planner …         # run the live source (the page rebuilds as you edit it; floorplan ps
-                          # says when the server's own code changed and it needs a restart)
-bun run test              # typecheck and tests (formatting: bun run test at quiver's root)
-```
+`floorplan help` lists the rest.
 
 ## License
 
