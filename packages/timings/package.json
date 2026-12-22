@@ -1,0 +1,14 @@
+{
+  "name": "@quiver/timings",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "How quiver's apps keep their timings for debugging slowness: one JSON line a step in the machine's file, each run starting with a line about the machine, cut to its newer half when it grows, and the report its `timings` command prints",
+  "type": "module",
+  "exports": {
+    ".": "./src/timings.ts"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && bun test test/"
+  }
+}

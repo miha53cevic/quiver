@@ -34,6 +34,7 @@ bun run format    # format the code
 | `packages/update` | `@quiver/update`: how every app updates itself |
 | `packages/desktop` | `@quiver/desktop`: the Electron apps' build steps |
 | `packages/tools` | `@quiver/tools`: the CLIs the apps run for you (finding them, editors, gh) |
+| `packages/timings` | `@quiver/timings`: the timings file and its report |
 | `packages/release` | `@quiver/release`: how every app releases |
 
 Packages are TypeScript used as is (no build step); an app lists one as `"@quiver/<name>": "workspace:*"`.
