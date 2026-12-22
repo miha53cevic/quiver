@@ -1,9 +1,9 @@
 {
   "floorplan": {
-    "version": "0.5.5",
-    "tag": "floorplan-v0.5.5",
-    "asset": "https://github.com/miha53cevic/quiver/releases/download/floorplan-v0.5.5/floorplan-darwin-arm64",
-    "notes": "- feat(release): release every app in quiver, found through releases.json\n- docs: one root CLAUDE.md for every app's shared rules, and a README for developing\n- refactor(release): one @quiver/release for the three apps' releases\n- refactor(theme): one @quiver/theme for the three apps' theme code\n- chore: one formatter, shared dev tools and tsconfig base at the root\n- chore: release each app from quiver onto its own repository\n- chore: make quiver a Bun workspace"
+    "version": "0.5.6",
+    "tag": "floorplan-v0.5.6",
+    "asset": "https://github.com/miha53cevic/quiver/releases/download/floorplan-v0.5.6/floorplan-darwin-arm64",
+    "notes": "- chore(floorplan): trim the README to a first look\n- refactor(floorplan): on the shared packages, without Report an issue\n- chore: the design rules live in @quiver/ui\n- test(ui): the design checks, for every app\n- refactor(ui): one motion core, floorplan's own motion built on it\n- refactor(ui): move the primitives all three apps share\n- feat(ui): @quiver/ui with the design tokens, Tailwind theme and base reset\n- chore: one version of lucide-react, electron-forge and tailwind-merge across the apps, and lens's repository in quiver\n- refactor(floorplan): import updates from @quiver/update, and test only its own\n- refactor(floorplan): read its release and time its daily check with @quiver/update\n- refactor(release): drop the finished bridge, share isNewer, and fix stale release comments\n- chore(floorplan): drop the bridge, now that v0.5.5 is on the old repository"
   },
   "sprig": {
     "version": "0.1.6",
