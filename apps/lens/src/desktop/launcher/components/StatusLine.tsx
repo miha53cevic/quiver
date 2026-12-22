@@ -4,7 +4,7 @@
 
 import type { LauncherState } from '../../shared/api.ts';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
-import { StatusBar, type BarNotice, type BarStatus } from '../../../ui/StatusBar.tsx';
+import { StatusBar, type BarNotice, type BarStatus } from '@quiver/ui/StatusBar.tsx';
 import { useApp } from '../store.ts';
 
 /** The one status, strongest first: the tab's own, then git missing, which stands in the way of any review. */

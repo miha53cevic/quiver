@@ -6,7 +6,7 @@ import { copyForAgent } from '../../actions/notes.ts';
 import { plural } from '../../shared.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from '../CopiedLabel.tsx';
-import { ProgressRing } from '../../../ui/ProgressRing.tsx';
+import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 
 /** The top of the sidebar: how many files the reader viewed. */
 export function FilesProgress() {

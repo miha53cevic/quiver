@@ -4,7 +4,7 @@
 
 import { Info } from 'lucide-react';
 import { useLens } from '../store.ts';
-import { HoverCard } from '../../ui/HoverCard.tsx';
+import { HoverCard } from '@quiver/ui/HoverCard.tsx';
 import { escapeHtml } from '../shared.ts';
 import { lineHtml } from '../wordDiff.ts';
 import { lspDocHtml } from '../model/lspDoc.ts';

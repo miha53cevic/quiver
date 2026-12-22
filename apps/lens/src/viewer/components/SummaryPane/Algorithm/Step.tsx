@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { stepCite, type AlgorithmStep, type StepPart } from '../../../model/pseudocode.ts';
 import { openCited } from '../../../actions/summary.ts';
-import { Tag } from '../../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 
 /** A step's text: control words in the accent, names as code. */
 function Parts({ parts }: { parts: StepPart[] }) {

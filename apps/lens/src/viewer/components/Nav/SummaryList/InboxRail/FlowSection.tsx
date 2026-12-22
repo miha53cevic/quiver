@@ -5,7 +5,7 @@ import { toggleInboxFlow, toggleInboxRead } from '../../../../actions/inbox.ts';
 import { openSummaryFlow } from '../../../../actions/summary.ts';
 import { flowAlgorithm } from '../../../../model/summaryList.ts';
 import { useLens } from '../../../../store.ts';
-import { Disclosure } from '../../../../../ui/Disclosure.tsx';
+import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 import { UnitCard } from './UnitCard.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 

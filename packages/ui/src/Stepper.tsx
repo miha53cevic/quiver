@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { IconButton } from './IconButton.tsx';
 
 interface StepperProps {
   id?: string;

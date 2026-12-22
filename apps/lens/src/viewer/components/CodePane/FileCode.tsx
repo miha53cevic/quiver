@@ -21,7 +21,7 @@ import { CodeRows, holdSelectionSide, SplitRows } from '../CodeRows/index.tsx';
 import { CodeCard, removedCount } from '../CodeCard/index.tsx';
 import { OverviewRuler } from '../OverviewRuler.tsx';
 import { addNoteMarks, OutdatedNotes } from '../Notes/marks.tsx';
-import { fileStatus } from '../../../ui/FileStatus.tsx';
+import { fileStatus } from '@quiver/ui/FileStatus.tsx';
 import { restoreFileScroll, saveFileScroll } from './util.ts';
 import { SplitScrollbars, wheelHalves } from '../CodeRows/SplitScroll.tsx';
 import { findUsages, splitWidth } from '../CodeRows/util.ts';

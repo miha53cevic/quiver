@@ -2,7 +2,7 @@
 // names its action; const.ts is where it runs.
 
 import { useLens } from '../../store.ts';
-import { StatusBar as Bar } from '../../../ui/StatusBar.tsx';
+import { StatusBar as Bar } from '@quiver/ui/StatusBar.tsx';
 import type { ReactNode } from 'react';
 import { Braces } from 'lucide-react';
 import { barNotices, barStatus, type NoticeIconId } from '../../model/status.ts';

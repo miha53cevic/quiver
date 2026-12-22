@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { TextLink } from '../../../../ui/TextLink.tsx';
-import { Disclosure } from '../../../../ui/Disclosure.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
+import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 import { notesHtml } from './notes.ts';
 
 /** A release's notes under its row: "What's new in x", opened on a click, and the way to them on GitHub. */

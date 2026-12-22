@@ -1,6 +1,6 @@
 import { useLens } from '../../../store.ts';
 import { unitLabel } from '../../../model/signals.ts';
-import { Tag } from '../../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 
 /** A unit's dot: new, gone, or changed */
 const UNIT_DOT: Record<string, string> = { new: 'var(--add)', deleted: 'var(--del)' };

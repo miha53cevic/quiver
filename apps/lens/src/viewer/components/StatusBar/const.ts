@@ -1,7 +1,7 @@
 // What the bar's buttons do. The model (model/status.ts) names an action; this is where it runs.
 
 import type { NoticeActionId, StatusActionId } from '../../model/status.ts';
-import type { BarStatus } from '../../../ui/StatusBar.tsx';
+import type { BarStatus } from '@quiver/ui/StatusBar.tsx';
 import { openSettings } from '../../actions/dialogs.ts';
 import { refresh } from '../../actions/session.ts';
 import { dismissNotice, retryServer } from '../../actions/status.ts';

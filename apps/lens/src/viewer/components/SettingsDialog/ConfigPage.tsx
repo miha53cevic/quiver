@@ -7,8 +7,8 @@ import { isBusy } from '../../model/status.ts';
 import { revealConfigFile } from '../../actions/viewSettings.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { Tag } from '../../../ui/Tag.tsx';
-import { TextLink } from '../../../ui/TextLink.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { CATEGORY_WHAT, LIST_SHOWN } from './const.ts';
 

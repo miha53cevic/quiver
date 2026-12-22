@@ -4,7 +4,7 @@ import type { StepChange } from '../../../../cli-app/summary/store.ts';
 import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { SequenceDiagram } from './SequenceDiagram.tsx';
-import { Tag } from '../../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 
 const STEP_DOT: Record<StepChange, string> = { added: 'var(--add)', changed: 'var(--mod)', removed: 'var(--del)' };
 

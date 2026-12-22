@@ -6,7 +6,7 @@ import { DIALOG } from '../ModalHead.tsx';
 import { CaseSensitive, Search, WholeWord } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { jumpToHit, moveSearchSelection, openFoundFile, setSearch } from '../../actions/dialogs.ts';
-import { Field } from '../../../ui/Field.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Segmented } from '@quiver/ui/Segmented.tsx';

@@ -11,7 +11,7 @@ import { RealConcerns } from './RealConcerns.tsx';
 import { ReadAsAlgorithms } from './ReadAsAlgorithms.tsx';
 import { Drawings } from '../Drawings/index.tsx';
 import { SignalIcon } from '../../SignalIcon.tsx';
-import { Tag } from '../../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { SUMMARY_COLUMN } from '../const.ts';
 
 const SHOWN_SIGNALS: SignalId[] = ['bug', 'risk', 'question', 'breaks'];

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { RepoInfo } from '../../../shared/api.ts';
 import { plural } from '../../../../cli-app/text.ts';
-import { Field } from '../../../../ui/Field.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { Choice, ChoiceList } from '@quiver/ui/Choice.tsx';
-import { Select } from '../../../../ui/Select.tsx';
+import { Select } from '@quiver/ui/Select.tsx';
 import { Commits } from './Commits.tsx';
 import { baseOptions, runRows, type Range, type Run } from './util.ts';
 

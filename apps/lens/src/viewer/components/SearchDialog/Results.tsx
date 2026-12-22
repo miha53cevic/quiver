@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useLens } from '../../store.ts';
 import { jumpToHit } from '../../actions/dialogs.ts';
 import { listRow } from '@quiver/ui/ListRow.tsx';
-import { fileStatus, StatusLetter } from '../../../ui/FileStatus.tsx';
+import { fileStatus, StatusLetter } from '@quiver/ui/FileStatus.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { hitHtml, SEARCH_LIMIT, type SearchHit } from './util.ts';
 import { GroupHead, HIT_ROW } from './GroupHead.tsx';

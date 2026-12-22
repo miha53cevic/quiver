@@ -16,7 +16,7 @@ import type {
   ViewSettings,
 } from '../cli-app/api/contract.ts';
 import type { ViewerToken } from '../cli-app/render/highlight.ts';
-import type { HoverAnchor } from '../ui/HoverCard.tsx';
+import type { HoverAnchor } from '@quiver/ui/HoverCard.tsx';
 import type { ViewerPayload } from '../cli-app/render/web/server.ts';
 import type { EditorId } from '../cli-app/editorIds.ts';
 import type { AskSelection, AskState } from '../cli-app/ask/session.ts';

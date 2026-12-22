@@ -1,7 +1,7 @@
 import type { CSSProperties, InputHTMLAttributes, ReactNode, Ref } from 'react';
-import { cn } from '@quiver/ui/cn.ts';
+import { cn } from './cn.ts';
 import { X } from 'lucide-react';
-import { IconButton } from '@quiver/ui/IconButton.tsx';
+import { IconButton } from './IconButton.tsx';
 
 const HEIGHTS = { sm: 'h-control-sm', md: 'h-control', lg: 'h-control-lg' };
 

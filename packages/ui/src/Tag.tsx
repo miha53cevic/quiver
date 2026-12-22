@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { cn } from '@quiver/ui/cn.ts';
+import { cn } from './cn.ts';
 
 const TAG =
   'inline-flex h-control-xs max-w-full flex-none items-center gap-1 overflow-hidden rounded-full border border-line-strong px-2 text-xs text-ellipsis whitespace-nowrap text-muted motion-colors';

@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { cn } from '@quiver/ui/cn.ts';
+import { cn } from './cn.ts';
 
 // the text's own color, underlined: the accent stays the one color for what's selected
 const TEXT_LINK =

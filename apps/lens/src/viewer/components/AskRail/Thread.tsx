@@ -7,7 +7,7 @@ import { askSelLabel } from '../../ask/selection.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
-import { Tag } from '../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { fadeIn, riseIn } from '@quiver/ui/motion.ts';
 
 /** The answer fades in as it mounts: a ref callback returns nothing (React would take the animation for its cleanup) */

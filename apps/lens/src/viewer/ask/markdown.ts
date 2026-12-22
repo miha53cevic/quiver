@@ -4,7 +4,7 @@
 import MarkdownIt from 'markdown-it';
 import type { AskCite } from '../../cli-app/ask/session.ts';
 import { escapeHtml, plural } from '../shared.ts';
-import { disclosureSummaryHtml } from '../../ui/Disclosure.tsx';
+import { disclosureSummaryHtml } from '@quiver/ui/Disclosure.tsx';
 
 // a type, not an interface: markdown-it takes it as its untyped env, which an interface is not assignable to
 /** What a render is given: the cites that become markers, and the ones drawn so far. */

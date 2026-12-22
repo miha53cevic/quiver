@@ -3,9 +3,9 @@ import { Search } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { DIALOG, LARGE_DIALOG, ModalHead } from '../ModalHead.tsx';
 import { cn } from '@quiver/ui/cn.ts';
-import { Field } from '../../../ui/Field.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { Tag } from '../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { KEY_GROUPS, type KeyGroup } from './const.ts';
 import { keysShown } from './util.ts';
 

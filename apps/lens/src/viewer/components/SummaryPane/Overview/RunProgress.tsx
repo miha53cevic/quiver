@@ -3,7 +3,7 @@ import type { BuildProgress } from '../../../../cli-app/summary/progress.ts';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { useLens } from '../../../store.ts';
-import { Tag } from '../../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { agoText } from '../../../model/status.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { stopAgentRun } from '../../../actions/agentRuns.ts';

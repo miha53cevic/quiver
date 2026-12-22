@@ -1,9 +1,9 @@
 import { useCallback, type ReactNode, type Ref, type UIEvent } from 'react';
 import { cn } from '@quiver/ui/cn.ts';
-import { StatusLetter, type FileStatus } from '../../../ui/FileStatus.tsx';
+import { StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Tab } from '@quiver/ui/Tab.tsx';
 import { baseName } from '../../shared.ts';
-import { Tag } from '../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 import { FoldChips } from '../FoldChips.tsx';
 import { OpenInEditor } from '../OpenInEditor.tsx';
 import { Crumbs } from './Crumbs.tsx';

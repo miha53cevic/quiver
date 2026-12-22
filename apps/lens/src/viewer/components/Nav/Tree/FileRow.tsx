@@ -4,7 +4,7 @@ import { toggleFileViewed } from '../../../actions/prefs.ts';
 import { fileViewKey } from '../../../shared.ts';
 import { changedSinceViewed } from '../../../model/viewed.ts';
 import { ViewedBox } from '../../ViewedBox.tsx';
-import { StatusLetter } from '../../../../ui/FileStatus.tsx';
+import { StatusLetter } from '@quiver/ui/FileStatus.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { CHANGED_SINCE_VIEWED, EXCLUDED_TIP, RENAMED_FROM } from '../const.ts';
 import { NoteMark } from '../NoteMark.tsx';

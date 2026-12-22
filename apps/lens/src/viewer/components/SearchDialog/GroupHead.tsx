@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Tag } from '../../../ui/Tag.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
 
 /**
  * A row of the palette's list: the line number (or the status letter) in a fixed column, then the

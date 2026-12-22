@@ -2,7 +2,7 @@ import { FolderOpen } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { isBusy } from '../../model/status.ts';
 import { revealSettingsFile } from '../../actions/viewSettings.ts';
-import { TextLink } from '../../../ui/TextLink.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** Where the view settings are kept, the same for every repository; a click shows the file in Finder or Explorer. */

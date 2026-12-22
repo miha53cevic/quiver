@@ -7,7 +7,7 @@ import { useLens } from '../../../store.ts';
 import { runGoing } from '../../../model/status.ts';
 import { AgentText } from '../../AgentText.tsx';
 import { Headlines } from './Headlines.tsx';
-import { TextLink } from '../../../../ui/TextLink.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { setView } from '../../../actions/views.ts';
 
 interface AgentOverviewProps {

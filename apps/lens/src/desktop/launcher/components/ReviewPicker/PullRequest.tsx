@@ -1,13 +1,13 @@
 import { GitPullRequest, RefreshCw } from 'lucide-react';
 import type { OpenPr, RepoInfo } from '../../../shared/api.ts';
 import { useApp } from '../../store.ts';
-import { Field } from '../../../../ui/Field.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
-import { Tag } from '../../../../ui/Tag.tsx';
-import { TextLink } from '../../../../ui/TextLink.tsx';
+import { Tag } from '@quiver/ui/Tag.tsx';
+import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { NoOpenPrs } from './NoOpenPrs.tsx';
 import { ago } from '../Start/util.ts';
 

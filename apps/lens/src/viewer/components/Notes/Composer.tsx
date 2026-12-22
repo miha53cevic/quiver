@@ -9,7 +9,7 @@ import { cancelNote, saveNote } from '../../actions/notes.ts';
 import { baseName } from '../../shared.ts';
 import { growInput } from '../../ask/rail.ts';
 import { Button } from '@quiver/ui/Button.tsx';
-import { Chip } from '../../../ui/Chip.tsx';
+import { Chip } from '@quiver/ui/Chip.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
 

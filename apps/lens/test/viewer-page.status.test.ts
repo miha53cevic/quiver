@@ -7,7 +7,7 @@ import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { fireEvent } from '@testing-library/dom';
 import { renderPage, type ViewerPayload } from '../src/cli-app/render/web/server.ts';
-import { noticesThatFit } from '../src/ui/StatusBar.tsx';
+import { noticesThatFit } from '@quiver/ui/StatusBar.tsx';
 import {
   payload,
   lightTokens,

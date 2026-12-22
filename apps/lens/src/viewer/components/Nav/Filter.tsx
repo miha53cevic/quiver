@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { hiddenStyle } from '../../shared.ts';
-import { Field } from '../../../ui/Field.tsx';
+import { Field } from '@quiver/ui/Field.tsx';
 
 interface FilterProps {
   inputId?: string;

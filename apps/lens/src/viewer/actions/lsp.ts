@@ -6,7 +6,7 @@ import { getState, update, type LensState } from '../store.ts';
 import { askContext } from '../model/askContext.ts';
 import { codeRowAt } from '../ask/selection.ts';
 import type { CodePlace } from '../../cli-app/api/contract.ts';
-import type { HoverAnchor } from '../../ui/HoverCard.tsx';
+import type { HoverAnchor } from '@quiver/ui/HoverCard.tsx';
 import { api, noteDone, noteFailure, tracked } from './status.ts';
 import { jumpToLine } from './views.ts';
 

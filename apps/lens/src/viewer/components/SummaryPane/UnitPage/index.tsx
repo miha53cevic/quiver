@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useLens } from '../../../store.ts';
 import { type Unit, unitLabel } from '../../../model/signals.ts';
 import { openUnitInCode } from '../../../actions/summary.ts';
-import { fileStatus } from '../../../../ui/FileStatus.tsx';
+import { fileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { CodeCard, removedCount } from '../../CodeCard/index.tsx';

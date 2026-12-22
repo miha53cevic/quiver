@@ -5,7 +5,7 @@ import { toggled, useLens } from '../../../store.ts';
 import { hiddenStyle } from '../../../shared.ts';
 import { findingMark, findings, isBreak, type Unit } from '../../../model/signals.ts';
 import { Verdict } from './Verdict.tsx';
-import { Disclosure } from '../../../../ui/Disclosure.tsx';
+import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 import { AgentText } from '../../AgentText.tsx';
 
 /**
