@@ -32,7 +32,7 @@ bun run format    # format the code
 | `packages/ui` | `@quiver/ui`: the design system every app's pages wear |
 | `packages/theme` | `@quiver/theme`: the themes every app offers, and how a page wears one |
 | `packages/update` | `@quiver/update`: how every app updates itself |
-| `packages/desktop` | `@quiver/desktop`: the Electron apps' build steps |
+| `packages/desktop` | `@quiver/desktop`: the Electron apps' Forge build, lock-down and smoke run |
 | `packages/tools` | `@quiver/tools`: the CLIs the apps run for you (finding them, editors, gh) |
 | `packages/timings` | `@quiver/timings`: the timings file and its report |
 | `packages/release` | `@quiver/release`: how every app releases |

@@ -19,7 +19,8 @@ apps/sprig/         the git phase: an Electron app
 packages/ui/        @quiver/ui: the design system (tokens, Tailwind theme, primitives, motion, the design checks)
 packages/theme/     @quiver/theme: the suggested themes, how a swatch is derived, how a page wears one
 packages/update/    @quiver/update: how every app updates itself (a desktop app's bundle swap in ./bundle)
-packages/desktop/   @quiver/desktop: the Electron apps' build steps (icons, zip, release build)
+packages/desktop/   @quiver/desktop: the Electron apps' shared parts (Forge config, security, smoke runner, icons, zip,
+                    release build)
 packages/tools/     @quiver/tools: the CLIs the apps run (finding a binary, the editors, gh)
 packages/timings/   @quiver/timings: the timings file lens and floorplan keep, and its report
 packages/release/   @quiver/release: how every app releases
@@ -48,9 +49,9 @@ app's `src/ui/` keeps only its own stylesheets and what only it draws.
   `endOfLine: auto`; `.prettierignore` lists what's read as written): `bun run format`. It covers
   `ts`, `tsx`, `js`, `css` and `package.json`; Markdown and HTML stay as written.
 - **Installs are isolated**: an app or package reaches only what its own `package.json` lists. A new
-  import gets its dependency there, even a tool's sub-package (`@electron-forge/core` beside
-  `@electron-forge/cli`). Tools every app uses (TypeScript, Prettier, the type packages, happy-dom)
-  are root dev dependencies.
+  import gets its dependency there, even a tool's sub-package (`@quiver/desktop`'s `@electron/fuses`
+  beside `@electron-forge/plugin-fuses`). Tools every app uses (TypeScript, Prettier, the type
+  packages, happy-dom) are root dev dependencies.
 - A package's files aren't at a fixed path under an app's `node_modules`: find one by resolving it
   (`createRequire(...).resolve`), as lens finds TypeScript's native compiler (`lsp/find.ts`).
 - **Compiled builds** (lens's CLI, floorplan's binary, the packed apps) have no files beside them:
@@ -81,15 +82,16 @@ Every app's UI wears `@quiver/ui`, and its rules hold everywhere:
 
 ## Desktop apps (lens, sprig)
 
-- **Security isn't optional** (each app's `security.ts`): app pages are served from the app's own
-  scheme under a strict CSP; every IPC call checks its sender and its arguments before anything
+- **Security isn't optional** (each app's `security.ts`, on `@quiver/desktop/security`): app pages are
+  served from the app's own scheme under a strict CSP; every IPC call checks its sender and its arguments before anything
   runs; commands are spawned with argument lists, never a shell. Stored state is untrusted data.
 - **Logic is tested without Electron**: only the glue (windows, menus, `security.ts`) imports
   `electron`; everything else takes its Electron parts as arguments and has tests.
-- `bun run app:smoke` drives the real app through each screen and saves a picture of each in
-  `dist/smoke/`: run it after changing glue or packing, and say so first (it opens a window on the
+- `bun run app:smoke` (`@quiver/desktop/smoke`) drives the real app through each screen and saves a
+  picture of each in `dist/smoke/` (`-- --packed`: the app `app:dist` made): run it after changing glue or packing, and say so first (it opens a window on the
   user's screen). Look at the pictures before saying a UI change is done.
-- Packing is Forge `package` with no makers (a folder, not an installer); nothing signs the apps.
+- Packing is Forge `package` with no makers (a folder, not an installer), each app's `forge.config.ts`
+  given to `@quiver/desktop/forge`'s `forgeConfig`; nothing signs the apps.
 - **Updates** are `@quiver/update/bundle`'s updater, given the app's identity (`APP`) and its
   Electron parts (`electronParts`, `checkDaily`): it takes `install.sh`'s steps, since Squirrel needs
   a signed app. It reads the app's entry of quiver's `releases.json` (`latestRelease`, which

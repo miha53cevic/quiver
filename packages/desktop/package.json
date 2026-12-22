@@ -3,16 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "The build steps quiver's Electron apps share: their icon files, the zip each release attaches, and the release build that makes and checks it",
+  "description": "The Electron apps' shared parts: their Forge build, how their pages are served and locked down, their smoke run, their icon files, the zip each release attaches, and the release build that makes and checks it",
   "type": "module",
   "exports": {
     "./build": "./src/build.ts",
-    "./icons": "./src/icons.ts"
+    "./forge": "./src/forge.ts",
+    "./icons": "./src/icons.ts",
+    "./security": "./src/security.ts",
+    "./smoke": "./src/smoke.ts"
   },
   "scripts": {
     "test": "tsc --noEmit && bun test test/"
   },
   "dependencies": {
-    "@quiver/release": "workspace:*"
+    "@electron-forge/core": "^8.1.1",
+    "@electron-forge/plugin-fuses": "^8.0.1",
+    "@electron-forge/shared-types": "^8.0.1",
+    "@electron/fuses": "^2.1.3",
+    "@quiver/release": "workspace:*",
+    "@quiver/ui": "workspace:*"
   }
 }
