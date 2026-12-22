@@ -124,3 +124,113 @@ export async function latestRelease({
   if (!release) throw new Error(`quiver's releases.json has no ${name} release with ${asset}`);
   return release;
 }
+
+/** What a desktop app's update row says (its words only: each app draws them its own way) */
+export interface UpdateText {
+  /** The row's name */
+  title: string;
+  /** What it means for the reader; `code` is between backticks (textParts) */
+  line: string;
+  /** The command that updates it by hand, shown when the app can't replace itself */
+  command: string | null;
+  /** While a check or a download runs: what's happening */
+  busy: string | null;
+  /** The row's button: a check (the first, or again) or the update; null: none */
+  action: { kind: 'check' | 'apply'; label: string } | null;
+}
+
+export interface UpdateTextOptions {
+  /** As the app writes its own name ("lens") */
+  app: string;
+  version: string;
+  /** When it last checked (the updater's checkedAt, ms), said for an app that's up to date */
+  checkedAt: number | null;
+  /** Whether it checks once a day by itself */
+  daily: boolean;
+  /** What else an update's restart stops, said before it ("An agent running in a review stops.") */
+  restartNote?: string;
+  now?: number;
+}
+
+/** The words of an app's update row, for every state its updater can be in. */
+export function updateText(state: UpdateState, options: UpdateTextOptions): UpdateText {
+  const { app, version } = options;
+  const none = { command: null, busy: null, action: null };
+  const check = (label: string) => ({ ...none, action: { kind: 'check' as const, label } });
+  switch (state.kind) {
+    case 'source':
+      return { ...none, title: `${app} ${version}`, line: 'Running from a checkout: `git pull` updates it.' };
+    case 'unsupported':
+      return {
+        ...none,
+        title: `${app} ${version}`,
+        line: "This build doesn't update itself: releases carry only the Apple silicon Mac app.",
+      };
+    case 'idle':
+      return {
+        ...check('Check for updates'),
+        title: `${app} ${version}`,
+        line: options.daily
+          ? 'Looks for a newer release on GitHub once a day, and when you ask.'
+          : 'Looks for a newer release on GitHub when you ask, and nothing more.',
+      };
+    case 'checking':
+      return { ...none, title: `${app} ${version}`, line: 'Looking for a newer release on GitHub.', busy: 'Checking…' };
+    case 'current':
+      return {
+        ...check('Check again'),
+        title: 'Up to date',
+        line:
+          `${app} ${version} is the latest release.` +
+          (options.checkedAt === null ? '' : ` Checked ${ago(options.checkedAt, options.now ?? Date.now())}.`),
+      };
+    case 'available':
+      return state.canApply
+        ? {
+            ...none,
+            title: `${app} ${state.version} is available`,
+            line: restarts(options),
+            action: { kind: 'apply', label: 'Update and restart' },
+          }
+        : {
+            ...none,
+            title: `${app} ${state.version} is available`,
+            line: `The app can't write to \`${state.folder}\`. Run this in a terminal to update it:`,
+            command: installCommand(app),
+          };
+    case 'applying':
+      return {
+        ...none,
+        title: `Updating to ${app} ${state.version}`,
+        line: restarts(options),
+        busy: 'Downloading…' + (state.progress === null ? '' : ` ${Math.round(state.progress * 100)}%`),
+      };
+    case 'failed':
+      return { ...check('Check again'), title: state.label, line: state.detail };
+  }
+}
+
+const restarts = ({ app, restartNote }: UpdateTextOptions) =>
+  `${app} restarts and reopens your tabs as they were.` + (restartNote ? ' ' + restartNote : '');
+
+/** "just now", "12 min ago", "3h ago", "yesterday", "4 days ago", then the date */
+export function ago(at: number, now: number): string {
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  const since = Math.max(0, now - at);
+  if (since < minute) return 'just now';
+  if (since < hour) return Math.floor(since / minute) + ' min ago';
+  if (since < day) return Math.floor(since / hour) + 'h ago';
+  if (since < 2 * day) return 'yesterday';
+  if (since < 30 * day) return Math.floor(since / day) + ' days ago';
+  return new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** A line's words and its `code`, in order: what's between backticks is code */
+export function textParts(line: string): { text: string; code: boolean }[] {
+  return line
+    .split('`')
+    .map((text, index) => ({ text, code: index % 2 === 1 }))
+    .filter((part) => part.text !== '');
+}
