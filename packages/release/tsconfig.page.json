@@ -1,0 +1,13 @@
+{
+  // What a page imports from @quiver/release, checked as a page sees it: no Node or Bun types, so a Node
+  // import here fails this package's own test, not an app's (root CLAUDE.md, Packages stay usable from a page).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2024", "dom"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": []
+  },
+  "include": ["src/manifest.ts"]
+}

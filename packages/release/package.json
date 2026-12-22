@@ -10,6 +10,6 @@
     "./manifest": "./src/manifest.ts"
   },
   "scripts": {
-    "test": "tsc --noEmit && bun test test/"
+    "test": "tsc --noEmit && tsc -p tsconfig.page.json && bun test test/"
   }
 }

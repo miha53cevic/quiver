@@ -13,7 +13,7 @@
   },
   "scripts": {
     "generate": "bun scripts/generate.ts",
-    "test": "tsc --noEmit && bun test test/"
+    "test": "tsc --noEmit && tsc -p tsconfig.page.json && bun test test/"
   },
   "devDependencies": {
     "shiki": "^4.4.3"

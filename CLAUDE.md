@@ -56,10 +56,12 @@ lens's design system until it becomes a package: don't copy changes between apps
 - **TypeScript**: every tsconfig extends `tsconfig.base.json` (`strict`, `noUnused*`,
   `erasableSyntaxOnly`: no enums, namespaces or parameter properties). Imports carry `.ts`;
   type-only imports use `import type`.
-- **Packages stay usable from a page**: `@quiver/theme` and `@quiver/update` import no Node, so
-  browser code and page tsconfigs (no Node types) can import them. Node-only code sits in its own
-  module (`@quiver/update/bundle`). A package never imports an app: what it needs moves into it
-  (`@quiver/theme` derives its own swatches, with Shiki as a dev dependency).
+- **Packages stay usable from a page**: `@quiver/theme`, `@quiver/update` and
+  `@quiver/release/manifest` (which `@quiver/update` and floorplan's page import) import no Node, so
+  browser code and page tsconfigs (no Node types) can import them. Each of those packages'
+  `tsconfig.page.json` checks it in its `bun run test`. Node-only code sits in its own module
+  (`@quiver/update/bundle`, `@quiver/release` itself). A package never imports an app: what it needs
+  moves into it (`@quiver/theme` derives its own swatches, with Shiki as a dev dependency).
 
 ## Design (all apps)
 
