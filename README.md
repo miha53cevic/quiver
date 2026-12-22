@@ -27,6 +27,7 @@ bun run format    # format the code
 | `apps/lens` | the code review tool: a CLI and an Electron app |
 | `apps/floorplan` | planning with your agent in the browser: a CLI |
 | `apps/sprig` | the git phase: an Electron app |
+| `packages/ui` | `@quiver/ui`: the design system every app's pages wear |
 | `packages/theme` | `@quiver/theme`: the themes every app offers, and how a page wears one |
 | `packages/update` | `@quiver/update`: how every app updates itself |
 | `packages/desktop` | `@quiver/desktop`: the Electron apps' build steps |

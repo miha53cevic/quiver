@@ -23,7 +23,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 
 ```
 src/cli-app/   the `lens` command: analysis, git, summary/ask modes, the viewer's server
-src/ui/        shared by every page: design tokens, primitives, the polling loop, the sandbox
+src/ui/        shared by every page: its stylesheets, ReviewSkeleton, the polling loop, the sandbox
 src/viewer/    the React page the server bundles and serves
 src/desktop/   the Electron app: runs the command and shows its viewer
 ```
@@ -49,18 +49,20 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 - **The status bar** says whether something runs or failed, so everything that talks to the server goes through `actions/status.ts`: `api` / `request` / `reach`, never bare `fetch` (except shutdown; `test/rules.test.ts`). Wrap slow work in `tracked({ id, label, failed }, work)`; wait on it with `isBusy`; report with `noteDone`; don't catch an error only to log it. What the bar shows comes from `STATUS_SOURCES` and `NOTICE_SOURCES` in `model/status.ts`; a new kind is a new source there. A notice must be true while shown.
 - **Storage**: the browser keeps nothing (no `localStorage`/`sessionStorage`/IndexedDB; `test/rules.test.ts`). Per review (key `reviewKey`, as summaries): viewed marks and verdicts in `.lens/marks/`, notes in `.lens/notes/`, served in the payload; a change updates state, then posts the one change. Per machine: view settings in `~/.lens/settings.json` (`view`, posted as diffs to `/api/view`; `LENS_HOME` moves the folder, and `test/fixtures/home.ts` points tests at a temp one). Cookies, read by the server so the page arrives right: `lens-theme` (also painted on `<html>` by `renderPage`), `lens-code-size` (`--text-code`), `lens-code-font` (`--font-code`), `lens-ui-zoom` (CSS `zoom` + `--ui-zoom`).
 
-### Design system (`src/ui/`)
+### Design system (`@quiver/ui`)
 
-The root `CLAUDE.md`'s design rules hold; lens adds:
+`@quiver/ui`'s rules hold (its `CLAUDE.md`, through the root's); lens adds:
 
-- Look at the sandbox (Settings → Sandbox in the app) before designing; mocks use the tokens and primitives in andromeda-italic and github-light. A new primitive gets a sandbox section (`test/launcher-page.test.ts`).
-- Primitives: `Button`, `IconButton`, `Field`, `TextArea`, `Select`, `Menu` (`MenuItem`, `MenuSwitch`, `MenuSection`, `MenuPanel`), `Segmented`, `Stepper`, `Tab` (`flat` for editor tabs; no `onClose`, no close button; a strip's tabs move by dragging with `tabSort`'s `startTabDrag` from `onPointerDown`), `Tag`, `TextLink`, `Disclosure`, `ListRow` / `listRow()`, `Chip`, `Choice` / `ChoiceList`, `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand`, `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus`, `ProgressRing`, `CopyCommand`, `Skeleton`, `ReviewSkeleton`, `ErrorBoundary`. Helpers in `styles/base.css`: `.dot` (`.pulse` for live), `.eyebrow`, `.empty`, `.no-match`, `.search-match`, `.cite`, `.sig-*` / `.k-*`; a new one only for generated HTML or many readers.
-- Four stylesheets exist (`tokens.css`, `tailwind.css`, `base.css`, `CodeRows/style.css`); a new one is the rare case and joins the list in `test/tokens.test.ts`, which also fails a step outside the scales (2, 6, 10px aren't on the grid). Tints are `--tint*` over transparent (`--tone` + `bg-tone-tint`, `border-tone-line`).
-- The code rows' classes and `base.css` helpers are the exceptions to `data-part` hooks.
-- `src/ui/motion.ts`: ref callbacks `riseIn`/`fadeIn`/`widenIn`, or after `commit()`: `slideIn`, `growOpen`, `pop`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`, cancelled by `stay`. CSS `starting:` for popovers and dialogs. Never animate code rows.
-- Never invert `--text` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
-- Waits under 150 ms show nothing (`animate-[wait-hidden_150ms]`).
-- Tooltips are shown by `tooltip.tsx`; each page calls `installTooltips()` (`test/rules.test.ts` holds the no-`title` rule). An `IconButton` with a `shortcut` gets one; otherwise only for text that's cut off (`{ cut: true }`) or that adds something.
+- Mocks use the tokens and primitives in andromeda-italic and github-light. The sandbox (Settings →
+  Sandbox, `src/ui/sandbox/`) shows every `@quiver/ui` primitive and lens's `ReviewSkeleton`.
+- Helpers in `src/ui/styles/app.css`: `.empty`, `.no-match`, `.search-match`, `.cite`, `.sig-*` /
+  `.k-*`. lens's stylesheets are `tailwind.css`, `app.css` and `CodeRows/style.css`; a new one is the
+  rare case and joins the list in `test/tokens.test.ts`.
+- The code rows' classes and the helpers are the exceptions to `data-part` hooks. Never animate code
+  rows (a row's flash is marked `keep-motion`).
+- Never invert `--text` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the
+  editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
+- The tab strip's page (`src/desktop/shell/`) keeps native titles (`test/rules.test.ts`).
 
 ### Viewer code rules
 

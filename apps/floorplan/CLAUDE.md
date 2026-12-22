@@ -11,7 +11,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 - Releases are quiver's (root `CLAUDE.md`): macOS arm64 binaries only. `scripts/release.ts` builds the binary (`bun run release build` alone tries it) and first checks every Whisper model still downloads. In the binary `isBinary()` is true.
 - `bun run bench` (`scripts/bench.ts`): run it before a release, and to back a claimed speed-up.
 - `bun run test`: the typechecks, then `bun test --isolate test/`. Server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom.
-- From source the server watches `src/page`, `src/ui` and `src/shared` and rebundles the page and the SDK; open pages reload. The server's own code (`src/cli`) needs `floorplan stop` and a new start; `floorplan ps` flags a server older than it.
+- From source the server watches `src/page`, `src/ui`, `src/shared` and `@quiver/ui`'s sources and rebundles the page and the SDK; open pages reload. The server's own code (`src/cli`) needs `floorplan stop` and a new start; `floorplan ps` flags a server older than it.
 - Timings (`cli/timings.ts`): a new step worth watching gets a `record(...)`/`timed(...)` or an `addTiming(...)`; `floorplan timings` reads them.
 
 ## Layout
@@ -21,7 +21,8 @@ src/cli/        the `floorplan` command, the server, state on disk
 src/page/       the planner page (React + Zustand: main.tsx, store.ts, actions.ts, components/, hooks/),
                 voice/ (recorder and voice actions), timings.ts, the SDK injected into plans (sdk.ts),
                 plan-base.css (planner.css's element styles)
-src/ui/         the design system: still a copy of lens's until it's a package (root CLAUDE.md)
+src/ui/         floorplan's own: its Tailwind entry, app.css (the dock's helpers), motion.ts (the dock's
+                motion, on @quiver/ui's core), Lightbox, Roll, Ticker. The design system is @quiver/ui
 src/shared/     wire types and pure helpers both sides use
 skills/         the /floorplan skill (pastes in `floorplan guide` as it loads; embedded in the binary)
 scripts/        link.ts (install-local), release.ts, bench.ts
@@ -44,7 +45,7 @@ docs/           the README's logo
 - **The guide has one switch.** `guide.md`'s mocks section has `fit` and `live` versions of a few passages between `<!-- mocks:… -->` markers; `cli/guideText.ts` picks by the reader's Live mocks setting. Edit both versions together.
 - **The agent writes no plumbing.** Decisions are `<fieldset data-decision>`; Send and Build it live in the page. Don't add an SDK call a plan has to make.
 - **Design** (root `CLAUDE.md`'s rules hold for the page and `planner.css`): the reader's theme (`@quiver/theme`) lives in `~/.floorplan/settings.json` and plans on `planner.css` wear it too (`cli/theme.ts`). `planner.css`'s element styles are `@scope`d to stop at `.app-mock`, where a plan's mock of the project brings its own CSS. The SDK's few marks are the exception to tokens only: they must show on any plan.
-- **Mocks of the planner** (plans about floorplan): build their CSS from `tailwind.css`, `tokens.css` and `base.css` imported from JS, as `main.tsx` does, never `@import`ed into one entry (Tailwind then lowers the tokens' `color-mix()`). Leave `--code-bg`, `--code-fg` and `--theme-accent` to `<html>`, where the SDK paints the reader's theme: set on `.app-mock` they clash with any theme but the default.
+- **Mocks of the planner** (plans about floorplan): build their CSS from `src/ui/styles/tailwind.css`, `@quiver/ui/styles/tokens.css`, `@quiver/ui/styles/base.css` and `src/ui/styles/app.css` imported from JS, as `main.tsx` does, never `@import`ed into one entry (Tailwind then lowers the tokens' `color-mix()`). Leave `--code-bg`, `--code-fg` and `--theme-accent` to `<html>`, where the SDK paints the reader's theme: set on `.app-mock` they clash with any theme but the default.
 - **The server is per repository** (`.floorplan/server.json`, and `~/.floorplan/servers/<pid>.json` for `ps` and `stop --all`), found by `discovery.ts`, started detached by any command that needs it, stopped after 30 idle minutes. A stopping server answers held `listen`s with `stopped`, and `listen` prints `STOPPED` and exits rather than restarting it.
 - **Voice** (`cli/whisper.ts`, `shared/voice.ts`, `page/voice/`): we ship and download nothing; the reader installs `whisper-cli` and a model (⋯ → Integrations… shows the commands). Dictated text goes in at the caret and is never sent on its own; what was dictated reaches the agent marked as such, and the guide and skill say what to do with it.
 - **Network**: only the binary's daily update check (`cli/updateCheck.ts`) and `floorplan update` talk to the internet, never from a checkout, never in the agent's output. Reports (⋯ → Report an issue…, `shared/report.ts`) don't break this: the page opens a prefilled github.com link the reader submits; the planner sends nothing.

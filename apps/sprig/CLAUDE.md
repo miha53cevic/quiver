@@ -20,8 +20,9 @@ src/gh/      the GitHub CLI: PRs, avatars. Read-only.
 src/repo/    RepoSession: one repository's snapshot, watcher, fetch timer and write queue.
 src/main/    Electron: core.ts (tabs and every call's handler, testable without Electron), window, security, menu.
 src/shared/  types, the IPC contract (contract.ts: one parser per call), settings, the app's identity (release.ts).
-src/app/     the React page (Zustand store, components).
-src/ui/      the design system: still a copy of lens's until it's a package (root CLAUDE.md).
+src/app/     the React page (Zustand store, components); app.css, the helpers utilities can't say.
+src/ui/      sprig's own: its Tailwind entry and what only it draws (Wordmark, ChipSelect, Checkbox, TextField).
+             The design system is @quiver/ui.
 ```
 
 `src/app` and `src/ui` import only from `src/shared` (no Node). Every call the page can make is in `contract.ts` with a parser; the main process checks the sender and the arguments before Core runs it.
