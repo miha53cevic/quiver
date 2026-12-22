@@ -1,18 +1,7 @@
 // Everything that changes the page's state or talks to the server.
 import { flushSync } from 'react-dom';
-import {
-  crossFade,
-  dropAway,
-  flip,
-  flyInto,
-  foldInto,
-  launch,
-  places,
-  sinkAway,
-  slideIn,
-  slideOut,
-  stay,
-} from '../ui/motion.ts';
+import { crossFade, flip, places, slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
+import { dropAway, flyInto, foldInto, launch, sinkAway } from '../ui/motion.ts';
 import { cssPx } from '@quiver/ui/zoom.ts';
 import { changedAnswers, hasAnswer } from '../shared/answers.ts';
 import { MAX_ATTACHMENT_BYTES, tooBig } from '../shared/attachments.ts';

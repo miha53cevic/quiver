@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { relPath } from '../src/cli-app/paths.ts';
 import { CODE_SIZE_DEFAULT } from '../src/viewer/codeSize.ts';
-import { MOTION } from '../src/ui/motion.ts';
+import { MOTION } from '@quiver/ui/motion.ts';
 import { bundlePage } from '../src/cli-app/render/web/bundle.ts';
 
 const ROOT = join(import.meta.dirname, '..');

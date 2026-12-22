@@ -9,7 +9,7 @@ import { saveView } from '../actions/viewSettings.ts';
 import type { AskRequest } from '../../cli-app/api/contract.ts';
 import { api, endActivity, noteDone, noteFailure, reach, ServerGone, startActivity } from '../actions/status.ts';
 import { check, type Watcher } from '../../ui/poll.ts';
-import { slideIn, slideOut, stay } from '../../ui/motion.ts';
+import { slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
 
 const ASK_POLL_MS = 1000;
 export const ASK_MAX_LINES = 400;
@@ -28,7 +28,10 @@ export function askSetOpen(open: boolean): void {
   };
   // opened again while it slides out: it stays
   if (open && stay(rail)) return;
-  if (!open && getState().ask.open) return slideOut(rail, 'right', set);
+  if (!open && getState().ask.open) {
+    slideOut(rail, 'right', set);
+    return;
+  }
   const opening = open && !getState().ask.open;
   set();
   if (opening) slideIn(rail, 'right');

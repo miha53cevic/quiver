@@ -11,7 +11,7 @@ import { watch } from '../../ui/poll.ts';
 import type { LauncherState } from '../shared/api.ts';
 import { applyTheme } from '@quiver/theme';
 import { applyZoom } from '../../cli-app/zoom.ts';
-import { motionReady } from '../../ui/motion.ts';
+import { motionReady } from '@quiver/ui/motion.ts';
 import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { Launcher } from './components/Launcher.tsx';
 import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';

@@ -4,7 +4,7 @@ import { commit, getState, type LensState, type Tab, update } from '../store.ts'
 import { fileViewKey, isTestFile } from '../shared.ts';
 import { activeFile } from '../model/plans.ts';
 import { firstTreeFile, treeModel, visibleFile } from '../model/tree.ts';
-import { narrowOut, stay, widenIn } from '../../ui/motion.ts';
+import { narrowOut, stay, widenIn } from '@quiver/ui/motion.ts';
 import { measure } from './timings.ts';
 import { revealInTree } from './tree.ts';
 

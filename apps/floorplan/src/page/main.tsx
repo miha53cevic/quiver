@@ -6,7 +6,7 @@ import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import '../ui/styles/app.css';
 import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
-import { motionReady } from '../ui/motion.ts';
+import { motionReady } from '@quiver/ui/motion.ts';
 import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { applyZoom } from '@quiver/ui/zoom.ts';
 import { DEFAULT_SETTINGS, parseSettings } from '../shared/settings.ts';

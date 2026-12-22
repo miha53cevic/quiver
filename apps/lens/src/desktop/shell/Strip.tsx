@@ -5,7 +5,7 @@ import type { StripState, StripTab } from '../shared/api.ts';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tab, TAB_BUTTON } from '@quiver/ui/Tab.tsx';
-import { narrowOut, widenIn } from '../../ui/motion.ts';
+import { narrowOut, widenIn } from '@quiver/ui/motion.ts';
 import { startTabDrag } from '@quiver/ui/tabSort.ts';
 import { THEME_TRIGGER, ThemeTrigger } from '@quiver/ui/ThemeMenu.tsx';
 import { useStrip } from './store.ts';

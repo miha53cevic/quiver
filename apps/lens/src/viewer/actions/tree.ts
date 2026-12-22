@@ -2,7 +2,7 @@
 
 import { commit, getState, type LensState, toggled } from '../store.ts';
 import { allDirPaths } from '../model/tree.ts';
-import { growClosed, growOpen, stay } from '../../ui/motion.ts';
+import { growClosed, growOpen, stay } from '@quiver/ui/motion.ts';
 
 const dirFiles = (path: string) => document.querySelector(`[data-dir-files="${CSS.escape(path)}"]`);
 

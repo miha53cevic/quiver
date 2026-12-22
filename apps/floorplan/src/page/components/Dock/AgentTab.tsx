@@ -8,7 +8,8 @@
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { cn } from '@quiver/ui/cn.ts';
-import { morphWidth, riseIn, rollLabel } from '../../../ui/motion.ts';
+import { riseIn } from '@quiver/ui/motion.ts';
+import { morphWidth, rollLabel } from '../../../ui/motion.ts';
 import { Ticker } from '../../../ui/Ticker.tsx';
 import { tabPlace, toggleDock } from '../../actions.ts';
 import { onIt } from '../../../shared/agent.ts';

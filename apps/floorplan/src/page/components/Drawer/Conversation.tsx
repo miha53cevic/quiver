@@ -9,7 +9,7 @@ import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { cn } from '@quiver/ui/cn.ts';
-import { riseIn } from '../../../ui/motion.ts';
+import { riseIn } from '@quiver/ui/motion.ts';
 import { onIt } from '../../../shared/agent.ts';
 import { isClosed } from '../../../shared/status.ts';
 import { plural } from '../../../shared/text.ts';

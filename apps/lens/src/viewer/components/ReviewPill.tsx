@@ -15,7 +15,7 @@ import { confirmedLabel, handoff } from '../model/realConcerns.ts';
 import { copyForAgent } from '../actions/notes.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from './CopiedLabel.tsx';
-import { riseIn } from '../../ui/motion.ts';
+import { riseIn } from '@quiver/ui/motion.ts';
 
 /** What the pill offers, for the open file or change. */
 type Stage = 'hidden' | 'start' | 'todo' | 'last' | 'done' | 'all';

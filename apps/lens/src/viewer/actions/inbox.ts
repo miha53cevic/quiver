@@ -5,7 +5,7 @@ import { commit, getState, type LensState, toggled } from '../store.ts';
 import { listModel } from '../model/summaryList.ts';
 import { type InboxFlow, inboxKeyOf } from '../model/inbox.ts';
 import { type Unit, unitViewKey } from '../model/signals.ts';
-import { flip, growClosed, growOpen, places, riseInEach, stay } from '../../ui/motion.ts';
+import { flip, growClosed, growOpen, places, riseInEach, stay } from '@quiver/ui/motion.ts';
 
 function flowSection(key: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-inbox-flow="${CSS.escape(key)}"]`);

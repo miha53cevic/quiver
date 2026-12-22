@@ -10,7 +10,7 @@ import { fileByPath, fileText, placeOn } from '../model/notes.ts';
 import { setAsk } from '../ask/rail.ts';
 import type { RealConcerns } from '../model/realConcerns.ts';
 import { api, noteDone, noteFailure, tracked } from './status.ts';
-import { pop } from '../../ui/motion.ts';
+import { pop } from '@quiver/ui/motion.ts';
 
 const NOTE_INPUT = 'note-input';
 

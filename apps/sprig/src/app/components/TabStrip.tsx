@@ -6,7 +6,7 @@ import { Folder, Plus, Settings as Gear } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { narrowOut, widenIn } from '../../ui/motion.ts';
+import { narrowOut, widenIn } from '@quiver/ui/motion.ts';
 import { Tab } from '@quiver/ui/Tab.tsx';
 import { startTabDrag } from '@quiver/ui/tabSort.ts';
 import { call } from '../bridge.ts';
@@ -66,6 +66,8 @@ export function TabStrip() {
                 narrowOut(
                   document.querySelector(`[data-part="tab"][data-tab="${tab.id}"]`),
                   () => void call('app:closeTab', tab.id),
+                  // held until the main process says the tabs: it may keep this one
+                  true,
                 )
               }
               closeLabel={'Close ' + tab.title}

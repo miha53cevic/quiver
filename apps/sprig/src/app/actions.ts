@@ -4,7 +4,7 @@
 
 import type { DropKind, WriteResult } from '../shared/contract.ts';
 import type { RepoSnapshot } from '../shared/types.ts';
-import { slideOut } from '../ui/motion.ts';
+import { slideOut } from '@quiver/ui/motion.ts';
 import { call, on } from './bridge.ts';
 import { plural, worktreeName } from './format.ts';
 import {

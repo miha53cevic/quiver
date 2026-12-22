@@ -20,7 +20,8 @@ import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Roll } from '../../../ui/Roll.tsx';
 import { cn } from '@quiver/ui/cn.ts';
-import { morphHeight, popIn, riseIn } from '../../../ui/motion.ts';
+import { riseIn } from '@quiver/ui/motion.ts';
+import { morphHeight, popIn } from '../../../ui/motion.ts';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { changedAnswers } from '../../../shared/answers.ts';
 import {

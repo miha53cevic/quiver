@@ -24,7 +24,7 @@ import { onPreviewMessage } from './actions/previews.ts';
 import { onContextMenu } from './actions/codeMenu.ts';
 import { hideLspHover, onCodeClick, onCodePointerMove, onScrollHide } from './actions/lsp.ts';
 import { check, watch } from '../ui/poll.ts';
-import { motionReady } from '../ui/motion.ts';
+import { motionReady } from '@quiver/ui/motion.ts';
 import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { measureLoad } from './actions/timings.ts';
 

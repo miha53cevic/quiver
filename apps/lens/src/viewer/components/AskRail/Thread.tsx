@@ -8,7 +8,10 @@ import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '../../../ui/Tag.tsx';
-import { fadeIn, riseIn } from '../../../ui/motion.ts';
+import { fadeIn, riseIn } from '@quiver/ui/motion.ts';
+
+/** The answer fades in as it mounts: a ref callback returns nothing (React would take the animation for its cleanup) */
+const fadeInAnswer = (element: Element | null): void => void fadeIn(element);
 
 /** The questions and the agent's answers. A thread scrolled to its end follows new ones (askPoll). */
 export function Thread() {
@@ -83,7 +86,7 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
       {answer ? (
         <div
           key='answer'
-          ref={fadeIn}
+          ref={fadeInAnswer}
           data-part='ask-a'
           data-stale={question.stale || undefined}
           className='answer data-stale:opacity-55'

@@ -2,8 +2,9 @@
 // display: none), a panel the reader just opened, a mark they just made, a theme switch. CSS does
 // the rest (transitions, @starting-style). Nothing here runs before the page has settled, with less
 // motion asked for, or where the browser can't animate (the page tests' happy-dom).
+// `MOTION`, `motionAllowed`, `animate` and `leave` are building blocks for an app's own motion (floorplan's dock).
 
-import { cssPx } from '@quiver/ui/zoom.ts';
+import { cssPx } from './zoom.ts';
 
 /** The tokens' numbers (tokens.css: --motion-enter, --motion-exit, --motion-move, --ease-out, --ease-in). */
 export const MOTION = {
@@ -27,12 +28,14 @@ export function motionReady(): void {
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add(READY_CLASS)));
 }
 
-function motionAllowed(): boolean {
+/** Whether motion may play now: the page has settled and less motion isn't asked for. */
+export function motionAllowed(): boolean {
   if (!document.documentElement.classList.contains(READY_CLASS)) return false;
   return typeof matchMedia !== 'function' || !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function animate(
+/** Plays `keyframes` on `element` when motion is allowed; null when nothing plays. */
+export function animate(
   element: Element | null,
   keyframes: Keyframe[],
   duration: number,
@@ -123,7 +126,12 @@ export function flip(
     holder.innerHTML = before.html.get(id) ?? '';
     const ghost = holder.firstElementChild;
     if (!(ghost instanceof HTMLElement)) continue;
-    ghost.removeAttribute('id');
+    // a copy to look at only: nothing finds it, focuses it or reads it out as the real one
+    for (const copy of [ghost, ...ghost.querySelectorAll('[id], [data-part]')]) {
+      copy.removeAttribute('id');
+      copy.removeAttribute('data-part');
+    }
+    ghost.inert = true;
     Object.assign(ghost.style, {
       position: 'absolute',
       left: cssPx(rect.left - origin.left) + 'px',
@@ -142,18 +150,15 @@ export function flip(
       MOTION.move,
       MOTION.easeIn,
     );
-    if (!drop) ghost.remove();
-    else
-      void drop.finished.then(
-        () => ghost.remove(),
-        () => ghost.remove(),
-      );
+    const gone = () => ghost.remove();
+    if (!drop) gone();
+    else void drop.finished.then(gone, gone);
   }
 }
 
-/** A ref callback: what just mounted fades in where it stands (an answer, a screen). */
-export function fadeIn(element: Element | null): void {
-  animate(element, [{ opacity: 0 }, { opacity: 1 }], MOTION.move);
+/** A ref callback: what just mounted fades in where it stands (an answer, a screen); null when nothing plays. */
+export function fadeIn(element: Element | null): Animation | null {
+  return animate(element, [{ opacity: 0 }, { opacity: 1 }], MOTION.move);
 }
 
 /** A ref callback: a tab that just opened widens into its place, so the ones beside it move over. */
@@ -194,11 +199,14 @@ export function growOpen(element: Element | null): void {
   void animation.finished.then(done, done);
 }
 
-/** A panel that was just shown slides in from its edge of the page, and what is beside it makes room. */
-export function slideIn(element: Element | null, edge: 'left' | 'right'): void {
-  if (!(element instanceof HTMLElement)) return;
+/**
+ * A panel that was just shown slides in from its edge of the page, and what is beside it makes room. The animation,
+ * or null when nothing plays: sprig holds its graph's messages still while it runs.
+ */
+export function slideIn(element: Element | null, edge: 'left' | 'right'): Animation | null {
+  if (!(element instanceof HTMLElement) || !element.offsetWidth) return null;
   const margin = edge === 'left' ? 'marginLeft' : 'marginRight';
-  animate(element, [{ [margin]: -element.offsetWidth + 'px' }, { [margin]: '0px' }], MOTION.move);
+  return animate(element, [{ [margin]: -element.offsetWidth + 'px' }, { [margin]: '0px' }], MOTION.move);
 }
 
 // What leaves plays out first, and the change that takes it away runs after: React removes or hides
@@ -216,21 +224,27 @@ interface Exit {
 const leaving = new WeakMap<Element, Exit>();
 
 /**
- * Plays `keyframes` out on `element`, then runs `then`. Called again while it plays, `then` runs at
- * once (a second Esc doesn't wait). With `hold`, the last frame stays until the element is gone: for
- * a change that lands later (the desktop strip hears its tabs from the main process).
+ * Plays `keyframes` out on `element` (over `duration` ms), then runs `then`. Called again while it plays, `then`
+ * runs at once (a second Esc doesn't wait). With `hold`, the last frame stays until the element is gone: for a
+ * change that lands later (a desktop strip hears its tabs from the main process). The animation, or null when
+ * nothing played and `then` has run.
  */
-function leave(
+export function leave(
   element: Element | null,
   keyframes: Keyframe[],
   then: () => void,
-  hold = false,
-  along: () => Animation[] = () => [],
-): void {
+  { hold = false, along = () => [], duration = MOTION.exit }: Leave = {},
+): Animation | null {
   const running = element && leaving.get(element);
-  if (running) return finish(element, running);
-  const animation = animate(element, keyframes, MOTION.exit, MOTION.easeIn);
-  if (!element || !animation) return then();
+  if (running) {
+    finish(element, running);
+    return null;
+  }
+  const animation = animate(element, keyframes, duration, MOTION.easeIn);
+  if (!element || !animation) {
+    then();
+    return null;
+  }
   const exit = { animation, then, hold, along: along() };
   leaving.set(element, exit);
   if (hold) animation.effect?.updateTiming({ fill: 'forwards' });
@@ -239,6 +253,15 @@ function leave(
     () => finish(element, exit),
     () => {},
   );
+  return animation;
+}
+
+interface Leave {
+  /** The last frame stays until the element is gone */
+  hold?: boolean;
+  /** What plays out with it, held at its last frame (growClosed's items): called off with it */
+  along?: () => Animation[];
+  duration?: number;
 }
 
 function finish(element: Element, exit: Exit): void {
@@ -263,11 +286,17 @@ export function stay(element: Element | null): boolean {
   return true;
 }
 
-/** `slideIn` played back: a panel slides out past its edge, and what is beside it takes the room, then `then` hides it. */
-export function slideOut(element: Element | null, edge: 'left' | 'right', then: () => void): void {
-  if (!(element instanceof HTMLElement) || !element.offsetWidth) return then();
+/**
+ * `slideIn` played back: a panel slides out past its edge, and what is beside it takes the room, then `then` hides
+ * it. The animation, or null when nothing played.
+ */
+export function slideOut(element: Element | null, edge: 'left' | 'right', then: () => void): Animation | null {
+  if (!(element instanceof HTMLElement) || !element.offsetWidth) {
+    then();
+    return null;
+  }
   const margin = edge === 'left' ? 'marginLeft' : 'marginRight';
-  leave(element, [{ [margin]: '0px' }, { [margin]: -element.offsetWidth + 'px' }], then);
+  return leave(element, [{ [margin]: '0px' }, { [margin]: -element.offsetWidth + 'px' }], then);
 }
 
 /**
@@ -283,23 +312,24 @@ export function growClosed(element: Element | null, then: () => void, each: Iter
       { height: '0px', opacity: 0, overflow: 'hidden' },
     ],
     then,
-    false,
-    // held at their last frame until the change takes them out, or `stay` calls them off
-    () =>
-      [...each].reverse().flatMap((item, index) => {
-        const sink = animate(
-          item,
-          [
-            { opacity: 1, translate: '0 0', scale: '1' },
-            { opacity: 0, translate: '0 6px', scale: '0.98' },
-          ],
-          MOTION.exit,
-          MOTION.easeIn,
-          Math.min(index, STAGGER.cap) * (STAGGER.step / 2),
-        );
-        sink?.effect?.updateTiming({ fill: 'both' });
-        return sink ? [sink] : [];
-      }),
+    {
+      // held at their last frame until the change takes them out, or `stay` calls them off
+      along: () =>
+        [...each].reverse().flatMap((item, index) => {
+          const sink = animate(
+            item,
+            [
+              { opacity: 1, translate: '0 0', scale: '1' },
+              { opacity: 0, translate: '0 6px', scale: '0.98' },
+            ],
+            MOTION.exit,
+            MOTION.easeIn,
+            Math.min(index, STAGGER.cap) * (STAGGER.step / 2),
+          );
+          sink?.effect?.updateTiming({ fill: 'both' });
+          return sink ? [sink] : [];
+        }),
+    },
   );
 }
 
@@ -323,7 +353,7 @@ export function narrowOut(element: Element | null, then: () => void, hold = fals
       },
     ],
     then,
-    hold,
+    { hold },
   );
 }
 

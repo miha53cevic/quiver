@@ -7,7 +7,7 @@ import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import './app.css';
 import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
-import { motionReady } from '../ui/motion.ts';
+import { motionReady } from '@quiver/ui/motion.ts';
 import { installTooltips } from '@quiver/ui/tooltip.tsx';
 import { init } from './actions.ts';
 import { App } from './components/App.tsx';

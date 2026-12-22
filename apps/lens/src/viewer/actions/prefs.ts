@@ -15,7 +15,7 @@ import { visibleActive } from './tabs.ts';
 import { saveMark } from './marks.ts';
 import { saveView } from './viewSettings.ts';
 import { inboxMark } from './inbox.ts';
-import { pop, slideIn, slideOut, stay } from '../../ui/motion.ts';
+import { pop, slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
 
 // The sidebar: collapsed or not, its width (its folders are actions/tree.ts).
 
@@ -29,7 +29,10 @@ export function toggleNav(): void {
     commit({ navCollapsed });
     void saveView({ navCollapsed });
   };
-  if (!getState().navCollapsed) return slideOut(nav, 'left', flip);
+  if (!getState().navCollapsed) {
+    slideOut(nav, 'left', flip);
+    return;
+  }
   flip();
   slideIn(nav, 'left');
 }

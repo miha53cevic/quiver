@@ -7,7 +7,7 @@ import '@quiver/ui/styles/tokens.css';
 import '@quiver/ui/styles/base.css';
 import '../../ui/styles/app.css';
 import { applyTheme } from '@quiver/theme';
-import { motionReady } from '../../ui/motion.ts';
+import { motionReady } from '@quiver/ui/motion.ts';
 import type { StripState } from '../shared/api.ts';
 import { Strip } from './Strip.tsx';
 import { useStrip } from './store.ts';

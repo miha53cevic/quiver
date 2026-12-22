@@ -8,7 +8,7 @@ import { Check, CircleAlert, MessageSquare, TriangleAlert, Unplug, X } from 'luc
 import clsx from 'clsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { MenuItem, MenuPanel } from '@quiver/ui/Menu.tsx';
-import { riseIn } from './motion.ts';
+import { riseIn } from '@quiver/ui/motion.ts';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { cssPx } from '@quiver/ui/zoom.ts';

@@ -3,7 +3,7 @@
 import type { ViewerPayload } from '../../cli-app/render/web/server.ts';
 import { THEME_COOKIE } from '../../cli-app/theme.ts';
 import { commit, getState, update } from '../store.ts';
-import { crossFade } from '../../ui/motion.ts';
+import { crossFade } from '@quiver/ui/motion.ts';
 import { fileViewKey } from '../shared.ts';
 import { changeNote } from '../model/status.ts';
 import { firstTreeFile } from '../model/tree.ts';
