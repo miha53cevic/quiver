@@ -6,10 +6,10 @@
     "notes": "- feat(release): release every app in quiver, found through releases.json\n- docs: one root CLAUDE.md for every app's shared rules, and a README for developing\n- refactor(release): one @quiver/release for the three apps' releases\n- refactor(theme): one @quiver/theme for the three apps' theme code\n- chore: one formatter, shared dev tools and tsconfig base at the root\n- chore: release each app from quiver onto its own repository\n- chore: make quiver a Bun workspace"
   },
   "sprig": {
-    "version": "0.1.5",
-    "tag": "sprig-v0.1.5",
-    "asset": "https://github.com/miha53cevic/quiver/releases/download/sprig-v0.1.5/Sprig-darwin-arm64.zip",
-    "notes": "- feat(release): release every app in quiver, found through releases.json\n- docs: one root CLAUDE.md for every app's shared rules, and a README for developing\n- refactor(release): one @quiver/release for the three apps' releases\n- refactor(desktop): one @quiver/desktop for lens's and sprig's updater and build steps\n- refactor(theme): one @quiver/theme for the three apps' theme code\n- chore: one formatter, shared dev tools and tsconfig base at the root\n- chore: release each app from quiver onto its own repository\n- chore: make quiver a Bun workspace\n- fix: the repo picker shows the app icon, drawn from one shared logo that a test keeps in step with the icon files"
+    "version": "0.1.6",
+    "tag": "sprig-v0.1.6",
+    "asset": "https://github.com/miha53cevic/quiver/releases/download/sprig-v0.1.6/Sprig-darwin-arm64.zip",
+    "notes": "- chore(sprig): trim the README to a first look\n- feat(sprig): click a sha to copy it\n- fix(sprig): never delete a protected branch on origin\n- refactor(sprig): on the shared packages and Tailwind, with a shortcuts dialog\n- chore(sprig): run test files in parallel\n- chore: the design rules live in @quiver/ui\n- test(ui): the design checks, for every app\n- refactor(ui): one motion core, floorplan's own motion built on it\n- refactor(ui): move the primitives all three apps share\n- feat(ui): @quiver/ui with the design tokens, Tailwind theme and base reset\n- fix(sprig): install.sh says what to do next in sprig, and a test keeps it honest\n- refactor(desktop): the release build zips the app itself\n- feat(update): one @quiver/update for every app's update\n- refactor(theme): derive swatches and paint pages in the package, not lens\n- chore(sprig): drop the bridge, now that v0.1.5 is on the old repository"
   },
   "lens": {
     "version": "0.17.3",
