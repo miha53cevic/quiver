@@ -2,7 +2,7 @@
 
 Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testing, code rules, design, desktop apps, releases, git). This file adds lens's own.
 
-- [README.md](README.md) is for users and stays as short as it can: what lens does, install, use, the commands, the config fields. No internals, walkthroughs or keys (`?` lists them). Update it in the same change as a command, flag, major feature, fold category or config field. Experimental features (Settings → Experimental) stay out of it until they graduate.
+- [README.md](README.md) is for users and stays as short as it can: what lens does, install, use, the main commands (`lens --help` lists the rest), the config fields. No internals, walkthroughs, dev scripts or keys (`?` lists them). Update it in the same change as a main command, major feature, fold category or config field. Experimental features (Settings → Experimental) stay out of it until they graduate.
 
 ## Running and testing
 
