@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGENT_EMAIL } from '../../shared/agent.ts';
 import type { Branch, GraphRow, RepoSnapshot } from '../../shared/types.ts';
 import { cn } from '@quiver/ui/cn.ts';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
@@ -27,8 +28,9 @@ const DOT_R = 13;
 const EDGE = 3;
 const laneClass = laneTone;
 
-/** The head's and each row's columns: the lanes (as wide as the column's edge says), the message, the date, the sha */
-const COLUMNS = 'grid grid-cols-[var(--lanes-w)_minmax(0,1fr)_80px_70px] items-center pr-3';
+/** The head's and each row's columns: the lanes (as wide as the column's edge says), the message, the date, the sha
+ * (CopyCommand's: its 7 characters, the copy icon, the gap and its padding) */
+const COLUMNS = 'grid grid-cols-[var(--lanes-w)_minmax(0,1fr)_80px_80px] items-center pr-3';
 /**
  * A commit's row: Graph's own, a div placed by the virtual list (it holds chips that are clicked on their own). The
  * selected look over the pointer's, as listRow's
@@ -263,7 +265,13 @@ export function Graph() {
                   </span>
                 </span>
                 <span className={DATE}>{ago(commit.date)}</span>
-                <span className='font-mono text-xs text-faint'>{short(commit.sha)}</span>
+                {/* the icon under the row's pointer: a column of them would be noise */}
+                <CopyCommand
+                  quiet
+                  command={commit.sha}
+                  shown={short(commit.sha)}
+                  className='text-faint [&_svg]:opacity-0 group-hover/row:[&_svg]:opacity-100'
+                />
               </div>
             );
           })}

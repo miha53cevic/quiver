@@ -5,7 +5,7 @@
 
 import { getFiletypeFromFileName, preloadHighlighter, type SupportedLanguages } from '@pierre/diffs';
 import { PatchDiff } from '@pierre/diffs/react';
-import { ChevronRight, Code, Copy, FolderOpen, PanelTop, Trash2, X } from 'lucide-react';
+import { ChevronRight, Code, FolderOpen, PanelTop, Trash2, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type {
@@ -21,6 +21,7 @@ import type {
 } from '../../shared/types.ts';
 import { isLightColor } from '@quiver/theme';
 import { Button } from '@quiver/ui/Button.tsx';
+import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { Empty } from '@quiver/ui/Empty.tsx';
@@ -277,16 +278,9 @@ function CommitView({ commit, detail, stale }: ViewProps<CommitDetail> & { commi
   const login = avatars[commit.email.toLowerCase()];
   return (
     <Panel stale={stale}>
-      <Head
-        title={commit.subject}
-        actions={
-          <IconButton label='Copy sha' tip={false} size='xs' onClick={() => void call('app:copy', commit.sha)}>
-            <Copy size={14} />
-          </IconButton>
-        }
-      >
+      <Head title={commit.subject}>
         <div className={FACTS}>
-          <span className='font-mono'>{short(commit.sha)}</span>
+          <CopyCommand quiet command={commit.sha} shown={short(commit.sha)} />
           <span>
             <b className='font-medium text-text'>{commit.author}</b>
             {/* the login only when it says more than the name */}
