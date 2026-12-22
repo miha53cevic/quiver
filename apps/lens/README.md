@@ -112,7 +112,7 @@ TypeScript and JavaScript; other files get diff markers and syntax colors.
 ## Development
 
 ```bash
-bun run test        # typechecks, format check, tests
+bun run test        # typechecks and tests (formatting: bun run test at quiver's root)
 bun run app         # the desktop app from this checkout
 ```
 

@@ -5,11 +5,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { desktopBuild } from '@quiver/desktop/build';
-import { bump, release } from '@quiver/release';
+import { release } from '@quiver/release';
 import { releaseUrl } from '@quiver/update';
 import { APP } from '../src/desktop/shared/release.ts';
-
-export { bump };
 
 const REPO = resolve(import.meta.dir, '..');
 const RELEASE = join(REPO, 'release');

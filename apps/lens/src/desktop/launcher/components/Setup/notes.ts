@@ -1,5 +1,5 @@
-// Release notes as HTML. They come from GitHub (a release's body) or the CHANGELOG the app was
-// built with, so they are text to show, never markup to run: html stays off (the default), so a
+// Release notes as HTML. They come from quiver's releases.json (an update's) or the CHANGELOG the app
+// was built with, so they are text to show, never markup to run: html stays off (the default), so a
 // <tag> in them is shown as text, images are off (the page loads nothing), and a link is its text
 // alone, since the app's pages go nowhere (the one way out is "Full notes on GitHub").
 
