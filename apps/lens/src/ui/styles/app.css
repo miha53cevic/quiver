@@ -1,0 +1,76 @@
+@layer base {
+  /* lens's own helpers, beside @quiver/ui's base.css: what its review screens draw, in generated HTML too. */
+
+  .empty {
+    padding: var(--space-8);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* a list that came up empty: a filter or a search with nothing to show (italic is a preview tab's) */
+  .no-match {
+    padding: var(--space-2) var(--space-3);
+    color: var(--muted);
+  }
+
+  /* what a search matched, in a hit's highlighted line (generated HTML) or a found path: tinted as a
+     selection, the theme's token colors kept around it */
+  .search-match {
+    border-radius: var(--radius-xs);
+    background: color-mix(in oklab, var(--accent) var(--tint-strong), transparent);
+    box-shadow: 0 0 0 1px var(--selected-ring);
+    color: var(--text);
+  }
+
+  /* A signal's color, shared by its marker, its chip and its concern: --sig, and --k on concerns. */
+
+  .sig-bug {
+    --sig: var(--bug);
+  }
+  .sig-risk {
+    --sig: var(--risk);
+  }
+  .sig-question {
+    --sig: var(--question);
+  }
+  .sig-breaks {
+    --sig: var(--breaks);
+  }
+  .sig-dismissed {
+    --sig: var(--muted);
+  }
+
+  .k-bug {
+    --k: var(--bug);
+  }
+  .k-risk {
+    --k: var(--risk);
+  }
+  .k-question {
+    --k: var(--question);
+  }
+
+  /* the marker before a unit's name: its most serious signal */
+  .sig {
+    display: inline-flex;
+    align-self: center;
+    justify-self: center;
+    color: var(--sig);
+    cursor: help;
+  }
+
+  /* a line a sentence is about, as a button (a change's cites, an answer's sources) */
+  .cite {
+    flex: none;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font: var(--text-xs) / 1.6 var(--font-mono);
+    vertical-align: 1px;
+  }
+  .cite:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+}

@@ -2,7 +2,8 @@
 // the SDK injected, in a frame that can't reach the API), and the API the page and `listen`/`reply`
 // use (routes.ts). All state is on disk (store.ts), so a restart loses nothing but who's listening.
 import { existsSync, readFileSync, statSync, watch } from 'node:fs';
-import { extname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, extname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { PlanView } from '../shared/types.ts';
 import { faviconHref } from '../shared/mark.ts';
@@ -41,8 +42,14 @@ const WATCH_DEBOUNCE_MS = 10;
 const ASSETS_DEBOUNCE_MS = 150;
 /** A save in the page's sources is often several files (a formatter, a branch switch): one rebuild */
 const SOURCE_DEBOUNCE_MS = 150;
-/** The sources the page and the SDK are bundled from: rebuilt when they change, from a checkout */
-const PAGE_SOURCES = ['page', 'ui', 'shared'].map((dir) => join(import.meta.dir, '..', dir));
+/**
+ * The sources the page and the SDK are bundled from, floorplan's own and @quiver/ui's (found by resolving it,
+ * root CLAUDE.md): rebuilt when they change, from a checkout only
+ */
+function pageSources(): string[] {
+  const ui = join(dirname(createRequire(import.meta.url).resolve('@quiver/ui/styles/tokens.css')), '..');
+  return [...['page', 'ui', 'shared'].map((dir) => join(import.meta.dir, '..', dir)), ui];
+}
 /** A gap between two `listen` requests shorter than this still counts as listening. */
 const LISTEN_GRACE_MS = 4_000;
 /**
@@ -493,13 +500,15 @@ export async function startServer(
   const sourceWatchers =
     isBinary() || options.watchSources === false
       ? []
-      : PAGE_SOURCES.filter((dir) => existsSync(dir)).map((dir) =>
-          watch(dir, { recursive: true }, (_event, file) => {
-            if (!file || !/\.(tsx?|css)$/.test(file)) return;
-            clearTimeout(sourceTimer);
-            sourceTimer = setTimeout(() => void rebuild(file), SOURCE_DEBOUNCE_MS);
-          }),
-        );
+      : pageSources()
+          .filter((dir) => existsSync(dir))
+          .map((dir) =>
+            watch(dir, { recursive: true }, (_event, file) => {
+              if (!file || !/\.(tsx?|css)$/.test(file)) return;
+              clearTimeout(sourceTimer);
+              sourceTimer = setTimeout(() => void rebuild(file), SOURCE_DEBOUNCE_MS);
+            }),
+          );
 
   // the daily update check: at start and every few hours while running; update.json says whether a
   // day has passed, so most ticks read one small file and stop

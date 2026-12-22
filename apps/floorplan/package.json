@@ -28,6 +28,7 @@
   "dependencies": {
     "@quiver/release": "workspace:*",
     "@quiver/theme": "workspace:*",
+    "@quiver/ui": "workspace:*",
     "@quiver/update": "workspace:*",
     "bun-plugin-tailwind": "0.1.2",
     "clsx": "^2.1.1",

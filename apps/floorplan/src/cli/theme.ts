@@ -3,7 +3,7 @@
 // colors); a plan shown before that, or outside the planner, follows the system: lens's light block
 // is repeated under `prefers-color-scheme` with github-light's colors as its inputs.
 import base from '../page/plan-base.css' with { type: 'text' };
-import tokens from '../ui/styles/tokens.css' with { type: 'text' };
+import tokens from '@quiver/ui/styles/tokens.css' with { type: 'text' };
 import { PlannerError } from './paths.ts';
 
 const LIGHT_BLOCK = ":root[data-appearance='light'] {";

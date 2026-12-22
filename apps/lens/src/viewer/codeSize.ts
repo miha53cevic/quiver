@@ -3,7 +3,7 @@
 /** In px. The steps widen as the sizes grow. */
 export const CODE_SIZES = [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24];
 
-/** The same as --text-code in ui/styles/tokens.css (test/tokens.test.ts holds them together). */
+/** The same as --text-code in @quiver/ui/styles/tokens.css (test/tokens.test.ts holds them together). */
 export const CODE_SIZE_DEFAULT = 12;
 
 /**

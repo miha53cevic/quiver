@@ -35,6 +35,12 @@ test('the compiled lens runs on its own, with the checkout it was compiled from 
       if (!existsSync(join(packages, name, 'package.json'))) continue;
       cpSync(join(packages, name, 'src'), join(copy, 'packages', name, 'src'), { recursive: true });
       cpSync(join(packages, name, 'package.json'), join(copy, 'packages', name, 'package.json'));
+      // a package's own links into the store (@quiver/ui's stylesheet imports tailwindcss from there)
+      if (existsSync(join(packages, name, 'node_modules')))
+        cpSync(join(packages, name, 'node_modules'), join(copy, 'packages', name, 'node_modules'), {
+          recursive: true,
+          verbatimSymlinks: true,
+        });
     }
     // only what compiling doesn't use is left out of the store: these are most of its size
     const store = join(root, '..', '..', 'node_modules', '.bun');

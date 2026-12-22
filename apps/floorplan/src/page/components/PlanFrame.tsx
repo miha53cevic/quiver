@@ -41,7 +41,8 @@ function Ended({ name, file, onShow }: { name: string; file: string; onShow: () 
 
 const LoadingLine = () => (
   <span data-part='loading' className='loading-line' aria-hidden>
-    <span />
+    {/* it still runs with less motion asked for: it says work is going on */}
+    <span className='keep-motion' />
   </span>
 );
 

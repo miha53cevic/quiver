@@ -1,0 +1,30 @@
+{
+  "name": "@quiver/ui",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "The design system every quiver app's pages wear: the tokens, Tailwind's theme, the base styles, the primitives and the motion, and the checks that hold each app to them",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "test": "tsc --noEmit && tsc -p tsconfig.page.json && bun test test/"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "1.91.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "bun-plugin-tailwind": "0.1.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

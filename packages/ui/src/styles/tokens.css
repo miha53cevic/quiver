@@ -1,17 +1,17 @@
 /*
  * The design tokens. Three tiers:
- *   1. inputs — the code theme's colors (main.tsx sets them from the payload) and the scales
+ *   1. inputs — the code theme's colors (each page sets them, @quiver/theme's applyTheme) and the scales
  *   2. semantic — what components use: surfaces, text, lines, accent, diff and signal colors,
  *      mixed from the inputs so the chrome matches any Shiki theme
  *   3. component — the few a part needs (--row-h, --pill-*), defined next to that part
  * Where the theme sets a VS Code workbench color for a tier-2 token, that token reads it (`--<token>-src`,
  * @quiver/theme/colors) as VS Code would paint it, and its mix is the fallback.
  * Components use tier 2 and the scales, never raw colors, and never a size, space, radius, shadow
- * or layer of their own: test/tokens.test.ts holds them to it.
+ * or layer of their own: the design checks (check.ts) hold every app to it.
  */
 
 :root {
-  /* ---- inputs: the code theme (andromeda-italic's until main.tsx sets the real ones) ---- */
+  /* ---- inputs: the code theme (andromeda-italic's until the page sets the real ones) ---- */
   --code-bg: #23262e;
   --code-fg: #d5ced9;
   --theme-accent: #ffe66d;
@@ -119,7 +119,7 @@
   --elev-3: 0 30px 70px -20px var(--shadow);
   --add-bg: color-mix(in oklab, var(--add) 10%, transparent);
   --del-bg: color-mix(in oklab, var(--del) 11%, transparent);
-  /* the diff, as VS Code paints it: the theme's diffEditor colors (--diff-*-src, which main.tsx sets),
+  /* the diff, as VS Code paints it: the theme's diffEditor colors (--diff-*-src, which the page sets),
      VS Code's defaults where it sets none. Both see-through: the line color under every changed row, the
      text color over it on a whole added or removed line, and on a replaced line's changed words */
   --diff-add-line: var(--diff-add-line-src, #9bb95533);

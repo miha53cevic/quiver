@@ -191,7 +191,8 @@ export function flashRow(row: HTMLElement, smooth?: boolean): void {
   row.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
   row.classList.remove('flash', 'late');
   void row.offsetWidth;
-  row.classList.add('flash');
+  // keep-motion: the pop plays with less motion asked for too, so the eye finds the line (@quiver/ui's base.css)
+  row.classList.add('flash', 'keep-motion');
   if (smooth) row.classList.add('late');
 }
 

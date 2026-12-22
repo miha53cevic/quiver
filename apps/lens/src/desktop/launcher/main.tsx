@@ -4,8 +4,9 @@
 
 import { createRoot } from 'react-dom/client';
 import '../../ui/styles/tailwind.css';
-import '../../ui/styles/tokens.css';
-import '../../ui/styles/base.css';
+import '@quiver/ui/styles/tokens.css';
+import '@quiver/ui/styles/base.css';
+import '../../ui/styles/app.css';
 import { watch } from '../../ui/poll.ts';
 import type { LauncherState } from '../shared/api.ts';
 import { applyTheme } from '@quiver/theme';

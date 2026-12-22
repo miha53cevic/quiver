@@ -15,7 +15,7 @@ export type FetchMinutes = (typeof FETCH_CHOICES)[number];
 export const UI_ZOOMS = [80, 90, 100, 110, 125, 150];
 /** The diffs' size steps, in px, before the window's zoom: lens's smaller ones */
 export const CODE_SIZES = [10, 11, 12, 13, 14, 15, 16];
-/** --text-code in ui/styles/tokens.css: the diffs' size while it's the same as the text */
+/** --text-code in @quiver/ui/styles/tokens.css: the diffs' size while it's the same as the text */
 export const CODE_SIZE_TEXT = 12;
 
 /** The step `delta` away from `value`, within `steps`; `fallback` for a value that isn't one. */

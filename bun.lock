@@ -25,6 +25,7 @@
       "dependencies": {
         "@quiver/release": "workspace:*",
         "@quiver/theme": "workspace:*",
+        "@quiver/ui": "workspace:*",
         "@quiver/update": "workspace:*",
         "bun-plugin-tailwind": "0.1.2",
         "clsx": "^2.1.1",
@@ -45,6 +46,7 @@
       "dependencies": {
         "@quiver/desktop": "workspace:*",
         "@quiver/theme": "workspace:*",
+        "@quiver/ui": "workspace:*",
         "@quiver/update": "workspace:*",
         "@vscode/tree-sitter-wasm": "^0.3.1",
         "bun-plugin-tailwind": "0.1.2",
@@ -77,6 +79,7 @@
         "@pierre/diffs": "^1.7.3",
         "@quiver/desktop": "workspace:*",
         "@quiver/theme": "workspace:*",
+        "@quiver/ui": "workspace:*",
         "@quiver/update": "workspace:*",
         "@tanstack/react-virtual": "^3.15.2",
         "bun-plugin-tailwind": "0.1.2",
@@ -114,6 +117,26 @@
       "version": "0.0.0",
       "devDependencies": {
         "shiki": "^4.4.3",
+      },
+    },
+    "packages/ui": {
+      "name": "@quiver/ui",
+      "version": "0.0.0",
+      "dependencies": {
+        "clsx": "^2.1.1",
+        "lucide-react": "1.91.0",
+        "tailwind-merge": "^3.7.3",
+      },
+      "devDependencies": {
+        "bun-plugin-tailwind": "0.1.2",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "tailwindcss": "^4.3.3",
+      },
+      "peerDependencies": {
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "tailwindcss": "^4.3.3",
       },
     },
     "packages/update": {
@@ -220,6 +243,8 @@
     "@quiver/release": ["@quiver/release@workspace:packages/release"],
 
     "@quiver/theme": ["@quiver/theme@workspace:packages/theme"],
+
+    "@quiver/ui": ["@quiver/ui@workspace:packages/ui"],
 
     "@quiver/update": ["@quiver/update@workspace:packages/update"],
 

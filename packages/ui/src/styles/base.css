@@ -105,60 +105,40 @@
     font-size: var(--text-2xs);
   }
 
-  /* a caret that turns when its section opens */
-  .caret {
+  /* a caret that turns when its section opens (.pk: Disclosure's) */
+  .caret,
+  .pk {
     transition: transform var(--motion);
   }
-  .caret.open {
+  .caret.open,
+  .pk.open {
     transform: rotate(90deg);
-  }
-
-  /*
-   * A placeholder block (ui/Skeleton). Its gradient is fixed to the window, so every block is a slice of the
-   * same sweep: a screen of them moves as one surface, not as forty of them.
-   */
-  .skeleton {
-    display: block;
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    background: linear-gradient(100deg, var(--skeleton) 42%, var(--skeleton-glint) 50%, var(--skeleton) 58%) 0 0 /
-      calc(var(--screen-w) * 2) 100% fixed;
-    animation: skeleton-sweep 1.8s linear infinite;
-  }
-  @keyframes skeleton-sweep {
-    to {
-      background-position: calc(var(--screen-w) * -2) 0;
-    }
-  }
-  /* less motion (the block below stops the sweep): the shape alone says it, without the glint caught mid-way */
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton {
-      background: var(--skeleton);
-    }
-  }
-
-  /*
-   * Skeletons for a load that may be quick (ui/Pending): they hold their space but show only once it has taken
-   * 150ms, fading in, so a fast read never paints them and one that lands just after is a faint shimmer, not a blink.
-   */
-  .pending {
-    animation: pending-in 150ms ease-out 150ms both;
-  }
-  @keyframes pending-in {
-    from {
-      opacity: 0;
-    }
-  }
-  /* less motion: still the wait, then at once */
-  @media (prefers-reduced-motion: reduce) {
-    .pending {
-      animation-duration: 0s;
-    }
   }
 
   .spin {
     animation: spin 0.9s linear infinite;
+  }
+
+  /* a dot that says something is live (an agent listening, writing): its ring pulses */
+  .dot.pulse {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--dot) var(--tint-strong), transparent);
+    animation: dot-pulse 1.8s ease-out infinite;
+  }
+  @keyframes dot-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--dot) 55%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px color-mix(in oklab, var(--dot) 0%, transparent);
+    }
+  }
+
+  /* a theme switch cross-fades the whole page (crossFade in motion.ts) */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+    animation-timing-function: ease-out;
   }
   @keyframes spin {
     to {
@@ -179,16 +159,72 @@
     background: transparent;
   }
 
-  /* less motion: no transitions or flourishes, but a spinner still turns, since it says work is going on */
+  /*
+   * Less motion: no transitions or flourishes, but a spinner still turns and a live dot still pulses, since
+   * they say work is going on, and the wait before a skeleton shows still holds (or every quick load would
+   * flash one). What else must still move says so with .keep-motion (lens's row a jump lands on, floorplan's
+   * loading line): an app can't take an exception back from this rule in its own sheet, since an important
+   * declaration in an earlier layer wins.
+   */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       transition: none !important;
     }
-    /* nor the wait before a skeleton shows: without it, every quick load would flash one again */
-    :not(.spin, .pending) {
+    :not(.spin, .pulse, .pending, .keep-motion) {
       animation: none !important;
+    }
+  }
+
+  /*
+   * A placeholder block (Skeleton.tsx). Its gradient is fixed to the window, so every block is a slice of the
+   * same sweep: a screen of them moves as one surface, not as forty of them.
+   */
+  .skeleton {
+    display: block;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    background: linear-gradient(100deg, var(--skeleton) 42%, var(--skeleton-glint) 50%, var(--skeleton) 58%) 0 0 /
+      calc(var(--screen-w) * 2) 100% fixed;
+    animation: skeleton-sweep 1.8s linear infinite;
+  }
+  /* a placeholder hidden until the wait is worth showing, 150 ms (animate-[wait-hidden_150ms]) */
+  @keyframes wait-hidden {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes skeleton-sweep {
+    to {
+      background-position: calc(var(--screen-w) * -2) 0;
+    }
+  }
+  /* less motion (above stops the sweep): the shape alone says it, without the glint caught mid-way */
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      background: var(--skeleton);
+    }
+  }
+
+  /*
+   * Skeletons for a load that may be quick (Skeleton.tsx's Pending): hidden for the first 150ms, then fading in,
+   * so a fast read never paints them and one that lands just after is a faint shimmer, not a blink.
+   */
+  .pending {
+    animation: pending-in 150ms ease-out 150ms both;
+  }
+  @keyframes pending-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* less motion: still the wait, then at once */
+  @media (prefers-reduced-motion: reduce) {
+    .pending {
+      animation-duration: 0s;
     }
   }
 }

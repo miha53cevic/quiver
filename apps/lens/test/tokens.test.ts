@@ -4,6 +4,7 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { relPath } from '../src/cli-app/paths.ts';
 import { CODE_SIZE_DEFAULT } from '../src/viewer/codeSize.ts';
@@ -11,7 +12,8 @@ import { MOTION } from '../src/ui/motion.ts';
 import { bundlePage } from '../src/cli-app/render/web/bundle.ts';
 
 const ROOT = join(import.meta.dirname, '..');
-const TOKENS = 'src/ui/styles/tokens.css';
+/** @quiver/ui's tokens, found by resolving them (root CLAUDE.md) */
+const TOKENS = createRequire(import.meta.url).resolve('@quiver/ui/styles/tokens.css');
 
 function stylesheets(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -30,8 +32,12 @@ interface Declaration {
 /** Every `property: value` of the stylesheets but the tokens' own, comments left out. */
 function declarations(): Declaration[] {
   const found: Declaration[] = [];
-  for (const file of ['src/ui', 'src/viewer', 'src/desktop'].flatMap((folder) => stylesheets(join(ROOT, folder)))) {
-    if (file === TOKENS) continue;
+  // lens's own, and @quiver/ui's stylesheets but its tokens (the one place a token is set), which lens's pages wear
+  const shared = stylesheets(join(TOKENS, '..')).filter((file) => !file.endsWith('/tokens.css'));
+  for (const file of [
+    ...['src/ui', 'src/viewer', 'src/desktop'].flatMap((folder) => stylesheets(join(ROOT, folder))),
+    ...shared,
+  ]) {
     // a comment keeps its line breaks, so the line numbers still point at the file
     const source = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (comment) =>
       comment.replace(/[^\n]/g, ' '),
@@ -55,7 +61,7 @@ function broken(isBroken: (declaration: Declaration) => boolean): string[] {
 
 /** The scale's steps in px, read from tokens.css: `--space-1: 4px` → 4. */
 function scale(prefix: string): number[] {
-  const tokens = readFileSync(join(ROOT, TOKENS), 'utf8');
+  const tokens = readFileSync(TOKENS, 'utf8');
   return [...tokens.matchAll(new RegExp(`${prefix}-[a-z0-9]+: ([0-9.]+)px`, 'g'))].map((match) => Number(match[1]));
 }
 
@@ -138,7 +144,7 @@ test('a tinted border takes its strength from the tokens', () => {
 });
 
 test("the viewer's default code size is the token's", () => {
-  assert.match(readFileSync(join(ROOT, TOKENS), 'utf8'), new RegExp(`--text-code: ${CODE_SIZE_DEFAULT}px;`));
+  assert.match(readFileSync(TOKENS, 'utf8'), new RegExp(`--text-code: ${CODE_SIZE_DEFAULT}px;`));
 });
 
 test("a size by the window's is --screen-w or --screen-h, which the UI's zoom doesn't stretch", () => {
@@ -161,7 +167,7 @@ test('transitions take their timing from the motion tokens', () => {
 });
 
 test('what script animates moves as the motion tokens do', () => {
-  const tokens = readFileSync(join(ROOT, TOKENS), 'utf8');
+  const tokens = readFileSync(TOKENS, 'utf8');
   assert.match(tokens, new RegExp(`--motion-enter: ${MOTION.enter}ms var\\(--ease-out\\);`));
   assert.match(tokens, new RegExp(`--motion-exit: ${MOTION.exit}ms var\\(--ease-in\\);`));
   assert.match(tokens, new RegExp(`--motion-move: ${MOTION.move}ms var\\(--ease-out\\);`));
@@ -181,12 +187,7 @@ test('only the tokens, the helpers, Tailwind and the code rows have a stylesheet
   const found = ['src/ui', 'src/viewer', 'src/desktop'].flatMap((folder) => stylesheets(join(ROOT, folder))).sort();
   assert.deepEqual(
     found,
-    [
-      'src/ui/styles/base.css',
-      'src/ui/styles/tailwind.css',
-      'src/ui/styles/tokens.css',
-      'src/viewer/components/CodeRows/style.css',
-    ].sort(),
+    ['src/ui/styles/app.css', 'src/ui/styles/tailwind.css', 'src/viewer/components/CodeRows/style.css'].sort(),
   );
 });
 

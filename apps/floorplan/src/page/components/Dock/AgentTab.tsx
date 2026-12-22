@@ -33,10 +33,11 @@ export function useAgentKind() {
   return { agent, kind, dot, working };
 }
 
-/** One element that changes shape with the agent's state (base.css .agent-mark) */
+/** One element that changes shape with the agent's state (ui/styles/app.css .agent-mark) */
 export const AgentMark = ({ kind, dot, className }: { kind: string; dot: string; className?: string }) => (
   <span className={cn('agent-mark', className)} data-agent={kind} style={{ ['--dot' as string]: dot }}>
-    <span />
+    {/* working: its ring still turns with less motion asked for, as a spinner does */}
+    <span className={kind === 'working' ? 'keep-motion' : undefined} />
   </span>
 );
 

@@ -1,0 +1,14 @@
+{
+  // The package with its tests and check.ts (Bun's types). What pages import is checked again, as a page
+  // sees it, by tsconfig.page.json.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["bun"]
+  },
+  "include": ["src/**/*", "test/**/*"]
+}

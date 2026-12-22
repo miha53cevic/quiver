@@ -27,6 +27,7 @@
     "@pierre/diffs": "^1.7.3",
     "@quiver/desktop": "workspace:*",
     "@quiver/theme": "workspace:*",
+    "@quiver/ui": "workspace:*",
     "@quiver/update": "workspace:*",
     "@tanstack/react-virtual": "^3.15.2",
     "bun-plugin-tailwind": "0.1.2",

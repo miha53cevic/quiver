@@ -5,8 +5,9 @@
 import { createRoot } from 'react-dom/client';
 // Tailwind's entry names the layers, so it comes first; then the design tokens and the page's base styles
 import '../ui/styles/tailwind.css';
-import '../ui/styles/tokens.css';
-import '../ui/styles/base.css';
+import '@quiver/ui/styles/tokens.css';
+import '@quiver/ui/styles/base.css';
+import '../ui/styles/app.css';
 import { App } from './components/App.tsx';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
 import { getState, subscribe, type LensState } from './store.ts';
@@ -29,7 +30,7 @@ import { measureLoad } from './actions/timings.ts';
 
 /**
  * The document follows the state: the theme's colors (the tokens' inputs), the code's size and font, the UI's zoom, the tab title, the Ask selection's change.
- * The chrome's colors are mixed from the code theme's (styles/tokens.css), and a light theme also flips the
+ * The chrome's colors are mixed from the code theme's (@quiver/ui/styles/tokens.css), and a light theme also flips the
  * fixed colors (diff, signals) to their light set. The server writes the same on the page it sends.
  */
 function syncDocument(state: LensState, previous: LensState | null) {
