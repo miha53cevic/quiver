@@ -38,7 +38,7 @@ export function TextArea({ mono, bare, grow = false, className, value, ...props 
         grow && 'max-h-[min(calc(var(--screen-h)*0.4),calc(8lh+16px))]',
         bare
           ? 'border-0 bg-transparent p-0'
-          : 'rounded-md border border-line-strong bg-surface px-3 py-2 [transition:border-color_var(--motion)] focus:border-field-focus disabled:opacity-60',
+          : 'rounded-md border border-line-strong bg-surface px-3 py-2 [transition:border-color_var(--motion)] focus:border-field-focus disabled:opacity-(--disabled)',
         mono && 'font-mono',
         className,
       )}

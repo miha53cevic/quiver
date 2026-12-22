@@ -5,6 +5,7 @@
 
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { FLOAT } from './Menu.tsx';
 import { cssPx } from './zoom.ts';
 
 /** What the card sits against, in screen px as getBoundingClientRect gives them */
@@ -35,8 +36,8 @@ export function HoverCard({ anchor, className, children, ...props }: HoverCardPr
       data-part='hover-card'
       {...props}
       className={cn(
-        // on a light theme the raised color is the code's own: the paper tone sets the card off it
-        'fixed inset-auto m-0 flex max-h-[min(360px,calc(var(--screen-h)-16px))] max-w-[min(600px,calc(var(--screen-w)-16px))] flex-col divide-y divide-line overflow-auto rounded-md border border-line-strong bg-raised text-sm text-text shadow-2 light:bg-bg [&>*]:px-3 [&>*]:py-2',
+        FLOAT,
+        'fixed inset-auto m-0 flex max-h-[min(360px,calc(var(--screen-h)-16px))] max-w-[min(600px,calc(var(--screen-w)-16px))] flex-col divide-y divide-line overflow-auto rounded-md text-sm shadow-2 [&>*]:px-3 [&>*]:py-2',
         className,
       )}
     >

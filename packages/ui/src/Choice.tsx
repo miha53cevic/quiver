@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
+import { cn } from './cn.ts';
+import { tipAttrs } from './Tip.tsx';
 import { listRow } from './ListRow.tsx';
 
 // the mark: a dot for one of the list, a tick for each on its own; the accent once picked (MARK and BOX: sprig's
@@ -58,7 +60,7 @@ export function Choice({
         checked,
         clsx(
           // its own input's ring only: a field in the row (the picker's custom arguments) is the field's
-          'group/choice relative grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-focus data-disabled:cursor-default data-disabled:opacity-55',
+          'group/choice relative grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-focus data-disabled:cursor-default data-disabled:opacity-(--disabled)',
           className,
         ),
       )}
@@ -105,8 +107,52 @@ interface ChoiceListProps {
 /** The rows of choices, close together. */
 export function ChoiceList({ type, label, children }: ChoiceListProps) {
   return (
-    <div className='grid gap-1' role={type === 'radio' ? 'radiogroup' : 'group'} aria-label={label}>
+    <div
+      data-part='choice-list'
+      className='grid gap-1'
+      role={type === 'radio' ? 'radiogroup' : 'group'}
+      aria-label={label}
+    >
       {children}
     </div>
+  );
+}
+
+interface CheckboxProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  /** Its key, taught by a tooltip (New branch's ⌘⏎ flips "switch to it") */
+  shortcut?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * A tick and its words, inline: an option beside a field or a button ("Also delete on origin").
+ * A list of them, each a row with a hint, is Choice's.
+ */
+export function Checkbox({ checked, onChange, disabled, shortcut, className, children }: CheckboxProps) {
+  return (
+    <label
+      data-part='checkbox'
+      data-checked={checked || undefined}
+      data-disabled={disabled || undefined}
+      {...tipAttrs('', { shortcut, side: 'end' })}
+      className={cn(
+        'group/choice relative inline-flex flex-none cursor-pointer items-center gap-2 text-sm text-muted hover:text-text has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-focus data-checked:text-text data-disabled:cursor-default data-disabled:opacity-(--disabled)',
+        className,
+      )}
+    >
+      <input
+        className='pointer-events-none absolute opacity-0'
+        type='checkbox'
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span className={clsx(MARK, BOX)} />
+      {children}
+    </label>
   );
 }

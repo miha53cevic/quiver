@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Menu, MenuItem, MenuSection } from './Menu.tsx';
 import { Swatch } from './Swatch.tsx';
 
@@ -41,15 +41,13 @@ export function ThemeList({ theme, themes, busy, onPick }: ThemeListProps) {
           key={option.name}
           id={'theme-' + option.name}
           disabled={busy}
+          checked={option.name === theme}
           icon={<Swatch bg={option.bg} accent={option.accent} />}
           onSelect={() => {
             if (option.name !== theme) onPick(option.name);
           }}
         >
           {option.name}
-          {option.name === theme && (
-            <Check size={13} data-part='theme-check' className='ml-2 align-[-2px] text-accent' />
-          )}
         </MenuItem>
       ))}
     </MenuSection>
@@ -63,7 +61,7 @@ export function ThemeMenu(props: ThemeListProps) {
       id='theme-btn'
       label={'Code theme: ' + props.theme}
       triggerClass={THEME_TRIGGER}
-      data-part='theme-menu'
+      part='theme-menu'
       className='w-[240px]'
       trigger={<ThemeTrigger />}
     >

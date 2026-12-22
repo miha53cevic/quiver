@@ -2,7 +2,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
  * Classes for a primitive that takes a `className`: a later class beats the earlier one it conflicts
- * with, so a page overrides a primitive by naming what differs. It has to know lens's scales: by
+ * with, so a page overrides a primitive by naming what differs. It has to know the design system's scales: by
  * default it reads `text-code` as a color, and `text-code text-accent` would lose the size. Not for
  * code rows, which are the hot path: those classes are constants.
  */

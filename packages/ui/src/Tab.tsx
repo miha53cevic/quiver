@@ -2,6 +2,7 @@ import type { MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { cn } from './cn.ts';
 import { X } from 'lucide-react';
 import { IconButton } from './IconButton.tsx';
+import { tipAttrs } from './Tip.tsx';
 
 /** A button on a tab, shown on the tab in front and on the one under the pointer. */
 export const TAB_BUTTON =
@@ -23,6 +24,15 @@ interface TabProps {
   actions?: ReactNode;
   /** The code's font, for a tab named by a file */
   mono?: boolean;
+  /**
+   * An icon tab (floorplan's drawer): the tab shows only its icon, as a round button the size of a control, and this
+   * names it and is its tooltip. Its badge, if any, sits in the children, placed absolute.
+   */
+  label?: string;
+  /** The key that does the same, shown in an icon tab's tooltip */
+  shortcut?: string;
+  /** On its main button, the one that is the tab */
+  id?: string;
   /**
    * Joined to the editor under it, as an editor's tabs are (the viewer's file tabs): square, ruled
    * off from the next, the one in front in the editor's own surface with the accent along its top.
@@ -59,6 +69,9 @@ export function Tab({
   closeLabel,
   actions,
   mono,
+  label,
+  shortcut,
+  id,
   flat,
   floatButtons,
   className,
@@ -69,7 +82,7 @@ export function Tab({
 }: TabProps) {
   const close = onClose && (
     <IconButton
-      size='sm'
+      size='xs'
       className={TAB_BUTTON}
       data-part='tab-close'
       tip={false}
@@ -93,6 +106,7 @@ export function Tab({
         'group/tab flex max-w-[280px] flex-none items-center rounded-full border border-transparent pr-1 text-sm whitespace-nowrap text-muted select-none hover:text-text has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-focus data-active:border-selected-ring data-active:bg-selected-bg data-active:text-text data-dragging:text-text',
         mono && 'font-mono',
         floatButtons && 'relative pr-2',
+        label && 'relative pr-0',
         flat &&
           'h-full rounded-none border-0 border-r border-line pr-2 data-active:border-line data-active:bg-surface data-active:shadow-[inset_0_1px_0_var(--accent)] [&>[role=tab]]:rounded-none [&>[role=tab]]:pl-4',
         className,
@@ -106,8 +120,14 @@ export function Tab({
       <button
         ref={mainRef}
         data-part='tab-main'
-        className='flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 pl-3 text-inherit leading-[1.5] focus-visible:outline-none [&_svg]:flex-none'
+        {...tipAttrs(label, { shortcut, side: 'end' })}
+        id={id}
+        className={cn(
+          'flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 pl-3 text-inherit leading-[1.5] focus-visible:outline-none [&_svg]:flex-none',
+          label && 'size-control justify-center p-0',
+        )}
         role='tab'
+        aria-label={label}
         aria-selected={active}
         onClick={onSelect}
         onDoubleClick={onDoubleClick}

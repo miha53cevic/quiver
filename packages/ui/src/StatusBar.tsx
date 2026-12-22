@@ -28,6 +28,8 @@ export interface BarStatus {
   action?: BarAction | null;
   /** It can be put away: a × after it */
   dismiss?: (() => void) | null;
+  /** In place of the kind's own icon (waiting's speech bubble, gone's unplugged lead), in the kind's color */
+  icon?: ReactNode;
 }
 
 export interface BarAction {
@@ -81,8 +83,9 @@ const ITEM_BUTTON = 'rounded-none border-0 text-xs font-normal';
 /** Room the "+N" item takes, when some notices don't fit */
 const MORE_WIDTH = 40;
 
-function StatusIcon({ kind }: { kind: StatusKind }) {
+function StatusIcon({ kind, icon }: { kind: StatusKind; icon?: ReactNode }) {
   const ICON = 'flex-none ' + ICON_COLORS[kind];
+  if (icon) return <span className={'inline-flex ' + ICON}>{icon}</span>;
   switch (kind) {
     case 'gone':
       return <Unplug size={13} className={ICON} />;
@@ -102,7 +105,7 @@ function StatusIcon({ kind }: { kind: StatusKind }) {
 export function StatusBar({ status, notices }: { status: BarStatus; notices: BarNotice[] }) {
   const body = (
     <>
-      <StatusIcon kind={status.kind} />
+      <StatusIcon kind={status.kind} icon={status.icon} />
       {/* a new status rises into place, so it's noticed from the corner of the eye */}
       <span
         key={status.kind + ' ' + status.label}

@@ -2,6 +2,7 @@
 // Esc or a click outside, and puts it above everything, as <dialog> does for the dialogs.
 
 import { useId, useRef, type ReactNode, type Ref } from 'react';
+import { Check } from 'lucide-react';
 import { cn } from './cn.ts';
 import { IconButton } from './IconButton.tsx';
 import { Kbd } from './Kbd.tsx';
@@ -9,13 +10,19 @@ import { SwitchTrack } from './Switch.tsx';
 import { tipAttrs } from './Tip.tsx';
 import { cssPx } from './zoom.ts';
 
+/**
+ * What floats over the page (a menu, a hover card, a tooltip, a list of suggestions): its edge and its surface. On a
+ * light theme the raised color is the code's own, so the paper tone sets it off what it floats over. Each adds its own
+ * radius, padding and shadow by its size.
+ */
+export const FLOAT = 'border border-line-strong bg-raised text-text light:bg-bg';
 // it grows from its button's corner, and goes quicker than it came
 const MENU =
-  'fixed inset-auto m-0 max-h-[calc(var(--screen-h)-80px)] w-[300px] origin-top-right overflow-y-auto rounded-lg border border-line-strong bg-raised p-2 text-md text-text opacity-0 shadow-2 [scale:0.96] [transition:opacity_var(--motion-exit),scale_var(--motion-exit),translate_var(--motion-exit),display_var(--motion-exit)_allow-discrete,overlay_var(--motion-exit)_allow-discrete] [translate:0_-4px] [&:popover-open]:opacity-100 [&:popover-open]:[scale:1] [&:popover-open]:[transition:opacity_var(--motion-enter),scale_var(--motion-enter),translate_var(--motion-enter),display_var(--motion-enter)_allow-discrete,overlay_var(--motion-enter)_allow-discrete] [&:popover-open]:[translate:0_0] starting:[&:popover-open]:opacity-0 starting:[&:popover-open]:[scale:0.96] starting:[&:popover-open]:[translate:0_-4px]';
-const ITEM =
+  'fixed inset-auto m-0 max-h-[calc(var(--screen-h)-80px)] w-[300px] origin-top-right overflow-y-auto rounded-lg p-2 text-md opacity-0 shadow-2 [scale:0.96] [transition:opacity_var(--motion-exit),scale_var(--motion-exit),translate_var(--motion-exit),display_var(--motion-exit)_allow-discrete,overlay_var(--motion-exit)_allow-discrete] [translate:0_-4px] [&:popover-open]:opacity-100 [&:popover-open]:[scale:1] [&:popover-open]:[transition:opacity_var(--motion-enter),scale_var(--motion-enter),translate_var(--motion-enter),display_var(--motion-enter)_allow-discrete,overlay_var(--motion-enter)_allow-discrete] [&:popover-open]:[translate:0_0] starting:[&:popover-open]:opacity-0 starting:[&:popover-open]:[scale:0.96] starting:[&:popover-open]:[translate:0_-4px]';
+/** A menu's row: an item, a switch, or an option of a list that floats (ChipSelect's suggestions) */
+export const ITEM =
   'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left not-disabled:hover:bg-hover-bg focus-visible:bg-hover-bg focus-visible:-outline-offset-2 [&_kbd]:text-muted';
-const DANGER =
-  'text-danger not-disabled:hover:bg-[color-mix(in_oklab,var(--danger)_var(--tint),transparent)] focus-visible:bg-[color-mix(in_oklab,var(--danger)_var(--tint),transparent)]';
+const DANGER = 'text-danger [--tone:var(--danger)] not-disabled:hover:bg-tone-tint focus-visible:bg-tone-tint';
 
 interface MenuProps {
   /** The trigger's id */
@@ -28,10 +35,12 @@ interface MenuProps {
   className?: string;
   /** Which of its button's edges the menu lines up with: end (the default, for buttons on the right), start for one on the left */
   align?: 'start' | 'end';
+  /** The panel's data-part, for a menu the page finds on its own (ThemeMenu's); `menu` without it */
+  part?: string;
   children: ReactNode;
 }
 
-export function Menu({ id, label, trigger, triggerClass, className, align = 'end', children }: MenuProps) {
+export function Menu({ id, label, trigger, triggerClass, className, align = 'end', part, children }: MenuProps) {
   const popoverId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
   return (
@@ -45,7 +54,7 @@ export function Menu({ id, label, trigger, triggerClass, className, align = 'end
       >
         {trigger}
       </IconButton>
-      <MenuPanel panelRef={menuRef} id={popoverId} className={className}>
+      <MenuPanel panelRef={menuRef} id={popoverId} className={className} part={part}>
         {children}
       </MenuPanel>
     </>
@@ -58,6 +67,8 @@ interface MenuPanelProps {
   panelRef?: Ref<HTMLDivElement>;
   /** It opened or closed, by whatever means (a pick, Esc, a click outside) */
   onToggle?: (open: boolean) => void;
+  /** Its data-part: `menu` without it */
+  part?: string;
   children: ReactNode;
 }
 
@@ -65,15 +76,15 @@ interface MenuPanelProps {
  * The menu itself, without a button: `Menu` opens it under its own, and a page whose button is
  * somewhere else opens it with `showPopover()` and places it.
  */
-export function MenuPanel({ id, className, panelRef, onToggle, children }: MenuPanelProps) {
+export function MenuPanel({ id, className, panelRef, onToggle, part = 'menu', children }: MenuPanelProps) {
   return (
     <div
       ref={panelRef}
       id={id}
       popover='auto'
       role='menu'
-      data-part='menu'
-      className={cn(MENU, className)}
+      data-part={part}
+      className={cn(FLOAT, MENU, className)}
       onToggle={onToggle && ((event) => onToggle(event.newState === 'open'))}
     >
       {children}
@@ -120,16 +131,37 @@ interface MenuItemProps {
   hint?: ReactNode;
   danger?: boolean;
   disabled?: boolean;
+  /**
+   * One of a few, picked here (a theme, a microphone): the row is a radio item, and the picked one shows a tick at its
+   * end. Left out, the row is a plain action.
+   */
+  checked?: boolean;
+  /** Data attributes, for the page's own use (`data-mic`) */
+  data?: Record<`data-${string}`, string | undefined>;
   onSelect: () => void;
   children: ReactNode;
 }
 
 /** An action: the menu closes once it runs. */
-export function MenuItem({ id, icon, shortcut, hint, danger, disabled, onSelect, children }: MenuItemProps) {
+export function MenuItem({
+  id,
+  icon,
+  shortcut,
+  hint,
+  danger,
+  disabled,
+  checked,
+  data,
+  onSelect,
+  children,
+}: MenuItemProps) {
   return (
     <button
+      data-part='menu-item'
+      {...data}
       id={id}
-      role='menuitem'
+      role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+      aria-checked={checked}
       className={cn(ITEM, danger && DANGER)}
       disabled={disabled}
       onClick={(event) => {
@@ -141,6 +173,7 @@ export function MenuItem({ id, icon, shortcut, hint, danger, disabled, onSelect,
       <span className='min-w-0 flex-1'>{children}</span>
       {hint !== undefined && <span className='text-xs whitespace-nowrap text-faint'>{hint}</span>}
       {shortcut && <Kbd combo={shortcut} />}
+      {checked && <Check size={13} data-part='menu-check' className='flex-none text-accent' />}
     </button>
   );
 }
@@ -207,6 +240,7 @@ interface MenuSwitchProps {
 export function MenuSwitch({ id, shortcut, tip, disabled, checked, onChange, children }: MenuSwitchProps) {
   return (
     <button
+      data-part='menu-switch'
       id={id}
       role='menuitemcheckbox'
       aria-checked={checked}
@@ -224,7 +258,7 @@ export function MenuSwitch({ id, shortcut, tip, disabled, checked, onChange, chi
 
 export function MenuSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role='group' aria-label={title}>
+    <div data-part='menu-section' role='group' aria-label={title}>
       <div className='eyebrow px-2 pt-2 pb-1'>{title}</div>
       {children}
     </div>
@@ -232,5 +266,5 @@ export function MenuSection({ title, children }: { title: string; children: Reac
 }
 
 export function MenuSeparator() {
-  return <div className='my-1 h-px bg-line' role='separator' />;
+  return <div data-part='menu-separator' className='my-1 h-px bg-line' role='separator' />;
 }

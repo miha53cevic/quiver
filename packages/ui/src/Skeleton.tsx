@@ -29,6 +29,7 @@ interface SkeletonProps {
 export function Skeleton({ size = 'text', width, round, className }: SkeletonProps) {
   return (
     <span
+      data-part='skeleton'
       data-round={round || undefined}
       className={cn('skeleton', SIZES[size], round && 'rounded-full', className)}
       style={width ? { width } : undefined}
@@ -44,7 +45,7 @@ export function Skeleton({ size = 'text', width, round, className }: SkeletonPro
  */
 export function Pending({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <div aria-label={label} aria-busy='true' className={cn('pending', className)}>
+    <div data-part='pending' aria-label={label} aria-busy='true' className={cn('pending', className)}>
       {children}
     </div>
   );

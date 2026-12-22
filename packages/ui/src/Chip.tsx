@@ -3,7 +3,7 @@ import { cn } from './cn.ts';
 
 interface ChipProps {
   id?: string;
-  /** Its dot's color, and its tint when on. Without one: no dot, and the accent (search's word and case). */
+  /** Its dot's color, and its tint when on. Without one: no dot, and the selected look when on (search's word and case). */
   color?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -17,7 +17,11 @@ export function Chip({ id, color, checked, onChange, children, className }: Chip
     <label
       data-part='chip'
       className={cn(
-        'relative inline-flex h-control-xs flex-none cursor-pointer items-center gap-1 rounded-full border border-line px-2 text-sm whitespace-nowrap text-muted select-none motion-colors [--tone:var(--accent)] hover:text-text has-checked:border-tone-line has-checked:bg-tone-tint has-checked:text-text has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
+        // Tag's pill, so a chip and a pressed Tag read as the same kind of toggle: on, the selected look, or its color's tint
+        'relative inline-flex h-control-xs flex-none cursor-pointer items-center gap-1 rounded-full border border-line-strong px-2 text-xs whitespace-nowrap text-muted select-none motion-colors not-has-checked:hover:bg-hover-bg hover:text-text has-checked:text-text has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
+        color
+          ? 'has-checked:border-tone-line has-checked:bg-tone-tint'
+          : 'has-checked:border-selected-ring has-checked:bg-selected-bg',
         className,
       )}
       style={color ? ({ '--tone': color } as CSSProperties) : undefined}

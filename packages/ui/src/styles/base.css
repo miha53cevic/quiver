@@ -37,7 +37,7 @@
     cursor: pointer;
   }
   button:disabled {
-    opacity: 0.5;
+    opacity: var(--disabled);
     cursor: default;
   }
 
@@ -226,5 +226,16 @@
     .pending {
       animation-duration: 0s;
     }
+  }
+
+  /* a label's old words as it rolls (motion.ts: rollLabel, rollChar): over the new ones, shown only while that plays */
+  [data-was]::after {
+    content: attr(data-was);
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
   }
 }

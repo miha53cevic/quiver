@@ -12,5 +12,5 @@
     "types": []
   },
   "include": ["src/**/*"],
-  "exclude": ["src/check.ts"]
+  "exclude": ["src/check.ts", "src/bundle.ts"]
 }

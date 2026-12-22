@@ -15,5 +15,5 @@ export function TopBar({ className, children }: { className?: string; children: 
 
 /** A hairline between two groups of the bar's controls. */
 export function TopBarDivider() {
-  return <span className='mx-1 h-5 w-px flex-none bg-line' />;
+  return <span data-part='header-divider' className='mx-1 h-5 w-px flex-none bg-line' />;
 }

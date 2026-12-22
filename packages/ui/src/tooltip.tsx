@@ -6,6 +6,7 @@
 
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
+import { FLOAT } from './Menu.tsx';
 import { Tip } from './Tip.tsx';
 import { cssPx } from './zoom.ts';
 
@@ -31,7 +32,8 @@ export function installTooltips() {
   tip.setAttribute('role', 'tooltip');
   tip.dataset.part = 'tooltip';
   tip.className =
-    'pointer-events-none fixed inset-auto m-0 hidden data-open:inline-flex max-w-[min(480px,calc(var(--screen-w)-16px))] items-center gap-2 rounded-md border border-line-strong bg-raised py-1 pr-2 pl-3 font-sans text-sm/[1.3] font-normal text-text shadow-1 [overflow-wrap:anywhere] [transition:opacity_var(--motion),translate_var(--motion)] starting:opacity-0 starting:[translate:0_-3px]';
+    FLOAT +
+    ' pointer-events-none fixed inset-auto m-0 hidden data-open:inline-flex max-w-[min(480px,calc(var(--screen-w)-16px))] items-center gap-2 rounded-md py-1 pr-2 pl-3 font-sans text-sm/[1.3] font-normal shadow-1 [overflow-wrap:anywhere] [transition:opacity_var(--motion),translate_var(--motion)] starting:opacity-0 starting:[translate:0_-3px]';
   document.body.append(tip);
   root = createRoot(tip);
 

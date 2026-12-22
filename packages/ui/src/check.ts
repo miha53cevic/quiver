@@ -83,7 +83,7 @@ function classesOf(root: string, path: string): ClassName[] {
     ...source.matchAll(/\b(?:cn|clsx)\((?:[^()]|\([^()]*\))*\)/g),
     // only constants of class strings: the name says what they are for
     ...source.matchAll(
-      /^(?:export )?const (?:(?:[A-Z_]*_)?(?:ROW|BUTTON|TAG|TONED|(?<!CODE_)MENU|ITEM|DANGER|BOX|RADIO|MARK|INLINE|BLOCK|CARET|DISCLOSURE|COMMAND|LIST|NOTE|DIALOG|BODY|SIZES|VARIANTS|HEIGHTS|TRIGGER|STEP|STEPS|HEADS|TONES|DOTS|SLOT))\b[^=\n]*=\s*(?:'[^'\n]*'|"[^"\n]*"|\{[^}]*\});/gm,
+      /^(?:export )?const (?:(?:[A-Z_]*_)?(?:ROW|BUTTON|TAG|TONED|(?<!CODE_)MENU|ITEM|DANGER|BOX|RADIO|MARK|INLINE|BLOCK|CARET|DISCLOSURE|COMMAND|LIST|NOTE|DIALOG|MOTION|FLOAT|BODY|SIZES|VARIANTS|HEIGHTS|TRIGGER|STEP|STEPS|HEADS|TONES|DOTS|SLOT))\b[^=\n]*=\s*(?:'[^'\n]*'|"[^"\n]*"|\{[^}]*\});/gm,
     ),
   ];
   const found: ClassName[] = [];
@@ -192,6 +192,13 @@ export function designFailures({ declarations, classes }: Design): Record<string
         return match !== null && /\d+m?s/.test(match[1]);
       }),
     ],
+    // a disabled control is dimmed by the one token; a variant before `disabled:` is something else dimmed (lens's
+    // binary file row), and opacity-100 takes a dimming back
+    'a disabled look takes its dimming from --disabled': offenders((name) =>
+      /^(?:not-)?(?:disabled|data-disabled|aria-disabled|has-\[[^\]]*:disabled\]):opacity-(?!100$|\(--disabled\)$)/.test(
+        name,
+      ),
+    ),
     'the retired tokens stay retired': broken(({ value }) => /var\(--accent-soft\)/.test(value)),
     'no class writes a color of its own': offenders((name) => /\[[^\]]*#[0-9a-f]{3,8}\b/i.test(name)),
     'no class writes a font size off the type scale': offenders((name) => /(^|:)text-\[\d/.test(name)),
@@ -203,6 +210,11 @@ export function designFailures({ declarations, classes }: Design): Record<string
       const match = /(?:^|:)-?(?:p|m|gap)[a-z]?(?:-[xy])?-\[(\d+)px\]/.exec(name);
       return match !== null && Number(match[1]) % 4 !== 0;
     }),
+    // a tint over what's under it is the theme's tone utilities (`[--tone:…]` with bg-tone-tint, border-tone-line):
+    // mixed by hand, its strength drifts from every other tint's
+    'a tint over transparent is --tone with the tone utilities': offenders((name) =>
+      /color-mix\(in_oklab,.*_var\(--tint(?:-[a-z]+)*\),transparent\)/.test(name),
+    ),
     // Tailwind writes bg-[gradient(…),color] as a background-image, where a color is invalid: no background at all
     'a gradient over a color is [background:…], not bg-[…]': offenders((name) =>
       /(?:^|:)bg-\[(?:linear|radial|conic)-gradient\(.*\),var\(--[^()]*\)\]$/.test(name),

@@ -12,6 +12,10 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' 
   icon?: ReactNode;
   /** A ref, a range, a number: typed in the code font */
   mono?: boolean;
+  /** After the text, inside the box: a key, an option that goes with what's typed ("switch to it") */
+  end?: ReactNode;
+  /** What's typed won't do: the box takes the error color */
+  invalid?: boolean;
   /** Shows a clear button while there is text */
   onClear?: () => void;
   clearId?: string;
@@ -23,11 +27,13 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' 
   inputRef?: Ref<HTMLInputElement>;
 }
 
-/** One line of text to type: the box, an icon before the text, a clear button after it. */
+/** One line of text to type: the box, an icon before the text, what goes with it and a clear button after it. */
 export function Field({
   size = 'md',
   icon,
   mono,
+  end,
+  invalid,
   onClear,
   clearId,
   clearLabel = 'clear',
@@ -42,9 +48,11 @@ export function Field({
     <div
       data-part='field'
       data-size={size}
+      data-invalid={invalid || undefined}
       className={cn(
-        // the box takes the border and the focus; a clear button sits closer to the edge than text does
-        'flex cursor-text items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-faint [transition:border-color_var(--motion)] focus-within:border-field-focus has-[button]:pr-1',
+        // the box takes the border and the focus; a clear button sits closer to the edge than text does. What's typed
+        // won't do: the error color, never the diff's --del. Disabled: dimmed as a button is
+        'flex cursor-text items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-faint [transition:border-color_var(--motion)] focus-within:border-field-focus has-[button]:pr-1 has-[input:disabled]:cursor-default has-[input:disabled]:opacity-(--disabled) data-invalid:border-danger data-invalid:focus-within:border-danger',
         HEIGHTS[size],
         className,
       )}
@@ -65,8 +73,9 @@ export function Field({
           mono && 'font-mono',
         )}
       />
+      {end}
       {onClear && String(props.value ?? '').trim() !== '' && (
-        <IconButton id={clearId} size='sm' label={clearLabel} tip={false} onClick={onClear}>
+        <IconButton id={clearId} size='xs' label={clearLabel} tip={false} onClick={onClear}>
           <X size={12} />
         </IconButton>
       )}

@@ -65,12 +65,13 @@ app's `src/ui/` keeps only its own stylesheets and what only it draws.
 - **TypeScript**: every tsconfig extends `tsconfig.base.json` (`strict`, `noUnused*`,
   `erasableSyntaxOnly`: no enums, namespaces or parameter properties). Imports carry `.ts`;
   type-only imports use `import type`.
-- **Packages stay usable from a page**: `@quiver/ui`, `@quiver/theme`, `@quiver/update` and
-  `@quiver/release/manifest` (which `@quiver/update` and floorplan's page import) import no Node, so
-  browser code and page tsconfigs (no Node types) can import them. Each of those packages'
-  `tsconfig.page.json` checks it in its `bun run test`. Node-only code sits in its own module
-  (`@quiver/ui/check.ts`, `@quiver/update/bundle`, `@quiver/release` itself). A package never imports an app: what it needs
-  moves into it (`@quiver/theme` derives its own swatches, with Shiki as a dev dependency).
+- **Packages stay usable from a page**: `@quiver/ui`, `@quiver/theme`, `@quiver/update`,
+  `@quiver/tools/editorIds` and `@quiver/release/manifest` (which `@quiver/update` imports) import no
+  Node, so browser code and page tsconfigs (no Node types) can import them. Each of
+  those packages' `tsconfig.page.json` checks it in its `bun run test`. Node-only code sits in its own
+  module (`@quiver/ui/check.ts` and `bundle.ts`, `@quiver/update/bundle`, the rest of `@quiver/tools`,
+  `@quiver/timings`, `@quiver/release` itself). A package never imports an app: what it needs moves into
+  it (`@quiver/theme` derives its own swatches, with Shiki as a dev dependency).
 
 ## Design (all apps)
 

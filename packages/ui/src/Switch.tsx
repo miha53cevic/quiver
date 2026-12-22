@@ -41,7 +41,7 @@ export function Switch({ id, label, checked, disabled, onChange, className, chil
       aria-label={label}
       disabled={disabled}
       className={cn(
-        'inline-flex flex-none items-center gap-2 rounded-full p-1 text-sm text-muted disabled:opacity-50',
+        'inline-flex flex-none items-center gap-2 rounded-full p-1 text-sm text-muted disabled:opacity-(--disabled)',
         className,
       )}
       onClick={() => onChange(!checked)}

@@ -1,5 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
+import { X } from 'lucide-react';
 import { cn } from './cn.ts';
+import { IconButton } from './IconButton.tsx';
 
 const TAG =
   'inline-flex h-control-xs max-w-full flex-none items-center gap-1 overflow-hidden rounded-full border border-line-strong px-2 text-xs text-ellipsis whitespace-nowrap text-muted motion-colors';
@@ -25,8 +27,14 @@ interface TagProps {
   onClick?: () => void;
   /** A button tag that's on (a filter, the picked unit): the selected look, or its tone's */
   pressed?: boolean;
+  /** It can be taken away (a name in ChipSelect): a × at its end. Not with `onClick`: a button can't hold one */
+  onRemove?: () => void;
+  /** The ×'s name: "Remove main" */
+  removeLabel?: string;
   id?: string;
   className?: string;
+  /** Its element, a `<button>` or a `<span>` (a page's own motion on it) */
+  ref?: Ref<HTMLElement>;
   /** Data attributes, for the page's own use (`data-sig`) */
   [data: `data-${string}`]: string | undefined;
 }
@@ -35,9 +43,25 @@ interface TagProps {
  * A short label in a pill: a branch, a file's kind, what a question is about. With `onClick` it's
  * a button (a filter, a unit to open). A toggle in a form or a fold category is ui/Chip.
  */
-export function Tag({ children, color, dot, icon, mono, onClick, pressed, id, className, ...data }: TagProps) {
+export function Tag({
+  children,
+  color,
+  dot,
+  icon,
+  mono,
+  onClick,
+  pressed,
+  onRemove,
+  removeLabel = 'Remove',
+  id,
+  className,
+  ref,
+  ...data
+}: TagProps) {
   const classes = cn(
     TAG,
+    // the × sits closer to the edge than text does
+    onRemove && 'pr-1',
     color && TONED,
     mono && 'font-mono',
     onClick && BUTTON,
@@ -54,12 +78,17 @@ export function Tag({ children, color, dot, icon, mono, onClick, pressed, id, cl
           {icon}
         </span>
       )}
-      {children}
+      {onRemove ? <span className='min-w-0 truncate'>{children}</span> : children}
+      {onRemove && (
+        <IconButton size='xs' className='size-4' label={removeLabel} tip={false} onClick={onRemove}>
+          <X size={11} />
+        </IconButton>
+      )}
     </>
   );
-  if (!onClick) {
+  if (!onClick || onRemove) {
     return (
-      <span {...hook} {...data} id={id} className={classes} style={style}>
+      <span {...hook} {...data} ref={ref} id={id} className={classes} style={style}>
         {inner}
       </span>
     );
@@ -68,6 +97,7 @@ export function Tag({ children, color, dot, icon, mono, onClick, pressed, id, cl
     <button
       {...hook}
       {...data}
+      ref={ref as Ref<HTMLButtonElement>}
       id={id}
       type='button'
       className={classes}

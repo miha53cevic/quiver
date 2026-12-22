@@ -9,8 +9,9 @@ app's UI, wherever it sits.
 ```
 src/styles/   tokens.css (the one place a token is set), tailwind.css (the theme; `@source '..'` scans
               the package), base.css (the reset and the few helpers)
-src/*.tsx     the primitives; cn.ts, zoom.ts, motion.ts, tooltip.tsx
+src/*.tsx     the primitives; cn.ts, zoom.ts, motion.ts, tooltip.tsx, clear.ts (Clear saved data's kinds)
 src/check.ts  the design rules a reading of the sources can hold, for every app's tests (Node only)
+src/bundle.ts bundlePage: a page's one script and stylesheet, safe to inline (Node only)
 test/         the rules over the package's own sources, and its tokens against its theme and motion
 ```
 
@@ -23,13 +24,15 @@ test/         the rules over the package's own sources, and its tokens against i
   `tailwind.css`, `@quiver/ui/styles/tokens.css`, `@quiver/ui/styles/base.css`, then the app's own
   `app.css` if it has one: from JS, never `@import`ed into one entry (Tailwind then lowers the
   tokens' `color-mix()`).
-- A change here changes every app: run every app's `bun run test` (the root's does), and for a
-  look that changed, `app:smoke` in the desktop apps. What only one app draws stays in that app;
-  it moves here when a second app needs it, never copied.
-- Each app's design test (lens: `test/tokens.test.ts`; floorplan, sprig: `test/design.test.ts`)
-  runs `check.ts` over its page folders: `readDesign`, then `designFailures`, `undrawnParts`,
-  `nativeTitles` and `missingCss` (against its bundled pages), and lists its own stylesheets. A
-  new rule goes in `check.ts`, so every app keeps it.
+- A change here changes every app: run every app's `bun run test` (the root's does), look at it in
+  the sandbox (`bun run sandbox`), and for a look that changed, `app:smoke` in the desktop apps.
+  A generic control lives here even while one app uses it (Select, Lightbox, Roll). What draws one
+  app's own subject stays in that app (lens's ReviewSkeleton, sprig's Wordmark, floorplan's dock)
+  until a second app needs it; then it moves here, never copied.
+- Each app's design test (lens: `test/tokens.test.ts`, and `nativeTitles` in `test/rules.test.ts`;
+  floorplan, sprig: `test/design.test.ts`) runs `check.ts` over its page folders: `readDesign`, then
+  `designFailures`, `undrawnParts`, `nativeTitles` and `missingCss` (against its bundled pages), and
+  lists its own stylesheets. A new rule goes in `check.ts`, so every app keeps it.
 - Less motion asked for: `base.css` stops every animation and transition but `.spin`, `.pulse`,
   `.pending` and `.keep-motion`. An app marks its own exceptions (a flash, a progress line) with
   `keep-motion`: its own sheet can't take one back from that rule.
@@ -37,23 +40,38 @@ test/         the rules over the package's own sources, and its tokens against i
 ## Design (all apps)
 
 - **New UI follows the design system.** Before designing or mocking, read `tokens.css` and the
-  primitives, and match the nearest existing component. Look at lens's sandbox (Settings →
-  Sandbox in lens's app) first: every primitive in andromeda-italic and github-light. Don't
-  invent colors, radii, shapes or tinted boxes; if something is really missing, add a token or
-  primitive and say so.
+  primitives, and match the nearest existing component. Look at the sandbox first (`bun run
+  sandbox` at the root, `apps/ui-sandbox`): every primitive in each state, in any theme, two side
+  by side. Don't invent colors, radii, shapes or tinted boxes; if something is really missing, add
+  a token or primitive and say so.
 - **Reuse a primitive** for anything clicked, picked, typed into or read as a label. Differ with a
   `className` (merged through `cn`) or a prop, never by copying its look. When nothing fits, ask
-  before adding one (what, where else, why none fits). A new primitive gets a section in lens's
-  sandbox (`apps/lens/src/ui/sandbox/`, `apps/lens/test/launcher-page.test.ts`).
-- The primitives: `Button`, `IconButton`, `Field`, `TextArea`, `Select`, `Menu` (`MenuItem`,
-  `MenuSwitch`, `MenuSection`, `MenuPanel`, `openAt` for a right-click), `Segmented`, `Switch`,
-  `Stepper`, `Tab` (`flat` for editor tabs; a strip's tabs move by dragging with `tabSort`'s
-  `startTabDrag` from `onPointerDown`), `Tag`, `TextLink`, `Disclosure`, `ListRow` / `listRow()`,
-  `Chip`, `Choice` / `ChoiceList`, `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's
-  `name`), `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus`, `ProgressRing`,
-  `CopyCommand`, `Skeleton` / `Pending`, `Modal`, `ErrorBoundary` / `CrashPanel` (the app's name
-  as `app`). Helpers in `base.css`: `.dot` (`.pulse` for live), `.eyebrow`, `.caret`, `.spin`,
-  `.pending`; a new one only for generated HTML or many readers.
+  before adding one (what, where else, why none fits). A new primitive gets a section in the
+  sandbox (`apps/ui-sandbox/src/page/sections/`, named in `SECTIONS`; its coverage test fails
+  without one) and its states in `apps/ui-sandbox/test/page.test.ts`.
+- The primitives: `Button`, `IconButton`, `Field` (`end` after the text, `invalid`), `TextArea`,
+  `Select`, `ChipSelect` (a list of names), `Menu` (`MenuItem` (`checked`: one of a few, a tick at its
+  end), `MenuSwitch`, `MenuSection`, `MenuPanel`, `openAt` for a right-click), `Segmented`, `Switch`,
+  `Stepper` (`home` resets; `zoom.ts`'s `stepIn` / `stepZoom` step a value), `Tab` (`flat` for editor
+  tabs; `label` for an icon tab; a strip's tabs move by dragging with `tabSort`'s `startTabDrag` from
+  `onPointerDown`), `WindowTabs` (a desktop app's strip of tabs in its title bar), `Tag` (`onRemove` for
+  a ×), `TextLink` (`quiet`: underlined under the pointer only), `Disclosure`, `ListRow` / `listRow()`,
+  `RecentList` (a start screen's recent folders, worktrees under one), `Chip`, `Choice` / `ChoiceList` /
+  `Checkbox` (a tick inline), `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's `name`),
+  `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus` (`StatusLetter`'s `letter`: git's
+  own), `ProgressRing`, `CopyCommand`, `Banner` (something wrong, in a `tone`, with its `actions`;
+  `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Skeleton`
+  / `Pending`, `Modal` (`closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full, `keepMounted`;
+  `DIALOG` and `SCRIM_DIALOG` for a dialog of an app's own, as lens's search palette), `Lightbox`,
+  `SettingRow` / `SettingsTitle`, `ClearDataDialog` (Clear saved data, on `clear.ts`'s kinds), `KeyList`
+  (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys), `Roll`
+  / `Ticker` (a count, a clock), `ErrorBoundary` / `CrashPanel` (the app's name as `app`). Every
+  control's `size` names a control height: `xs` 22 · `sm` 26 · `md` 30 · `lg` 36 (Button, IconButton,
+  Field, Segmented, Select, Skeleton). What floats over the page (a menu, a hover card, a tooltip, a
+  list of suggestions) takes `Menu.tsx`'s `FLOAT`, and a row in it `ITEM`. The UI sizes every app offers
+  are `zoom.ts`'s `UI_ZOOMS`. Helpers in `base.css`: `.dot` (`.pulse` for live), `.eyebrow`, `.caret`,
+  `.spin`, `.pending`, and `[data-was]` (the old text `rollLabel` and `rollChar` roll away); a new one
+  only for generated HTML or many readers.
 - **Styling is Tailwind v4** utilities in `className`; `clsx` for conditions. A stylesheet is the
   rare case: an app's `app.css` holds what utilities can't say, and its design test lists every
   stylesheet it has.
@@ -64,8 +82,8 @@ test/         the rules over the package's own sources, and its tokens against i
   light set under `data-appearance='light'`. Never raw colors. The scales are closed: type
   `text-2xs`…`text-2xl` + `text-code`; space on a 4px grid (2, 6, 10px aren't on it); radius
   `rounded-xs`…`rounded-full`; control heights `h-control-xs` 22 / `-sm` 26 / `h-control` 30 /
-  `-lg` 36; elevation `shadow-1` (card, tooltip), `-2` (menu), `-3` (dialog); layers
-  `z-(--z-sticky|float|tip)`. Tints are `--tint*` over transparent (`--tone` + `bg-tone-tint`,
+  `-lg` 36; disabled `opacity-(--disabled)` (check.ts fails another); elevation `shadow-1` (card,
+  tooltip), `-2` (menu), `-3` (dialog); layers `z-(--z-sticky|float|tip)`. Tints are `--tint*` over transparent (`--tone` + `bg-tone-tint`,
   `border-tone-line`). Small-caps labels are `.eyebrow`.
 - **Window size** is `--screen-w` / `--screen-h`, never `vw`/`vh`/`w-screen` (the UI zoom zooms
   those). A screen length set as a style or `scrollTop` goes through `cssPx` (`zoom.ts`).

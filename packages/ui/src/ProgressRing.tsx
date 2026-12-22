@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { cn } from './cn.ts';
 
 const RADIUS = 17;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -10,17 +11,21 @@ interface ProgressRingProps {
   label: string;
   /** A line under the label */
   children?: ReactNode;
+  /** The filled arc's color, a CSS color: the add color unless given ("var(--accent)") */
+  tone?: string;
+  /** Its room around it, where it sits (a sidebar's padding) */
+  className?: string;
 }
 
-/** How far the review got: a ring and "3 of 7". */
-export function ProgressRing({ done, total, label, children }: ProgressRingProps) {
+/** How far something got: a ring and "3 of 7", and what is counted. */
+export function ProgressRing({ done, total, label, children, tone = 'var(--add)', className }: ProgressRingProps) {
   const filled = total > 0 ? (CIRCUMFERENCE * done) / total : 0;
   return (
-    <div className='flex items-center gap-3 px-2 pt-1 pb-3'>
+    <div className={cn('flex items-center gap-3', className)} style={{ '--tone': tone } as CSSProperties}>
       <svg className='size-[40px] flex-none -rotate-90' viewBox='0 0 42 42' aria-hidden>
         <circle className='fill-none stroke-line-strong stroke-4' cx='21' cy='21' r={RADIUS} />
         <circle
-          className='fill-none stroke-add stroke-4 [stroke-linecap:round] [transition:stroke-dasharray_var(--motion-slow)]'
+          className='fill-none stroke-tone stroke-4 [stroke-linecap:round] [transition:stroke-dasharray_var(--motion-slow)]'
           cx='21'
           cy='21'
           r={RADIUS}

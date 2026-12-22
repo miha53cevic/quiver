@@ -1,4 +1,4 @@
-/** How the diff produced a file. A unit's "new" is a file's "added". */
+/** How a change in git left a file: what a diff, a commit or the working tree says of it. */
 export type FileStatus = 'added' | 'modified' | 'deleted' | 'renamed' | 'excluded';
 
 const TONES: Record<FileStatus, string> = {
@@ -21,13 +21,11 @@ const NAMES: Record<FileStatus, string> = {
 /** Its color, as --tone, for what shows a status its own way (a code card's top edge). */
 export const fileStatusTone = (status: FileStatus): string => TONES[status];
 
-/** A file's or a unit's status, as these components name it. */
-export function fileStatus(status: string): FileStatus {
-  return status === 'new' ? 'added' : (status as FileStatus);
-}
-
-/** The status as one colored letter: the tree's rows and the tabs. */
-export function StatusLetter({ status }: { status: FileStatus }) {
+/**
+ * The status as one colored letter: the tree's rows and the tabs. `letter` shows git's own in its place (sprig's C for
+ * copied, U for untracked), the status still picking the color.
+ */
+export function StatusLetter({ status, letter }: { status: FileStatus; letter?: string }) {
   return (
     <span
       data-part='status-letter'
@@ -37,7 +35,7 @@ export function StatusLetter({ status }: { status: FileStatus }) {
         TONES[status]
       }
     >
-      {LETTERS[status]}
+      {letter ?? LETTERS[status]}
     </span>
   );
 }

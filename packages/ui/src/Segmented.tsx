@@ -25,11 +25,11 @@ interface SegmentedProps<T extends string | number> {
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** md: a setting among others (the fold level) · lg: what a whole screen switches on */
-  size?: 'md' | 'lg';
+  /** A control height: sm a setting among others (the fold level) · md a row of its own (a filter along a sidebar) · lg what a whole screen switches on */
+  size?: 'sm' | 'md' | 'lg';
   /** The options are tabs: each shows a panel of its own (the ? help's) */
   tabs?: boolean;
-  /** The options share the whole width (a filter along a sidebar), at a control's full height: a row of its own */
+  /** The options share the whole width (a filter along a sidebar) */
   fill?: boolean;
 }
 
@@ -43,7 +43,7 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
-  size = 'md',
+  size = 'sm',
   tabs = false,
   fill = false,
 }: SegmentedProps<T>) {
@@ -70,7 +70,7 @@ export function Segmented<T extends string | number>({
       className={clsx(
         'group/seg relative rounded-full bg-surface-2 p-1',
         fill ? 'flex w-full' : 'inline-flex flex-none',
-        size === 'lg' ? 'h-control-lg' : fill ? 'h-control' : 'h-control-sm',
+        { sm: 'h-control-sm', md: 'h-control', lg: 'h-control-lg' }[size],
       )}
       id={id}
       role={tabs ? 'tablist' : 'radiogroup'}

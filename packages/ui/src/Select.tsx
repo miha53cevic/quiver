@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import clsx from 'clsx';
 
 interface SelectOption {
   value: string;
@@ -13,18 +14,23 @@ interface SelectProps {
   options: (string | SelectOption)[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** A control height: xs a chip (the default) · sm beside a small Field or Button (a bar's controls) */
+  size?: 'xs' | 'sm';
 }
 
 /**
  * One value from a list too long to show side by side (a branch): a chip that opens the system's
  * own list, as wide as what's picked. A few values side by side are ui/Segmented.
  */
-export function Select({ id, label, value, options, onChange, disabled }: SelectProps) {
+export function Select({ id, label, value, options, onChange, disabled, size = 'xs' }: SelectProps) {
   return (
     // the select is the chip; the caret lies over it
-    <span data-part='select' className='relative inline-flex max-w-[260px] min-w-0 items-center'>
+    <span data-part='select' data-size={size} className='relative inline-flex max-w-[260px] min-w-0 items-center'>
       <select
-        className='h-control-xs max-w-full cursor-pointer appearance-none overflow-hidden rounded-full border border-line-strong bg-surface pr-6 pl-3 text-sm font-normal text-ellipsis whitespace-nowrap text-text [field-sizing:content] [transition:border-color_var(--motion)] not-disabled:hover:border-field-focus focus:border-field-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-50'
+        className={clsx(
+          size === 'sm' ? 'h-control-sm' : 'h-control-xs',
+          'max-w-full cursor-pointer appearance-none overflow-hidden rounded-full border border-line-strong bg-surface pr-6 pl-3 text-sm font-normal text-ellipsis whitespace-nowrap text-text [field-sizing:content] [transition:border-color_var(--motion)] not-disabled:hover:border-field-focus focus:border-field-focus focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-(--disabled)',
+        )}
         id={id}
         aria-label={label}
         value={value}

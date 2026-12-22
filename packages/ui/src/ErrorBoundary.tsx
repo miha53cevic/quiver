@@ -13,7 +13,7 @@ interface CrashPanelProps {
   onReport?: (error: Error) => void;
 }
 
-/** What a page shows instead of itself when it failed to draw: what broke, and the way back (lens's sandbox draws it too). */
+/** What a page shows instead of itself when it failed to draw: what broke, and the way back. */
 export function CrashPanel({ app, error, what, onReport }: CrashPanelProps) {
   return (
     <main

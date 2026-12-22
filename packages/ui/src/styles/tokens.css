@@ -86,6 +86,9 @@
   --tint-line: 45%;
   --tint-line-strong: 70%;
 
+  /* what can't be used now (a disabled control, a setting another decides): dimmed by this much, everywhere */
+  --disabled: 0.5;
+
   /* the letter-spacing of a label in capitals (.eyebrow in base.css) */
   --tracking-caps: 0.08em;
 
