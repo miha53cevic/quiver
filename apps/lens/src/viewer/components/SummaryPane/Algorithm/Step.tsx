@@ -71,7 +71,7 @@ export function Step({ step, heading, whole, under, onOpen }: StepProps) {
       )}
       <span
         data-part='algo-cite'
-        className='cite absolute top-1 right-2 bg-popover font-normal opacity-0 shadow-sm [transition:opacity_var(--motion)] group-hover/step:opacity-100 group-focus-visible/step:opacity-100'
+        className='cite absolute top-1 right-2 bg-popover font-normal opacity-0 [transition:opacity_var(--motion)] group-hover/step:opacity-100 group-focus-visible/step:opacity-100'
       >
         {stepCite(row)}
       </span>

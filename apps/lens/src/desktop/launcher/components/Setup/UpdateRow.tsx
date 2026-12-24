@@ -6,6 +6,7 @@ import { APP } from '../../../shared/release.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { ROW } from './const.ts';
 import { ReleaseNotes } from './ReleaseNotes.tsx';
 
@@ -37,8 +38,9 @@ export function UpdateRow({
     restartNote: 'An agent running in a review stops.',
   });
   return (
-    <li
-      className={clsx(ROW, offered ? 'border-tone-line [--tone:var(--primary)]' : 'border-border')}
+    <Card
+      role='listitem'
+      className={clsx(ROW, offered && 'ring-tone-line [--tone:var(--primary)]')}
       id='setup-update'
       data-state={update.kind}
     >
@@ -95,6 +97,6 @@ export function UpdateRow({
           </Button>
         )}
       </span>
-    </li>
+    </Card>
   );
 }

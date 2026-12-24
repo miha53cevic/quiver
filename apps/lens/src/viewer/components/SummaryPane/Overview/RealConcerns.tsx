@@ -12,7 +12,7 @@ import { Button } from '@quiver/ui/Button.tsx';
 import { Card } from '@quiver/ui/Card.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { AgentText } from '../../AgentText.tsx';
-import { CopiedLabel } from '../../CopiedLabel.tsx';
+import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { SignalIcon } from '../../SignalIcon.tsx';
 
 /** One item that goes to the agent: its signal, what it says on one line, and where it is. */

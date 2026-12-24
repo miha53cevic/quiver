@@ -5,7 +5,7 @@ import { handoff } from '../../model/realConcerns.ts';
 import { copyForAgent } from '../../actions/notes.ts';
 import { plural } from '../../shared.ts';
 import { Button } from '@quiver/ui/Button.tsx';
-import { CopiedLabel } from '../CopiedLabel.tsx';
+import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 
 /** The ring's room at the sidebar's top */

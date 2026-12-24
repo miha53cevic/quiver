@@ -1,4 +1,6 @@
 import { useCallback, type ReactNode, type Ref, type UIEvent } from 'react';
+import { TriangleAlert } from 'lucide-react';
+import { Banner } from '@quiver/ui/Banner.tsx';
 import { Card } from '@quiver/ui/Card.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
@@ -22,7 +24,7 @@ interface CodeCardProps {
   tag?: string;
   /** At the end of its tab's row, e.g. the Summary tab's "Open in Code" */
   action?: ReactNode;
-  /** A note about the whole file, under the header */
+  /** A note about the whole file, a strip under the header (ui/Banner, in --risk): its words */
   notice?: ReactNode;
   /** Beside the code: the overview ruler */
   ruler?: ReactNode;
@@ -94,9 +96,9 @@ export function CodeCard(props: CodeCardProps) {
         <OpenInEditor />
       </div>
       {notice && (
-        <div className='flex flex-none items-center gap-2 border-b border-border bg-[color-mix(in_oklab,var(--risk)_var(--tint),var(--card))] px-4 py-2 text-xs text-risk'>
+        <Banner tone='var(--risk)' icon={<TriangleAlert size={14} />} inset alert={false} className='flex-none'>
           {notice}
-        </div>
+        </Banner>
       )}
       <div className='flex min-h-0 flex-1'>
         <div

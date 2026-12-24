@@ -37,11 +37,9 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
       data-done={toRead.length === 0 || undefined}
       data-bare={bare || undefined}
       data-flow-page={(hasPage && pageOpen) || undefined}
-      // folded, the whole section is one target
+      // folded, the whole section is one target. A muted ground, not a card: its units' cards sit on it
       className={
-        bare
-          ? 'group/flow'
-          : 'group/flow not-data-open:cursor-pointer rounded-xl border border-border bg-[color-mix(in_oklab,var(--muted)_45%,transparent)] data-flow-page:bg-accent'
+        bare ? 'group/flow' : 'group/flow not-data-open:cursor-pointer rounded-xl bg-muted/50 data-flow-page:bg-accent'
       }
       data-inbox-flow={key}
       // folded, the whole section opens it, not only its head

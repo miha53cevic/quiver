@@ -4,6 +4,7 @@ import { Check, GitBranch, GitPullRequest, Sparkles } from 'lucide-react';
 import type { IntegrationInfo } from '../../../shared/api.ts';
 import { integrationNeedsYou } from '../../../shared/setup.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { ROW } from './const.ts';
 
 // by what lens uses it for: the app names no integration
@@ -23,14 +24,11 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
   const error = needed && integration.required;
   const ready = integration.state === 'ready';
   return (
-    <li
+    <Card
+      role='listitem'
       className={clsx(
         ROW,
-        error
-          ? 'border-tone-line [--tone:var(--destructive)]'
-          : needed
-            ? 'border-tone-line [--tone:var(--risk)]'
-            : 'border-border',
+        error ? 'ring-tone-line [--tone:var(--destructive)]' : needed && 'ring-tone-line [--tone:var(--risk)]',
       )}
       id={'setup-' + integration.id}
       data-part='integration'
@@ -74,6 +72,6 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
           </span>
         )}
       </span>
-    </li>
+    </Card>
   );
 }

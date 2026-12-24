@@ -1,4 +1,3 @@
-import { TriangleAlert } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo } from 'react';
 import clsx from 'clsx';
 import { useLens } from '../../store.ts';
@@ -118,13 +117,7 @@ export function FileCode() {
       added={file.changedLines?.length ?? 0}
       removed={removedCount(file.removals || [])}
       tag={file.mode ? 'mode ' + file.mode.from + ' → ' + file.mode.to : undefined}
-      notice={
-        file.parseError && (
-          <>
-            <TriangleAlert size={13} /> Folding is off: this file has syntax errors.
-          </>
-        )
-      }
+      notice={file.parseError && 'Folding is off: this file has syntax errors.'}
       ruler={
         <OverviewRuler path={file.file} items={items} changedLines={changedLines} flagged={notes!.flagged} thumb />
       }

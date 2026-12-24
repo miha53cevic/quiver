@@ -1,9 +1,9 @@
-import clsx from 'clsx';
 import { CalendarClock, MessageSquare, RefreshCw, Terminal } from 'lucide-react';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
 import { useApp } from '../../store.ts';
+import { Card } from '@quiver/ui/Card.tsx';
 import { ROW } from './const.ts';
 import { IntegrationCard } from './IntegrationCard.tsx';
 import { SetupRow } from './SetupRow.tsx';
@@ -39,7 +39,7 @@ export function Setup() {
         <ul className='m-0 grid list-none gap-3 p-0'>
           <UpdateRow update={update} version={version} whatsNew={whatsNew} daily={daily} checkedAt={checkedAt} />
           {canCheck && (
-            <li className={clsx(ROW, 'border-border')} id='setup-daily-update'>
+            <Card role='listitem' className={ROW} id='setup-daily-update'>
               <CalendarClock size={16} />
               <span className='grid min-w-0 gap-1'>
                 <span className='leading-[1.4] font-semibold'>Auto-check for updates</span>
@@ -52,7 +52,7 @@ export function Setup() {
                   onChange={(on) => window.lensApp.launcher.setDailyUpdateCheck(on)}
                 />
               </span>
-            </li>
+            </Card>
           )}
         </ul>
         <h2 className='mt-6 mb-2 px-2 eyebrow'>Agent</h2>

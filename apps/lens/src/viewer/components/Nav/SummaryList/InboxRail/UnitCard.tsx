@@ -17,7 +17,7 @@ import { toggleUnitViewed } from '../../../../actions/prefs.ts';
 import { baseName } from '../../../../shared.ts';
 import { SignalIcon } from '../../../SignalIcon.tsx';
 import { ViewedBox } from '../../../ViewedBox.tsx';
-import { listRow } from '@quiver/ui/ListRow.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
 /** The open card stays in sight as the reader steps through the inbox. */
@@ -47,19 +47,15 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
   const confirmed = new Set(confirmedKey.split(' '));
   const summary = unit.summary;
   return (
-    <div
+    <Card
+      size='sm'
       ref={active ? keepInSight : undefined}
-      {...listRow(
-        active,
-        // a card keeps its ground under the pointer: its edge answers. Read: still a card on the flow's ground
-        // (a light theme loses a see-through one), only quieter
-        clsx(
-          'group/card grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-md border border-border bg-popover p-3 not-data-selected:hover:border-input not-data-selected:hover:bg-popover data-selected:border-input',
-          read ? 'shadow-none' : 'shadow-sm',
-        ),
-      )}
+      // a card on the flow's ground (ui/Card's ring), with a list row's hover and selected look; read, its words
+      // go quiet (group-data-read)
+      className='grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 p-3 motion-bg not-data-selected:hover:bg-accent data-selected:bg-accent'
       data-part='inbox-card'
-      data-read={read || undefined}
+      data-selected={active ? '' : undefined}
+      data-read={read ? '' : undefined}
       data-pending={summary ? undefined : ''}
       data-inbox-unit={unit.id}
       role='button'
@@ -107,6 +103,6 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
       </span>
       {unit.stale && <span className='col-[2/-1] text-xs text-mod'>code changed — re-run</span>}
       {changed && !unit.stale && <span className='col-[2/-1] text-xs text-mod'>changed since you read it</span>}
-    </div>
+    </Card>
   );
 }

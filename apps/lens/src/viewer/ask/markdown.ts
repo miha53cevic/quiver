@@ -5,6 +5,7 @@ import MarkdownIt from 'markdown-it';
 import type { AskCite } from '../../cli-app/ask/session.ts';
 import { escapeHtml, plural } from '../shared.ts';
 import { disclosureSummaryHtml } from '@quiver/ui/Disclosure.tsx';
+import { CARD } from '@quiver/ui/Card.tsx';
 
 // a type, not an interface: markdown-it takes it as its untyped env, which an interface is not assignable to
 /** What a render is given: the cites that become markers, and the ones drawn so far. */
@@ -81,12 +82,12 @@ function flowLane(content: string, env: AskEnv): string | null {
     steps.push({ layer: match[1].trim(), text: match[2] });
   }
   if (steps.length === 0) return null;
-  let html = '<ol data-part="ask-flow" class="mb-2 list-none rounded-md border border-border bg-card px-3 py-2">';
+  let html = '<ol data-part="ask-flow" class="mb-2 list-none px-3 py-2 ' + CARD + '">';
   // a layer is named once over its run of steps, so a hop to another one stands out
   steps.forEach((step, index) => {
     if (index === 0 || steps[index - 1].layer !== step.layer) {
       html +=
-        '<li data-part="ask-flow-layer" class="eyebrow sm mt-2 font-mono leading-[1.6] text-muted-foreground first:mt-0">' +
+        '<li data-part="ask-flow-layer" class="eyebrow mt-2 font-mono leading-[1.6] text-muted-foreground first:mt-0">' +
         escapeHtml(step.layer) +
         '</li>';
     }

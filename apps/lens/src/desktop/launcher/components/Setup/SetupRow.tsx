@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import type { SetupItem, SetupPart } from '../../../shared/api.ts';
 import { needsYou } from '../../../shared/setup.ts';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { ROW } from './const.ts';
 
 interface SetupRowProps {
@@ -23,8 +24,9 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
   const { launcher } = window.lensApp;
   const needed = needsYou(item);
   return (
-    <li
-      className={clsx(ROW, needed ? 'border-tone-line [--tone:var(--risk)]' : 'border-border')}
+    <Card
+      role='listitem'
+      className={clsx(ROW, needed && 'ring-tone-line [--tone:var(--risk)]')}
       id={'setup-' + part}
       data-state={item.state}
       data-needed={needed || undefined}
@@ -74,6 +76,6 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
           <span className='text-xs whitespace-nowrap text-muted-foreground'>Not the app's</span>
         )}
       </span>
-    </li>
+    </Card>
   );
 }

@@ -14,7 +14,7 @@ import { isTestFile, plural } from '../shared.ts';
 import { confirmedLabel, handoff } from '../model/realConcerns.ts';
 import { copyForAgent } from '../actions/notes.ts';
 import { Button } from '@quiver/ui/Button.tsx';
-import { CopiedLabel } from './CopiedLabel.tsx';
+import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { riseIn } from '@quiver/ui/motion.ts';
 
 /** What the pill offers, for the open file or change. */

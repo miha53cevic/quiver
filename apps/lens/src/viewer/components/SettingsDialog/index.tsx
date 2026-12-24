@@ -1,7 +1,6 @@
-import type { KeyboardEvent } from 'react';
 import { useLens, type SettingsPage } from '../../store.ts';
 import { closeDialog, showSettingsPage } from '../../actions/dialogs.ts';
-import { ListRow } from '@quiver/ui/ListRow.tsx';
+import { SettingsNav, SettingsNavItem } from '@quiver/ui/SettingRow.tsx';
 import { Modal } from '@quiver/ui/Modal.tsx';
 import { VIEW_PAGES } from './const.ts';
 import { ConfigFoot, ConfigPage } from './ConfigPage.tsx';
@@ -25,28 +24,10 @@ export function SettingsDialog() {
   ];
   const page = pages.includes(picked) ? picked : pages[0];
 
-  // ↑ / ↓ move through the rail, as through any list of tabs
-  const onRailKey = (event: KeyboardEvent) => {
-    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const next = pages[(pages.indexOf(page) + step + pages.length) % pages.length];
-    showSettingsPage(next);
-    document.getElementById('settings-tab-' + next)?.focus();
-  };
   const railRow = (id: SettingsPage, label: string) => (
-    <ListRow
-      key={id}
-      id={'settings-tab-' + id}
-      role='tab'
-      aria-selected={page === id}
-      tabIndex={page === id ? 0 : -1}
-      selected={page === id}
-      className='px-2 py-1'
-      onClick={() => showSettingsPage(id)}
-    >
+    <SettingsNavItem key={id} id={'settings-tab-' + id} selected={page === id} onSelect={() => showSettingsPage(id)}>
       {label}
-    </ListRow>
+    </SettingsNavItem>
   );
 
   return (
@@ -68,18 +49,11 @@ export function SettingsDialog() {
         </span>
       }
     >
-      <div
-        data-part='settings-rail'
-        role='tablist'
-        aria-orientation='vertical'
-        aria-label='settings'
-        className='flex w-[9.5rem] flex-none flex-col gap-1 border-r border-border p-2'
-        onKeyDown={onRailKey}
-      >
+      <SettingsNav label='settings'>
         {VIEW_PAGES.filter(({ id }) => pages.includes(id)).map(({ id, label }) => railRow(id, label))}
         <span className='flex-1' />
         {railRow('config', 'Config')}
-      </div>
+      </SettingsNav>
       <div
         data-part='settings-body'
         id='settings-body'

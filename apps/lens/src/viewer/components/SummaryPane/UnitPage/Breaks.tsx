@@ -5,6 +5,7 @@ import { toggled, useLens } from '../../../store.ts';
 import { hiddenStyle } from '../../../shared.ts';
 import { findingMark, findings, isBreak, type Unit } from '../../../model/signals.ts';
 import { Verdict } from './Verdict.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 import { AgentText } from '../../AgentText.tsx';
 
@@ -72,9 +73,11 @@ export function Breaks({ unit }: { unit: Unit }) {
                   >
                     {caller.file + ':' + caller.line}
                   </Disclosure>,
-                  <div
+                  <Card
                     key={'peek' + callerIndex}
-                    className='mb-1 overflow-x-auto rounded-md border border-border bg-card py-1 font-mono text-xs/[1.6] text-code-fg'
+                    flush
+                    className='mb-1 overflow-x-auto py-1 font-mono text-xs/[1.6] text-code-fg'
+                    data-part='peek'
                     data-peek={peekKey}
                     style={hiddenStyle(!peekOpen)}
                   >
@@ -85,7 +88,7 @@ export function Breaks({ unit }: { unit: Unit }) {
                         <span>{peekLine.text || ' '}</span>
                       </div>
                     ))}
-                  </div>,
+                  </Card>,
                 ];
               })}
             </div>,

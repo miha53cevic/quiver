@@ -24,10 +24,7 @@ export function NoOpenPrs({ github }: { github: NonNullable<RepoInfo['github']> 
         {GHOST_ROWS.map(([width, opacity]) => (
           <div
             key={width}
-            className={clsx(
-              'grid h-6 grid-cols-[12px_28px_minmax(0,1fr)] items-center gap-2 rounded-md border border-border px-2',
-              opacity,
-            )}
+            className={clsx('grid h-6 grid-cols-[12px_28px_minmax(0,1fr)] items-center gap-2 px-2', opacity)}
           >
             <span className='size-3 rounded-full bg-muted' />
             <span className='h-2 rounded-full bg-muted' />
