@@ -54,7 +54,7 @@ export function Field({
       data-part='field'
       data-size={size}
       data-invalid={invalid || undefined}
-      className={cn('cursor-text text-faint', HEIGHTS[size], className)}
+      className={cn('cursor-text', HEIGHTS[size], className)}
       id={wrapperId}
       style={style}
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.querySelector('input')?.focus()}
@@ -67,7 +67,8 @@ export function Field({
         autoComplete='off'
         aria-invalid={invalid || undefined}
         {...props}
-        className={cn(size === 'lg' && 'md:text-base', mono && 'font-mono')}
+        // shadcn's Input has no color of its own: what's typed reads as text wherever the field sits
+        className={cn('text-foreground', size === 'lg' && 'md:text-base', mono && 'font-mono')}
       />
       {(end || clearable) && (
         <InputGroupAddon align='inline-end'>

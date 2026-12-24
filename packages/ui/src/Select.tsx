@@ -44,7 +44,8 @@ export function Select({ id, label, value, options, onChange, disabled, size = '
         data-size={size}
         data-value={value}
         size='sm'
-        className={cn('max-w-[260px] min-w-0 text-xs', size === 'xs' && 'data-[size=xs]:h-6')}
+        // the picked value reads as text wherever the select sits (shadcn colors only its placeholder)
+        className={cn('max-w-[260px] min-w-0 text-xs text-foreground', size === 'xs' && 'data-[size=xs]:h-6')}
       >
         <SelectValue className='truncate' />
       </SelectTrigger>

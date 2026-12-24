@@ -38,7 +38,8 @@ export function TextArea({ mono, bare, grow = false, className, value, ...props 
       data-part='textarea'
       className={cn(
         // its height is grow's, or its rows: not the content's (field-sizing)
-        'field-sizing-fixed min-h-0 resize-none leading-[1.45]',
+        // what's typed reads as text wherever it sits: shadcn's Textarea has no color of its own
+        'field-sizing-fixed min-h-0 resize-none leading-[1.45] text-foreground',
         grow && 'max-h-[min(calc(var(--screen-h)*0.4),calc(8lh+16px))]',
         bare && 'rounded-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 dark:bg-transparent',
         mono && 'font-mono',

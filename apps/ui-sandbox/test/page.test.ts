@@ -133,6 +133,15 @@ pageTest('each primitive renders, in the states the design system names', '', as
     'a field with text offers to clear it',
   );
   assert.equal(count('#g-textarea textarea'), 6, 'empty, with text, disabled, grow, mono, bare');
+  // what's typed or picked reads as text wherever the control sits: shadcn's inputs have no color of their own
+  for (const control of $$(
+    '#g-field [data-slot="input-group-control"], #g-textarea textarea, #g-chip-select input[role="combobox"], #g-select [data-part="select"]',
+  ))
+    assert.ok(control.className.includes('text-foreground'), control.outerHTML.slice(0, 80));
+  assert.ok(!$$('#g-field [data-part="field"]').some((field) => field.className.includes('text-faint')));
+  // a Banner's actions sit at its edge: shadcn's Alert keeps 72px for an action in its corner
+  for (const banner of $$('#g-banner [data-part="banner"]:has([data-part="banner-actions"])'))
+    assert.ok(banner.className.includes('has-data-[slot=alert-action]:pr-4'));
   assert.equal(count('#g-textarea textarea:disabled'), 1);
   assert.equal(count('#g-select [data-part="select"][role="combobox"]'), 5);
   assert.equal(count('#g-select [data-part="select"]:disabled'), 1);

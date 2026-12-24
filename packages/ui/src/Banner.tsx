@@ -55,7 +55,9 @@ export function Banner({
       style={{ '--tone': tone } as CSSProperties}
       className={cn(
         // the tint over the raised surface, not over what's under it: the strip can float over the page
-        'flex min-h-9 items-center gap-2 rounded-none border-0 border-b border-tone-line px-4 py-1 text-xs text-foreground',
+        // shadcn's Alert keeps room on the right for an action it places in the corner; a Banner's actions are in
+        // its row, so the room goes back to the row's padding
+        'flex min-h-9 items-center gap-2 rounded-none border-0 border-b border-tone-line px-4 py-1 text-xs text-foreground has-data-[slot=alert-action]:pr-4',
         inset ? BANNER_INSET : 'bg-[color-mix(in_oklab,var(--tone)_var(--tint),var(--popover))]',
         className,
       )}

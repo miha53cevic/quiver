@@ -85,7 +85,7 @@ export function ChipSelect({ label, values, onChange, options = [], fixed, place
           aria-label={label}
           placeholder={values.length || fixed ? '' : placeholder}
           spellCheck={false}
-          className='h-6 min-w-20 bg-transparent px-1 text-xs'
+          className='h-6 min-w-20 bg-transparent px-1 text-xs text-foreground'
         />
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
