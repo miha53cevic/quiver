@@ -1,4 +1,4 @@
-// What a settings page and its dialogs are made of: SettingRow, SettingsTitle; KeyList's groups and rows; Clear
+// What a settings page and its dialogs are made of: SettingsNav, SettingRow, SettingsTitle; KeyList's groups and rows; Clear
 // saved data.
 import { useState } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
@@ -8,7 +8,7 @@ import { Checkbox } from '@quiver/ui/Choice.tsx';
 import { Field } from '@quiver/ui/Field.tsx';
 import { KeyGroup, KeyGroups, KeyRow } from '@quiver/ui/KeyList.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { SettingRow, SettingsTitle } from '@quiver/ui/SettingRow.tsx';
+import { SettingRow, SettingsNav, SettingsNavGroup, SettingsNavItem, SettingsTitle } from '@quiver/ui/SettingRow.tsx';
 import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
@@ -19,8 +19,28 @@ export function SettingRowSpecimens() {
   const [size, setSize] = useState(13);
   const [name, setName] = useState('main');
   const [everywhere, setEverywhere] = useState(false);
+  const [page, setPage] = useState('general');
+  const navItem = (id: string, label: string) => (
+    <SettingsNavItem id={'sandbox-settings-' + id} selected={page === id} onSelect={() => setPage(id)}>
+      {label}
+    </SettingsNavItem>
+  );
   return (
     <Panel>
+      <Specimen wide label='SettingsNav: the pages at the side, in groups (↑ ↓ move), a page beside it'>
+        <div className='flex h-[200px] w-full max-w-[640px] rounded-md ring-1 ring-foreground/10'>
+          <SettingsNav label='Settings' className='text-xs'>
+            <SettingsNavGroup>App</SettingsNavGroup>
+            {navItem('general', 'General')}
+            {navItem('updates', 'Updates')}
+            <SettingsNavGroup>This repository</SettingsNavGroup>
+            {navItem('repo', 'storefront')}
+          </SettingsNav>
+          <div role='tabpanel' aria-labelledby={'sandbox-settings-' + page} className='min-w-0 flex-1 p-4'>
+            <SettingsTitle>{page}</SettingsTitle>
+          </div>
+        </div>
+      </Specimen>
       <Specimen
         wide
         label='a page: its title, then rows — a switch (its label works it), a key, a hint, stacked controls, disabled'

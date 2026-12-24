@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 import { cn } from './cn.ts';
 import {
   Card as CardBox,
@@ -8,6 +8,9 @@ import {
   CardHeader as Head,
   CardTitle,
 } from './shadcn/card.tsx';
+
+/** A Card's look (shadcn's card: its corners, surface and ring) as classes, for markup built as text (an Ask answer) */
+export const CARD = 'rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10';
 
 interface CardProps {
   children: ReactNode;
@@ -24,6 +27,8 @@ interface CardProps {
   role?: string;
   'aria-label'?: string;
   ref?: Ref<HTMLDivElement>;
+  /** A card that opens what it holds as a whole (lens's inbox cards, `role='button'`) */
+  onClick?: (event: MouseEvent<HTMLDivElement>) => void;
   /** Data attributes, for the page's own use (`data-part`, which replaces the card's own) */
   [data: `data-${string}`]: string | undefined;
 }

@@ -233,6 +233,8 @@ pageTest('each primitive renders, in the states the design system names', '', as
 
   assert.equal(count('#g-copy-command [data-part="copy-cmd"]'), 5);
   assert.equal(count('#g-copy-command [data-part="copy-cmd"][data-wrap]'), 1, 'a block that wraps its command');
+  assert.equal(count('#g-copy-command [data-part="copied-label"]'), 2);
+  assert.equal(count('#g-copy-command [data-part="copied-label"][data-copied]'), 1, 'one held at Copied');
   assert.equal(count('#g-progress [data-part="progress"]'), 4);
   assert.equal(count('#g-progress [data-part="spinner"].animate-spin'), 3);
   assert.equal(count('#g-progress .dot.pulse'), 1);
@@ -296,7 +298,10 @@ pageTest('each primitive renders, in the states the design system names', '', as
     'its label works its switch',
   );
   assert.equal(count('#g-setting-row #sandbox-size-hint'), 1);
-  assert.equal(count('#g-setting-row h3.eyebrow'), 1, 'the page’s title');
+  assert.equal(count('#g-setting-row h3.eyebrow'), 2, 'the pages’ titles');
+  assert.equal(count('#g-setting-row [data-part="settings-nav"][role="tablist"] [role="tab"]'), 3);
+  assert.equal(count('#g-setting-row [data-part="settings-tab"][aria-selected="true"]'), 1, 'the page shown');
+  assert.equal(count('#g-setting-row [data-part="settings-nav-group"]'), 2);
   assert.equal(count('#g-key-list [data-part="key-group"]'), 3);
   assert.equal(count('#g-key-list [data-part="key-group"][data-here]'), 1, 'the group the reader is in');
   assert.equal(count('#g-key-list [data-part="key-row"]'), 9);

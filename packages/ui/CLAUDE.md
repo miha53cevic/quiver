@@ -68,13 +68,16 @@ test/         the rules over the package's own sources, and its tokens against i
   `RecentList` (a start screen's recent folders, worktrees under one), `Chip`, `Choice` / `ChoiceList` /
   `Checkbox` (a tick inline), `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's `name`),
   `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `Count` (how many wait: a round secondary Badge), `FileStatus` (`StatusLetter`'s `letter`: git's
-  own), `ProgressRing`, `Progress` (the same as a line, with a `tone`), `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `Banner` (something wrong, in a `tone`, with its `actions`;
-  `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Card` (a surface holding one thing: `CardHeader`, `CardBody`; `flush` when
+  own), `ProgressRing`, `Progress` (the same as a line, with a `tone`), `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `CopiedLabel` (the same
+  roll in a copy `Button` of the page's own), `Banner` (something wrong, in a `tone`, with its `actions`;
+  `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Card` (a surface holding one thing: `CardHeader`, `CardBody`; `onClick` for one that opens as a whole;
+  `CARD`, its look for generated HTML; `flush` when
   its insides draw their own), `Message` (what the reader sent the agent; `queued`, `stale`), `Skeleton`
   / `Pending`, `Modal` (on Base UI's Dialog: `closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full,
   `keepMounted`; `DIALOG` and `SCRIM` for a dialog of an app's own on Base UI, as lens's search palette;
   open, a dialog is `[role="dialog"][data-open]`, its dim `[data-part="scrim"]`), `Lightbox`,
-  `SettingRow` / `SettingsTitle`, `ClearDataDialog` (Clear saved data, on `clear.ts`'s kinds), `KeyList`
+  `SettingRow` / `SettingsTitle`, `SettingsNav` (a settings page's pages at its side: `SettingsNavItem`,
+  `SettingsNavGroup`), `ClearDataDialog` (Clear saved data, on `clear.ts`'s kinds), `KeyList`
   (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys), `Roll`
   / `Ticker` (a count, a clock), `ErrorBoundary` / `CrashPanel` (the app's name as `app`). Every
   control's `size` names a shadcn size: `xs` · `sm` · `md` (shadcn's default, `h-8`) · `lg` (Button,

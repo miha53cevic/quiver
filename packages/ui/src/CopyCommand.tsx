@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Check, Copy } from 'lucide-react';
 import { cn } from './cn.ts';
-import { rollLabel } from './motion.ts';
+import { rollLabel, rollSwap } from './motion.ts';
 import { tipAttrs } from './Tip.tsx';
 
 // the hover tint over its own surface, as ui/Button's: the selected look is for what's picked
@@ -97,5 +97,45 @@ export function CopyCommand({
       </span>
       <Icon size={block ? 14 : 12} className={clsx(lines && 'mt-1')} />
     </button>
+  );
+}
+
+interface CopiedLabelProps {
+  /** Just copied: "Copied" rolls in over the label, and back out when it turns false */
+  copied: boolean;
+  /** The label's icon size: the tick's, and the gap between icon and words (an xs button's, under 13, is the smaller) */
+  size: number;
+  /** The label: an icon and its words */
+  children: ReactNode;
+}
+
+/**
+ * A copy Button's label (one of the page's own, where CopyCommand's box doesn't fit: a primary button, a ghost
+ * one): "Copied" rolls in over it once it copied, as a quiet CopyCommand's words do, and the label rolls back after.
+ * The label stays laid out, hidden, so the button keeps its width and nothing beside it moves; "Copied" is in the
+ * page only while it shows.
+ */
+export function CopiedLabel({ copied, size, children }: CopiedLabelProps) {
+  const gap = size < 13 ? 'gap-1' : 'gap-2';
+  const label = useRef<HTMLSpanElement>(null);
+  const done = useRef<HTMLSpanElement>(null);
+  const was = useRef(copied);
+  useLayoutEffect(() => {
+    if (was.current === copied) return;
+    was.current = copied;
+    if (copied) rollSwap(label.current, done.current, 'up');
+    else rollSwap(done.current, label.current, 'down');
+  }, [copied]);
+  return (
+    <span data-part='copied-label' data-copied={copied || undefined} className='relative inline-flex'>
+      <span ref={label} aria-hidden={copied} className={clsx('inline-flex items-center', gap, copied && 'invisible')}>
+        {children}
+      </span>
+      {copied && (
+        <span ref={done} className={clsx('absolute inset-0 inline-flex items-center justify-center', gap)}>
+          <Check size={size} /> Copied
+        </span>
+      )}
+    </span>
   );
 }

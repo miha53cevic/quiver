@@ -1,11 +1,11 @@
-// What says how things stand: CopyCommand, Progress, ProgressRing, Spinner and the dot, Skeleton and Pending, StatusBar.
+// What says how things stand: CopyCommand and CopiedLabel, Progress, ProgressRing, Spinner and the dot, Skeleton and Pending, StatusBar.
 import { useState } from 'react';
-import { CircleAlert, Clock, Unplug } from 'lucide-react';
+import { CircleAlert, Clock, Copy, Unplug } from 'lucide-react';
 import { Banner } from '@quiver/ui/Banner.tsx';
 import { Empty } from '@quiver/ui/Empty.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { cn } from '@quiver/ui/cn.ts';
-import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { CopiedLabel, CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Progress } from '@quiver/ui/Progress.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
@@ -44,7 +44,45 @@ export function CopyCommandSpecimens() {
           commit <CopyCommand quiet command='a1b2c3d4e5f60718293a4b5c6d7e8f9012345678' shown='a1b2c3d' />
         </span>
       </Specimen>
+      <Specimen label='CopiedLabel: a copy Button of the page’s own; click it'>
+        <CopiedButton variant='primary' size='sm' iconSize={13} label='Copy for your agent' />
+      </Specimen>
+      <Specimen label='CopiedLabel, copied (an xs ghost button)'>
+        <CopiedButton variant='ghost' size='xs' iconSize={11} label='Copy' copied />
+      </Specimen>
     </Panel>
+  );
+}
+
+/** A Button whose label is CopiedLabel: a click shows "Copied" for a moment; `copied` holds it there */
+function CopiedButton({
+  variant,
+  size,
+  iconSize,
+  label,
+  copied = false,
+}: {
+  variant: 'primary' | 'ghost';
+  size: 'sm' | 'xs';
+  iconSize: number;
+  label: string;
+  copied?: boolean;
+}) {
+  const [shown, setShown] = useState(copied);
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      onClick={() => {
+        if (copied) return;
+        setShown(true);
+        setTimeout(() => setShown(false), 1200);
+      }}
+    >
+      <CopiedLabel copied={shown} size={iconSize}>
+        <Copy size={iconSize} /> {label}
+      </CopiedLabel>
+    </Button>
   );
 }
 

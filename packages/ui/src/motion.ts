@@ -403,6 +403,35 @@ export function rollLabel(label: Element | null, was: string, direction: 'up' | 
 }
 
 /**
+ * Two labels stacked in one place trade it as rollLabel's words do: `out` lifts away blurred, `into` rises in. For
+ * a label that holds more than words (an icon and words: CopiedLabel), which rollLabel's `::after` can't draw. `out`
+ * is already hidden (visibility): it shows only while it leaves. Without one (it's gone from the page), `into` only
+ * rises in.
+ */
+export function rollSwap(out: Element | null, into: Element | null, direction: 'up' | 'down' = 'up'): void {
+  const away = direction === 'up' ? '-70%' : '70%';
+  const from = direction === 'up' ? '70%' : '-70%';
+  if (out instanceof HTMLElement && motionAllowed() && typeof out.animate === 'function')
+    out.animate(
+      [
+        { visibility: 'visible', opacity: 1, translate: '0 0', filter: 'blur(0)' },
+        { visibility: 'visible', opacity: 0, translate: `0 ${away}`, filter: 'blur(4px)' },
+      ],
+      { duration: 220, easing: MOTION.easeIn },
+    );
+  animate(
+    into,
+    [
+      { opacity: 0, translate: `0 ${from}`, filter: 'blur(4px)' },
+      { opacity: 1, translate: '0 0', filter: 'blur(0)' },
+    ],
+    320,
+    MOTION.easeOut,
+    60,
+  );
+}
+
+/**
  * One character of a ticking number that now reads something else (Ticker): it slides up inside its own
  * clip, what it read (`was`) going out the top as its `::after` (base.css's `[data-was]`), the new one coming
  * in from below. No fade and no blur, so a counter that ticks every second never blinks.
