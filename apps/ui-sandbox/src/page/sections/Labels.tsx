@@ -1,7 +1,9 @@
-// What names or marks something: Tag, FileStatus, Kbd, TextLink.
+// What names or marks something: Count, Tag, FileStatus, Kbd, TextLink.
 import { useState } from 'react';
-import { FolderOpen, GitBranch } from 'lucide-react';
+import { FolderOpen, GitBranch, SquareCheck } from 'lucide-react';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Count } from '@quiver/ui/Count.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { StatusBadge, StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
@@ -9,6 +11,27 @@ import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { Panel, Specimen, StateGrid } from '../Specimen.tsx';
 
 const STATUSES: FileStatus[] = ['added', 'modified', 'deleted', 'renamed', 'excluded'];
+
+export function CountSpecimens() {
+  return (
+    <Panel>
+      <Specimen label='one digit: a circle'>
+        <Count>3</Count>
+      </Specimen>
+      <Specimen label='more: a pill'>
+        <Count>128</Count>
+      </Specimen>
+      <Specimen label="on an icon's corner">
+        <span className='relative inline-flex'>
+          <IconButton label='Decisions · 3 open'>
+            <SquareCheck size={16} />
+          </IconButton>
+          <Count className='absolute -top-1 -right-1'>3</Count>
+        </span>
+      </Specimen>
+    </Panel>
+  );
+}
 
 export function TagSpecimens() {
   const [pressed, setPressed] = useState(true);

@@ -1,4 +1,4 @@
-// What says how things stand: CopyCommand, ProgressRing, Spinner and the dot, Skeleton and Pending, StatusBar.
+// What says how things stand: CopyCommand, Progress, ProgressRing, Spinner and the dot, Skeleton and Pending, StatusBar.
 import { useState } from 'react';
 import { CircleAlert, Clock, Unplug } from 'lucide-react';
 import { Banner } from '@quiver/ui/Banner.tsx';
@@ -6,6 +6,7 @@ import { Empty } from '@quiver/ui/Empty.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Progress } from '@quiver/ui/Progress.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
@@ -72,6 +73,33 @@ export function ProgressSpecimens() {
       <Specimen label='.dot, .dot.pulse (live)'>
         <span className='dot' />
         <span className='dot pulse' />
+      </Specimen>
+    </Panel>
+  );
+}
+
+export function ProgressBarSpecimens() {
+  return (
+    <Panel>
+      <Specimen label='none'>
+        <div className='w-[200px]'>
+          <Progress value={0} label='downloaded' />
+        </div>
+      </Specimen>
+      <Specimen label='some'>
+        <div className='w-[200px]'>
+          <Progress value={40} label='downloaded' />
+        </div>
+      </Specimen>
+      <Specimen label='all'>
+        <div className='w-[200px]'>
+          <Progress value={100} label='downloaded' />
+        </div>
+      </Specimen>
+      <Specimen label='a tone, out of a max: 3 of 5 viewed'>
+        <div className='w-[200px]'>
+          <Progress value={3} max={5} tone='var(--add)' label='viewed' />
+        </div>
       </Specimen>
     </Panel>
   );

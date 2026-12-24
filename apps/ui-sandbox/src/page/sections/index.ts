@@ -8,12 +8,13 @@ import {
   BannerSpecimens,
   CopyCommandSpecimens,
   EmptySpecimens,
+  ProgressBarSpecimens,
   ProgressSpecimens,
   SkeletonSpecimens,
   StatusBarSpecimens,
 } from './Feedback.tsx';
 import { ChipSelectSpecimens, FieldSpecimens, SelectSpecimens, TextAreaSpecimens } from './Inputs.tsx';
-import { FileStatusSpecimens, KbdSpecimens, TagSpecimens, TextLinkSpecimens } from './Labels.tsx';
+import { CountSpecimens, FileStatusSpecimens, KbdSpecimens, TagSpecimens, TextLinkSpecimens } from './Labels.tsx';
 import {
   DisclosureSpecimens,
   ListRowSpecimens,
@@ -25,6 +26,7 @@ import { MenuSpecimens } from './Menus.tsx';
 import { MotionSpecimens, RollSpecimens } from './Motion.tsx';
 import { HoverCardSpecimens, ModalSpecimens, TooltipSpecimens } from './Overlays.tsx';
 import { LightboxSpecimens, ResizerSpecimens } from './Panes.tsx';
+import { CardSpecimens, MessageSpecimens } from './Surfaces.tsx';
 import { ClearDataSpecimens, KeyListSpecimens, SettingRowSpecimens } from './Settings.tsx';
 import {
   ColorScale,
@@ -77,6 +79,7 @@ export const SECTIONS: SandboxSection[] = [
   primitive('g-chip-select', 'ChipSelect', ['ChipSelect.tsx'], ChipSelectSpecimens),
   primitive('g-menu', 'Menu', ['Menu.tsx', 'ThemeMenu.tsx'], MenuSpecimens),
   primitive('g-tag', 'Tag', ['Tag.tsx'], TagSpecimens),
+  primitive('g-count', 'Count', ['Count.tsx'], CountSpecimens),
   primitive('g-status', 'FileStatus', ['FileStatus.tsx'], FileStatusSpecimens),
   primitive('g-kbd', 'Kbd', ['Kbd.tsx'], KbdSpecimens),
   primitive('g-text-link', 'TextLink', ['TextLink.tsx'], TextLinkSpecimens),
@@ -90,11 +93,14 @@ export const SECTIONS: SandboxSection[] = [
   primitive('g-modal', 'Modal', ['Modal.tsx'], ModalSpecimens),
   primitive('g-lightbox', 'Lightbox', ['Lightbox.tsx'], LightboxSpecimens),
   primitive('g-copy-command', 'CopyCommand', ['CopyCommand.tsx'], CopyCommandSpecimens),
+  primitive('g-progress-bar', 'Progress', ['Progress.tsx'], ProgressBarSpecimens),
   primitive('g-progress', 'ProgressRing, Spinner', ['ProgressRing.tsx', 'Spinner.tsx'], ProgressSpecimens),
   primitive('g-skeleton', 'Skeleton, Pending', ['Skeleton.tsx'], SkeletonSpecimens),
   primitive('g-status-bar', 'StatusBar', ['StatusBar.tsx'], StatusBarSpecimens),
   primitive('g-banner', 'Banner', ['Banner.tsx'], BannerSpecimens),
   primitive('g-empty', 'Empty', ['Empty.tsx'], EmptySpecimens),
+  primitive('g-card', 'Card', ['Card.tsx'], CardSpecimens),
+  primitive('g-message', 'Message', ['Message.tsx'], MessageSpecimens),
   primitive('g-setting-row', 'SettingRow', ['SettingRow.tsx'], SettingRowSpecimens),
   primitive('g-clear-data', 'Clear saved data', ['ClearData.tsx', 'clear.ts'], ClearDataSpecimens),
   primitive('g-key-list', 'KeyList', ['KeyList.tsx'], KeyListSpecimens),

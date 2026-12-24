@@ -159,6 +159,10 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-tag button[data-part="tag"]'), 3, 'a tag that does something is a button');
   assert.equal(count('#g-tag [data-toned]'), 2);
   assert.equal(count('#g-tag [data-part="tag"][aria-pressed="true"]'), 2, 'pressed, plain and toned');
+  assert.deepEqual(
+    $$('#g-count [data-part="count"]').map((count) => count.textContent),
+    ['3', '128', '3'],
+  );
   assert.equal(count('#g-status [data-part="status-letter"]'), 10, "its own letters, and git's");
   assert.deepEqual(
     $$('#g-status [data-part="status-letter"]')
@@ -223,6 +227,12 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-progress [data-part="progress"]'), 4);
   assert.equal(count('#g-progress [data-part="spinner"].animate-spin'), 3);
   assert.equal(count('#g-progress .dot.pulse'), 1);
+  // Progress: none, some, all, a tone out of a max; each a progressbar with its value
+  assert.equal(count('#g-progress-bar [data-part="progress-bar"][role="progressbar"]'), 4);
+  assert.deepEqual(
+    $$('#g-progress-bar [role="progressbar"]').map((bar) => bar.getAttribute('aria-valuenow')),
+    ['0', '40', '100', '3'],
+  );
   assert.equal(count('#g-skeleton [data-part="skeleton"]'), 10);
   assert.equal(count('#g-skeleton [data-part="pending"]'), 1);
   assert.equal(count('#g-skeleton [data-round]'), 2);
@@ -240,6 +250,16 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-banner [data-kind="message"] [data-part="banner-title"]'), 0, 'no title');
   assert.ok($('#g-banner [data-kind="message"] [data-part="banner-text"]').className.includes('whitespace-pre-wrap'));
   assert.equal(count('#g-empty [data-part="empty"]'), 2);
+  // Card: md and sm, a header with an action, and flush ones that draw their own insides
+  assert.equal(count('#g-card [data-part="card"]'), 4);
+  assert.equal(count('#g-card [data-part="card"][data-size="sm"]'), 2);
+  assert.equal(count('#g-card [data-part="card-header"]'), 2);
+  assert.equal(count('#g-card [data-slot="card-action"] [data-part="btn"]'), 1);
+  assert.equal(count('#g-card [data-part="card"] [data-part="list-row"][data-selected]'), 1);
+  // Message: sent, with tags, queued, stale
+  assert.equal(count('#g-message [data-part="message"]'), 4);
+  assert.equal(count('#g-message [data-part="message"][data-queued]'), 1);
+  assert.equal(count('#g-message [data-part="message"][data-stale]'), 1);
   assert.equal(count('#g-banner [data-kind="paused"] [data-part="banner-actions"] button'), 2);
   assert.equal(count('#g-banner [data-kind="gone"] [data-part="banner-actions"]'), 0, 'no actions, no room for them');
   assert.equal($('#g-banner [data-kind="paused"]').style.getPropertyValue('--tone'), 'var(--risk)');

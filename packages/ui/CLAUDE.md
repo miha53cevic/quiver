@@ -67,9 +67,10 @@ test/         the rules over the package's own sources, and its tokens against i
   `onPointerDown`), `WindowTabs` (a desktop app's strip of tabs in its title bar), `Tag`, `TextLink` (`quiet`: underlined under the pointer only), `Disclosure`, `ListRow` / `listRow()`,
   `RecentList` (a start screen's recent folders, worktrees under one), `Chip`, `Choice` / `ChoiceList` /
   `Checkbox` (a tick inline), `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's `name`),
-  `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus` (`StatusLetter`'s `letter`: git's
-  own), `ProgressRing`, `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `Banner` (something wrong, in a `tone`, with its `actions`;
-  `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Skeleton`
+  `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `Count` (how many wait: a round secondary Badge), `FileStatus` (`StatusLetter`'s `letter`: git's
+  own), `ProgressRing`, `Progress` (the same as a line, with a `tone`), `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `Banner` (something wrong, in a `tone`, with its `actions`;
+  `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Card` (a surface holding one thing: `CardHeader`, `CardBody`; `flush` when
+  its insides draw their own), `Message` (what the reader sent the agent; `queued`, `stale`), `Skeleton`
   / `Pending`, `Modal` (on Base UI's Dialog: `closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full,
   `keepMounted`; `DIALOG` and `SCRIM` for a dialog of an app's own on Base UI, as lens's search palette;
   open, a dialog is `[role="dialog"][data-open]`, its dim `[data-part="scrim"]`), `Lightbox`,
@@ -77,8 +78,9 @@ test/         the rules over the package's own sources, and its tokens against i
   (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys), `Roll`
   / `Ticker` (a count, a clock), `ErrorBoundary` / `CrashPanel` (the app's name as `app`). Every
   control's `size` names a shadcn size: `xs` · `sm` · `md` (shadcn's default, `h-8`) · `lg` (Button,
-  IconButton, Field, Segmented, Select, Skeleton). What floats over the page is shadcn's popover look
-  (`bg-popover`, `ring-1 ring-foreground/10`, its shadow) from the component that draws it. The UI sizes
+  IconButton, Field, Segmented, Select, Skeleton). A surface that holds one thing is a `Card` (its ring,
+  never a border or a shadow of its own); what floats over the page (a menu, a page's own floating bar) is shadcn's
+  popover look (`rounded-lg bg-popover shadow-md ring-1 ring-foreground/10`), from the component that draws it. The UI sizes
   every app offers are `zoom.ts`'s `UI_ZOOMS`. Helpers in `base.css`: `.dot` (`.pulse` for live),
   `.eyebrow`, `.caret`, `.pending`, and `[data-was]` (the old text `rollLabel` and `rollChar` roll away); a
   spinner is Tailwind's `animate-spin`; a new helper only for generated HTML or many readers.
