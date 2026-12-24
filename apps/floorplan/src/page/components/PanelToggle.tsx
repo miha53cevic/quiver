@@ -4,6 +4,7 @@
 // with its key.
 import { MessagesSquare, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Count } from '@quiver/ui/Count.tsx';
 import { Tab } from '@quiver/ui/Tab.tsx';
 import { answerLabel } from '../../shared/answers.ts';
 import { toggleDrawer } from '../actions.ts';
@@ -47,12 +48,9 @@ export function PanelToggle() {
       <Side side='decisions' label={open ? `Decisions · ${open} open` : 'Decisions'} shortcut='2'>
         <SquareCheck size={16} />
         {open > 0 && (
-          <span
-            data-part='decisions-open'
-            className='absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-muted px-1 text-xs font-bold text-muted-foreground tabular-nums ring-1 ring-border'
-          >
+          <Count data-part='decisions-open' className='absolute -top-1 -right-1'>
             {open}
-          </span>
+          </Count>
         )}
       </Side>
     </span>

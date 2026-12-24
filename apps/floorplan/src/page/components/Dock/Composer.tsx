@@ -47,10 +47,10 @@ import { CommentList } from './CommentTray.tsx';
 import { MicButton, useVoiceOn, useVoiceRow, VoiceRow, VoiceText } from './Voice.tsx';
 import { getState } from '../../store.ts';
 
-/** The card: the list (when unfolded) and the mode's own part share its border and shadow, and while the agent works a
+/** The card, in shadcn's input look: the list (when unfolded) and the mode's own part share its border and shadow, and while the agent works a
  * light runs round that border (`orbit`) */
 const BOX =
-  'orbit flex flex-col overflow-hidden rounded-xl border bg-card shadow-lg [transition:border-color_var(--motion)]';
+  'orbit flex flex-col overflow-hidden rounded-lg border bg-card shadow-md [transition:border-color_var(--motion),box-shadow_var(--motion)]';
 /** A mode's part of the card */
 const PAD = 'flex flex-col gap-2 py-3 pr-3 pl-4';
 
@@ -337,7 +337,10 @@ export function Composer() {
       {...drop.handlers}
       className={cn(
         BOX,
-        mode === 'message' && !drop.dragging ? 'border-input focus-within:border-ring' : 'border-ring',
+        // focused, shadcn's input ring, as every Field's (the agent's tab draws it along its edge too: app.css)
+        mode === 'message' && !drop.dragging
+          ? 'border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50'
+          : 'border-ring',
       )}
     >
       <CommentList />

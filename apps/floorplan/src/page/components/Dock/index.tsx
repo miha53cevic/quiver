@@ -28,7 +28,7 @@ function Closed({ agent }: { agent: string }) {
     <div
       data-part='dock-closed'
       data-agent={agent}
-      className='orbit flex flex-wrap items-center gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-md'
+      className='orbit flex flex-wrap items-center gap-2 rounded-lg bg-popover px-3 py-2 text-xs text-muted-foreground shadow-md ring-1 ring-foreground/10'
     >
       <span className={cn('dot', built ? '[--dot:var(--add)]' : '[--dot:var(--faint)]')} />
       <span className='flex-1'>

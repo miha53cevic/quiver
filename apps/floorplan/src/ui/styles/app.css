@@ -81,16 +81,21 @@
     margin-bottom: calc(-1 * calc(var(--spacing) * 2) - var(--edge));
     border: var(--edge) solid var(--input);
     border-bottom: 0;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     transition:
       color var(--motion-move),
-      border-color var(--motion);
+      border-color var(--motion),
+      box-shadow var(--motion);
   }
+  /* the composer's focus ring (shadcn's 3px ring/50) goes round the tab too, so the tab doesn't cut it: spread 2px
+     and raised 1px, it ends where the card's top edge is (the tab covers only the card's border) */
   [data-part='dock']:has([data-part='composer']:focus-within) .agent-tab {
     border-color: var(--ring);
+    box-shadow: 0 calc(-1 * var(--edge)) 0 2px color-mix(in oklab, var(--ring) 50%, transparent);
   }
+  /* closed, the tab sits on the popover-look card: near its ring's color (ring-foreground/10), at the tint token */
   [data-part='dock']:has([data-part='dock-closed']) .agent-tab {
-    border-color: var(--border);
+    border-color: color-mix(in oklab, var(--foreground) var(--tint), transparent);
   }
 
   /* a card the agent is working on: a light runs round its border */

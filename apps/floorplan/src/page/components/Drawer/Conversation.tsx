@@ -6,6 +6,7 @@
 import { Clock, Hammer, MessageSquare, Mic, Paperclip, Power, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Message } from '@quiver/ui/Message.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { cn } from '@quiver/ui/cn.ts';
@@ -145,12 +146,7 @@ function Sent({ entry, queued = false }: { entry: UserEntry; queued?: boolean })
       data-queued={queued || undefined}
       className='ml-8 flex flex-col gap-2'
     >
-      <div
-        className={cn(
-          'flex flex-col gap-3 rounded-xl px-3 py-2',
-          queued ? 'border border-dashed border-input' : 'bg-muted',
-        )}
-      >
+      <Message queued={queued} className='max-w-none gap-3 self-stretch'>
         {queued && (
           <div data-part='queued' className='-mb-2 flex items-center gap-1 text-xs text-faint'>
             <Clock size={12} /> queued · goes to the agent after this reply
@@ -159,7 +155,7 @@ function Sent({ entry, queued = false }: { entry: UserEntry; queued?: boolean })
         {parts.flatMap((part, index) =>
           index ? [<div key={`rule${index}`} className='h-px bg-border' />, part] : [part],
         )}
-      </div>
+      </Message>
     </div>
   );
 }

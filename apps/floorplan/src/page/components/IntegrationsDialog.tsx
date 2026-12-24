@@ -9,6 +9,7 @@
 import { AudioLines, Check, ChevronDown, Loader2, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { Choice } from '@quiver/ui/Choice.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Field } from '@quiver/ui/Field.tsx';
@@ -17,6 +18,7 @@ import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { Modal } from '@quiver/ui/Modal.tsx';
+import { Progress } from '@quiver/ui/Progress.tsx';
 import type { SkillStatus, WhisperStatus } from '../../shared/types.ts';
 import {
   BREW_COMMAND,
@@ -109,13 +111,9 @@ function AgentSkills() {
           ? ['Not installed', undefined]
           : ['Checkout', undefined];
   return (
-    <section
-      data-part='skill'
-      data-state={skill.state}
-      className='flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4'
-    >
+    <Card data-part='skill' data-state={skill.state} className='gap-3 px-4'>
       <div className='flex w-full items-center gap-3'>
-        <span className='inline-grid size-9 flex-none place-items-center rounded-md bg-muted text-primary'>
+        <span className='inline-grid size-8 flex-none place-items-center rounded-lg bg-muted text-foreground'>
           <Sparkles size={18} />
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
@@ -148,7 +146,7 @@ function AgentSkills() {
           {error}
         </span>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -255,7 +253,7 @@ function Whisper() {
         : ['Step 2 of 3', undefined];
   const installed = whisper?.models.find((model) => model.file === whisper.model);
   return (
-    <section data-part='whisper' data-state={state} className='flex flex-col rounded-xl border border-border bg-card'>
+    <Card flush data-part='whisper' data-state={state}>
       {/* a bare button: the card's own header opens it (an icon tile, two lines, its state, the chevron at the end);
           Disclosure is a row with its chevron first */}
       <button
@@ -264,11 +262,11 @@ function Whisper() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          'flex w-full cursor-pointer items-center gap-3 rounded-xl px-5 py-4 text-left hover:bg-accent',
-          open && 'rounded-b-none border-b border-border',
+          'flex w-full cursor-pointer items-center gap-3 p-4 text-left hover:bg-accent',
+          open && 'border-b border-border',
         )}
       >
-        <span className='inline-grid size-9 flex-none place-items-center rounded-md bg-muted text-primary'>
+        <span className='inline-grid size-8 flex-none place-items-center rounded-lg bg-muted text-foreground'>
           <AudioLines size={18} />
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
@@ -338,7 +336,7 @@ function Whisper() {
           </Step>
         </ol>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -381,12 +379,8 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
       <span className='text-xs text-muted-foreground'>
         Bigger is slower and better with accents. You can add another later.
       </span>
-      <div
-        className='flex flex-col overflow-hidden rounded-md border border-border'
-        role='radiogroup'
-        aria-label='Model'
-      >
-        {rows.map((row, index) => (
+      <Card size='sm' flush role='radiogroup' aria-label='Model' className='p-1'>
+        {rows.map((row) => (
           <Choice
             key={row.file}
             type='radio'
@@ -394,7 +388,6 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
             data-model={row.file}
             checked={(have(picked) ? current : picked) === row.file}
             onChange={() => pick(row.file)}
-            className={cn('rounded-none', index > 0 && 'border-t border-border')}
             label={
               <>
                 {row.label}
@@ -411,11 +404,10 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
           data-model={OTHER}
           checked={picked === OTHER}
           onChange={() => setPicked(OTHER)}
-          className='rounded-none border-t border-border'
           label='Other model'
           hint='One not listed here, such as a newer one'
         />
-      </div>
+      </Card>
       {picked === OTHER && (
         <div className='flex flex-col gap-1'>
           <label htmlFor='whisper-other' className='text-xs text-muted-foreground'>
@@ -485,28 +477,26 @@ function Words() {
         Names, libraries and terms Whisper wouldn't know, one per line, spelled as they should come out. They go with
         every take; the top ones first.
       </label>
-      <div className='rounded-md border border-input bg-card px-3 py-2 focus-within:border-ring'>
-        <TextArea
-          grow
-          bare
-          rows={5}
-          id='voice-words'
-          name='voice-words'
-          placeholder={'Zustand\nuseEffect\nČević'}
-          value={text}
-          onChange={(event) => {
-            pending.current = event.target.value;
-            setText(event.target.value);
-          }}
-        />
-      </div>
+      <TextArea
+        grow
+        rows={5}
+        id='voice-words'
+        name='voice-words'
+        placeholder={'Zustand\nuseEffect\nČević'}
+        value={text}
+        onChange={(event) => {
+          pending.current = event.target.value;
+          setText(event.target.value);
+        }}
+      />
       <div className='flex items-center gap-3'>
-        <div className='h-1 flex-1 overflow-hidden rounded-full bg-muted'>
-          <div
-            className={cn('h-full rounded-full', left.length ? 'bg-destructive' : 'bg-primary')}
-            style={{ width: `${Math.min(100, (tokens / PROMPT_BUDGET) * 100)}%` }}
-          />
-        </div>
+        <Progress
+          value={Math.min(tokens, PROMPT_BUDGET)}
+          max={PROMPT_BUDGET}
+          tone={left.length ? 'var(--destructive)' : undefined}
+          label="Whisper's word budget"
+          className='flex-1'
+        />
         <span
           data-part='words-count'
           className={cn('text-xs tabular-nums', left.length ? 'text-destructive' : 'text-muted-foreground')}
@@ -545,7 +535,7 @@ function TryIt() {
   const parts = result ? (known ? result.text.split(known) : [result.text]) : [];
   const heard = parts.filter((_, index) => index % 2 === 1).length;
   return (
-    <div data-part='try' className='flex flex-col gap-2 rounded-md border border-border p-3'>
+    <Card size='sm' data-part='try' className='gap-2 px-3'>
       <div className='flex items-center gap-3'>
         <span className='min-w-0 flex-1 text-xs'>
           <span className='font-semibold'>Try it</span>
@@ -587,6 +577,6 @@ function TryIt() {
           )}
         </span>
       )}
-    </div>
+    </Card>
   );
 }

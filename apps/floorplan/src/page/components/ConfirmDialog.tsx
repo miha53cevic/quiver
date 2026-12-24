@@ -1,4 +1,5 @@
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { CornerDownRight } from 'lucide-react';
 import { answerLabel, openRequired } from '../../shared/answers.ts';
 import { buildCarries } from '../../shared/text.ts';
@@ -79,7 +80,7 @@ export function ConfirmDialog() {
             )}
           </p>
           {required.length > 0 && (
-            <div data-part='confirm-required' className='flex flex-col gap-1 rounded-md border border-border p-3'>
+            <Card size='sm' data-part='confirm-required' className='gap-1 px-3'>
               <span className='text-xs font-semibold'>Needs your answer first</span>
               <ul className='m-0 flex list-disc flex-col gap-1 pl-4 text-xs text-muted-foreground'>
                 {required.map((decision) => (
@@ -98,10 +99,10 @@ export function ConfirmDialog() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           )}
           {open.length > 0 && (
-            <div data-part='confirm-open' className='flex flex-col gap-1 rounded-md border border-border p-3'>
+            <Card size='sm' data-part='confirm-open' className='gap-1 px-3'>
               <span className='text-xs font-semibold'>Not answered: the agent builds the recommendation</span>
               <ul className='m-0 list-disc pl-4 text-xs text-muted-foreground'>
                 {open.map((decision) => {
@@ -114,7 +115,7 @@ export function ConfirmDialog() {
                   );
                 })}
               </ul>
-            </div>
+            </Card>
           )}
         </>
       ) : (
