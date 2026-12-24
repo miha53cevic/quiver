@@ -22,6 +22,7 @@ interface CardProps {
   style?: CSSProperties;
   id?: string;
   role?: string;
+  'aria-label'?: string;
   ref?: Ref<HTMLDivElement>;
   /** Data attributes, for the page's own use (`data-part`, which replaces the card's own) */
   [data: `data-${string}`]: string | undefined;
