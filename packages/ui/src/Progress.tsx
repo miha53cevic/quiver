@@ -11,6 +11,8 @@ interface ProgressProps {
   tone?: string;
   /** What it measures: its accessible name */
   label: string;
+  /** Its parts are spans, for inside a button (a section's head that shows how far its reading got) */
+  inline?: boolean;
   className?: string;
   /** Data attributes, for the page's own use */
   [data: `data-${string}`]: string | undefined;
@@ -21,7 +23,8 @@ interface ProgressProps {
  * value). shadcn's own Progress draws its fill in the accent only, so this builds on its parts to take a tone. The
  * fill moves on --motion-move. A count in a circle is ui/ProgressRing.
  */
-export function Progress({ value, max = 100, tone, label, className, ...data }: ProgressProps) {
+export function Progress({ value, max = 100, tone, label, inline = false, className, ...data }: ProgressProps) {
+  const span = inline ? <span /> : undefined;
   return (
     <ProgressPrimitive.Root
       data-part='progress-bar'
@@ -29,11 +32,12 @@ export function Progress({ value, max = 100, tone, label, className, ...data }: 
       value={value}
       max={max}
       aria-label={label}
+      render={span}
       className={cn('flex w-full', className)}
       style={{ '--tone': tone ?? 'var(--primary)' } as CSSProperties}
     >
-      <ProgressTrack>
-        <ProgressIndicator className='bg-tone [transition:width_var(--motion-move)]' />
+      <ProgressTrack render={span}>
+        <ProgressIndicator render={span} className='bg-tone [transition:width_var(--motion-move)]' />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   );
