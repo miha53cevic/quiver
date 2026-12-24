@@ -27,19 +27,19 @@ export function Concerns({ unit }: { unit: Unit }) {
               data-part='concern'
               data-mark={mark ?? undefined}
               className={clsx(
-                'group/concern flex min-w-0 items-center gap-3 border-l-4 border-(--k) py-1 pl-4 data-[mark=real]:rounded-[0_var(--radius-md)_var(--radius-md)_0] [--tone:var(--k)] data-[mark=real]:bg-tone-tint data-[mark=dismissed]:border-line-strong data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100',
+                'group/concern flex min-w-0 items-center gap-3 border-l-4 border-(--k) py-1 pl-4 data-[mark=real]:rounded-[0_var(--radius-md)_var(--radius-md)_0] [--tone:var(--k)] data-[mark=real]:bg-tone-tint data-[mark=dismissed]:border-input data-[mark=dismissed]:opacity-60 data-[mark=dismissed]:hover:opacity-100',
                 'k-' + concern.kind,
               )}
             >
               <span
                 data-part='kind'
-                className='inline-flex flex-none items-center gap-2 text-(--k) group-data-[mark=dismissed]/concern:text-muted eyebrow'
+                className='inline-flex flex-none items-center gap-2 text-(--k) group-data-[mark=dismissed]/concern:text-muted-foreground eyebrow'
               >
                 <SignalIcon signal={concern.kind} confirmed={mark === 'real'} /> {concernLabel(concern, mark)}
               </span>
               <span
                 data-part='text'
-                className='min-w-0 overflow-hidden text-md text-ellipsis whitespace-nowrap text-text group-data-[mark=dismissed]/concern:text-muted group-data-[mark=dismissed]/concern:line-through [&_.cite]:hidden'
+                className='min-w-0 overflow-hidden text-sm text-ellipsis whitespace-nowrap text-foreground group-data-[mark=dismissed]/concern:text-muted-foreground group-data-[mark=dismissed]/concern:line-through [&_.cite]:hidden'
                 {...tipAttrs(concern.text, { cut: true })}
               >
                 <AgentText text={concern.text} />

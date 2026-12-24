@@ -31,10 +31,10 @@ export function NoteComposer({ draft }: { draft: NoteDraft }) {
   return (
     <div data-part='line-note' className={clsx(LINE_NOTE, 'k-' + kind)} id='note-composer'>
       <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--line-strong)) eyebrow sm'>
+        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow sm'>
           {draft.editing ? 'edit note' : 'your note'}
         </b>
-        <span data-part='rn-meta' className='min-w-0 font-mono text-2xs text-muted'>
+        <span data-part='rn-meta' className='min-w-0 font-mono text-xs text-muted-foreground'>
           {draftPlace(draft)}
         </span>
         <span className='ml-auto inline-flex flex-wrap items-center gap-1' role='group' aria-label='Kind'>
@@ -73,7 +73,7 @@ export function NoteComposer({ draft }: { draft: NoteDraft }) {
         }}
       />
       <div className='flex flex-wrap items-center gap-2'>
-        <span className='inline-flex min-w-0 flex-1 flex-wrap gap-3 text-xs text-muted'>
+        <span className='inline-flex min-w-0 flex-1 flex-wrap gap-3 text-xs text-muted-foreground'>
           <span>
             <Kbd size='sm' combo='↵' /> save
           </span>

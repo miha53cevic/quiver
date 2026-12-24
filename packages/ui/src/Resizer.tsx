@@ -80,7 +80,7 @@ export function Resizer({
   return (
     <div
       // the line is 1px; its 4px either side are a wider grip laid over the panels (-mx-1), not a gap between them
-      className='relative z-(--z-sticky) -mx-1 w-[9px] flex-none cursor-col-resize bg-line bg-clip-content px-1 outline-none [transition:background-color_var(--motion)] hover:bg-accent focus-visible:bg-accent data-dragging:bg-accent'
+      className='relative z-10 -mx-1 w-[9px] flex-none cursor-col-resize bg-border bg-clip-content px-1 outline-none [transition:background-color_var(--motion)] hover:bg-primary focus-visible:bg-primary data-dragging:bg-primary'
       id={id}
       data-part='resizer'
       role='separator'

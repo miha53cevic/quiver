@@ -24,7 +24,7 @@ export function useAgentKind() {
   const kind = agent === 'none' && outbox > 0 ? 'sent' : agent;
   const dot =
     kind === 'working'
-      ? 'var(--accent)'
+      ? 'var(--primary)'
       : kind === 'quiet'
         ? 'var(--risk)'
         : kind === 'listening'
@@ -84,9 +84,9 @@ export function AgentTab({ closed = false }: { closed?: boolean }) {
             ? 'Sent · no agent is listening'
             : 'No agent listening';
   const className = cn(
-    'agent-tab group/agent ml-4 inline-flex h-control-xs flex-none items-center gap-2 self-start overflow-hidden pl-2 text-xs whitespace-nowrap',
-    closed ? 'bg-raised pr-3' : 'bg-surface pr-2',
-    agent === 'working' ? 'text-text' : 'text-muted',
+    'agent-tab group/agent ml-4 inline-flex h-6 flex-none items-center gap-2 self-start overflow-hidden pl-2 text-xs whitespace-nowrap',
+    closed ? 'bg-popover pr-3' : 'bg-card pr-2',
+    agent === 'working' ? 'text-foreground' : 'text-muted-foreground',
   );
   const content = (
     <>
@@ -127,7 +127,11 @@ export function AgentTab({ closed = false }: { closed?: boolean }) {
     >
       {content}
       {/* its quiet sign that it folds: always there */}
-      <ChevronDown size={12} className='flex-none text-faint motion-colors group-hover/agent:text-muted' aria-hidden />
+      <ChevronDown
+        size={12}
+        className='flex-none text-faint motion-colors group-hover/agent:text-muted-foreground'
+        aria-hidden
+      />
     </button>
   );
 }

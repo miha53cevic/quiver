@@ -95,6 +95,8 @@ export interface LensState {
   tabs: Tab[];
   /** The file of the tab the right-click menu was opened on (components/Tabs/TabMenu.tsx) */
   tabMenu: number;
+  /** The right-click menu that's open (the code's, a tab's) and where, in screen px; null for none */
+  contextMenu: { kind: 'code' | 'tab'; x: number; y: number } | null;
   /** Categories toggled to "show" (their regions open) */
   openCats: ReadonlySet<string>;
   /** Regions the reader opened or closed one by one (regionKey in model/plans.ts); overrides openCats */
@@ -140,6 +142,8 @@ export interface LensState {
    * paths instead of the code (⌘⇧P, or its chip), and stays so until switched back.
    */
   search: { query: string; word: boolean; matchCase: boolean; files: boolean; pinOrigin: boolean; selected: number };
+  /** The search palette (⌘P) is open */
+  searchOpen: boolean;
   // Summary tab
   /** The open unit's id; null: the overview (the tab opens there) */
   summaryUnit: string | null;
@@ -298,6 +302,7 @@ const defaultState: LensState = {
   active: -1, // set at start-up (main.tsx)
   tabs: [],
   tabMenu: -1,
+  contextMenu: null,
   lspHover: null,
   lspStatus: null,
   openCats: new Set(),
@@ -326,6 +331,7 @@ const defaultState: LensState = {
   viewedFiles: new Set(INITIAL_DATA.marks.files),
   viewedUnits: new Set(INITIAL_DATA.marks.units),
   search: { query: '', word: false, matchCase: false, files: false, pinOrigin: false, selected: 0 },
+  searchOpen: false,
   summaryUnit: null,
   summaryFlow: null,
   summaryDot: false,

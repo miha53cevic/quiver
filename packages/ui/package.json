@@ -9,13 +9,17 @@
     "./*": "./src/*"
   },
   "scripts": {
+    "shadcn": "bun scripts/shadcn.ts",
     "test": "tsc --noEmit && tsc -p tsconfig.page.json && bun test test/"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "bun-plugin-tailwind": "0.1.2",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "1.91.0",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0"
   },
   "peerDependencies": {
     "react": "^19.3.0",

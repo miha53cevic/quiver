@@ -30,16 +30,16 @@ function Item({
     <ListRow
       data-part='ov-real-item'
       data-sig={signal}
-      className={'sig-' + signal + ' flex w-full min-w-0 items-center gap-2 px-2 py-1 text-sm'}
+      className={'sig-' + signal + ' flex w-full min-w-0 items-center gap-2 px-2 py-1 text-xs'}
       onClick={onOpen}
     >
       <span className='inline-flex flex-none text-(--sig)'>
         <SignalIcon signal={signal} size={12} />
       </span>
-      <span className='min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-text'>
+      <span className='min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-foreground'>
         <AgentText text={text} />
       </span>
-      <span className='flex-none font-mono text-xs text-muted'>{place}</span>
+      <span className='flex-none font-mono text-xs text-muted-foreground'>{place}</span>
     </ListRow>
   );
 }
@@ -80,7 +80,7 @@ export function RealConcerns() {
       <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
         <span className='flex min-w-0 items-baseline gap-3'>
           <span className='eyebrow'>For your agent</span>
-          <span data-part='ov-real-count' className='min-w-0 text-sm text-muted'>
+          <span data-part='ov-real-count' className='min-w-0 text-xs text-muted-foreground'>
             {count > 0 && confirmedLabel(real, 'confirmed ')}
             {/* the notes are on lines, not in changes: the count of changes is for confirmed findings alone */}
             {real.items.length > 0 && real.notes.length === 0 && <> in {plural(real.unitCount, 'change')}</>}
@@ -107,7 +107,7 @@ export function RealConcerns() {
         )}
       </div>
       {count > 0 && (
-        <div data-part='ov-real-items' className='flex flex-col rounded-md border border-line bg-surface p-2'>
+        <div data-part='ov-real-items' className='flex flex-col rounded-md border border-border bg-card p-2'>
           {real.notes.map((note) => (
             <Item
               key={note.id}
@@ -121,7 +121,7 @@ export function RealConcerns() {
         </div>
       )}
       {shown && (
-        <pre className='m-0 font-mono text-sm/[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-muted select-all'>
+        <pre className='m-0 font-mono text-xs/[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-muted-foreground select-all'>
           {real.text}
         </pre>
       )}

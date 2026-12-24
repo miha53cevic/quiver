@@ -64,13 +64,16 @@ export function ReviewPicker() {
         </IconButton>
         <Brand name='lens' />
         <TopBarDivider />
-        <span data-part='repo-id' className='flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted'>
+        <span
+          data-part='repo-id'
+          className='flex min-w-0 items-center gap-2 [&>svg]:flex-none [&>svg]:text-muted-foreground'
+        >
           <Folder size={15} />
           <span className='flex-none font-semibold'>{repo.name}</span>
           <Worktrees repo={repo} />
           {/* a long path is cut: the whole of it is in its tooltip */}
           <span
-            className='overflow-hidden font-mono text-sm text-ellipsis whitespace-nowrap text-faint'
+            className='overflow-hidden font-mono text-xs text-ellipsis whitespace-nowrap text-faint'
             {...tipAttrs(repo.root, { cut: true })}
           >
             {repoPath}
@@ -78,7 +81,7 @@ export function ReviewPicker() {
         </span>
       </TopBar>
       <main className='min-h-0 flex-1 overflow-y-auto motion:[transition:opacity_var(--motion-move)] motion:starting:opacity-0'>
-        <div className='mx-auto w-full max-w-[660px] px-5 pb-7'>
+        <div className='mx-auto w-full max-w-[660px] px-5 pb-8'>
           {/* outside the form: a button in a form submits it */}
           <div className='mt-6 mb-4 flex flex-wrap items-center gap-4 [&_h1]:m-0 [&_h1]:font-serif [&_h1]:text-xl/[1.2] [&_h1]:font-bold'>
             <h1>What do you want to review?</h1>
@@ -122,13 +125,13 @@ export function ReviewPicker() {
           </form>
         </div>
       </main>
-      <footer className='flex flex-none items-center gap-3 border-t border-line bg-bg px-4 py-3'>
+      <footer className='flex flex-none items-center gap-3 border-t border-border bg-background px-4 py-3'>
         <CopyCommand command={choiceCommand(choice)} shown={choiceCommandShown(choice) ?? undefined} />
         <span className='flex-1' />
         {problem && (
           <span
             data-part='picker-problem'
-            className='min-w-0 overflow-hidden text-sm text-ellipsis whitespace-nowrap text-muted'
+            className='min-w-0 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-muted-foreground'
           >
             {problem}
           </span>

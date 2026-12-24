@@ -60,8 +60,8 @@ export function CodeCard(props: CodeCardProps) {
       data-flush={flush || undefined}
       className={cn(
         // the corners clip the code: the header and the rows stay inside the card
-        'flex min-h-0 flex-col overflow-hidden bg-surface',
-        flush ? 'flex-1' : 'rounded-md border border-line',
+        'flex min-h-0 flex-col overflow-hidden bg-card',
+        flush ? 'flex-1' : 'rounded-md border border-border',
         props.className,
       )}
     >
@@ -69,7 +69,7 @@ export function CodeCard(props: CodeCardProps) {
         <div
           data-part='code-tabs'
           role='tablist'
-          className='flex h-control-lg flex-none items-stretch bg-bg shadow-[inset_0_-1px_0_var(--line)]'
+          className='flex h-9 flex-none items-stretch bg-background shadow-[inset_0_-1px_0_var(--border)]'
         >
           <Tab active mono flat className='pr-4'>
             {status && <StatusLetter status={status} />}
@@ -81,7 +81,7 @@ export function CodeCard(props: CodeCardProps) {
       )}
       <div
         data-part='code-head'
-        className='flex h-control flex-none items-center gap-2 border-b border-line bg-surface pr-3 pl-4 text-sm whitespace-nowrap text-muted'
+        className='flex h-8 flex-none items-center gap-2 border-b border-border bg-card pr-3 pl-4 text-xs whitespace-nowrap text-muted-foreground'
       >
         <Crumbs path={path} scope={scope} />
         {(added > 0 || removed > 0) && (
@@ -96,7 +96,7 @@ export function CodeCard(props: CodeCardProps) {
         <OpenInEditor />
       </div>
       {notice && (
-        <div className='flex flex-none items-center gap-2 border-b border-line bg-[color-mix(in_oklab,var(--risk)_var(--tint),var(--surface))] px-4 py-2 text-sm text-risk'>
+        <div className='flex flex-none items-center gap-2 border-b border-border bg-[color-mix(in_oklab,var(--risk)_var(--tint),var(--card))] px-4 py-2 text-xs text-risk'>
           {notice}
         </div>
       )}

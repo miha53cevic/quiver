@@ -413,7 +413,7 @@ test("a drawing expands into a big dialog that shares its card's moment and outl
       steps: [{ from: 'route', to: 'repo', label: 'findOrders(user)', change: 'added', unit: find, line: 'N10' }],
     },
   ];
-  const dialog = () => document.querySelector<HTMLDialogElement>('[data-part="drawing-dialog"]');
+  const dialog = () => document.querySelector<HTMLElement>('[data-part="drawing-dialog"]');
   const cardFrame = () => $('[data-part="preview-card"] > div > iframe') as HTMLIFrameElement;
   const dialogFrame = () => dialog()!.querySelector('iframe')!;
   try {
@@ -421,7 +421,7 @@ test("a drawing expands into a big dialog that shares its card's moment and outl
     await key('v');
     assert.equal(dialog(), null, 'nothing loads twice until it is expanded');
     await click($('[data-part="preview-card"] [data-part="drawing-expand"]'));
-    assert.ok(dialog()?.open, 'open, as a modal');
+    assert.ok(dialog()?.hasAttribute('data-open'), 'open, as a modal');
     assert.equal(dialog()!.querySelector('[data-part="modal-body"] iframe') !== null, true);
     assert.equal(dialogFrame().getAttribute('src'), now);
     assert.equal(dialogFrame().getAttribute('sandbox'), 'allow-scripts', 'the same sandbox');
@@ -449,8 +449,12 @@ test("a drawing expands into a big dialog that shares its card's moment and outl
     assert.equal(dialogFrame().style.height, '');
 
     // a click on the dim around it closes it: one that was pressed there too (Modal's)
-    fireEvent.pointerDown(dialog()!);
-    fireEvent.click(dialog()!);
+    const dim = $('[data-part="scrim"][data-open]');
+    fireEvent.pointerDown(dim, { pointerType: 'mouse', button: 0 });
+    fireEvent.mouseDown(dim, { button: 0 });
+    fireEvent.pointerUp(dim, { pointerType: 'mouse', button: 0 });
+    fireEvent.mouseUp(dim, { button: 0 });
+    fireEvent.click(dim, { button: 0 });
     await settle();
     assert.equal(dialog(), null);
 
@@ -747,7 +751,7 @@ pageTest("a verdict doesn't move the list: the order stays, and a signal filter 
   await click($('#sig-filter [data-value="any"]'));
   await click($('[data-part="sum-inner"] [data-part="vbtn"][data-mark="dismissed"]'));
   assert.equal(
-    $('#sig-filter [data-value="any"]').getAttribute('aria-checked'),
+    $('#sig-filter [data-value="any"]').getAttribute('aria-pressed'),
     'true',
     'legacyTotal keeps the filter on',
   );
@@ -1178,7 +1182,7 @@ pageTest(
     try {
       fireEvent.click(row, { altKey: true });
       await settle();
-      assert.ok(($('#search-modal') as HTMLDialogElement).open);
+      assert.ok($('#search-modal').hasAttribute('data-open'));
       assert.equal(($('#search-input') as HTMLInputElement).value, 'toOrder');
       assert.equal($('#search-word').getAttribute('aria-pressed'), 'true', 'as a whole word');
     } finally {

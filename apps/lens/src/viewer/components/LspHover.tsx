@@ -20,7 +20,7 @@ export function LspHover() {
       key={hover.key}
       anchor={hover.anchor}
       id='lsp-hover'
-      className='max-w-[min(760px,calc(var(--screen-w)-16px))] divide-y-0 [&>*]:px-2 [&>*]:py-2 [&>*+*]:pt-1'
+      className='max-w-[min(760px,calc(var(--screen-w)-16px))] divide-y-0 *:px-2 *:py-2 [&>*+*]:pt-1'
     >
       {info?.code && (
         <pre
@@ -32,12 +32,12 @@ export function LspHover() {
       {info?.doc && (
         <div
           data-part='hover-doc'
-          className='answer text-md/[1.6] [&>:last-child]:mb-0'
+          className='answer text-sm/[1.6] [&>:last-child]:mb-0'
           dangerouslySetInnerHTML={{ __html: lspDocHtml(info.doc) }}
         />
       )}
       {unavailable && (
-        <p data-part='hover-unavailable' className='flex items-center gap-2 text-muted'>
+        <p data-part='hover-unavailable' className='flex items-center gap-2 text-muted-foreground'>
           <Info size={14} className='flex-none' />
           <span>TypeScript: {unavailable}</span>
         </p>

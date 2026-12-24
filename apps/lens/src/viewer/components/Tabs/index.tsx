@@ -29,7 +29,7 @@ export function Tabs() {
     <div
       id='tabbar'
       // the row's bottom line is its own shadow, so the tab in front, in the editor's surface, covers it
-      className='flex h-control-lg flex-none items-stretch bg-bg pr-3 shadow-[inset_0_-1px_0_var(--line)]'
+      className='flex h-9 flex-none items-stretch bg-background pr-3 shadow-[inset_0_-1px_0_var(--border)]'
       style={hiddenStyle(hidden)}
     >
       <div

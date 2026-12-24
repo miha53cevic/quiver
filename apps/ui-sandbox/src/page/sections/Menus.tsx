@@ -1,8 +1,17 @@
-// Menus: one under its button (Menu), the theme's (ThemeMenu), and one at a right-click (MenuPanel + openAt).
-import { useRef, useState } from 'react';
+// Menus: one under its button (Menu), the theme's (ThemeMenu), and one at a right-click (MenuPanel + afterPress).
+import { useState } from 'react';
 import { Copy, Mic, MoreHorizontal, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { SUGGESTED_THEMES, themeNamed } from '@quiver/theme';
-import { Menu, MenuItem, MenuPanel, MenuSection, MenuSeparator, MenuSwitch, openAt } from '@quiver/ui/Menu.tsx';
+import {
+  afterPress,
+  Menu,
+  MenuItem,
+  MenuPanel,
+  MenuSection,
+  MenuSeparator,
+  MenuSwitch,
+  type MenuPoint,
+} from '@quiver/ui/Menu.tsx';
 import { ThemeMenu } from '@quiver/ui/ThemeMenu.tsx';
 import { Panel, Specimen } from '../Specimen.tsx';
 
@@ -14,11 +23,11 @@ export function MenuSpecimens() {
   const [theme, setTheme] = useState('github-light');
   const [picked, setPicked] = useState('');
   const [mic, setMic] = useState('default');
-  const panel = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<MenuPoint | null>(null);
   return (
     <Panel>
       <Specimen label='under its button: a section, switches, items with keys and hints, danger, disabled'>
-        <Menu label='More' trigger={<MoreHorizontal size={16} />} align='start'>
+        <Menu id='sample-more' label='More' trigger={<MoreHorizontal size={16} />} align='start'>
           <MenuSection title='Show'>
             <MenuSwitch shortcut='w' checked={wrap} onChange={setWrap}>
               Wrap lines
@@ -43,7 +52,7 @@ export function MenuSpecimens() {
         </Menu>
       </Specimen>
       <Specimen label='one of a few, picked here (checked): a tick at the picked row’s end'>
-        <Menu label='Microphone' trigger={<Mic size={16} />} align='start'>
+        <Menu id='sample-mic' label='Microphone' trigger={<Mic size={16} />} align='start'>
           <MenuSection title='Microphone'>
             {[
               ['default', 'System default'],
@@ -58,20 +67,27 @@ export function MenuSpecimens() {
         </Menu>
       </Specimen>
       <Specimen label="ThemeMenu: the page's theme on its button, checked in the list">
-        <ThemeMenu theme={theme} themes={THEMES} onPick={setTheme} />
+        <ThemeMenu id='sample-theme-btn' theme={theme} themes={THEMES} onPick={setTheme} />
       </Specimen>
-      <Specimen label='MenuPanel at a right-click (openAt)'>
+      <Specimen label='MenuPanel at a right-click (afterPress)'>
         <div
           data-part='context-target'
-          className='grid h-[72px] w-[220px] place-items-center rounded-md border border-dashed border-line-strong text-sm text-muted'
+          className='grid h-[72px] w-[220px] place-items-center rounded-md border border-dashed border-input text-xs text-muted-foreground'
           onContextMenu={(event) => {
             event.preventDefault();
-            openAt(panel.current, event.clientX, event.clientY);
+            const point = { x: event.clientX, y: event.clientY };
+            afterPress(() => setAt(point));
           }}
         >
           {picked ? 'Picked: ' + picked : 'Right-click here'}
         </div>
-        <MenuPanel panelRef={panel} className='w-[220px]'>
+        <MenuPanel
+          id='sample-context'
+          open={at !== null}
+          onOpenChange={(open) => !open && setAt(null)}
+          anchor={at}
+          className='w-[220px]'
+        >
           <MenuItem icon={<Copy size={14} />} onSelect={() => setPicked('Copy')}>
             Copy
           </MenuItem>

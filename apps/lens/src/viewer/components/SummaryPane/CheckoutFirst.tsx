@@ -39,7 +39,7 @@ export function CheckoutFirst({ checkout }: { checkout: NonNullable<SummaryView[
               onClick={() => void reviewInWorktree()}
               {...tipAttrs('Review it there, in a new tab (in the desktop app)')}
             >
-              <span data-part='worktree-root' className='min-w-0 font-mono text-sm wrap-anywhere'>
+              <span data-part='worktree-root' className='min-w-0 font-mono text-xs wrap-anywhere'>
                 {worktree.root}
               </span>
             </TextLink>
@@ -66,13 +66,13 @@ export function CheckoutFirst({ checkout }: { checkout: NonNullable<SummaryView[
       {worktree ? (
         <>
           <div>
-            <div className='text-sm text-muted'>Or run it there yourself:</div>
+            <div className='text-xs text-muted-foreground'>Or run it there yourself:</div>
             <CopyCommand block wrap command={worktree.command} />
           </div>
         </>
       ) : (
         <div>
-          <div className='text-sm text-muted'>Or check it out yourself:</div>
+          <div className='text-xs text-muted-foreground'>Or check it out yourself:</div>
           <CopyCommand block wrap command={'git checkout ' + branch} />
         </div>
       )}

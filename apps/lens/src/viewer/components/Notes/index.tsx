@@ -22,7 +22,7 @@ function noteState(placed: PlacedNote | null): string {
  * likely dealt with.
  */
 export const LINE_NOTE =
-  'group/note mt-1 mr-5 mb-2 ml-[5.5rem] max-w-[76ch] rounded-[0_var(--radius-md)_var(--radius-md)_0] border border-l-[3px] border-tone-line [--tone:var(--k,var(--line-strong))] border-l-(--k,var(--line-strong)) bg-surface px-3 pt-1 pb-2 font-sans text-sm/[1.45] whitespace-normal text-text data-real:bg-[color-mix(in_oklab,var(--k,var(--line-strong))_var(--tint),var(--surface))] data-changed:opacity-75 data-changed:focus-within:opacity-100 data-changed:hover:opacity-100';
+  'group/note mt-1 mr-5 mb-2 ml-22 max-w-[76ch] rounded-[0_var(--radius-md)_var(--radius-md)_0] border border-l-[3px] border-tone-line [--tone:var(--k,var(--input))] border-l-(--k,var(--input)) bg-card px-3 pt-1 pb-2 font-sans text-xs/[1.45] whitespace-normal text-foreground data-real:bg-[color-mix(in_oklab,var(--k,var(--input))_var(--tint),var(--card))] data-changed:opacity-75 data-changed:focus-within:opacity-100 data-changed:hover:opacity-100';
 
 export function NoteCard({ note, placed }: { note: ReaderNote; placed: PlacedNote | null }) {
   const busy = useLens((state) => isBusy(state, 'note'));
@@ -34,10 +34,10 @@ export function NoteCard({ note, placed }: { note: ReaderNote; placed: PlacedNot
       data-note={note.id}
     >
       <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--line-strong)) eyebrow sm'>
+        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow sm'>
           <SignalIcon signal={note.kind} /> {note.kind}
         </b>
-        <span data-part='rn-meta' className='min-w-0 font-mono text-2xs text-muted'>
+        <span data-part='rn-meta' className='min-w-0 font-mono text-xs text-muted-foreground'>
           {noteState(placed)}
         </span>
         <span className='ml-auto inline-flex flex-wrap items-center gap-1'>

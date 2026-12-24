@@ -16,7 +16,7 @@ export function HoverCardSpecimens() {
       <Specimen label='a name to hover: its card says what it is'>
         <code
           data-part='hover-target'
-          className='rounded-xs font-mono text-code text-accent hover:bg-hover-bg'
+          className='rounded-xs font-mono text-code text-primary hover:bg-accent'
           onPointerEnter={(event) => setAnchor(event.currentTarget.getBoundingClientRect())}
           onPointerLeave={() => setAnchor(null)}
         >
@@ -37,30 +37,30 @@ export function TooltipSpecimens() {
   return (
     <Panel>
       <Specimen label='says more than the text does'>
-        <span className='text-sm text-muted' {...tipAttrs('Says more than the text does')}>
+        <span className='text-xs text-muted-foreground' {...tipAttrs('Says more than the text does')}>
           Hover me
         </span>
       </Specimen>
       <Specimen label='with a key'>
-        <span className='text-sm text-muted' {...tipAttrs('Refresh', { shortcut: 'r' })}>
+        <span className='text-xs text-muted-foreground' {...tipAttrs('Refresh', { shortcut: 'r' })}>
           Hover me
         </span>
       </Specimen>
       <Specimen label='lined up with its end'>
-        <span className='text-sm text-muted' {...tipAttrs('For a control on the right', { side: 'end' })}>
+        <span className='text-xs text-muted-foreground' {...tipAttrs('For a control on the right', { side: 'end' })}>
           Hover me
         </span>
       </Specimen>
       <Specimen label='cut off: shows the whole'>
         <span
-          className='max-w-[160px] overflow-hidden font-mono text-sm text-ellipsis whitespace-nowrap text-muted'
+          className='max-w-[160px] overflow-hidden font-mono text-xs text-ellipsis whitespace-nowrap text-muted-foreground'
           {...tipAttrs('src/viewer/components/Nav/Tree/FileRow.tsx', { cut: true })}
         >
           src/viewer/components/Nav/Tree/FileRow.tsx
         </span>
       </Specimen>
       <Specimen label='not cut off: none'>
-        <span className='font-mono text-sm text-muted' {...tipAttrs('src/short.ts', { cut: true })}>
+        <span className='font-mono text-xs text-muted-foreground' {...tipAttrs('src/short.ts', { cut: true })}>
           src/short.ts
         </span>
       </Specimen>
@@ -109,7 +109,7 @@ export function ModalSpecimens() {
         {Array.from({ length: 30 }, (_, index) => 'Shortcut ' + (index + 1))
           .filter((line) => line.toLowerCase().includes(filter.trim().toLowerCase()))
           .map((line) => (
-            <p key={line} className='m-0 text-sm'>
+            <p key={line} className='m-0 text-xs'>
               {line}
             </p>
           ))}
@@ -161,7 +161,7 @@ export function ModalSpecimens() {
         title="What's new in 0.9"
         footer={
           <>
-            <span className='flex-1 text-sm text-muted'>Scroll: the lines show while text is hidden.</span>
+            <span className='flex-1 text-xs text-muted-foreground'>Scroll: the lines show while text is hidden.</span>
             <Button variant='primary' onClick={close}>
               Done
             </Button>
@@ -169,7 +169,7 @@ export function ModalSpecimens() {
         }
       >
         {Array.from({ length: 24 }, (_, index) => (
-          <p key={index} className='m-0 text-sm'>
+          <p key={index} className='m-0 text-xs'>
             {index + 1}. A change worth a line: the list keeps its place when the page reloads.
           </p>
         ))}

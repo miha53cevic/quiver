@@ -50,7 +50,7 @@ import { getState } from '../../store.ts';
 /** The card: the list (when unfolded) and the mode's own part share its border and shadow, and while the agent works a
  * light runs round that border (`orbit`) */
 const BOX =
-  'orbit flex flex-col overflow-hidden rounded-lg border bg-surface shadow-3 [transition:border-color_var(--motion)]';
+  'orbit flex flex-col overflow-hidden rounded-xl border bg-card shadow-lg [transition:border-color_var(--motion)]';
 /** A mode's part of the card */
 const PAD = 'flex flex-col gap-2 py-3 pr-3 pl-4';
 
@@ -83,7 +83,7 @@ const ModeTitle = ({ onBack, children }: { onBack: () => void; children: ReactNo
 /** The message waits while a comment is written: said only when there is one. */
 function KeptMessage() {
   const kept = usePlanner((state) => Boolean(state.message.trim()));
-  return kept ? <span className='flex-none text-2xs text-faint'>Your message is kept</span> : null;
+  return kept ? <span className='flex-none text-xs text-faint'>Your message is kept</span> : null;
 }
 
 /** A file is being dragged over the card: the box says where it goes */
@@ -123,7 +123,7 @@ function useDrop(): { dragging: boolean; handlers: Record<string, (event: DragEv
   };
 }
 
-const Hint = ({ children }: { children: ReactNode }) => <span className='flex-1 text-2xs text-faint'>{children}</span>;
+const Hint = ({ children }: { children: ReactNode }) => <span className='flex-1 text-xs text-faint'>{children}</span>;
 
 function EditMode() {
   const editing = usePlanner((state) => state.editing)!;
@@ -136,9 +136,9 @@ function EditMode() {
   return (
     <div ref={riseIn} className={PAD}>
       <ModeTitle onBack={cancelEdit}>
-        <Pencil size={12} className='mr-2 inline align-[-2px] text-accent' />
-        <span className='font-medium text-text'>Editing comment {at + 1}</span>
-        <span className='text-muted'> on “{comment?.target.label}”</span>
+        <Pencil size={12} className='mr-2 inline align-[-2px] text-primary' />
+        <span className='font-medium text-foreground'>Editing comment {at + 1}</span>
+        <span className='text-muted-foreground'> on “{comment?.target.label}”</span>
       </ModeTitle>
       <AttachmentRow to={{ comment: editing.id }} />
       <VoiceText
@@ -179,12 +179,12 @@ function PickMode() {
   return (
     <div ref={riseIn} className={PAD}>
       <ModeTitle onBack={cancelPick}>
-        <MessageSquare size={12} className='mr-2 inline align-[-2px] text-accent' />
-        <span className='font-medium text-text'>New comment {next}</span>
-        <span className='text-muted'> on “{pick.target.label}”</span>
+        <MessageSquare size={12} className='mr-2 inline align-[-2px] text-primary' />
+        <span className='font-medium text-foreground'>New comment {next}</span>
+        <span className='text-muted-foreground'> on “{pick.target.label}”</span>
       </ModeTitle>
       {pick.target.quote && (
-        <blockquote className='m-0 line-clamp-2 border-l-2 border-line-strong pl-2 text-xs text-muted'>
+        <blockquote className='m-0 line-clamp-2 border-l-2 border-input pl-2 text-xs text-muted-foreground'>
           {pick.target.quote}
         </blockquote>
       )}
@@ -281,7 +281,7 @@ function MessageMode() {
             <Tag
               ref={popIn}
               data-part='chip-comments'
-              color='var(--accent)'
+              color='var(--primary)'
               icon={<MessageSquare size={12} />}
               pressed={listed}
               onClick={() => setTrayOpen(!listed)}
@@ -301,7 +301,7 @@ function MessageMode() {
           tip='Send (Enter in the box)'
           shortcut='⌘↵'
           disabled={busy || !something || voiceOn}
-          className='w-control-sm px-0'
+          className='w-7 px-0'
           onClick={() => void send('feedback')}
         >
           <ArrowUp size={15} strokeWidth={2.5} />
@@ -337,9 +337,7 @@ export function Composer() {
       {...drop.handlers}
       className={cn(
         BOX,
-        mode === 'message' && !drop.dragging
-          ? 'border-line-strong focus-within:border-field-focus'
-          : 'border-field-focus',
+        mode === 'message' && !drop.dragging ? 'border-input focus-within:border-ring' : 'border-ring',
       )}
     >
       <CommentList />

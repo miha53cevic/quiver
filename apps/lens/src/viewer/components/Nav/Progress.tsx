@@ -32,7 +32,10 @@ function NotesForAgent() {
   const copied = useLens((state) => state.handoffCopied);
   if (!notes || notes.notes.length === 0) return null;
   return (
-    <span data-part='notes-for-agent' className='inline-flex flex-wrap items-center gap-1 text-xs text-muted'>
+    <span
+      data-part='notes-for-agent'
+      className='inline-flex flex-wrap items-center gap-1 text-xs text-muted-foreground'
+    >
       {plural(notes.notes.length, 'note')} for your agent
       <Button
         variant='ghost'

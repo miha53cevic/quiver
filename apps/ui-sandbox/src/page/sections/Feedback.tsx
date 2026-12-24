@@ -39,7 +39,7 @@ export function CopyCommandSpecimens() {
         <CopyCommand command='curl -fsSL https://example.com/install.sh | sh' shown='curl … | sh' />
       </Specimen>
       <Specimen label='quiet: a value in its place (a sha); "Copied" rolls in'>
-        <span className='text-xs text-muted'>
+        <span className='text-xs text-muted-foreground'>
           commit <CopyCommand quiet command='a1b2c3d4e5f60718293a4b5c6d7e8f9012345678' shown='a1b2c3d' />
         </span>
       </Specimen>
@@ -60,7 +60,7 @@ export function ProgressSpecimens() {
         <ProgressRing done={8} total={8} label='tasks done' />
       </Specimen>
       <Specimen label='a tone, and a line under the label'>
-        <ProgressRing done={2} total={5} label='steps' tone='var(--accent)'>
+        <ProgressRing done={2} total={5} label='steps' tone='var(--primary)'>
           <span className='text-xs text-faint'>about a minute left</span>
         </ProgressRing>
       </Specimen>
@@ -139,18 +139,18 @@ export function StatusBarSpecimens() {
     <Panel className='flex-col'>
       {STATUSES.map((status, index) => (
         <Specimen key={status.kind} wide label={status.kind + (index === 0 ? ', with each tone of notice' : '')}>
-          <div className='w-full max-w-[880px] overflow-hidden rounded-lg border border-line'>
+          <div className='w-full max-w-[880px] overflow-hidden rounded-xl border border-border'>
             <StatusBar status={status} notices={index === 0 ? NOTICES : []} />
           </div>
         </Specimen>
       ))}
       <Specimen wide label='notices that don’t fit fold, from the last, into +N'>
-        <div className='w-full max-w-[420px] overflow-hidden rounded-lg border border-line'>
+        <div className='w-full max-w-[420px] overflow-hidden rounded-xl border border-border'>
           <StatusBar status={{ kind: 'idle', label: 'Ready' }} notices={NOTICES} />
         </div>
       </Specimen>
       <Specimen wide label='a status with its own icon'>
-        <div className='w-full max-w-[880px] overflow-hidden rounded-lg border border-line'>
+        <div className='w-full max-w-[880px] overflow-hidden rounded-xl border border-border'>
           <StatusBar
             status={{ kind: 'waiting', label: 'Queued', detail: 'third in line', icon: <Clock size={13} /> }}
             notices={[]}
@@ -162,7 +162,7 @@ export function StatusBarSpecimens() {
 }
 
 export function BannerSpecimens() {
-  const frame = 'w-full max-w-[640px] overflow-hidden rounded-lg border border-line bg-bg pb-6';
+  const frame = 'w-full max-w-[640px] overflow-hidden rounded-xl border border-border bg-background pb-6';
   return (
     <Panel className='flex-col'>
       <Specimen wide label='danger, with an action'>
@@ -241,12 +241,12 @@ export function EmptySpecimens() {
   return (
     <Panel className='flex-col'>
       <Specimen wide label='a pane with nothing picked'>
-        <div className='w-full max-w-[420px] rounded-lg border border-line bg-surface'>
+        <div className='w-full max-w-[420px] rounded-xl border border-border bg-card'>
           <Empty>Pick a commit, a branch, a worktree or a stash to see it here.</Empty>
         </div>
       </Specimen>
       <Specimen wide label='a short one, closer (className)'>
-        <div className='w-full max-w-[420px] rounded-lg border border-line bg-surface'>
+        <div className='w-full max-w-[420px] rounded-xl border border-border bg-card'>
           <Empty className='py-2'>None: every commit is on main.</Empty>
         </div>
       </Specimen>

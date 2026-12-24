@@ -17,8 +17,8 @@ export function Start() {
       data-part='start'
     >
       <AppIcon />
-      <Brand name='sprig' as='h1' className='text-3xl' />
-      <p className='m-0 text-sm text-muted'>What state did the agents leave the repository in?</p>
+      <Brand name='sprig' as='h1' className='text-5xl' />
+      <p className='m-0 text-xs text-muted-foreground'>What state did the agents leave the repository in?</p>
       <Button variant='primary' shortcut='⌘O' onClick={() => void call('app:openFolder')}>
         <FolderOpen size={15} /> Open a repository
       </Button>

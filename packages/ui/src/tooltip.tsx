@@ -1,41 +1,33 @@
-// The page's one tooltip. Any element with a `data-tip` (tipAttrs in Tip.tsx) gets it on hover and
-// on keyboard focus, after --tip-delay: one listener on the document, so it works on what React
-// doesn't draw too (an answer's HTML). It sits in the top layer, so no scroll container clips it,
-// and takes no focus. `data-tip-cut` shows it only while the element's text is cut off. A key's
-// tip isn't shown on a disabled control: its key does nothing then.
+// The page's one tooltip: shadcn's Tooltip (Base UI's), shown for any element with a `data-tip` (tipAttrs in Tip.tsx)
+// on hover and on keyboard focus, after DELAY. One listener on the document rather than a Trigger around each element,
+// so it works on what React doesn't draw too (an answer's HTML): Base UI places it against the element (its anchor)
+// and plays it in and out, and this module says when it's open. It takes no focus. `data-tip-cut` shows it only while
+// the element's text is cut off. A key's tip isn't shown on a disabled control: its key does nothing then.
 
+import { Tooltip } from '@base-ui/react/tooltip';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
-import { FLOAT } from './Menu.tsx';
 import { Tip } from './Tip.tsx';
-import { cssPx } from './zoom.ts';
 
-/** px between the element and the tip, and the tip and the window's edge */
-const GAP = 8;
-const MARGIN = 8;
+/** ms the pointer rests before the tip shows */
+const DELAY = 350;
 /** Moving from one tip to the next within this long shows the next at once, as a menu bar does */
 const WARM_MS = 300;
 
-// resources of the page, not state: the one element, its React root and the timers
-let tip: HTMLElement | null = null;
+// resources of the page, not state: the React root, the element shown for, and the timers
 let root: Root | null = null;
 let target: Element | null = null;
+let open = false;
 let showTimer: ReturnType<typeof setTimeout> | undefined;
 let hiddenAt = 0;
 
 /** Each page's entry calls it once, as it does motionReady(). */
 export function installTooltips() {
-  if (tip) return;
-  tip = document.createElement('div');
-  tip.id = 'quiver-tooltip';
-  tip.setAttribute('popover', 'manual');
-  tip.setAttribute('role', 'tooltip');
-  tip.dataset.part = 'tooltip';
-  tip.className =
-    FLOAT +
-    ' pointer-events-none fixed inset-auto m-0 hidden data-open:inline-flex max-w-[min(480px,calc(var(--screen-w)-16px))] items-center gap-2 rounded-md py-1 pr-2 pl-3 font-sans text-sm/[1.3] font-normal shadow-1 [overflow-wrap:anywhere] [transition:opacity_var(--motion),translate_var(--motion)] starting:opacity-0 starting:[translate:0_-3px]';
-  document.body.append(tip);
-  root = createRoot(tip);
+  if (root) return;
+  const host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  draw();
 
   document.addEventListener('pointerover', (event) => over(event.target), true);
   document.addEventListener('focusin', (event) => {
@@ -58,11 +50,11 @@ function over(from: EventTarget | null, now = false) {
   if (!element || !hasTip(element)) return;
   target = element;
   if (now || Date.now() - hiddenAt < WARM_MS) show(element);
-  else showTimer = setTimeout(() => show(element), tipDelay());
+  else showTimer = setTimeout(() => show(element), DELAY);
 }
 
 function hasTip(element: Element): boolean {
-  if (element.hasAttribute('data-tip-key') && element.matches(':disabled')) return false;
+  if (element.hasAttribute('data-tip-key') && element.matches(':disabled, [aria-disabled="true"]')) return false;
   if (!element.getAttribute('data-tip') && !element.getAttribute('data-tip-key')) return false;
   return !element.hasAttribute('data-tip-cut') || isCut(element);
 }
@@ -73,51 +65,55 @@ function isCut(element: Element): boolean {
 }
 
 function show(element: Element) {
-  if (!tip || !root || !element.isConnected) return;
-  const label = element.getAttribute('data-tip') || undefined;
-  const shortcut = element.getAttribute('data-tip-key') || undefined;
-  flushSync(() => root?.render(<Tip label={label} shortcut={shortcut} />));
-  tip.dataset.open = 'true';
-  tip.showPopover?.(); // happy-dom has no popovers: data-open says it's shown
-  place(tip, element);
-  element.setAttribute('aria-describedby', tip.id);
+  if (!element.isConnected) return;
+  open = true;
+  draw();
+  element.setAttribute('aria-describedby', 'quiver-tooltip');
 }
 
 function hide() {
   clearTimeout(showTimer);
-  if (target && tip?.dataset.open) {
+  if (target && open) {
     hiddenAt = Date.now();
     target.removeAttribute('aria-describedby');
   }
   target = null;
-  if (!tip?.dataset.open) return;
-  delete tip.dataset.open;
-  if (tip.matches?.(':popover-open')) tip.hidePopover();
+  if (!open) return;
+  open = false;
+  draw();
 }
 
-function tipDelay(): number {
-  const delay = getComputedStyle(document.documentElement).getPropertyValue('--tip-delay');
-  return parseFloat(delay) || 350;
+// at once, so what the page does next (a test, a measurement) sees it
+function draw() {
+  flushSync(() => root?.render(<PageTip target={target} open={open} />));
 }
 
-/** Under the element, or over it when there's no room below; on its start edge (or end); inside the window */
-function place(card: HTMLElement, element: Element) {
-  // measured where the last tip was, a fixed box shrinks to the room left of the window's edge and wraps
-  card.style.left = card.style.top = '0px';
-  const box = element.getBoundingClientRect();
-  const size = card.getBoundingClientRect();
-  const [left, right, top, bottom, screenW, screenH, cardW, cardH] = [
-    box.left,
-    box.right,
-    box.top,
-    box.bottom,
-    window.innerWidth,
-    window.innerHeight,
-    size.width,
-    size.height,
-  ].map(cssPx);
-  const start = element.getAttribute('data-tip-side') === 'end' ? right - cardW : left;
-  card.style.left = Math.max(MARGIN, Math.min(start, screenW - cardW - MARGIN)) + 'px';
-  const below = bottom + GAP;
-  card.style.top = (below + cardH <= screenH - MARGIN ? below : Math.max(MARGIN, top - GAP - cardH)) + 'px';
+function PageTip({ target, open }: { target: Element | null; open: boolean }) {
+  const label = target?.getAttribute('data-tip') || undefined;
+  const shortcut = target?.getAttribute('data-tip-key') || undefined;
+  return (
+    <Tooltip.Root open={open}>
+      <Tooltip.Portal>
+        <Tooltip.Positioner
+          anchor={target}
+          side='top'
+          align={target?.getAttribute('data-tip-side') === 'end' ? 'end' : 'center'}
+          sideOffset={6}
+          collisionPadding={8}
+          className='isolate z-50'
+        >
+          {/* shadcn's tooltip-content, wider for a path */}
+          <Tooltip.Popup
+            id='quiver-tooltip'
+            role='tooltip'
+            data-part='tooltip'
+            className='pointer-events-none z-50 inline-flex w-fit max-w-[min(480px,calc(var(--screen-w)-16px))] origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 font-sans text-xs/[1.3] font-normal text-background [overflow-wrap:anywhere] has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
+          >
+            <Tip label={label} shortcut={shortcut} />
+            <Tooltip.Arrow className='z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=top]:-bottom-2.5' />
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
 }

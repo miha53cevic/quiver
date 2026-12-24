@@ -51,7 +51,8 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
   };
   // the dialog's close event comes a task later, and closes whatever dialog is open by then
   const escape = async () => {
-    await js(`document.querySelector('dialog[open]')?.close()`);
+    // an open dialog (ui/Modal) closes on its Esc
+    await js(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     await pause(300);
   };
   /** Holds a call until the returned function is called: its loading state stays on screen meanwhile */
@@ -192,10 +193,10 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await js(
       `document.querySelector('[data-branch="fix/old-idea"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 120, clientY: 200 }))`,
     );
-    await until('the menu', `!!document.querySelector('[data-part="menu"]:popover-open [role="menuitem"]')`);
+    await until('the menu', `!!document.querySelector('[data-part="menu"][data-open] [role="menuitem"]')`);
     await shot('09-menu');
     await js(
-      `[...document.querySelectorAll('[data-part="menu"]:popover-open [role="menuitem"]')].find((b) => b.textContent.includes('Delete')).click()`,
+      `[...document.querySelectorAll('[data-part="menu"][data-open] [role="menuitem"]')].find((b) => b.textContent.includes('Delete')).click()`,
     );
     await until('the confirm', `!!document.querySelector('[data-part="bar-go"]')`);
     await shot('10-confirm-delete');
@@ -214,9 +215,9 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await js(
       `document.querySelector('[data-branch="feat/avatars"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 120, clientY: 200 }))`,
     );
-    await until('the menu', `!!document.querySelector('[data-part="menu"]:popover-open [role="menuitem"]')`);
+    await until('the menu', `!!document.querySelector('[data-part="menu"][data-open] [role="menuitem"]')`);
     await js(
-      `[...document.querySelectorAll('[data-part="menu"]:popover-open [role="menuitem"]')].find((b) => b.textContent.includes('Delete')).click()`,
+      `[...document.querySelectorAll('[data-part="menu"][data-open] [role="menuitem"]')].find((b) => b.textContent.includes('Delete')).click()`,
     );
     await until('the confirm', `!!document.querySelector('[data-part="bar-go"]')`);
     await js(`document.querySelector('[data-part="bar"] [data-part="checkbox"] input').click()`);
@@ -227,7 +228,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await click('[data-part="branch-cleanup-mark"]');
     await until(
       'the cleanup',
-      `!!document.querySelector('dialog[data-part="branch-cleanup"][open] [data-part="choice"]')`,
+      `!!document.querySelector('[data-part="branch-cleanup"][data-open] [data-part="choice"]')`,
     );
     await shot('11-branch-cleanup');
     await escape();
@@ -246,9 +247,10 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await cancel();
 
     await click('#theme-btn');
-    await until('the theme menu', `!!document.querySelector('[popover]:popover-open')`);
+    await until('the theme menu', `!!document.querySelector('[data-menu-of="theme-btn"][data-open]')`);
     await shot('12-theme-menu');
-    await js(`document.querySelector('[popover]:popover-open')?.hidePopover()`);
+    // Esc closes it, as a reader would
+    await js(`document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     await pause(200);
 
     window.core.command('settings');
@@ -260,7 +262,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await shot('14-settings-general');
     // Help → Keyboard Shortcuts, over Settings
     window.core.command('keys');
-    await until('the keys dialog', `!!document.querySelector('[data-part="keys"][open]')`);
+    await until('the keys dialog', `!!document.querySelector('[data-part="keys"][data-open]')`);
     await shot('14a-keys');
     await escape();
     // Text size and Code size, the window zoomed: then back, for the pictures after
@@ -290,7 +292,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await until('the graph again', `!!document.querySelector('[data-part="graph"]')`);
     // the theme is the toolbar's swatch
     await click('#theme-btn');
-    await until('the theme menu', `!!document.querySelector('[popover]:popover-open')`);
+    await until('the theme menu', `!!document.querySelector('[data-menu-of="theme-btn"][data-open]')`);
     await js(`[...document.querySelectorAll('[id^="theme-"]')].find((b) => b.id.includes('light')).click()`);
     await pause(600);
     await shot('16-light');

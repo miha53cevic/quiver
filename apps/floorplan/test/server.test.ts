@@ -67,7 +67,7 @@ describe('serving', () => {
   test('planner.css is there for every plan, and a plan’s own file beside it wins', async () => {
     const { root, url } = await serve();
     const css = await (await fetch(`${url}/plan/planner.css`)).text();
-    expect(css).toContain('--surface');
+    expect(css).toContain('--card');
     expect(css).toContain('prefers-color-scheme: light');
     // a plan that takes the window
     expect(css).toContain('main.full');

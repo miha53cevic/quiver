@@ -41,7 +41,7 @@ export function FileRow({ entry, depth, context }: { entry: TreeFile; depth: num
       data-binary={entry.binary || entry.special ? '' : undefined}
       data-active={active || undefined}
       data-viewed={viewed || undefined}
-      className='group/file flex h-control-xs w-full items-center gap-1 rounded-none pr-3 font-mono text-sm text-muted data-selected:shadow-[inset_0_0_0_1px_var(--selected-ring)] data-binary:opacity-60 data-[status=excluded]:opacity-60 disabled:cursor-default disabled:opacity-100 data-binary:disabled:opacity-60 data-[status=excluded]:disabled:opacity-60'
+      className='group/file flex h-6 w-full items-center gap-1 rounded-none pr-3 font-mono text-xs text-muted-foreground data-binary:opacity-60 data-[status=excluded]:opacity-60 disabled:cursor-default disabled:opacity-100 data-binary:disabled:opacity-60 data-[status=excluded]:disabled:opacity-60'
       style={{ paddingLeft: indentAt(depth) + 'px' }}
       {...tipAttrs(entry.path + (adds.length ? ' — ' + adds.join(', ') : ''), { cut: !adds.length })}
       disabled={fileIndex === null}
@@ -82,7 +82,7 @@ function FilterMatch({ name, filter }: { name: string; filter: string }) {
   return (
     <>
       {name.slice(0, matchAt)}
-      <span className='text-accent'>{name.slice(matchAt, matchAt + filter.length)}</span>
+      <span className='text-primary'>{name.slice(matchAt, matchAt + filter.length)}</span>
       {name.slice(matchAt + filter.length)}
     </>
   );

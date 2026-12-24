@@ -1,9 +1,11 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { cn } from './cn.ts';
+import { Button as ShadcnButton } from './shadcn/button.tsx';
 import { Spinner } from './Spinner.tsx';
 import { tipAttrs } from './Tip.tsx';
 
-const SIZES = { md: 'size-control', sm: 'size-control-sm', xs: 'size-control-xs' };
+/** quiver's sizes, as shadcn's icon sizes */
+const SIZES = { lg: 'icon-lg', md: 'icon', sm: 'icon-sm', xs: 'icon-xs' } as const;
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** What it does: its accessible name, and its tooltip unless `tip` is false */
@@ -20,7 +22,10 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   busy?: boolean;
 }
 
-/** A button that is only an icon: a tooltip says what it does (unless the icon does), and its key when it has one. */
+/**
+ * A button that is only an icon, on shadcn's ghost icon Button: a tooltip says what it does (unless the icon does),
+ * and its key when it has one.
+ */
 export function IconButton({
   label,
   tip = true,
@@ -33,21 +38,22 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   return (
-    <button
+    <ShadcnButton
       data-part='icon-btn'
       {...tipAttrs(tip && label, { shortcut, side: tipSide })}
       {...props}
+      variant='ghost'
+      size={SIZES[size]}
       data-size={size}
       disabled={props.disabled || busy}
       aria-busy={busy || undefined}
       className={cn(
-        'relative inline-grid flex-none place-items-center rounded-full text-muted motion-press aria-busy:opacity-100 not-disabled:not-aria-pressed:hover:bg-hover-bg not-disabled:not-aria-pressed:hover:text-text aria-pressed:bg-selected-bg aria-pressed:text-accent aria-pressed:shadow-[inset_0_0_0_1px_var(--selected-ring)]',
-        SIZES[size],
+        'relative flex-none text-muted-foreground aria-busy:opacity-100 aria-pressed:bg-muted aria-pressed:text-foreground',
         className,
       )}
       aria-label={label}
     >
       {busy ? <Spinner size={14} /> : children}
-    </button>
+    </ShadcnButton>
   );
 }

@@ -16,7 +16,7 @@ export function Tip({ label, shortcut }: { label?: string; shortcut?: string }) 
 export interface TipOptions {
   /** Its key: a tooltip on a control is there to teach it */
   shortcut?: string;
-  /** Which edge of the element the tooltip lines up with: start (the default), or end for controls on the right */
+  /** Which part of the element the tooltip lines up with: its middle (the default), or its end for controls on the right */
   side?: 'start' | 'end';
   /** Text that is cut off (a long path): the tooltip shows only while it is, with the whole of it */
   cut?: boolean;

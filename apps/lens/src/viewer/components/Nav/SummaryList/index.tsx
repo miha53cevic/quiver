@@ -26,7 +26,7 @@ export function SummaryList() {
         className='group/overview mb-1 flex w-full items-center gap-2 px-2 py-1 font-medium [&_[data-part=kbd-combo]]:ml-auto'
         onClick={showOverview}
       >
-        <FileText size={14} className='group-data-active/overview:text-accent' />
+        <FileText size={14} className='group-data-active/overview:text-primary' />
         Overview
         <Kbd combo='g' />
       </ListRow>

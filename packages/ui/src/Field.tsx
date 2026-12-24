@@ -2,8 +2,9 @@ import type { CSSProperties, InputHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from './cn.ts';
 import { X } from 'lucide-react';
 import { IconButton } from './IconButton.tsx';
+import { InputGroup, InputGroupAddon, InputGroupInput } from './shadcn/input-group.tsx';
 
-const HEIGHTS = { sm: 'h-control-sm', md: 'h-control', lg: 'h-control-lg' };
+const HEIGHTS = { sm: 'h-7', md: 'h-8', lg: 'h-9' };
 
 interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'className' | 'style'> {
   /** sm: beside other controls · md: a filter · lg: what a dialog or a screen is about */
@@ -27,7 +28,10 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' 
   inputRef?: Ref<HTMLInputElement>;
 }
 
-/** One line of text to type: the box, an icon before the text, what goes with it and a clear button after it. */
+/**
+ * One line of text to type, on shadcn's InputGroup: the box, an icon before the text, what goes with it and a clear
+ * button after it.
+ */
 export function Field({
   size = 'md',
   icon,
@@ -43,42 +47,38 @@ export function Field({
   inputRef,
   ...props
 }: FieldProps) {
+  const clearable = onClear && String(props.value ?? '').trim() !== '';
   return (
     // a div, not a label: a field may sit inside one (a choice's row). A click on the box still lands in the input.
-    <div
+    <InputGroup
       data-part='field'
       data-size={size}
       data-invalid={invalid || undefined}
-      className={cn(
-        // the box takes the border and the focus; a clear button sits closer to the edge than text does. What's typed
-        // won't do: the error color, never the diff's --del. Disabled: dimmed as a button is
-        'flex cursor-text items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-faint [transition:border-color_var(--motion)] focus-within:border-field-focus has-[button]:pr-1 has-[input:disabled]:cursor-default has-[input:disabled]:opacity-(--disabled) data-invalid:border-danger data-invalid:focus-within:border-danger',
-        HEIGHTS[size],
-        className,
-      )}
+      className={cn('cursor-text text-faint', HEIGHTS[size], className)}
       id={wrapperId}
       style={style}
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.querySelector('input')?.focus()}
     >
-      {icon}
-      <input
+      {icon && <InputGroupAddon>{icon}</InputGroupAddon>}
+      <InputGroupInput
         ref={inputRef}
         type='text'
         spellCheck={false}
         autoComplete='off'
+        aria-invalid={invalid || undefined}
         {...props}
-        className={cn(
-          'min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-text outline-none placeholder:text-faint',
-          size === 'lg' && 'text-base',
-          mono && 'font-mono',
-        )}
+        className={cn(size === 'lg' && 'md:text-base', mono && 'font-mono')}
       />
-      {end}
-      {onClear && String(props.value ?? '').trim() !== '' && (
-        <IconButton id={clearId} size='xs' label={clearLabel} tip={false} onClick={onClear}>
-          <X size={12} />
-        </IconButton>
+      {(end || clearable) && (
+        <InputGroupAddon align='inline-end'>
+          {end}
+          {clearable && (
+            <IconButton id={clearId} size='xs' label={clearLabel} tip={false} onClick={onClear}>
+              <X size={12} />
+            </IconButton>
+          )}
+        </InputGroupAddon>
       )}
-    </div>
+    </InputGroup>
   );
 }

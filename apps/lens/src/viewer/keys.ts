@@ -52,7 +52,7 @@ export function onKeyDown(event: KeyboardEvent): void {
   const target = event.target;
   if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
   if (target instanceof HTMLInputElement && target.type !== 'checkbox') return;
-  if (document.querySelector('dialog[open]')) return; // Esc closes natively
+  if (document.querySelector('[role="dialog"][data-open]')) return; // a dialog takes its own Esc (ui/Modal)
   if (!SHORTCUT_KEYS.includes(event.key)) return;
   // a shortcut acts on the page, not on what was clicked last: drop that focus, or the browser rings it now that keys are in use
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();

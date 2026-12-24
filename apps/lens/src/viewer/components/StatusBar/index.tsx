@@ -11,8 +11,8 @@ import { NOTICE_ACTIONS, STATUS_ACTIONS } from './const.ts';
 
 // a language server's mark, as editors show it; turning while it starts
 const NOTICE_ICONS: Record<NoticeIconId, ReactNode> = {
-  typescript: <Braces size={13} className='flex-none text-accent' />,
-  'typescript-busy': <Spinner className='flex-none text-muted' />,
+  typescript: <Braces size={13} className='flex-none text-primary' />,
+  'typescript-busy': <Spinner className='flex-none text-muted-foreground' />,
 };
 
 export function StatusBar() {

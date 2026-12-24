@@ -151,7 +151,7 @@ pageTest(
     assert.equal(notice()!.textContent, 'No TypeScript 7');
     assert.equal(notice()!.dataset.tone, 'warn');
     await click(notice()!);
-    assert.ok(($('#settings-modal') as HTMLDialogElement).open, 'the notice opens Settings');
+    assert.ok($('#settings-modal').hasAttribute('data-open'), 'the notice opens Settings');
     assert.equal($('#settings-tab-code').getAttribute('aria-selected'), 'true', 'on the Code page');
     assert.equal($('[data-page="code"] #typescript-lsp').getAttribute('aria-checked'), 'true', 'where its switch is');
   },

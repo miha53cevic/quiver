@@ -37,11 +37,11 @@ export function ReplyPeek() {
   }, []);
   if (!unseen || !last || last.from !== 'agent') return null;
   return (
-    <div ref={arrive} data-part='reply-peek' role='status' className='agent-tab mx-4 flex bg-surface p-3'>
+    <div ref={arrive} data-part='reply-peek' role='status' className='agent-tab mx-4 flex bg-card p-3'>
       <span ref={inner} className='flex min-w-0 flex-1 items-start gap-3'>
         <AgentMark kind={kind} dot={dot} />
         <span className='flex min-w-0 flex-1 flex-col gap-1'>
-          <span className='text-2xs font-semibold tracking-caps text-accent uppercase'>
+          <span className='text-xs font-semibold tracking-caps text-primary uppercase'>
             Agent replied
             {unseen > 1 && (
               <span key={unseen} ref={popIn} className='inline-block'>
@@ -50,7 +50,7 @@ export function ReplyPeek() {
             )}
           </span>
           {/* a newer reply's text rises in over the last one's */}
-          <span key={last.at} ref={riseIn} data-part='reply-peek-text' className='text-md whitespace-pre-line'>
+          <span key={last.at} ref={riseIn} data-part='reply-peek-text' className='text-sm whitespace-pre-line'>
             {plain(last.text)}
           </span>
           <span className='flex gap-2 pt-1'>

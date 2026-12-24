@@ -7,15 +7,15 @@ import { tipAttrs } from './Tip.tsx';
 
 // the hover tint over its own surface, as ui/Button's: the selected look is for what's picked
 const COPY_COMMAND =
-  'max-w-full cursor-pointer items-center rounded-sm border text-text [transition:background_var(--motion),border-color_var(--motion)] [&_svg]:flex-none [&_svg]:text-muted hover:[&_svg]:text-accent';
+  'max-w-full cursor-pointer items-center rounded-sm border text-foreground [transition:background_var(--motion),border-color_var(--motion)] [&_svg]:flex-none [&_svg]:text-muted-foreground hover:[&_svg]:text-primary';
 const INLINE =
-  'inline-flex gap-1 border-line-strong bg-surface-2 pr-1 pl-2 align-baseline font-mono text-sm/[1.6] hover:[background:linear-gradient(var(--hover-bg),var(--hover-bg)),var(--surface-2)]';
+  'inline-flex gap-1 border-input bg-muted pr-1 pl-2 align-baseline font-mono text-xs/[1.6] hover:[background:linear-gradient(var(--accent),var(--accent)),var(--muted)]';
 // no box until the pointer: a value in a row or a line of facts (a sha), in its place's type and color
 const QUIET =
-  'inline-flex gap-1 border-transparent px-1 -mx-1 font-mono text-xs text-inherit hover:bg-hover-bg hover:text-text';
+  'inline-flex gap-1 border-transparent px-1 -mx-1 font-mono text-xs text-inherit hover:bg-accent hover:text-foreground';
 // its own row
 const BLOCK =
-  'my-3 flex w-full justify-between gap-2 border-line bg-surface px-3 py-2 font-mono text-md/[1.6] hover:[background:linear-gradient(var(--hover-bg),var(--hover-bg)),var(--surface)]';
+  'my-3 flex w-full justify-between gap-2 border-border bg-card px-3 py-2 font-mono text-sm/[1.6] hover:[background:linear-gradient(var(--accent),var(--accent)),var(--card)]';
 
 interface CopyCommandProps {
   command: string;

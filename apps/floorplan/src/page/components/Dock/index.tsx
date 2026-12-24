@@ -28,7 +28,7 @@ function Closed({ agent }: { agent: string }) {
     <div
       data-part='dock-closed'
       data-agent={agent}
-      className='orbit flex flex-wrap items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2 text-xs text-muted shadow-2'
+      className='orbit flex flex-wrap items-center gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-xs text-muted-foreground shadow-md'
     >
       <span className={cn('dot', built ? '[--dot:var(--add)]' : '[--dot:var(--faint)]')} />
       <span className='flex-1'>
@@ -63,7 +63,7 @@ export function Dock() {
       data-agent={agent}
       data-folded={folded || undefined}
       // folded, only its handle is there, on the pane's edge itself
-      className='pointer-events-none absolute inset-x-0 bottom-4 z-(--z-sticky) flex justify-center px-4 data-folded:bottom-0'
+      className='pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4 data-folded:bottom-0'
     >
       {folded ? (
         <DockSheet />

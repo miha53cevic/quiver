@@ -8,7 +8,7 @@ export function AgentText({ text }: { text: string }) {
       {text.split(/(`+[^`]+`+)/).map((part, partIndex) => {
         const code = /^(`+)([^`]+)\1$/.exec(part);
         return code ? (
-          <code key={partIndex} className='rounded-xs bg-surface-2 px-1 font-mono'>
+          <code key={partIndex} className='rounded-xs bg-muted px-1 font-mono'>
             {code[2]}
           </code>
         ) : (

@@ -13,7 +13,7 @@ export function TopBarSpecimens() {
   return (
     <Panel className='flex-col'>
       <Specimen wide label='TopBar: Brand, a divider, swatches (the page theme, then given colors)'>
-        <div className='w-full max-w-[880px] overflow-hidden rounded-lg border border-line'>
+        <div className='w-full max-w-[880px] overflow-hidden rounded-xl border border-border'>
           <TopBar>
             <Brand name='floorplan' />
             <TopBarDivider />
@@ -44,7 +44,7 @@ export function ErrorBoundarySpecimens() {
   return (
     <Panel className='flex-col'>
       <Specimen wide label='CrashPanel: what a crash shows'>
-        <div className='w-full max-w-[880px] rounded-lg border border-line'>
+        <div className='w-full max-w-[880px] rounded-xl border border-border'>
           <CrashPanel
             app='sprig'
             what='this screen'
@@ -69,9 +69,13 @@ export function ErrorBoundarySpecimens() {
               Put it back
             </Button>
           </div>
-          <div data-part='boundary-sample' className='rounded-lg border border-line'>
+          <div data-part='boundary-sample' className='rounded-xl border border-border'>
             <ErrorBoundary key={round} app='ui-sandbox' what='this specimen'>
-              {broken ? <Broken /> : <p className='m-0 p-4 text-sm text-muted'>A child that renders fine.</p>}
+              {broken ? (
+                <Broken />
+              ) : (
+                <p className='m-0 p-4 text-xs text-muted-foreground'>A child that renders fine.</p>
+              )}
             </ErrorBoundary>
           </div>
         </div>

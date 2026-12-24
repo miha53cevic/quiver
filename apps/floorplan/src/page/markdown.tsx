@@ -16,7 +16,7 @@ export function inline(text: string): ReactNode[] {
     else if (bold !== undefined) out.push(<b key={at}>{bold}</b>);
     else
       out.push(
-        <a key={at} href={href} target='_blank' rel='noreferrer' className='text-accent underline'>
+        <a key={at} href={href} target='_blank' rel='noreferrer' className='text-primary underline'>
           {label}
         </a>,
       );
@@ -44,7 +44,7 @@ export function Markdown({ text }: { text: string }) {
     }
     if (list.length) {
       blocks.push(
-        <ul key={blocks.length} className='m-0 flex flex-col gap-1 pl-5'>
+        <ul key={blocks.length} className='m-0 flex list-disc flex-col gap-1 pl-5'>
           {list.map((item, index) => (
             <li key={index}>{inline(item)}</li>
           ))}

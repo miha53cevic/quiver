@@ -62,7 +62,7 @@ export function diffColorsOf(theme: LoadedTheme): DiffColors | null {
 }
 
 /** The surfaces: one the same as the code would hide what it marks (Andromeda's selection is its editor's background). */
-const SURFACES: ChromeToken[] = ['bg', 'raised', 'selected-bg', 'hover-bg'];
+const SURFACES: ChromeToken[] = ['background', 'popover', 'accent'];
 
 /**
  * The colors the theme gives VS Code's workbench, for the chrome (`CHROME_KEYS`); null when it sets
@@ -75,8 +75,8 @@ export function chromeColorsOf(theme: LoadedTheme): ChromeColors | null {
   for (const [token, key] of Object.entries(CHROME_KEYS) as [ChromeToken, string][]) {
     const color = hexColor(theme.colors?.[key]);
     const hidden = SURFACES.includes(token) && color !== null && codeBg !== null && sameColor(color, codeBg);
-    const grey = token === 'focus' && color !== null && saturation(color) < 0.3;
-    const sunk = token === 'line' && color !== null && codeBg !== null && !standsOut(color, codeBg);
+    const grey = token === 'ring' && color !== null && saturation(color) < 0.3;
+    const sunk = token === 'border' && color !== null && codeBg !== null && !standsOut(color, codeBg);
     chrome[token] = hidden || grey || sunk ? null : color;
   }
   return Object.values(chrome).some((value) => value !== null) ? chrome : null;

@@ -17,13 +17,13 @@ export function AskRail() {
   return (
     <aside
       id='ask-rail'
-      className='flex w-[360px] min-w-0 flex-none flex-col bg-bg text-md'
+      className='flex w-[360px] min-w-0 flex-none flex-col bg-background text-sm'
       style={{ width: width + 'px', display: open ? undefined : 'none' }}
     >
-      <div className='flex h-[44px] flex-none items-center gap-2 border-b border-line pr-2 pl-4'>
-        <span className='font-serif text-lg font-bold'>Ask</span>
+      <div className='flex h-[44px] flex-none items-center gap-2 border-b border-border pr-2 pl-4'>
+        <span className='font-serif text-base font-bold'>Ask</span>
         <span className='flex-1' />
-        <span className='inline-flex items-center gap-2 text-xs text-muted' id='ask-status'>
+        <span className='inline-flex items-center gap-2 text-xs text-muted-foreground' id='ask-status'>
           <span className={listening ? 'dot pulse [--dot:var(--add)]' : 'dot [--dot:var(--faint)]'} />
           {listening ? 'agent listening' : 'no agent'}
         </span>

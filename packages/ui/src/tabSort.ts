@@ -49,7 +49,7 @@ export function startTabDrag(event: PointerEvent, tab: HTMLElement, options: Tab
     step = rects[from]!.width + Math.max(gap, 0);
     tab.dataset.dragging = '';
     tab.style.position = 'relative';
-    tab.style.zIndex = 'var(--z-sticky)';
+    tab.style.zIndex = '10';
     for (const other of tabs) if (other !== tab) other.style.transition = 'transform var(--motion-move)';
     // the pointer may leave the window and come back: its moves still come here
     tab.setPointerCapture?.(pointer);

@@ -25,7 +25,7 @@ export function FoldChips() {
           color={catColor(category)}
           checked={openCats.has(category)}
           onChange={(open) => setCategoryOpen(category, open)}
-          className='border-transparent hover:bg-hover-bg has-checked:hover:bg-tone-tint'
+          className='border-transparent hover:bg-accent has-checked:hover:bg-tone-tint'
         >
           {category}
         </Chip>

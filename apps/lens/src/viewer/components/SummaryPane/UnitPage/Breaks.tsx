@@ -42,7 +42,7 @@ export function Breaks({ unit }: { unit: Unit }) {
               <Disclosure
                 open={open}
                 data-part='brk-head'
-                className='-ml-2 text-base font-semibold text-text [&_.lucide-arrow-up-right]:text-breaks group-data-[mark=dismissed]/brk:flex-1 group-data-[mark=dismissed]/brk:overflow-hidden group-data-[mark=dismissed]/brk:text-sm group-data-[mark=dismissed]/brk:font-normal group-data-[mark=dismissed]/brk:text-muted group-data-[mark=dismissed]/brk:[&_.lucide-arrow-up-right]:text-muted'
+                className='-ml-2 text-sm font-semibold text-foreground [&_.lucide-arrow-up-right]:text-breaks group-data-[mark=dismissed]/brk:flex-1 group-data-[mark=dismissed]/brk:overflow-hidden group-data-[mark=dismissed]/brk:text-xs group-data-[mark=dismissed]/brk:font-normal group-data-[mark=dismissed]/brk:text-muted-foreground group-data-[mark=dismissed]/brk:[&_.lucide-arrow-up-right]:text-muted-foreground'
                 disabled={mark === 'dismissed'}
                 onClick={() => toggleBreak('b' + breakIndex)}
               >
@@ -66,7 +66,7 @@ export function Breaks({ unit }: { unit: Unit }) {
                   <Disclosure
                     key={'caller' + callerIndex}
                     open={peekOpen}
-                    className='-ml-2 font-mono text-sm text-muted'
+                    className='-ml-2 font-mono text-xs text-muted-foreground'
                     data-peek={peekKey}
                     onClick={() => toggleBreak('p' + peekKey)}
                   >
@@ -74,7 +74,7 @@ export function Breaks({ unit }: { unit: Unit }) {
                   </Disclosure>,
                   <div
                     key={'peek' + callerIndex}
-                    className='mb-1 overflow-x-auto rounded-md border border-line bg-surface py-1 font-mono text-sm/[1.6] text-code-fg'
+                    className='mb-1 overflow-x-auto rounded-md border border-border bg-card py-1 font-mono text-xs/[1.6] text-code-fg'
                     data-peek={peekKey}
                     style={hiddenStyle(!peekOpen)}
                   >

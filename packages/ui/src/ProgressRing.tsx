@@ -11,7 +11,7 @@ interface ProgressRingProps {
   label: string;
   /** A line under the label */
   children?: ReactNode;
-  /** The filled arc's color, a CSS color: the add color unless given ("var(--accent)") */
+  /** The filled arc's color, a CSS color: the add color unless given ("var(--primary)") */
   tone?: string;
   /** Its room around it, where it sits (a sidebar's padding) */
   className?: string;
@@ -23,7 +23,7 @@ export function ProgressRing({ done, total, label, children, tone = 'var(--add)'
   return (
     <div className={cn('flex items-center gap-3', className)} style={{ '--tone': tone } as CSSProperties}>
       <svg className='size-[40px] flex-none -rotate-90' viewBox='0 0 42 42' aria-hidden>
-        <circle className='fill-none stroke-line-strong stroke-4' cx='21' cy='21' r={RADIUS} />
+        <circle className='fill-none stroke-input stroke-4' cx='21' cy='21' r={RADIUS} />
         <circle
           className='fill-none stroke-tone stroke-4 [stroke-linecap:round] [transition:stroke-dasharray_var(--motion-slow)]'
           cx='21'
@@ -32,8 +32,8 @@ export function ProgressRing({ done, total, label, children, tone = 'var(--add)'
           strokeDasharray={filled + ' ' + CIRCUMFERENCE}
         />
       </svg>
-      <div data-part='progress' className='flex min-w-0 flex-col text-sm leading-[1.35] text-muted'>
-        <b data-part='progress-count' className='text-lg text-text'>
+      <div data-part='progress' className='flex min-w-0 flex-col text-xs leading-[1.35] text-muted-foreground'>
+        <b data-part='progress-count' className='text-base text-foreground'>
           {done} of {total}
         </b>
         <span>{label}</span>

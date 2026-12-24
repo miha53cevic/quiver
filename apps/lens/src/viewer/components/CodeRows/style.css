@@ -8,7 +8,7 @@
     /* an editor's density: VS Code's is about 1.5 */
     --row-h: 1.55;
     min-width: max-content;
-    padding: var(--space-1) 0 var(--space-3);
+    padding: calc(var(--spacing) * 1) 0 calc(var(--spacing) * 3);
     color: var(--code-fg);
     font: var(--text-code) / var(--row-h) var(--font-code);
   }
@@ -16,7 +16,7 @@
   .row {
     display: flex;
     gap: 1.1rem;
-    padding: 0 var(--space-5) 0 var(--space-4);
+    padding: 0 calc(var(--spacing) * 5) 0 calc(var(--spacing) * 4);
     white-space: pre;
   }
   .row:hover {
@@ -59,7 +59,7 @@
   .gutter-bar {
     --bar: var(--add);
     position: absolute;
-    inset: 0 calc(-1 * var(--space-1));
+    inset: 0 calc(-1 * calc(var(--spacing) * 1));
   }
   .gutter-bar.replaced {
     --bar: var(--mod);
@@ -69,7 +69,7 @@
   }
   .gutter-bar::before {
     position: absolute;
-    inset: 0 auto 0 var(--space-1);
+    inset: 0 auto 0 calc(var(--spacing) * 1);
     width: 3px;
     background: var(--bar);
     content: '';
@@ -84,14 +84,14 @@
   /* half over the neighboring row, whose own slot would take its click */
   .gutter-bar.above,
   .gutter-bar.below {
-    z-index: var(--z-sticky);
-    height: var(--space-3);
+    z-index: 10;
+    height: calc(var(--spacing) * 3);
   }
   .gutter-bar.above {
-    inset-block: calc(-0.5 * var(--space-3)) auto;
+    inset-block: calc(-0.5 * calc(var(--spacing) * 3)) auto;
   }
   .gutter-bar.below {
-    inset-block: auto calc(-0.5 * var(--space-3));
+    inset-block: auto calc(-0.5 * calc(var(--spacing) * 3));
   }
   .gutter-bar:is(.above, .below)::before {
     inset-block: 1px;
@@ -127,9 +127,9 @@
   }
   /* hunks only: the hidden stretch, a control one click from showing */
   .row.gap {
-    background: color-mix(in oklab, var(--surface-2) 40%, transparent);
-    color: var(--muted);
-    font: var(--text-sm) / 2.1 var(--font-sans);
+    background: color-mix(in oklab, var(--muted) 40%, transparent);
+    color: var(--muted-foreground);
+    font: var(--text-xs) / 2.1 var(--font-sans);
     cursor: pointer;
     user-select: none;
   }
@@ -139,7 +139,7 @@
     justify-content: flex-end;
   }
   .row.gap:hover {
-    color: var(--text);
+    color: var(--foreground);
   }
   .row.gap .num,
   .unit-gap .num {
@@ -161,14 +161,14 @@
     background: linear-gradient(var(--add), var(--add)) left / 3px 100% no-repeat;
   }
   .pill {
-    --cat: var(--accent);
+    --cat: var(--primary);
     display: inline-flex;
     align-items: baseline;
     gap: 0.7ch;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--surface-2);
-    color: var(--muted);
+    padding: 0 calc(var(--spacing) * 3);
+    border-radius: calc(infinity * 1px);
+    background: var(--muted);
+    color: var(--muted-foreground);
     font: var(--text-xs) / 1.75 var(--font-sans);
     transition:
       background var(--motion),
@@ -176,8 +176,8 @@
   }
   /* under the pointer it takes its category's tint, as a toned ui/Tag does */
   .pill-row:hover .pill {
-    background: color-mix(in oklab, var(--cat) var(--tint), var(--surface-2));
-    color: var(--text);
+    background: color-mix(in oklab, var(--cat) var(--tint), var(--muted));
+    color: var(--foreground);
   }
   /* one line in every layout: a description too long for its half is cut with "…", never wrapped
      (side by side wraps its code lines, and a two-line pill read as broken code) */
@@ -209,7 +209,7 @@
   /* category hues are picked for dark backgrounds: darken small text on light ones */
   :root[data-appearance='light'] .pill .cat,
   :root[data-appearance='light'] .pill .caret {
-    color: color-mix(in oklab, var(--cat) 62%, var(--text));
+    color: color-mix(in oklab, var(--cat) 62%, var(--foreground));
   }
   .region.open .pill .caret {
     transform: rotate(90deg);
@@ -239,11 +239,11 @@
 
   /* a jump lands: the line flashes, then stays marked (an accent bar and number) until the next jump */
   .row.landed {
-    background: color-mix(in oklab, var(--accent) var(--tint), transparent);
-    box-shadow: inset 3px 0 0 var(--accent);
+    background: color-mix(in oklab, var(--primary) var(--tint), transparent);
+    box-shadow: inset 3px 0 0 var(--primary);
   }
   .row.landed .num {
-    color: var(--accent);
+    color: var(--primary);
     font-weight: 700;
   }
   .row.flash {
@@ -257,14 +257,14 @@
   @keyframes line-flash {
     0%,
     25% {
-      background: color-mix(in oklab, var(--accent) 34%, transparent);
+      background: color-mix(in oklab, var(--primary) 34%, transparent);
       box-shadow:
-        inset 3px 0 0 var(--accent),
-        inset 0 0 0 1px var(--selected-ring);
+        inset 3px 0 0 var(--primary),
+        inset 0 0 0 1px color-mix(in oklab, var(--primary) var(--tint-line), transparent);
     }
     100% {
-      background: color-mix(in oklab, var(--accent) var(--tint), transparent);
-      box-shadow: inset 3px 0 0 var(--accent);
+      background: color-mix(in oklab, var(--primary) var(--tint), transparent);
+      box-shadow: inset 3px 0 0 var(--primary);
     }
   }
 
@@ -280,38 +280,38 @@
   /* a band a control high, so it reads as the way to more code and not as a blank line */
   .row.context-bar {
     align-items: center;
-    height: var(--control-h);
-    border-block: 1px solid var(--line-strong);
-    background: var(--surface-2);
-    color: var(--text);
+    height: calc(var(--spacing) * 8);
+    border-block: 1px solid var(--input);
+    background: var(--muted);
+    color: var(--foreground);
     font: var(--text-xs) / 1 var(--font-sans);
     cursor: pointer;
     user-select: none;
   }
   .row.context-bar:hover {
-    background: color-mix(in oklab, var(--text) 7%, var(--surface-2));
+    background: color-mix(in oklab, var(--foreground) 7%, var(--muted));
   }
   /* the card's own edge is the bar's outer line (open, Above's body is over its bar) */
   .context.above:first-child:not(.open) > .context-bar {
-    margin-top: calc(-1 * var(--space-1));
+    margin-top: calc(-1 * calc(var(--spacing) * 1));
     border-top-color: transparent;
   }
   /* only while closed: open, the bar's body follows it and would slide up under it */
   .context.below:last-child:not(.open) > .context-bar {
-    margin-bottom: calc(-1 * var(--space-3));
+    margin-bottom: calc(-1 * calc(var(--spacing) * 3));
     border-bottom-color: transparent;
   }
   .context.above > .context-bar {
-    margin-bottom: var(--space-1);
+    margin-bottom: calc(var(--spacing) * 1);
   }
   .context.below:not(.open) > .context-bar {
-    margin-top: var(--space-1);
+    margin-top: calc(var(--spacing) * 1);
   }
   /* the gutter keeps its width (the padded number) and shows which way a click moves the code: closed,
    ⇡ or ⇣ to where the code is; open, the other way, back into the bar */
   .row.context-bar .num {
     position: relative;
-    color: var(--muted);
+    color: var(--muted-foreground);
     font-family: var(--font-code);
   }
   .context-arrow {
@@ -325,11 +325,11 @@
     rotate: 180deg;
   }
   .row.context-bar:hover .context-arrow {
-    color: var(--accent);
+    color: var(--primary);
   }
   .context-bar .mark {
     align-self: stretch;
-    background: linear-gradient(var(--line-strong), var(--line-strong)) left / 3px 100% no-repeat;
+    background: linear-gradient(var(--input), var(--input)) left / 3px 100% no-repeat;
   }
   .context-bar .mark.changed {
     background-image: linear-gradient(var(--add), var(--add));
@@ -337,19 +337,19 @@
   .context-label {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: calc(var(--spacing) * 2);
     min-width: 0;
   }
   /* the accent is picked for the code, not for small marks on a light band: darken it there */
   :root[data-appearance='light'] .row.context-bar:hover .context-arrow {
-    color: color-mix(in oklab, var(--accent) 80%, var(--text));
+    color: color-mix(in oklab, var(--primary) 80%, var(--foreground));
   }
   .context-names {
-    color: var(--muted);
+    color: var(--muted-foreground);
     font-family: var(--font-mono);
   }
   .context-count {
-    color: var(--muted);
+    color: var(--muted-foreground);
     font-family: var(--font-mono);
   }
   .context:not(.open) > .context-body {
@@ -370,11 +370,11 @@
   }
   .srow > .right {
     grid-area: 1 / 2;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--border);
   }
   .row.half {
     min-width: 0;
-    padding: 0 var(--space-4) 0 var(--space-3);
+    padding: 0 calc(var(--spacing) * 4) 0 calc(var(--spacing) * 3);
   }
   .row.half > :last-child {
     flex: 1;
@@ -396,10 +396,10 @@
   [data-part='split-scroll'] {
     position: sticky;
     bottom: 0;
-    z-index: var(--z-sticky);
+    z-index: 10;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    background: var(--surface);
+    background: var(--card);
   }
   [data-part='split-scroll-bar'] {
     overflow-x: auto;
@@ -410,10 +410,12 @@
   }
   [data-part='split-scroll-bar'][data-side='right'] {
     grid-area: 1 / 2;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--border);
   }
   [data-part='split-scroll-bar'] > div {
-    width: calc((var(--widest) + var(--gutter) + 2) * 1ch + 1.1rem + var(--space-4) + var(--space-3));
+    width: calc(
+      (var(--widest) + var(--gutter) + 2) * 1ch + 1.1rem + calc(var(--spacing) * 4) + calc(var(--spacing) * 3)
+    );
     height: 1px;
   }
 
@@ -443,7 +445,7 @@
   }
   /* beside a fold's pill: the hidden stretch's plain fill */
   .srow.pill-row > .row.half.none {
-    background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+    background: color-mix(in oklab, var(--muted) 55%, transparent);
   }
   /* a fold: its pill on the new half, over the code it quotes; the old half says which of its lines
    are folded with it, and in red how many of them were removed */
@@ -465,7 +467,7 @@
   }
   /* hidden unchanged lines: each half numbers its own side's, and the row is one target */
   .srow.gap-row:hover > .half {
-    color: var(--text);
+    color: var(--foreground);
   }
   /* a drag selects one side's code (holdSelectionSide) */
   .code.split[data-side='left'] .half.right,
@@ -475,10 +477,10 @@
 
   /* the line a note is on: in its kind's color */
   .row.noted {
-    background: color-mix(in oklab, var(--k, var(--line-strong)) var(--tint), transparent);
+    background: color-mix(in oklab, var(--k, var(--input)) var(--tint), transparent);
   }
   .row.noted .num {
-    color: var(--k, var(--text));
+    color: var(--k, var(--foreground));
     font-weight: 700;
   }
 
@@ -489,11 +491,11 @@
 
   /* what the summary adds to a change's rows */
   .row.cited .num {
-    color: var(--accent);
+    color: var(--primary);
     font-weight: 700;
   }
   .row.hover-cite {
-    background: color-mix(in oklab, var(--accent) var(--tint), transparent);
+    background: color-mix(in oklab, var(--primary) var(--tint), transparent);
   }
   .row.flagged {
     background: color-mix(in oklab, var(--k) var(--tint), transparent);

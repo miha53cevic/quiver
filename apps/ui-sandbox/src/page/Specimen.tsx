@@ -9,7 +9,7 @@ export function Panel({ className, children }: { className?: string; children: R
   return (
     <div
       data-part='panel'
-      className={cn('flex flex-wrap items-start gap-6 rounded-lg border border-line bg-surface p-4', className)}
+      className={cn('flex flex-wrap items-start gap-6 rounded-xl border border-border bg-card p-4', className)}
     >
       {children}
     </div>
@@ -35,7 +35,7 @@ export function Specimen({ label, wide, className, children }: SpecimenProps) {
       )}
     >
       <div className={cn('flex flex-wrap items-center gap-2', className)}>{children}</div>
-      <figcaption className='font-mono text-2xs text-faint'>{label}</figcaption>
+      <figcaption className='font-mono text-xs text-faint'>{label}</figcaption>
     </figure>
   );
 }
@@ -50,19 +50,19 @@ export interface GridRow {
 /** A primitive's variants down and its states across, both named. */
 export function StateGrid({ columns, rows }: { columns: string[]; rows: GridRow[] }) {
   return (
-    <div data-part='state-grid' className='overflow-x-auto rounded-lg border border-line bg-surface p-4'>
+    <div data-part='state-grid' className='overflow-x-auto rounded-xl border border-border bg-card p-4'>
       <div
         className='grid items-center gap-x-6 gap-y-3'
         style={{ gridTemplateColumns: `max-content repeat(${columns.length}, max-content)` }}
       >
         <span />
         {columns.map((column) => (
-          <span key={column} data-part='grid-column' className='font-mono text-2xs text-faint'>
+          <span key={column} data-part='grid-column' className='font-mono text-xs text-faint'>
             {column}
           </span>
         ))}
         {rows.map((row) => [
-          <span key={row.label} data-part='grid-row' className='pr-2 font-mono text-xs text-muted'>
+          <span key={row.label} data-part='grid-row' className='pr-2 font-mono text-xs text-muted-foreground'>
             {row.label}
           </span>,
           ...row.cells.map((cell, index) => (

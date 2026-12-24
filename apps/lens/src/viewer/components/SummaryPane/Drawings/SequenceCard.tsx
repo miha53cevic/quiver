@@ -31,10 +31,10 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
   return (
     <section
       data-part='sequence-card'
-      className='flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-1'
+      className='flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'
     >
-      <header className='flex min-h-control-lg items-center gap-2 border-b border-line px-4 py-2 text-sm text-muted'>
-        <span className='overflow-hidden font-semibold text-ellipsis whitespace-nowrap text-text'>
+      <header className='flex min-h-9 items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground'>
+        <span className='overflow-hidden font-semibold text-ellipsis whitespace-nowrap text-foreground'>
           {sequence.title}
         </span>
         {sequence.stale && (
@@ -47,7 +47,7 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
         <ExpandButton onExpand={() => setExpanded(true)} />
       </header>
       <SequenceDiagram sequence={sequence} moment={moment} unitId={unitId} />
-      <footer className='flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-2'>{footer}</footer>
+      <footer className='flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-4 py-2'>{footer}</footer>
       {expanded && (
         <DrawingDialog
           title={sequence.title}

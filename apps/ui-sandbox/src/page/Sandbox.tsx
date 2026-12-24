@@ -32,18 +32,19 @@ function toHash(scroller: HTMLElement | null) {
 const urlOf = (view: View) => location.pathname + viewQuery(view) + location.hash;
 
 function Sections({ sections, query }: { sections: SandboxSection[]; query: string }) {
-  if (!sections.length) return <p className='m-0 mt-8 text-sm text-muted'>No section shows “{query.trim()}”.</p>;
+  if (!sections.length)
+    return <p className='m-0 mt-12 text-xs text-muted-foreground'>No section shows “{query.trim()}”.</p>;
   return GROUPS.map((group) => {
     const shown = sections.filter((section) => section.group === group);
     if (!shown.length) return null;
     return (
-      <div key={group} data-group={group} className='pb-8'>
-        <h1 className='m-0 mt-8 font-serif text-xl font-bold'>{group}</h1>
+      <div key={group} data-group={group} className='pb-12'>
+        <h1 className='m-0 mt-12 font-serif text-xl font-bold'>{group}</h1>
         {shown.map(({ id, title, covers, View }) => (
-          <section key={id} id={id} data-section={id} className='mt-8 scroll-mt-4'>
+          <section key={id} id={id} data-section={id} className='mt-12 scroll-mt-4'>
             <header className='mb-2 flex items-baseline gap-3'>
               <h2 className='eyebrow m-0'>{title}</h2>
-              <span className='font-mono text-2xs text-faint'>{covers.join(' · ')}</span>
+              <span className='font-mono text-xs text-faint'>{covers.join(' · ')}</span>
             </header>
             <View />
           </section>
@@ -85,7 +86,7 @@ export function Sandbox({ initial }: { initial: View }) {
 
   if (view.bare)
     return (
-      <main ref={toHash} className='min-h-0 flex-1 overflow-y-auto px-7'>
+      <main ref={toHash} className='min-h-0 flex-1 overflow-y-auto px-8'>
         <Sections sections={SECTIONS} query='' />
       </main>
     );
@@ -97,7 +98,7 @@ export function Sandbox({ initial }: { initial: View }) {
       <TopBar>
         <Brand name='ui-sandbox' />
         <TopBarDivider />
-        <span data-part='counts' className='text-sm whitespace-nowrap text-muted'>
+        <span data-part='counts' className='text-xs whitespace-nowrap text-muted-foreground'>
           {SECTIONS.filter((section) => section.group === 'Primitives').length} primitives ·{' '}
           {SECTIONS.filter((section) => section.group === 'Tokens').length} scales
         </span>
@@ -144,7 +145,7 @@ export function Sandbox({ initial }: { initial: View }) {
         />
       </TopBar>
       <div className='flex min-h-0 flex-1'>
-        <nav data-part='section-list' className='w-[200px] flex-none overflow-y-auto border-r border-line p-2'>
+        <nav data-part='section-list' className='w-[200px] flex-none overflow-y-auto border-r border-border p-2'>
           {GROUPS.map((group) => {
             const listed = shown.filter((section) => section.group === group);
             if (!listed.length) return null;
@@ -156,7 +157,7 @@ export function Sandbox({ initial }: { initial: View }) {
                     key={id}
                     data-target={id}
                     selected={at === id}
-                    className='px-2 py-1 text-sm'
+                    className='px-2 py-1 text-xs'
                     onClick={() => jump(id)}
                   >
                     {title}
@@ -174,7 +175,7 @@ export function Sandbox({ initial }: { initial: View }) {
                 data-theme={theme}
                 title={'The sandbox in ' + theme}
                 src={frame(theme)}
-                className='min-w-0 flex-1 border-0 border-r border-line last:border-r-0'
+                className='min-w-0 flex-1 border-0 border-r border-border last:border-r-0'
               />
             ))}
           </div>
@@ -182,7 +183,7 @@ export function Sandbox({ initial }: { initial: View }) {
           <main
             ref={toHash}
             data-part='sections'
-            className='min-h-0 min-w-0 flex-1 overflow-y-auto px-7'
+            className='min-h-0 min-w-0 flex-1 overflow-y-auto px-8'
             onScroll={follow}
           >
             <Sections sections={shown} query={query} />

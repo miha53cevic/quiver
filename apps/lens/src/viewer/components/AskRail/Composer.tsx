@@ -53,7 +53,7 @@ export function Composer() {
   };
 
   return (
-    <div className='flex flex-none flex-col gap-2 border-t border-line px-3 pt-2 pb-3'>
+    <div className='flex flex-none flex-col gap-2 border-t border-border px-3 pt-2 pb-3'>
       <div className='flex flex-wrap gap-1 empty:hidden' id='ask-chips'>
         {composer.contextLabel && (
           <Tag className='' mono>
@@ -105,7 +105,7 @@ export function Composer() {
         <span
           className={clsx(
             'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-xs [&>span]:whitespace-nowrap',
-            composer.error ? 'text-del' : 'text-muted',
+            composer.error ? 'text-del' : 'text-muted-foreground',
           )}
           id='ask-hint'
         >

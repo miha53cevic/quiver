@@ -12,14 +12,13 @@ import {
   TextCursorInput,
   X,
 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
-import { MenuItem, MenuPanel } from '@quiver/ui/Menu.tsx';
+import { Menu, MenuItem } from '@quiver/ui/Menu.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
-import { cssPx } from '@quiver/ui/zoom.ts';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { suggestFixes } from '../../../shared/voice.ts';
 import { usePlanner, type VoiceBox, type VoiceMark, type VoiceTarget } from '../../store.ts';
@@ -60,10 +59,10 @@ export function VoiceRow({ target }: { target: VoiceTarget }) {
   if (!mine) return null;
   if (voice.phase === 'recording') return <Recording />;
   return (
-    <span data-part='voice-row' className='flex min-w-0 flex-1 items-center gap-2 text-xs text-muted'>
-      <Loader2 size={12} className='spin' />
+    <span data-part='voice-row' className='flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground'>
+      <Loader2 size={12} className='animate-spin' />
       {voice.phase === 'starting' ? 'Waiting for the microphone…' : 'Transcribing…'}
-      <span className='ml-auto flex-none text-2xs text-faint'>
+      <span className='ml-auto flex-none text-xs text-faint'>
         <Kbd combo='Esc' size='sm' /> discard
       </span>
     </span>
@@ -73,7 +72,7 @@ export function VoiceRow({ target }: { target: VoiceTarget }) {
 export function Notice() {
   const notice = usePlanner((state) => state.voice.notice)!;
   return (
-    <span data-part='voice-notice' className='flex min-w-0 flex-1 items-center gap-2 text-xs text-muted'>
+    <span data-part='voice-notice' className='flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground'>
       <span className='min-w-0 flex-1'>{notice.text}</span>
       {notice.retry && (
         <Button size='xs' data-part='voice-retry' onClick={retryVoice}>
@@ -103,13 +102,13 @@ function Recording() {
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return (
     <span data-part='voice-row' className='flex min-w-0 flex-1 items-center gap-2'>
-      <span className='dot pulse [--dot:var(--danger)]' />
+      <span className='dot pulse [--dot:var(--destructive)]' />
       {/* past 4:30 the timer warns: it stops by itself at 5:00 */}
       <span data-part='voice-time' className={cn('text-xs tabular-nums', seconds >= 270 && 'text-risk')}>
         {time}
       </span>
       <Meter />
-      <span className='ml-auto flex-none text-2xs text-faint'>
+      <span className='ml-auto flex-none text-xs text-faint'>
         <Kbd combo='↵' size='sm' /> done · <Kbd combo='Esc' size='sm' /> discard
       </span>
     </span>
@@ -142,7 +141,7 @@ function Meter() {
       aria-hidden
     >
       {Array.from({ length: BARS }, (_, index) => (
-        <span key={index} className='h-[2px] w-[2px] rounded-full bg-accent' />
+        <span key={index} className='h-[2px] w-[2px] rounded-full bg-primary' />
       ))}
     </span>
   );
@@ -154,7 +153,6 @@ export function MicButton({ target }: { target: VoiceTarget }) {
   const otherBusy = usePlanner((state) => state.voice.phase !== 'idle' && state.voice.target !== target);
   const ready = usePlanner((state) => state.whisper?.state === 'ready');
   const blocked = usePlanner((state) => state.voice.blocked);
-  const menu = useRef<HTMLDivElement>(null);
   const recording = phase === 'recording';
   const waiting = phase === 'starting' || phase === 'transcribing';
   const label = recording
@@ -164,19 +162,6 @@ export function MicButton({ target }: { target: VoiceTarget }) {
       : blocked === 'missing'
         ? 'No microphone found'
         : 'Dictate';
-
-  const openMenu = (button: HTMLElement) => {
-    const panel = menu.current;
-    if (!panel) return;
-    void refreshMics();
-    // the composer sits at the bottom: the menu opens upward, lined up with the button's right edge
-    const rect = button.getBoundingClientRect();
-    panel.style.top = 'auto';
-    panel.style.left = 'auto';
-    panel.style.bottom = cssPx(window.innerHeight - rect.top) + 6 + 'px';
-    panel.style.right = Math.max(8, cssPx(window.innerWidth - rect.right)) + 'px';
-    panel.showPopover?.();
-  };
 
   return (
     <span className='flex flex-none items-center'>
@@ -190,32 +175,33 @@ export function MicButton({ target }: { target: VoiceTarget }) {
         busy={waiting}
         disabled={otherBusy}
         className={cn(
-          'disabled:opacity-(--disabled)',
+          'disabled:opacity-50',
           // recording stays red: red means it's listening
-          'aria-pressed:bg-danger aria-pressed:text-accent-fg aria-pressed:shadow-none',
-          !(ready && !blocked) && 'text-faint not-disabled:not-aria-pressed:hover:text-muted',
+          'aria-pressed:bg-destructive aria-pressed:text-primary-foreground aria-pressed:shadow-none',
+          !(ready && !blocked) && 'text-faint not-disabled:not-aria-pressed:hover:text-muted-foreground',
         )}
         onClick={() => void toggleVoice(target)}
       >
         {blocked && ready && !recording ? <MicOff size={15} /> : <Mic size={15} />}
       </IconButton>
-      <IconButton
-        size='xs'
-        data-part='mic-menu'
-        label='Microphone'
-        aria-haspopup='menu'
-        disabled={!ready || phase !== 'idle' || otherBusy}
-        className='h-control-sm w-4 rounded-sm text-faint disabled:opacity-(--disabled)'
-        onClick={(event) => openMenu(event.currentTarget)}
-      >
-        <ChevronDown size={12} />
-      </IconButton>
-      <MicMenu panelRef={menu} />
+      <MicMenu
+        button={
+          <IconButton
+            size='xs'
+            data-part='mic-menu'
+            label='Microphone'
+            disabled={!ready || phase !== 'idle' || otherBusy}
+            className='h-7 w-4 rounded-sm text-faint disabled:opacity-50'
+          >
+            <ChevronDown size={12} />
+          </IconButton>
+        }
+      />
     </span>
   );
 }
 
-function MicMenu({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
+function MicMenu({ button }: { button: ReactElement }) {
   const mics = usePlanner((state) => state.mics);
   const defaultMic = usePlanner((state) => state.defaultMic);
   const deviceId = usePlanner((state) => state.voice.deviceId);
@@ -229,14 +215,15 @@ function MicMenu({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
     >
       <span className='flex min-w-0 flex-col'>
         <span className='truncate'>{label}</span>
-        {sub && <span className='truncate text-xs text-muted'>{sub}</span>}
+        {sub && <span className='truncate text-xs text-muted-foreground'>{sub}</span>}
       </span>
     </MenuItem>
   );
   return (
-    <MenuPanel panelRef={panelRef} className='w-[280px]'>
+    // the composer sits at the bottom: the menu opens upward, lined up with the button's right edge
+    <Menu button={button} side='top' className='w-[280px]' onOpenChange={(open) => open && void refreshMics()}>
       <div data-part='mic-list' className='flex flex-col'>
-        <span className='px-2 pt-1 pb-1 text-2xs font-semibold tracking-caps text-faint uppercase'>Microphone</span>
+        <span className='px-2 pt-1 pb-1 text-xs font-semibold tracking-caps text-faint uppercase'>Microphone</span>
         {row(null, 'System default', defaultMic || undefined)}
         {named.map((mic) => row(mic.id, mic.label))}
         <span className='block px-2 pt-1 text-xs text-faint'>
@@ -245,7 +232,7 @@ function MicMenu({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
             : 'For this tab. A reload goes back to the system default.'}
         </span>
       </div>
-    </MenuPanel>
+    </Menu>
   );
 }
 
@@ -349,8 +336,8 @@ function MarkRow({ box }: { box: VoiceBox }) {
   const fixes = suggestFixes(said, words);
   return (
     <span data-part='mark-row' className='flex min-w-0 flex-1 items-center gap-1'>
-      <span className={cn('min-w-0 truncate text-xs font-medium text-text', MARK)}>{said}</span>
-      <span className='flex-none text-2xs text-faint tabular-nums' {...tipAttrs('How sure Whisper was')}>
+      <span className={cn('min-w-0 truncate text-xs font-medium text-foreground', MARK)}>{said}</span>
+      <span className='flex-none text-xs text-faint tabular-nums' {...tipAttrs('How sure Whisper was')}>
         {Math.round(mark.p * 100)}%
       </span>
       {fixes.length > 0 && <span className='mx-1 flex-none text-xs text-faint'>→</span>}
@@ -362,7 +349,7 @@ function MarkRow({ box }: { box: VoiceBox }) {
           data-fix={word}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => fixMark(mark.id, word)}
-          className='text-accent not-disabled:hover:text-accent'
+          className='text-primary not-disabled:hover:text-primary'
         >
           {word}
         </Button>
@@ -377,7 +364,7 @@ function MarkRow({ box }: { box: VoiceBox }) {
         <MarkAction label='Add to my words' data-part='mark-add' onClick={() => addMarkWord(mark.id)}>
           <BookPlus size={13} />
         </MarkAction>
-        <span className='mx-1 h-4 w-px bg-line' />
+        <span className='mx-1 h-4 w-px bg-border' />
         <MarkAction label='Close' data-part='mark-close' onClick={() => openMark(null)}>
           <X size={13} />
         </MarkAction>

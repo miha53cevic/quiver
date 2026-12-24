@@ -1,13 +1,9 @@
-// The dialogs (ui/Modal, open while the store's `dialog` names them) and the search palette (a <dialog> of its own,
-// shown and closed here).
+// The dialogs (ui/Modal, open while the store's `dialog` names them) and the search palette (a dialog of its own,
+// open while `searchOpen`).
 
 import { commit, getState, type DialogId, type LensState, type SettingsPage, update } from '../store.ts';
 import { jumpToLine, setView } from './views.ts';
 import { openFile } from './tabs.ts';
-
-export function dialog(id: string): HTMLDialogElement | null {
-  return document.getElementById(id) as HTMLDialogElement | null;
-}
 
 /** Opens a dialog: Modal shows it, and focuses what it marks (the ? help's filter) or the dialog itself. */
 export function openDialog(id: DialogId): void {
@@ -54,12 +50,17 @@ export function openSearch(
       pinOrigin: !!options?.pinOrigin,
       selected: 0,
     },
+    searchOpen: true,
   }));
-  const element = dialog('search-modal');
-  if (element && !element.open) element.showModal();
+  // the palette stays in the page while shut (keepMounted): its field takes the query at once
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   input?.focus();
   input?.select();
+}
+
+/** The palette closed, by whatever means (Esc, the dim, a jump) */
+export function closeSearch(): void {
+  update({ searchOpen: false });
 }
 
 /** A new query or option: the selection goes back to the first hit. */
@@ -78,13 +79,13 @@ export function moveSearchSelection(delta: number, hitCount: number): void {
 
 /** A file found by its path: the palette closes and the code view opens it. */
 export function openFoundFile(fileIndex: number): void {
-  dialog('search-modal')?.close();
+  closeSearch();
   if (getState().view !== 'code') setView('code');
   openFile(fileIndex);
 }
 
 /** A search hit: the palette closes and the code view jumps to it. */
 export function jumpToHit(hit: { fileIndex: number; line: number; column: number; length: number }): void {
-  dialog('search-modal')?.close();
+  closeSearch();
   jumpToLine(hit.fileIndex, hit.line, getState().search.pinOrigin, hit);
 }

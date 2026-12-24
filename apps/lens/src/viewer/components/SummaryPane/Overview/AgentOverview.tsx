@@ -27,10 +27,10 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
   if (summary.units.length === 0) {
     return (
       <div id='no-summary' data-empty=''>
-        <div data-part='ov-what-label' className='mb-1 text-accent eyebrow'>
+        <div data-part='ov-what-label' className='mb-1 text-primary eyebrow'>
           Agent summary
         </div>
-        <p className='m-0 text-md/[1.6] text-muted'>
+        <p className='m-0 text-sm/[1.6] text-muted-foreground'>
           Nothing here for an agent to summarize: this diff changes no code it can describe, only deleted or binary
           files, links, submodules or modes.{' '}
           <TextLink icon={null} onClick={() => setView('code')}>
@@ -43,11 +43,14 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
   }
   if (!overview && summary.checkout) {
     return (
-      <div className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-lg/[1.65] [&_p]:text-pretty [&_p]:text-text' id='no-summary'>
-        <div data-part='ov-what-label' className='mb-1 text-accent eyebrow'>
+      <div
+        className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-base/[1.65] [&_p]:text-pretty [&_p]:text-foreground'
+        id='no-summary'
+      >
+        <div data-part='ov-what-label' className='mb-1 text-primary eyebrow'>
           Agent summary
         </div>
-        <div className='text-md/[1.6] text-muted'>
+        <div className='text-sm/[1.6] text-muted-foreground'>
           <CheckoutFirst checkout={summary.checkout} />
         </div>
       </div>
@@ -60,7 +63,7 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
     return (
       <>
         <Headlines />
-        <div data-part='sum-note' className='text-md/[1.5] text-muted'>
+        <div data-part='sum-note' className='text-sm/[1.5] text-muted-foreground'>
           <SummaryRun command={summary.command}>
             {(command) => <>No overview yet — run {command} again to add one.</>}
           </SummaryRun>
@@ -73,11 +76,14 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
     if (checking) return null;
     // nothing summarized yet: how to get a summary, where it will be
     return (
-      <div className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-lg/[1.65] [&_p]:text-pretty [&_p]:text-text' id='no-summary'>
-        <div data-part='ov-what-label' className='mb-1 text-accent eyebrow'>
+      <div
+        className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-base/[1.65] [&_p]:text-pretty [&_p]:text-foreground'
+        id='no-summary'
+      >
+        <div data-part='ov-what-label' className='mb-1 text-primary eyebrow'>
           Agent summary
         </div>
-        <p className='[&&]:m-0 [&&]:text-md/[1.6] [&&]:text-muted'>
+        <p className='[&&]:m-0 [&&]:text-sm/[1.6] [&&]:text-muted-foreground'>
           {ownRun
             ? 'Not written yet. The agent writes it, and it appears here when done.'
             : 'Not written yet. Your coding agent writes it: run this in it.'}
@@ -86,7 +92,7 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
           {(command) => (
             <>
               {command}
-              <p className='[&&]:m-0 [&&]:text-md/[1.6] [&&]:text-muted'>
+              <p className='[&&]:m-0 [&&]:text-sm/[1.6] [&&]:text-muted-foreground'>
                 Without the skill, any agent with a shell can follow <CopyCommand command={summary.cli} />. It appears
                 here when it's done.
               </p>
@@ -98,8 +104,8 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
   }
   return (
     <>
-      <div className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-lg/[1.65] [&_p]:text-pretty [&_p]:text-text'>
-        <div data-part='ov-what-label' className='mb-1 text-accent eyebrow'>
+      <div className='[&_p]:mt-0 [&_p]:mb-4 [&_p]:text-base/[1.65] [&_p]:text-pretty [&_p]:text-foreground'>
+        <div data-part='ov-what-label' className='mb-1 text-primary eyebrow'>
           Agent summary
         </div>
         {overview.what.split('\n\n').map((paragraph, paragraphIndex) => (
@@ -113,7 +119,7 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
         <div
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-tone-line bg-surface [--tone:var(--mod)] px-3 py-2 text-md/[1.5] text-mod'
+          className='rounded-md border border-tone-line bg-card [--tone:var(--mod)] px-3 py-2 text-sm/[1.5] text-mod'
         >
           The diff changed since this overview was written.{' '}
           {summary.checkout ? (

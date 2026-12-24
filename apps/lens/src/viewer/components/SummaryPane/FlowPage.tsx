@@ -14,18 +14,18 @@ export function FlowPage({ flow: title }: { flow: string }) {
   if (!flow || !algorithm) return null;
   return (
     <div data-part='flow-page' className={SUMMARY_COLUMN}>
-      <div data-part='kicker' className='-mb-3 flex flex-wrap items-baseline gap-2 text-md text-muted'>
+      <div data-part='kicker' className='-mb-3 flex flex-wrap items-baseline gap-2 text-sm text-muted-foreground'>
         {'Flow · ' + plural(Object.keys(flow.units).length, 'change')}
         {flow.path && <span className='font-mono text-xs text-faint'>{flow.path}</span>}
       </div>
       <h1
         data-part='flow-title'
-        className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-text'
+        className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-foreground'
       >
         {flow.title}
       </h1>
       {flow.why && (
-        <p className='m-0 text-lg/[1.65] text-muted'>
+        <p className='m-0 text-base/[1.65] text-muted-foreground'>
           <AgentText text={flow.why} />
         </p>
       )}

@@ -4,7 +4,7 @@
 // on the right. Every change saves at once. The theme is the toolbar's swatch.
 
 import { Check, ChevronDown, FolderOpen, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { textParts, updateText } from '@quiver/update';
 import type { AppState } from '../../shared/contract.ts';
 import { APP } from '../../shared/release.ts';
@@ -24,7 +24,7 @@ import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
-import { MenuItem, MenuPanel, placeUnder } from '@quiver/ui/Menu.tsx';
+import { Menu, MenuItem } from '@quiver/ui/Menu.tsx';
 import { Segmented } from '@quiver/ui/Segmented.tsx';
 import { SettingRow } from '@quiver/ui/SettingRow.tsx';
 import { Stepper } from '@quiver/ui/Stepper.tsx';
@@ -35,9 +35,9 @@ import { tilde } from '../format.ts';
 import { getState, update, useFront, useStore, type SettingsPage } from '../store.ts';
 
 /** A group's name in the nav: the eyebrow's capitals, in the text's colour */
-const GROUP = 'eyebrow px-2 pt-5 pb-2 text-2xs text-text';
+const GROUP = 'eyebrow px-2 pt-5 pb-2 text-xs text-foreground';
 /** A page's title */
-const TITLE = 'mt-0 mb-4 text-xl';
+const TITLE = 'mt-0 mb-4 text-xl font-bold';
 
 const fetchLabel = (minutes: number) => (minutes ? `${minutes} min` : 'Off');
 
@@ -54,7 +54,7 @@ export function Settings() {
     <ListRow
       selected={page === value}
       data-part='settings-nav'
-      className='px-4 py-1 text-sm'
+      className='px-4 py-1 text-xs'
       onClick={() => setPage(value)}
     >
       {label}
@@ -62,7 +62,7 @@ export function Settings() {
   );
   return (
     <div className='flex min-h-0 flex-1' data-part='settings'>
-      <nav className='flex w-[200px] flex-none flex-col gap-1 border-r border-line bg-surface px-2 py-3'>
+      <nav className='flex w-[200px] flex-none flex-col gap-1 border-r border-border bg-card px-2 py-3'>
         <div className={cn(GROUP, 'pt-1')}>App</div>
         {nav('general', 'General')}
         {nav('integrations', 'Integrations')}
@@ -87,7 +87,7 @@ export function Settings() {
 const set = (key: string, value: unknown) => void call('app:setSetting', key, value);
 
 // a settings page is wider than a dialog: roomier rows, at most so wide, controls one under another
-const ROW = 'max-w-[820px] gap-6 py-3 text-sm [&>[data-part=setting-controls]]:max-w-[340px]';
+const ROW = 'max-w-[820px] gap-6 py-3 text-xs [&>[data-part=setting-controls]]:max-w-[340px]';
 
 function Row({ label, hint, children }: { label: string; hint?: React.ReactNode; children?: React.ReactNode }) {
   return (
@@ -234,12 +234,12 @@ function Integrations({ app }: { app: AppState }) {
         }
       >
         {git.path ? (
-          <span className='inline-flex items-center gap-1 text-sm'>
+          <span className='inline-flex items-center gap-1 text-xs'>
             <Check size={13} className='text-add' /> Found
           </span>
         ) : (
-          <span className='inline-flex items-center gap-1 text-sm'>
-            <X size={13} className='text-danger' /> Not found
+          <span className='inline-flex items-center gap-1 text-xs'>
+            <X size={13} className='text-destructive' /> Not found
           </span>
         )}
       </Row>
@@ -285,10 +285,10 @@ function Updates({ app }: { app: AppState }) {
       <Row
         label={text.title}
         hint={
-          <span data-part='update-line' className={update.kind === 'failed' ? 'text-danger' : undefined}>
+          <span data-part='update-line' className={update.kind === 'failed' ? 'text-destructive' : undefined}>
             {textParts(text.line).map((part, index) =>
               part.code ? (
-                <code key={index} className='text-text'>
+                <code key={index} className='text-foreground'>
                   {part.text}
                 </code>
               ) : (
@@ -345,7 +345,7 @@ function RepoPage({ app }: { app: AppState }) {
           quiet
           icon={null}
           data-part='folder'
-          className='max-w-[340px] gap-2 font-mono text-sm text-muted not-disabled:hover:text-text'
+          className='max-w-[340px] gap-2 font-mono text-xs text-muted-foreground not-disabled:hover:text-foreground'
           onClick={() => void call('repo:reveal', active, null)}
         >
           <FolderOpen size={13} className='flex-none' />
@@ -428,34 +428,28 @@ function BranchPicker({
   choices: string[];
   onPick: (name: string | null) => void;
 }) {
-  const id = useId();
-  const menu = useRef<HTMLDivElement>(null);
   const item = (name: string | null) => (
     <MenuItem
       key={name ?? ''}
       icon={<Check size={14} className={value === name ? undefined : 'invisible'} />}
       onSelect={() => onPick(name)}
     >
-      <span className='font-mono text-sm'>{name ?? fallback}</span>
-      {name === null && <span className='text-xs text-muted'> origin's default</span>}
+      <span className='font-mono text-xs'>{name ?? fallback}</span>
+      {name === null && <span className='text-xs text-muted-foreground'> origin's default</span>}
     </MenuItem>
   );
   return (
-    <>
-      <Button
-        size='sm'
-        aria-label={label}
-        popoverTarget={id}
-        onClick={(event) => placeUnder(menu.current, event.currentTarget, 'end')}
-      >
-        <span className='font-mono'>{value ?? fallback}</span>
-        <ChevronDown size={13} className='text-muted' />
-      </Button>
-      <MenuPanel id={id} panelRef={menu}>
-        {item(null)}
-        {choices.map(item)}
-      </MenuPanel>
-    </>
+    <Menu
+      button={
+        <Button size='sm' aria-label={label}>
+          <span className='font-mono'>{value ?? fallback}</span>
+          <ChevronDown size={13} className='text-muted-foreground' />
+        </Button>
+      }
+    >
+      {item(null)}
+      {choices.map(item)}
+    </Menu>
   );
 }
 

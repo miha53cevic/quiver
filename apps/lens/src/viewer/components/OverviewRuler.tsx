@@ -58,7 +58,7 @@ export function OverviewRuler({ path, items, changedLines, flagged, thumb }: Ove
   return (
     <div
       data-part='ruler'
-      className='w-[14px] flex-none border-l border-line bg-[color-mix(in_oklab,var(--surface-2)_60%,transparent)] pt-1 pb-3'
+      className='w-[14px] flex-none border-l border-border bg-[color-mix(in_oklab,var(--muted)_60%,transparent)] pt-1 pb-3'
       aria-hidden='true'
       onWheel={thumb ? scrollCode : undefined}
     >
@@ -79,7 +79,7 @@ export function OverviewRuler({ path, items, changedLines, flagged, thumb }: Ove
             data-part='tick'
             data-kind={tick.kind}
             className={clsx(
-              'absolute cursor-pointer rounded-xs hover:shadow-[0_0_0_1px_var(--text)]',
+              'absolute cursor-pointer rounded-xs hover:shadow-[0_0_0_1px_var(--foreground)]',
               tick.kind === 'add' || tick.kind === 'del'
                 ? [
                     'right-[2px] left-[2px] min-h-[3px] opacity-85 hover:opacity-100',

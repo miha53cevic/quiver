@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Empty as EmptyState } from './shadcn/empty.tsx';
 
 interface EmptyProps {
   children: ReactNode;
   className?: string;
 }
 
-/** Where a pane or a list has nothing to show: a muted line in the middle, saying why or what to do. */
+/**
+ * Where a pane or a list has nothing to show, on shadcn's Empty: a muted line in the middle, saying why or what to
+ * do. It takes only its own height, as a line in a list does.
+ */
 export function Empty({ children, className }: EmptyProps) {
   return (
-    <div data-part='empty' className={cn('px-4 py-8 text-center text-sm text-muted', className)}>
+    <EmptyState data-part='empty' className={cn('flex-none py-12 text-xs text-muted-foreground', className)}>
       {children}
-    </div>
+    </EmptyState>
   );
 }

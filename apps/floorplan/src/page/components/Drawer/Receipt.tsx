@@ -20,7 +20,7 @@ function Answer({ decided }: { decided: Decided }) {
         {decided.answer}
       </span>
       {long && !all && (
-        <TextLink quiet icon={null} className='self-start text-xs text-accent' onClick={() => setAll(true)}>
+        <TextLink quiet icon={null} className='self-start text-xs text-primary' onClick={() => setAll(true)}>
           show all
         </TextLink>
       )}
@@ -33,7 +33,7 @@ export function Receipt({ decided }: { decided: Decided[] }) {
     <div className='flex flex-col gap-2'>
       {decided.map((entry) => (
         <div key={entry.id} data-part='sent-decision' className='flex flex-col'>
-          <span className='text-xs text-muted'>{entry.title}</span>
+          <span className='text-xs text-muted-foreground'>{entry.title}</span>
           <Answer decided={entry} />
         </div>
       ))}

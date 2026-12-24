@@ -1,19 +1,16 @@
 // A tab's right-click menu (components/Tabs/TabMenu.tsx): the close family, its path, its row in the tree.
 
 import { commit, getState } from '../store.ts';
-import { openAt } from '@quiver/ui/Menu.tsx';
 import { openFile } from './tabs.ts';
 import { toggleNav } from './prefs.ts';
 import { scrollToActiveRow } from './tree.ts';
-import { copy } from './codeMenu.ts';
-
-export const TAB_MENU_ID = 'tab-menu';
+import { copy, openContextMenu } from './codeMenu.ts';
 
 /** Committed: the menu's items name the tab before it opens. */
 export function openTabMenu(fileIndex: number, event: MouseEvent): void {
   event.preventDefault();
   commit({ tabMenu: fileIndex });
-  openAt(document.getElementById(TAB_MENU_ID), event.clientX, event.clientY);
+  openContextMenu('tab', event);
 }
 
 export function copyTabPath(fileIndex: number): Promise<void> {

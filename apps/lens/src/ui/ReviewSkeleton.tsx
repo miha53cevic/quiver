@@ -44,7 +44,7 @@ const CODE_ROWS = Array.from({ length: 48 }, (_, row) => CODE[row % CODE.length]
 const ICONS = [0, 1, 2];
 
 // where an icon button will be
-const ICON_SLOT = 'grid size-control flex-none place-items-center';
+const ICON_SLOT = 'grid size-8 flex-none place-items-center';
 
 /**
  * A review on its way, in the viewer's shape: its bar, its sidebar, the open file's card. What
@@ -53,7 +53,7 @@ const ICON_SLOT = 'grid size-control flex-none place-items-center';
  */
 export function ReviewSkeleton() {
   return (
-    <div className='flex min-h-0 flex-1 flex-col overflow-hidden bg-bg' data-part='review-skeleton'>
+    <div className='flex min-h-0 flex-1 flex-col overflow-hidden bg-background' data-part='review-skeleton'>
       <TopBar>
         <span className={ICON_SLOT}>
           <Skeleton size='icon' />
@@ -69,7 +69,7 @@ export function ReviewSkeleton() {
         ))}
       </TopBar>
       <div className='flex min-h-0 flex-1'>
-        <div className='flex w-[270px] flex-none flex-col gap-3 overflow-hidden px-3 py-4 text-sm'>
+        <div className='flex w-[270px] flex-none flex-col gap-3 overflow-hidden px-3 py-4 text-xs'>
           <div className='flex items-center gap-2 px-2'>
             <Skeleton size='xs' round width='22px' />
             <Skeleton width='14ch' />
@@ -79,7 +79,7 @@ export function ReviewSkeleton() {
             {TREE.map(([depth, length], row) => (
               <div
                 key={row}
-                className='flex h-control-sm items-center pr-2 pl-[calc(var(--space-2)+var(--depth)*var(--space-3))] font-mono'
+                className='flex h-7 items-center pr-2 pl-[calc(calc(var(--spacing)*2)+var(--depth)*calc(var(--spacing)*3))] font-mono'
                 style={{ '--depth': depth } as CSSProperties}
               >
                 <Skeleton width={length + 'ch'} />
@@ -92,8 +92,8 @@ export function ReviewSkeleton() {
             <Skeleton size='sm' round width='132px' />
           </div>
           <div className='flex min-h-0 flex-1 px-6 pb-4'>
-            <div className='flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-1'>
-              <div className='flex flex-none items-center gap-2 border-b border-line px-4 pt-3 pb-2 font-mono text-sm/[1.5]'>
+            <div className='flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'>
+              <div className='flex flex-none items-center gap-2 border-b border-border px-4 pt-3 pb-2 font-mono text-xs/[1.5]'>
                 <Skeleton width='30ch' />
                 <Skeleton width='5ch' />
                 <span className='flex-1' />

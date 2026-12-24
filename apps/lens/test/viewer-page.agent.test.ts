@@ -6,7 +6,20 @@ import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { fireEvent } from '@testing-library/dom';
 import type { ViewerPayload } from '../src/cli-app/render/web/server.ts';
-import { payload, open, close, settle, key, click, $, $$, pageTest, usePage } from './fixtures/viewerPage.ts';
+import {
+  payload,
+  open,
+  close,
+  settle,
+  key,
+  click,
+  pick,
+  selectOptions,
+  $,
+  $$,
+  pageTest,
+  usePage,
+} from './fixtures/viewerPage.ts';
 
 usePage();
 
@@ -90,8 +103,8 @@ pageTest("the agent's runs: the bar says so, its dialog lists them, and Stop end
   assert.equal($$('#status-action').length, 0, 'the status itself is the button');
   await click($('#status [data-part="status-item"]'));
   await settle();
-  const dialog = $('#runs-modal') as HTMLDialogElement;
-  assert.ok(dialog.open);
+  const dialog = $('#runs-modal');
+  assert.ok(dialog.hasAttribute('data-open'));
   const rows = () => [...dialog.querySelectorAll('[data-run]')].map((row) => row.textContent);
   assert.deepEqual(rows(), ['Summarydiff@main3 minStop', 'AskCan total() return a negative number now?12 sStop']);
   await click(dialog.querySelector('[data-run="2"] [data-part="run-stop"]')!);
@@ -116,18 +129,13 @@ pageTest('the rail with an agent listening says so itself: the bar has no notice
 });
 
 pageTest("Settings' Agent menu picks lens's own agent, or yours: the summary follows", async (page) => {
-  const menu = $('#agent') as HTMLSelectElement;
-  assert.deepEqual(
-    [...menu.options].map((option) => [option.value, option.textContent]),
-    [
-      ['', 'Your agent (skills)'],
-      ['claude', 'Claude Code'],
-    ],
-  );
-  assert.equal(menu.value, '');
-  menu.value = 'claude';
-  menu.dispatchEvent(new Event('change', { bubbles: true }));
-  await settle();
+  const menu = $('#agent');
+  assert.deepEqual(await selectOptions(menu), [
+    ['', 'Your agent (skills)'],
+    ['claude', 'Claude Code'],
+  ]);
+  assert.equal(menu.dataset.value, '');
+  await pick(menu, 'claude');
   assert.deepEqual(
     page.requests.filter((request) => request.path === '/api/settings').map((request) => request.body),
     [{ agent: 'claude' }],
@@ -141,41 +149,34 @@ pageTest("Settings' Agent menu picks lens's own agent, or yours: the summary fol
     0,
     'no /lens-review to copy anywhere',
   );
-  menu.value = '';
-  menu.dispatchEvent(new Event('change', { bubbles: true }));
-  await settle();
+  await pick(menu, '');
   assert.deepEqual(page.requests.filter((request) => request.path === '/api/settings').at(-1)?.body, { agent: null });
 });
 
 pageTest('Settings → AI: the agent, its model and effort once lens runs one, and the instructions', async (page) => {
   const posted = () => page.requests.filter((request) => request.path === '/api/settings').map(({ body }) => body);
-  const pick = async (id: string, value: string) => {
-    const menu = $('#' + id) as HTMLSelectElement;
-    menu.value = value;
-    menu.dispatchEvent(new Event('change', { bubbles: true }));
-    await settle();
-  };
+  const pickIn = (id: string, value: string) => pick($('#' + id), value);
   await key(',');
   await click($('#settings-tab-ai'));
   assert.ok($('[data-page="ai"] #agent'));
   assert.equal($$('#agent-model, #agent-effort').length, 0, "the reader's own agent: its session decides");
   assert.ok($('[data-page="ai"] #instructions'), 'which the skills follow too');
 
-  await pick('agent', 'claude');
+  await pickIn('agent', 'claude');
   assert.deepEqual(
-    [...($('#agent-model') as HTMLSelectElement).options].map((option) => option.textContent),
+    (await selectOptions($('#agent-model'))).map(([, label]) => label),
     ['Default', 'Fable', 'Opus', 'Sonnet', 'Haiku'],
   );
-  await pick('agent-model', 'opus');
-  await pick('agent-effort', 'high');
-  await pick('agent-model', '');
+  await pickIn('agent-model', 'opus');
+  await pickIn('agent-effort', 'high');
+  await pickIn('agent-model', '');
   assert.deepEqual(posted().slice(1), [
     { agentOptions: { claude: { model: 'opus' } } },
     { agentOptions: { claude: { effort: 'high' } } },
     { agentOptions: { claude: { model: null } } },
   ]);
-  assert.equal(($('#agent-model') as HTMLSelectElement).value, '');
-  assert.equal(($('#agent-effort') as HTMLSelectElement).value, 'high', 'the other pick stays');
+  assert.equal($('#agent-model').dataset.value, '');
+  assert.equal($('#agent-effort').dataset.value, 'high', 'the other pick stays');
 
   const field = () => $('#instructions') as HTMLTextAreaElement;
   const before = posted().length;

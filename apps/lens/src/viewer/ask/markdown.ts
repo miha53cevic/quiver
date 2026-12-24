@@ -26,7 +26,7 @@ function citeMarker(cite: AskCite, env: AskEnv): string {
   if (index < 0) index = env.used.push(cite) - 1;
   const ref = escapeHtml(cite.ref);
   return (
-    '<button data-part="ask-mark" class="inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-line-strong mr-1 px-1 align-[2px] font-mono text-2xs leading-none font-semibold text-muted hover:border-accent hover:text-text" ' +
+    '<button data-part="ask-mark" class="inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-input mr-1 px-1 align-[2px] font-mono text-xs leading-none font-semibold text-muted-foreground hover:border-primary hover:text-foreground" ' +
     citeData(cite) +
     ' data-tip="' +
     ref +
@@ -81,17 +81,17 @@ function flowLane(content: string, env: AskEnv): string | null {
     steps.push({ layer: match[1].trim(), text: match[2] });
   }
   if (steps.length === 0) return null;
-  let html = '<ol data-part="ask-flow" class="mb-2 list-none rounded-md border border-line bg-surface px-3 py-2">';
+  let html = '<ol data-part="ask-flow" class="mb-2 list-none rounded-md border border-border bg-card px-3 py-2">';
   // a layer is named once over its run of steps, so a hop to another one stands out
   steps.forEach((step, index) => {
     if (index === 0 || steps[index - 1].layer !== step.layer) {
       html +=
-        '<li data-part="ask-flow-layer" class="eyebrow sm mt-2 font-mono leading-[1.6] text-muted first:mt-0">' +
+        '<li data-part="ask-flow-layer" class="eyebrow sm mt-2 font-mono leading-[1.6] text-muted-foreground first:mt-0">' +
         escapeHtml(step.layer) +
         '</li>';
     }
     html +=
-      '<li data-part="ask-flow-step" class="relative ml-1 border-l-2 border-line-strong py-1 pl-4 text-sm/[1.5] before:absolute before:top-[11px] before:left-[-5px] before:size-2 before:rounded-full before:bg-accent before:content-[&quot;&quot;]">' +
+      '<li data-part="ask-flow-step" class="relative ml-1 border-l-2 border-input py-1 pl-4 text-xs/[1.5] before:absolute before:top-[11px] before:left-[-5px] before:size-2 before:rounded-full before:bg-primary before:content-[&quot;&quot;]">' +
       linkCites(escapeHtml(step.text), env) +
       '</li>';
   });

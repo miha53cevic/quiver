@@ -42,7 +42,7 @@ export function ConfirmDialog() {
         voice?.footer ?? (
           <>
             {build && required.length > 0 && (
-              <span className='min-w-0 flex-1 text-sm text-muted'>
+              <span className='min-w-0 flex-1 text-xs text-muted-foreground'>
                 {required.length === 1 ? '1 required decision left' : `${required.length} required decisions left`}
               </span>
             )}
@@ -66,7 +66,7 @@ export function ConfirmDialog() {
         voice.body
       ) : build ? (
         <>
-          <p className='m-0 text-sm text-muted'>
+          <p className='m-0 text-xs text-muted-foreground'>
             The agent starts changing code, and the plan closes: no more feedback on it.{' '}
             {buildCarries(answered, decisions.length, queued, Boolean(message.trim()))}
             {onIt(agent) && (
@@ -79,9 +79,9 @@ export function ConfirmDialog() {
             )}
           </p>
           {required.length > 0 && (
-            <div data-part='confirm-required' className='flex flex-col gap-1 rounded-md border border-line p-3'>
+            <div data-part='confirm-required' className='flex flex-col gap-1 rounded-md border border-border p-3'>
               <span className='text-xs font-semibold'>Needs your answer first</span>
-              <ul className='m-0 flex flex-col gap-1 pl-4 text-sm text-muted'>
+              <ul className='m-0 flex list-disc flex-col gap-1 pl-4 text-xs text-muted-foreground'>
                 {required.map((decision) => (
                   <li key={decision.id}>
                     <span className='inline-flex flex-wrap items-center gap-2'>
@@ -101,9 +101,9 @@ export function ConfirmDialog() {
             </div>
           )}
           {open.length > 0 && (
-            <div data-part='confirm-open' className='flex flex-col gap-1 rounded-md border border-line p-3'>
+            <div data-part='confirm-open' className='flex flex-col gap-1 rounded-md border border-border p-3'>
               <span className='text-xs font-semibold'>Not answered: the agent builds the recommendation</span>
-              <ul className='m-0 pl-4 text-sm text-muted'>
+              <ul className='m-0 list-disc pl-4 text-xs text-muted-foreground'>
                 {open.map((decision) => {
                   const recommended = answerLabel(decision, defaults[decision.id]);
                   return (
@@ -118,7 +118,7 @@ export function ConfirmDialog() {
           )}
         </>
       ) : (
-        <p className='m-0 text-sm text-muted'>
+        <p className='m-0 text-xs text-muted-foreground'>
           The agent stops listening. Anything still queued goes with it. You can't send to this plan after.
         </p>
       )}
@@ -137,7 +137,9 @@ function voiceConfirm() {
   };
   return {
     title: 'Throw away your recording?',
-    body: <p className='m-0 text-sm text-muted'>It isn't transcribed yet. Switching plans throws it away.</p>,
+    body: (
+      <p className='m-0 text-xs text-muted-foreground'>It isn't transcribed yet. Switching plans throws it away.</p>
+    ),
     footer: (
       <>
         <Button data-part='confirm-cancel' onClick={close}>

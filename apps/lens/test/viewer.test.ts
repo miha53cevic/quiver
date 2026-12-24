@@ -42,7 +42,7 @@ test("the viewer's browser code bundles into one script and one stylesheet, both
   assert.ok(script.length > 1000, 'the bundle has the viewer in it');
   assert.doesNotMatch(script, /<\/script/i, 'nothing in it ends the inline <script> early');
   assert.doesNotMatch(script, /\bimport\s*\(|^import /m, 'no imports are left for the browser to resolve');
-  assert.match(css, /--surface:/, 'the stylesheet has the design tokens');
+  assert.match(css, /--card:/, 'the stylesheet has the design tokens');
   assert.doesNotMatch(css, /@import/, 'every stylesheet is bundled in');
   assert.doesNotMatch(css, /<\/style/i, 'nothing in it ends the inline <style> early');
 });

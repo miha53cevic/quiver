@@ -179,7 +179,7 @@ export function TextAreaSpecimens() {
         <TextArea className='w-[320px]' rows={2} mono aria-label='mono' defaultValue={'const total = items.length;'} />
       </Specimen>
       <Specimen label='bare: in a box that has its own border'>
-        <div className='w-[320px] rounded-lg border border-line-strong bg-surface p-3'>
+        <div className='w-[320px] rounded-xl border border-input bg-card p-3'>
           <TextArea bare rows={2} aria-label='bare' placeholder='Ask your agent…' />
         </div>
       </Specimen>

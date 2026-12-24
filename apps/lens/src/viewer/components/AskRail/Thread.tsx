@@ -34,7 +34,7 @@ export function Thread() {
       }}
     >
       {questions.length === 0 ? (
-        <div data-part='ask-empty' className='leading-[1.55] text-muted'>
+        <div data-part='ask-empty' className='leading-[1.55] text-muted-foreground'>
           {listening ? (
             'Ask about the open change. Select code first to ask about those lines.'
           ) : (
@@ -68,7 +68,7 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
         ref={riseIn}
         data-part='ask-q'
         data-stale={question.stale || undefined}
-        className='flex max-w-[92%] flex-col gap-2 self-end rounded-[var(--radius-lg)_var(--radius-lg)_var(--radius-xs)_var(--radius-lg)] border border-line bg-surface px-3 py-2 data-stale:opacity-55'
+        className='flex max-w-[92%] flex-col gap-2 self-end rounded-[var(--radius-xl)_var(--radius-xl)_var(--radius-xs)_var(--radius-xl)] border border-border bg-card px-3 py-2 data-stale:opacity-55'
       >
         <div className='flex flex-wrap gap-1 empty:hidden'>
           <Tag className='' mono onClick={() => askGoto(question)}>
@@ -100,20 +100,20 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
         />
       ) : !listening ? (
         // nobody will answer it: no spinner and no wait time, only what to run
-        <div key='no-agent' data-part='ask-noagent' className='answer leading-[1.55] text-muted'>
+        <div key='no-agent' data-part='ask-noagent' className='answer leading-[1.55] text-muted-foreground'>
           No agent is listening. Run <CopyCommand command='/lens-ask' /> in your agent to get this answered.
         </div>
       ) : (
         <div key='waiting' ref={riseIn} data-part='ask-a' className='answer'>
           <div
             data-part='ask-wait'
-            className='mb-0 flex items-center gap-2 text-xs text-faint [&_.spin]:flex-none [&_.spin]:text-accent'
+            className='mb-0 flex items-center gap-2 text-xs text-faint [&_.animate-spin]:flex-none [&_.animate-spin]:text-primary'
           >
             <Spinner size={11} />
             {'waiting for agent · ' + Math.round((Date.now() - question.askedAt) / 1000) + 's'}
           </div>
           {/* where the answer will be: only here, where an agent is known to be writing one */}
-          <div data-part='ask-lines' className='mt-2 grid [&_.skeleton]:my-[0.45em]'>
+          <div data-part='ask-lines' className='mt-2 grid [&_[data-part=skeleton]]:my-[0.45em]'>
             <Skeleton />
             <Skeleton width='92%' />
             <Skeleton width='58%' />
@@ -121,7 +121,7 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
         </div>
       )}
       {question.stale && (
-        <div className='flex items-center gap-1 border-t border-dashed border-line pt-1 text-xs text-muted'>
+        <div className='flex items-center gap-1 border-t border-dashed border-border pt-1 text-xs text-muted-foreground'>
           <RefreshCw size={11} /> the code changed since this was asked
         </div>
       )}

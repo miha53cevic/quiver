@@ -18,25 +18,25 @@ export function NoOpenPrs({ github }: { github: NonNullable<RepoInfo['github']> 
   return (
     <div
       data-part='no-open-prs'
-      className='grid justify-items-center gap-2 rounded-lg border border-dashed border-line-strong px-4 py-6 text-center'
+      className='grid justify-items-center gap-2 rounded-xl border border-dashed border-input px-4 py-6 text-center'
     >
       <div aria-hidden className='mb-1 grid w-[220px] gap-1'>
         {GHOST_ROWS.map(([width, opacity]) => (
           <div
             key={width}
             className={clsx(
-              'grid h-control-xs grid-cols-[12px_28px_minmax(0,1fr)] items-center gap-2 rounded-md border border-line px-2',
+              'grid h-6 grid-cols-[12px_28px_minmax(0,1fr)] items-center gap-2 rounded-md border border-border px-2',
               opacity,
             )}
           >
-            <span className='size-3 rounded-full bg-skeleton' />
-            <span className='h-2 rounded-full bg-skeleton' />
-            <span className={clsx('h-2 rounded-full bg-skeleton', width)} />
+            <span className='size-3 rounded-full bg-muted' />
+            <span className='h-2 rounded-full bg-muted' />
+            <span className={clsx('h-2 rounded-full bg-muted', width)} />
           </div>
         ))}
       </div>
-      <div className='text-md font-semibold text-text'>No open pull requests</div>
-      <div className='max-w-[400px] text-sm/[1.5] text-muted'>
+      <div className='text-sm font-semibold text-foreground'>No open pull requests</div>
+      <div className='max-w-[400px] text-xs/[1.5] text-muted-foreground'>
         None are open on GitHub. A closed or merged one still opens: type its number above.
       </div>
       {/* in the picker's form: a plain button, or it would open the review */}

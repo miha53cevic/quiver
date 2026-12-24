@@ -11,7 +11,7 @@ export function NoteMark({ kinds }: { kinds: readonly NoteKindCount[] | undefine
       {kinds.map(({ kind, count }) => (
         <span
           key={kind}
-          className={'sig-' + kind + ' inline-flex items-center gap-1 font-mono text-2xs text-(--sig)'}
+          className={'sig-' + kind + ' inline-flex items-center gap-1 font-mono text-xs text-(--sig)'}
           {...tipAttrs(plural(count, kind) + ' of yours')}
         >
           <SignalIcon signal={kind} size={12} />

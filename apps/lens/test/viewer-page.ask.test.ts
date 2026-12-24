@@ -232,7 +232,7 @@ pageTest('a question with no agent to answer it says so, instead of counting the
   await key('\\');
   assert.match($('[data-part="ask-wait"]').textContent!, /^waiting for agent · \d+s$/);
   assert.equal(
-    document.querySelectorAll('[data-part="ask-lines"] .skeleton').length,
+    document.querySelectorAll('[data-part="ask-lines"] [data-part="skeleton"]').length,
     3,
     "the answer's place, while one is written",
   );

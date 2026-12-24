@@ -25,10 +25,10 @@ export function RunningDialog() {
             {...listRow(false, 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-3 py-2')}
           >
             <span className='min-w-0'>
-              <b className='block font-semibold text-text'>{KIND_LABEL[run.kind]}</b>
+              <b className='block font-semibold text-foreground'>{KIND_LABEL[run.kind]}</b>
               <span className='block truncate text-xs text-faint'>{run.label}</span>
             </span>
-            <span className='text-sm text-muted'>{agoText(Date.now() - run.startedAt)}</span>
+            <span className='text-xs text-muted-foreground'>{agoText(Date.now() - run.startedAt)}</span>
             <Button
               data-part='run-stop'
               size='sm'

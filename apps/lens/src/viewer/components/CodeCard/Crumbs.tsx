@@ -20,7 +20,7 @@ export function Crumbs({ path, scope }: { path: string; scope?: string }) {
     <nav
       data-part='code-path'
       aria-label='Path'
-      className='flex min-w-0 items-center gap-1 font-mono text-sm'
+      className='flex min-w-0 items-center gap-1 font-mono text-xs'
       {...tipAttrs(path, { cut: true })}
     >
       {folders.length > 0 && (
@@ -35,13 +35,13 @@ export function Crumbs({ path, scope }: { path: string; scope?: string }) {
           ))}
         </span>
       )}
-      <span data-part='crumb-file' className='flex-none font-medium text-text'>
+      <span data-part='crumb-file' className='flex-none font-medium text-foreground'>
         {name}
       </span>
       {scope && (
         <>
           {SEPARATOR}
-          <span data-part='crumb-scope' className='min-w-0 overflow-hidden font-medium text-ellipsis text-text'>
+          <span data-part='crumb-scope' className='min-w-0 overflow-hidden font-medium text-ellipsis text-foreground'>
             {scope}
           </span>
         </>

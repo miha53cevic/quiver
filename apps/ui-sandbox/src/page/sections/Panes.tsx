@@ -18,9 +18,9 @@ export function ResizerSpecimens() {
       >
         <div
           data-part='resizer-sample'
-          className='flex h-[160px] w-full max-w-[880px] overflow-hidden rounded-lg border border-line text-sm text-muted'
+          className='flex h-[160px] w-full max-w-[880px] overflow-hidden rounded-xl border border-border text-xs text-muted-foreground'
         >
-          <div id='sandbox-panel-before' className='flex-none bg-surface p-3' style={{ width: left }}>
+          <div id='sandbox-panel-before' className='flex-none bg-card p-3' style={{ width: left }}>
             {left}px
           </div>
           <Resizer
@@ -50,7 +50,7 @@ export function ResizerSpecimens() {
             }
             onResize={setRight}
           />
-          <div id='sandbox-panel-after' className='flex-none bg-surface p-3' style={{ width: right }}>
+          <div id='sandbox-panel-after' className='flex-none bg-card p-3' style={{ width: right }}>
             {right}px
           </div>
         </div>
@@ -78,7 +78,7 @@ export function LightboxSpecimens() {
           type='button'
           data-part='lightbox-open'
           aria-label='Show the picture'
-          className='block overflow-hidden rounded-md border border-line'
+          className='block overflow-hidden rounded-md border border-border'
           onClick={() => setShown(picture)}
         >
           <img src={picture} alt='' className='block h-[90px] w-[144px] object-cover' />

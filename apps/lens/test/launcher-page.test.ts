@@ -185,6 +185,35 @@ async function click(element: Element) {
   await settle();
 }
 
+/** A ui/Select's options as [value, label]: its list opened, read, and closed again */
+async function selectOptions(select: Element): Promise<[string, string][]> {
+  await click(select);
+  const options = $$('[data-open] [role="option"]').map((option): [string, string] => [
+    option.dataset.value ?? '',
+    option.textContent ?? '',
+  ]);
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  return options;
+}
+
+/** Picks a ui/Select's option by its value, as the reader does: the list opened, the option clicked */
+async function pick(select: Element, value: string) {
+  await click(select);
+  const option = $$('[data-open] [role="option"]').find((candidate) => candidate.dataset.value === value);
+  assert.ok(option, `no option ${value}`);
+  // Base UI picks on the pointer's release, as a press drags onto an option and lets go there: a bare click picks none
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+    const init = { bubbles: true, cancelable: true, button: 0 };
+    option.dispatchEvent(
+      type.startsWith('pointer')
+        ? new PointerEvent(type, { ...init, pointerType: 'mouse' })
+        : new MouseEvent(type, init),
+    );
+  }
+  await settle();
+}
+
 async function type(element: Element, text: string) {
   fireEvent.change(element, { target: { value: text } });
   await settle();
@@ -413,9 +442,9 @@ pageTest(
         'detached at 0123abc/tmp/bisect · folder gone',
       ],
     );
-    const item = (index: number) => rows[index].closest('button')!;
+    const item = (index: number) => rows[index].closest<HTMLElement>('[role="menuitem"]')!;
     assert.deepEqual(
-      rows.map((_, index) => item(index).disabled),
+      rows.map((_, index) => item(index).getAttribute('aria-disabled') === 'true'),
       [false, true, false, true],
       'its own is where it is, and a folder that is gone opens nothing',
     );
@@ -436,10 +465,10 @@ pageTest(
   async (page) => {
     // the other branches; the one checked out is not something to compare itself against
     assert.deepEqual(
-      $$('#picker-base option').map((option) => option.textContent),
+      (await selectOptions($('#picker-base'))).map(([, label]) => label),
       ['main', 'release'],
     );
-    await type($('#picker-base'), 'release');
+    await pick($('#picker-base'), 'release');
     assert.deepEqual(
       choices(),
       ['worktree', 'staged', 'commits', '*branch', 'custom'],
@@ -626,18 +655,16 @@ pageTest(
     await page.push({ ...PICKER, repo: parentOf(PICKER.repo!) });
     await click($('[data-part="choice"][data-range="commits"] input'));
     assert.deepEqual(
-      $$('#commit-count option').map((option) => option.textContent),
+      (await selectOptions($('#commit-count'))).map(([, label]) => label),
       ['20 commits', '40 commits', '60 commits'],
     );
-    assert.equal(($('#commit-count') as HTMLSelectElement).value, '20');
-    ($('#commit-count') as HTMLSelectElement).value = '40';
-    fireEvent.change($('#commit-count'));
-    await settle();
+    assert.equal($('#commit-count').dataset.value, '20');
+    await pick($('#commit-count'), '40');
     assert.deepEqual(page.calls.at(-1), ['setCommitCount', 40]);
 
     // asked for more than there are, the list ends at the first commit and the count stays to go back
     await page.push({ ...PICKER, commitCount: 40 });
-    assert.equal(($('#commit-count') as HTMLSelectElement).value, '40');
+    assert.equal($('#commit-count').dataset.value, '40');
   },
 );
 
@@ -726,7 +753,7 @@ pageTest(
   { ...PICKER, current: { kind: 'diff', range: 'branch', base: 'release' } } satisfies LauncherState,
   async () => {
     assert.deepEqual(choices(), ['worktree', 'staged', 'commits', '*branch', 'custom']);
-    assert.equal(($('#picker-base') as HTMLSelectElement).value, 'release');
+    assert.equal($('#picker-base').dataset.value, 'release');
     assert.equal(text('[data-part="copy-cmd-text"]'), 'lens diff release...HEAD');
     assert.equal($('#picker-back').getAttribute('aria-label'), 'Back to the review');
   },
@@ -746,7 +773,7 @@ const REOPENING: LauncherState = {
 /** The loading screen: what it is called, and whether it is the review's shape with nothing to read or press */
 const reopening = () => {
   const screen = $('#reopening');
-  const shaped = screen.querySelectorAll('[data-part="review-skeleton"] .skeleton').length > 20;
+  const shaped = screen.querySelectorAll('[data-part="review-skeleton"] [data-part="skeleton"]').length > 20;
   return [screen.getAttribute('aria-label'), screen.getAttribute('aria-busy'), shaped, $$('#reopening button').length];
 };
 
@@ -934,7 +961,7 @@ pageTest('Setup: the integrations lens uses, each in its states', 'launcher', SE
 
   await page.push({ ...SETUP, git: null, integrations: [gitIntegration(null)] });
   assert.ok($('#setup-git').hasAttribute('data-needed'), 'no git: an error, lens needs it');
-  assert.ok($('#setup-git .dot').className.includes('--danger'));
+  assert.ok($('#setup-git .dot').className.includes('--destructive'));
   assert.equal(text('#setup-git [data-part="setup-state"]'), 'Not found');
 });
 
@@ -1184,7 +1211,7 @@ pageTest("the strip: Setup's button carries a dot while something isn't installe
     "App: git wasn't found",
     'no git comes before a failed update',
   );
-  assert.ok($$('#setup-btn .dot')[0].className.includes('--danger'));
+  assert.ok($$('#setup-btn .dot')[0].className.includes('--destructive'));
 });
 
 pageTest("the strip: the App button carries the app's update, on every tab", 'strip', STRIP, async (page) => {
@@ -1196,7 +1223,7 @@ pageTest("the strip: the App button carries the app's update, on every tab", 'st
   assert.equal($('#setup-btn').dataset.update, 'applying');
   assert.equal(label(), 'App: updating to lens 0.2.0');
   assert.ok(dot().classList.contains('pulse'), 'it runs');
-  assert.ok(dot().className.includes('--accent'));
+  assert.ok(dot().className.includes('--primary'));
 
   await page.push({ ...STRIP, setupMissing: true, update: applying });
   assert.equal(label(), 'App: updating to lens 0.2.0', 'an update running says so first');
@@ -1320,7 +1347,7 @@ pageTest(
 
     await page.push({ ...MENU, at: { right: 1100, top: 46 } });
     assert.equal($('#theme-menu').dataset.part, 'menu');
-    assert.deepEqual([$('#theme-menu').style.top, $('#theme-menu').style.right], ['46px', '220px']);
+    assert.equal($('#theme-menu').dataset.align, 'end', "its right edge at the strip's button");
     assert.deepEqual(
       $$('#theme-menu [role=menuitemradio]').map(
         (item) => item.textContent + (item.querySelector('[data-part="menu-check"]') ? ' ✓' : ''),
@@ -1329,10 +1356,11 @@ pageTest(
     );
     assert.equal(document.documentElement.style.getPropertyValue('--theme-accent'), VESPER.accent);
 
+    // a click on a row closes the menu either way
     await click($('#theme-vesper'));
-    assert.deepEqual(page.calls, [], 'the theme it is in is not a pick');
+    assert.deepEqual(page.calls, [['close']], 'the theme it is in is not a pick');
     await click($('#theme-github-light'));
-    assert.deepEqual(page.calls.at(-1), ['pick', 'github-light']);
+    assert.deepEqual(page.calls.slice(1), [['pick', 'github-light'], ['close']]);
 
     await page.push({ ...MENU, theme: LIGHT, at: null });
     assert.deepEqual($$('[role=menu]'), []);

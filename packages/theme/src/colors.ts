@@ -35,15 +35,14 @@ export function diffColorProperties(diff: DiffColors | null): [string, string | 
  * `--<token>-src`, its own mix where that's unset.
  */
 export const CHROME_KEYS = {
-  bg: 'sideBar.background',
-  raised: 'editorWidget.background',
-  'selected-bg': 'list.activeSelectionBackground',
-  'hover-bg': 'list.hoverBackground',
+  background: 'sideBar.background',
+  popover: 'editorWidget.background',
+  accent: 'list.hoverBackground',
   shadow: 'widget.shadow',
-  line: 'panel.border',
-  muted: 'descriptionForeground',
-  focus: 'focusBorder',
-  danger: 'editorError.foreground',
+  border: 'panel.border',
+  'muted-foreground': 'descriptionForeground',
+  ring: 'focusBorder',
+  destructive: 'editorError.foreground',
   risk: 'editorWarning.foreground',
   mod: 'gitDecoration.modifiedResourceForeground',
 } as const;

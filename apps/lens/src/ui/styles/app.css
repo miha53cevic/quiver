@@ -3,17 +3,17 @@
 
   /* a list that came up empty: a filter or a search with nothing to show (italic is a preview tab's) */
   .no-match {
-    padding: var(--space-2) var(--space-3);
-    color: var(--muted);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    color: var(--muted-foreground);
   }
 
   /* what a search matched, in a hit's highlighted line (generated HTML) or a found path: tinted as a
      selection, the theme's token colors kept around it */
   .search-match {
     border-radius: var(--radius-xs);
-    background: color-mix(in oklab, var(--accent) var(--tint-strong), transparent);
-    box-shadow: 0 0 0 1px var(--selected-ring);
-    color: var(--text);
+    background: color-mix(in oklab, var(--primary) var(--tint-strong), transparent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) var(--tint-line), transparent);
+    color: var(--foreground);
   }
 
   /* A signal's color, shared by its marker, its chip and its concern: --sig, and --k on concerns. */
@@ -31,7 +31,7 @@
     --sig: var(--breaks);
   }
   .sig-dismissed {
-    --sig: var(--muted);
+    --sig: var(--muted-foreground);
   }
 
   .k-bug {
@@ -56,15 +56,15 @@
   /* a line a sentence is about, as a button (a change's cites, an answer's sources) */
   .cite {
     flex: none;
-    padding: 0 var(--space-1);
-    border: 1px solid var(--line-strong);
+    padding: 0 calc(var(--spacing) * 1);
+    border: 1px solid var(--input);
     border-radius: var(--radius-sm);
-    color: var(--muted);
+    color: var(--muted-foreground);
     font: var(--text-xs) / 1.6 var(--font-mono);
     vertical-align: 1px;
   }
   .cite:hover {
-    border-color: var(--accent);
-    color: var(--text);
+    border-color: var(--primary);
+    color: var(--foreground);
   }
 }

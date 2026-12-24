@@ -76,7 +76,7 @@ function Cleanup({ part, title, description, go, count, onGo, rows, skipped, chi
       {!rows ? (
         <div className='flex flex-col gap-1' aria-label='Looking'>
           {['40%', '55%', '33%'].map((width) => (
-            <div key={width} className='flex items-center gap-3 rounded-md border border-line px-3 py-3'>
+            <div key={width} className='flex items-center gap-3 rounded-md border border-border px-3 py-3'>
               <Skeleton size='icon' />
               <div className='flex flex-1 flex-col gap-2'>
                 <Skeleton width={width} />
@@ -86,14 +86,14 @@ function Cleanup({ part, title, description, go, count, onGo, rows, skipped, chi
           ))}
         </div>
       ) : !rows.length ? (
-        <p className='text-sm text-muted'>Nothing to clean up.</p>
+        <p className='text-xs text-muted-foreground'>Nothing to clean up.</p>
       ) : (
         <div className='flex flex-col gap-1'>{rows}</div>
       )}
       {skipped.length > 0 && (
-        <details className='text-xs text-muted' data-part='cleanup-skipped'>
+        <details className='text-xs text-muted-foreground' data-part='cleanup-skipped'>
           <summary className='cursor-pointer'>{skipped.length} not offered</summary>
-          <ul className='m-0 mt-1 pl-4'>
+          <ul className='m-0 mt-1 list-disc pl-4'>
             {skipped.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -143,7 +143,7 @@ function BranchCleanup() {
             label={
               <>
                 <span className='font-mono'>{candidate.name}</span>
-                {candidate.pr !== null && <span className='font-normal text-muted'>PR #{candidate.pr}</span>}
+                {candidate.pr !== null && <span className='font-normal text-muted-foreground'>PR #{candidate.pr}</span>}
               </>
             }
             hint={
@@ -208,7 +208,7 @@ function WorktreeCleanup() {
                 <span className='font-mono'>
                   {snapshot ? worktreeName(snapshot.root, candidate.path) : candidate.path}
                 </span>
-                {candidate.branch && <span className='font-normal text-muted'>{candidate.branch}</span>}
+                {candidate.branch && <span className='font-normal text-muted-foreground'>{candidate.branch}</span>}
               </>
             }
             hint={candidate.reason}

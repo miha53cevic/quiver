@@ -46,18 +46,18 @@ import type { RepoSnapshot } from '../../shared/types.ts';
 
 /** A confirm's list of what goes (the commits, the branches) */
 const NAME_LIST =
-  'm-0 max-h-[120px] list-none overflow-y-auto rounded-sm border border-line bg-bg px-3 py-2 font-mono text-xs [&>li]:truncate [&>li]:leading-[1.7]';
+  'm-0 max-h-[120px] list-none overflow-y-auto rounded-sm border border-border bg-background px-3 py-2 font-mono text-xs [&>li]:truncate [&>li]:leading-[1.7]';
 /** What a confirm warns of (the work that would be lost) */
-const WARN = 'm-0 text-sm text-risk';
+const WARN = 'm-0 text-xs text-risk';
 /** The bar: its rows, each with the line under it */
-const BAR = 'flex flex-none flex-col bg-surface';
+const BAR = 'flex flex-none flex-col bg-card';
 /**
  * A row of the bar that isn't a Banner (it holds a field, ticks or several answers): Banner's height and sides, so
  * the rows line up
  */
-const SAY_ROW = 'flex min-h-control-lg items-center gap-2 border-b border-line px-4 py-1 text-sm';
+const SAY_ROW = 'flex min-h-9 items-center gap-2 border-b border-border px-4 py-1 text-xs';
 /** A row's icon, in its tone */
-const ICON = 'inline-flex flex-none text-muted';
+const ICON = 'inline-flex flex-none text-muted-foreground';
 
 interface StripProps {
   tone: string;
@@ -93,7 +93,7 @@ function Strip({ tone, safe, icon, title, text, children, more, ...data }: Strip
     <div className={SAY_ROW} {...data}>
       <span className={ICON}>{icon}</span>
       <span className='min-w-0 flex-1'>
-        <b>{title}</b> <span className='text-muted'>{text}</span>
+        <b>{title}</b> <span className='text-muted-foreground'>{text}</span>
       </span>
       {children}
     </div>
@@ -191,7 +191,7 @@ function Confirm({ ask }: { ask: ConfirmAsk }) {
   return (
     <>
       <Strip
-        tone={ask.safe ? 'var(--muted)' : 'var(--danger)'}
+        tone={ask.safe ? 'var(--muted-foreground)' : 'var(--destructive)'}
         safe={!!ask.safe}
         data-part='bar-confirm'
         icon={ask.safe ? <ArrowRightLeft size={15} /> : <Trash2 size={15} />}
@@ -229,7 +229,7 @@ function Confirm({ ask }: { ask: ConfirmAsk }) {
           data-part='bar-more'
           className={cn(
             BANNER_INSET,
-            'flex flex-col gap-2 border-b border-tone-line pr-4 pb-2 pl-[calc(var(--space-4)+15px+var(--space-2))] [--tone:var(--danger)]',
+            'flex flex-col gap-2 border-b border-tone-line pr-4 pb-2 pl-[calc(calc(var(--spacing)*4)+15px+calc(var(--spacing)*2))] [--tone:var(--destructive)]',
           )}
         >
           {warning && (
@@ -337,7 +337,7 @@ function Rename({ name: old }: { name: string }) {
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => event.key === 'Enter' && rename()}
       />
-      <span className='min-w-0 flex-1 text-muted'>
+      <span className='min-w-0 flex-1 text-muted-foreground'>
         {taken ? (
           <span className='text-xs text-risk'>Name taken</span>
         ) : branch?.upstream ? (
@@ -373,7 +373,7 @@ function Drop({ ask }: { ask: Extract<Ask, { kind: 'drop' }> }) {
       </span>
       <span className='min-w-0 flex-1'>
         <b>{preview.a}</b> on <b>{preview.b}</b>{' '}
-        <span className='text-muted'>
+        <span className='text-muted-foreground'>
           · {plural(preview.aheadA, 'commit')} ahead, {preview.behindA} behind
         </span>
       </span>
@@ -415,7 +415,7 @@ function Diverged({ name }: { name: string }) {
       <span className='min-w-0 flex-1'>
         <b>{name}</b> and <b>{upstream}</b> have both moved{' '}
         {branch && (
-          <span className='text-muted'>
+          <span className='text-muted-foreground'>
             · {branch.ahead} ahead, {branch.behind} behind
           </span>
         )}
@@ -458,7 +458,7 @@ function Paused() {
         .join(' · ')}
       {op.label || op.step !== null ? ' · ' : ''}
       {conflicts > 0 ? (
-        <span className='text-text'>{plural(conflicts, 'file has', 'files have')} conflicts</span>
+        <span className='text-foreground'>{plural(conflicts, 'file has', 'files have')} conflicts</span>
       ) : (
         'conflicts resolved: continue'
       )}
@@ -495,11 +495,13 @@ function Working() {
   if (!first) return null;
   return (
     <div className={SAY_ROW} data-part='working'>
-      <span className={cn(ICON, 'text-accent')}>
+      <span className={cn(ICON, 'text-primary')}>
         <Spinner size={14} />
       </span>
       <span className='min-w-0 flex-1 truncate'>{first.label}</span>
-      {working.length > 1 && <span className='text-xs text-muted'>then {plural(working.length - 1, 'more')}</span>}
+      {working.length > 1 && (
+        <span className='text-xs text-muted-foreground'>then {plural(working.length - 1, 'more')}</span>
+      )}
     </div>
   );
 }

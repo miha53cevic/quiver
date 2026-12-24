@@ -40,7 +40,7 @@ export function DrawingDialog({ title, stale, controls, footer, onClose, childre
       titleEnd={
         <>
           {stale && (
-            <span data-part='drawing-stale' className='text-sm text-mod'>
+            <span data-part='drawing-stale' className='text-xs text-mod'>
               code changed since
             </span>
           )}
@@ -49,7 +49,7 @@ export function DrawingDialog({ title, stale, controls, footer, onClose, childre
         </>
       }
       // the drawing on the page's own color, edge to edge under the header's line
-      bodyClassName='gap-0 border-y border-line bg-bg p-4'
+      bodyClassName='gap-0 border-y border-border bg-background p-4'
       footer={<div className='flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2'>{footer}</div>}
     >
       {children}

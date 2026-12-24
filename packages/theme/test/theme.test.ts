@@ -58,7 +58,7 @@ test('the chrome and diff properties carry the colors a theme sets', () => {
     typeof chromeColorProperties
   >[0] &
     object;
-  assert.deepEqual(chromeColorProperties({ ...chrome, bg: '#101010ff' })[0], ['--bg-src', '#101010ff']);
+  assert.deepEqual(chromeColorProperties({ ...chrome, background: '#101010ff' })[0], ['--background-src', '#101010ff']);
   assert.deepEqual(diffColorProperties({ addText: '#00ff0033', delText: null, addLine: null, delLine: null })[0], [
     '--diff-add-text-src',
     '#00ff0033',
@@ -80,7 +80,7 @@ test('the diff colors paint only when the paint carries them, before the chrome'
   assert.ok(!themeAttrs(theme).properties.some(([name]) => name.startsWith('--diff-')));
   const names = themeAttrs({ ...theme, diff: null }).properties.map(([name]) => name);
   assert.equal(names[3], '--diff-add-text-src');
-  assert.equal(names[7], '--bg-src');
+  assert.equal(names[7], '--background-src');
 });
 
 test("a served page's <html> attributes carry only plain hex colors, escaped, then the extra style", () => {
@@ -142,10 +142,10 @@ test("the chrome leaves out a surface like the code's, a sunk line and a grey fo
       },
     }),
   )!;
-  assert.equal(chrome.bg, null, 'the same as the code');
-  assert.equal(chrome.raised, '#252526ff');
-  assert.equal(chrome.line, null, 'darker than a dark code background: it would sink');
-  assert.equal(chrome.focus, null, 'grey');
-  assert.equal(chrome.danger, '#f14c4cff');
+  assert.equal(chrome.background, null, 'the same as the code');
+  assert.equal(chrome.popover, '#252526ff');
+  assert.equal(chrome.border, null, 'darker than a dark code background: it would sink');
+  assert.equal(chrome.ring, null, 'grey');
+  assert.equal(chrome.destructive, '#f14c4cff');
   assert.equal(chromeColorsOf(loaded({})), null);
 });

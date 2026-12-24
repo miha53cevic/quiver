@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from './shadcn/field.tsx';
 
 interface SettingRowProps {
   label: ReactNode;
@@ -16,34 +17,47 @@ interface SettingRowProps {
   children?: ReactNode;
 }
 
-/** One setting: its name and a line on what it does, its control at the end. Rows stack with a line between. */
+/**
+ * One setting, on shadcn's horizontal Field: its name and a line on what it does, its control at the end. Rows stack
+ * with a line between.
+ */
 export function SettingRow({ label, htmlFor, hint, hintId, disabled, stack, className, children }: SettingRowProps) {
   return (
-    <div
+    <Field
+      orientation='horizontal'
       data-part='setting'
       data-disabled={disabled || undefined}
       className={cn(
-        'flex items-center gap-3 border-b border-line py-2 last:border-b-0 data-disabled:opacity-(--disabled)',
+        'items-center gap-3 border-b border-border py-2 last:border-b-0 data-disabled:opacity-50',
         className,
       )}
     >
-      <div className='min-w-0 flex-1'>
-        {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <div>{label}</div>}
-        {hint && (
-          <div id={hintId} className='text-xs/[1.45] text-faint [&_code]:text-muted'>
-            {hint}
-          </div>
+      <FieldContent className='min-w-0 gap-0'>
+        {htmlFor ? (
+          <FieldLabel htmlFor={htmlFor} className='font-normal'>
+            {label}
+          </FieldLabel>
+        ) : (
+          <FieldTitle className='font-normal'>{label}</FieldTitle>
         )}
-      </div>
+        {hint && (
+          <FieldDescription id={hintId} className='text-xs/[1.45] text-faint [&_code]:text-muted-foreground'>
+            {hint}
+          </FieldDescription>
+        )}
+      </FieldContent>
       {children && (
         <div
           data-part='setting-controls'
-          className={cn('flex min-w-0 flex-none items-center gap-2 [&_kbd]:text-muted', stack && 'flex-col items-end')}
+          className={cn(
+            'flex min-w-0 flex-none items-center gap-2 [&_kbd]:text-muted-foreground',
+            stack && 'flex-col items-end',
+          )}
         >
           {children}
         </div>
       )}
-    </div>
+    </Field>
   );
 }
 

@@ -1,11 +1,23 @@
-// A list of names in one box: the chips, then the caret. Typing filters a list of suggestions under
-// it (⏎ picks the highlighted one, or adds what's typed when nothing matches); ⌫ on an empty field
-// removes the last chip, × removes one. react-select's multi mode, on the design system's tokens: the box is
-// Field's (its border, surface and focus), each chip is a Tag, and the list is a menu's surface and rows.
+// A list of names in one box, on shadcn's Combobox with chips (Base UI's, which brings the list, its keys and the
+// highlight): the chips, then the field. Typing filters the suggestions under it; ⏎ picks the highlighted one, which
+// is "Add …" for what's typed when no suggestion has it; ⌫ on an empty field removes the last chip, × removes one.
 
-import { useId, useRef, useState } from 'react';
+import { useState } from 'react';
+import { X } from 'lucide-react';
+import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { cn } from './cn.ts';
-import { FLOAT, ITEM } from './Menu.tsx';
+import { IconButton } from './IconButton.tsx';
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from './shadcn/combobox.tsx';
 import { Tag } from './Tag.tsx';
 
 interface ChipSelectProps {
@@ -22,123 +34,75 @@ interface ChipSelectProps {
 }
 
 export function ChipSelect({ label, values, onChange, options = [], fixed, placeholder, className }: ChipSelectProps) {
+  const anchor = useComboboxAnchor();
   const [draft, setDraft] = useState('');
-  const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const listId = useId();
   const typed = draft.trim();
   const taken = new Set([...values, ...(fixed ? [fixed.name] : [])]);
-  const matches = options.filter((name) => !taken.has(name) && name.toLowerCase().includes(typed.toLowerCase()));
+  const suggestions = options.filter((name) => !taken.has(name));
   // what's typed, offered as it is when it isn't a suggestion or already in
-  const addTyped = typed && !taken.has(typed) && !matches.includes(typed);
-  const items = [...matches.map((name) => ({ name, add: false })), ...(addTyped ? [{ name: typed, add: true }] : [])];
-  const shown = open && items.length > 0;
-  const active = Math.min(index, items.length - 1);
-
-  const add = (name: string) => {
-    if (name && !taken.has(name)) onChange([...values, name]);
-    setDraft('');
-    setIndex(0);
-  };
-  const remove = (name: string) => onChange(values.filter((value) => value !== name));
+  const addTyped = typed !== '' && !taken.has(typed) && !suggestions.includes(typed);
+  const items = addTyped ? [...suggestions, typed] : suggestions;
 
   return (
-    <div className={cn('relative w-full max-w-[320px]', className)} data-part='chip-select'>
-      <div
-        className='flex w-full cursor-text flex-wrap items-center gap-1 rounded-lg border border-line-strong bg-surface p-1 [transition:border-color_var(--motion)] focus-within:border-field-focus'
-        onMouseDown={(event) => {
-          // a chip's ×: it removes the chip, and opens nothing
-          if (event.target instanceof Element && event.target.closest('button')) return;
-          if (event.target !== input.current) event.preventDefault();
-          input.current?.focus();
-          setOpen(true);
-        }}
+    <Combobox
+      multiple
+      autoHighlight
+      items={items}
+      value={values}
+      onValueChange={(next: string[]) => {
+        onChange(next.filter((name) => name !== fixed?.name));
+        setDraft('');
+      }}
+      inputValue={draft}
+      onInputValueChange={setDraft}
+    >
+      <ComboboxChips
+        ref={anchor}
+        data-part='chip-select'
+        className={cn('w-full max-w-[320px] cursor-text rounded-xl bg-card p-1', className)}
       >
         {fixed && (
-          <Tag mono className='text-text'>
+          <Tag mono className='text-foreground'>
             {fixed.name}
-            <span className='font-sans text-muted'>{fixed.note}</span>
+            <span className='font-sans text-muted-foreground'>{fixed.note}</span>
           </Tag>
         )}
-        {values.map((name) => (
-          <Tag key={name} mono className='text-text' onRemove={() => remove(name)} removeLabel={`Remove ${name}`}>
-            {name}
-          </Tag>
-        ))}
-        <input
-          ref={input}
-          role='combobox'
+        <ComboboxValue>
+          {(chosen: string[]) =>
+            chosen.map((name) => (
+              <ComboboxChip key={name} showRemove={false} className='rounded-full pl-2 font-mono font-normal'>
+                {name}
+                <ComboboxPrimitive.ChipRemove
+                  render={<IconButton size='xs' className='size-4' label={`Remove ${name}`} tip={false} />}
+                >
+                  <X size={11} />
+                </ComboboxPrimitive.ChipRemove>
+              </ComboboxChip>
+            ))
+          }
+        </ComboboxValue>
+        <ComboboxChipsInput
           aria-label={label}
-          aria-expanded={shown}
-          aria-controls={listId}
-          className='h-[22px] min-w-[80px] flex-1 border-0 bg-transparent px-1 text-sm outline-none'
           placeholder={values.length || fixed ? '' : placeholder}
-          value={draft}
           spellCheck={false}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setIndex(0);
-            setOpen(true);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              add(shown ? items[active]!.name : typed);
-            } else if (event.key === 'Backspace' && !draft && values.length) {
-              remove(values.at(-1)!);
-            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-              event.preventDefault();
-              setOpen(true);
-              if (items.length) setIndex((active + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length);
-            } else if (event.key === 'Escape' && shown) {
-              // the list closes; the Escape goes no further (it would close Settings)
-              event.stopPropagation();
-              setOpen(false);
-            }
-          }}
+          className='h-6 min-w-20 bg-transparent px-1 text-xs'
         />
-      </div>
-      {shown && (
-        <div
-          id={listId}
-          role='listbox'
-          className={cn(
-            FLOAT,
-            'absolute top-[calc(100%+4px)] right-0 left-0 z-(--z-float) max-h-[220px] overflow-y-auto rounded-lg p-1 shadow-2',
-          )}
-          // a click in the list keeps the focus in the field
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          {items.map((item, itemIndex) => (
-            <div
-              key={(item.add ? '+' : '') + item.name}
-              role='option'
-              aria-selected={itemIndex === active}
-              className={cn(
-                ITEM,
-                'cursor-default text-sm',
-                itemIndex === active && 'bg-hover-bg',
-                item.add && 'text-muted',
+      </ComboboxChips>
+      <ComboboxContent anchor={anchor}>
+        <ComboboxList>
+          {(name: string) => (
+            <ComboboxItem key={name} value={name} className='text-xs'>
+              {addTyped && name === typed ? (
+                <span className='min-w-0 truncate text-muted-foreground'>
+                  Add “<span className='text-foreground'>{name}</span>”
+                </span>
+              ) : (
+                <span className='min-w-0 truncate font-mono'>{name}</span>
               )}
-              onMouseEnter={() => setIndex(itemIndex)}
-              onClick={() => add(item.name)}
-            >
-              <span className='min-w-0 truncate'>
-                {item.add ? (
-                  <>
-                    Add “<span className='text-text'>{item.name}</span>”
-                  </>
-                ) : (
-                  <span className='font-mono'>{item.name}</span>
-                )}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }

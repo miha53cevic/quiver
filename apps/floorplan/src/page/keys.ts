@@ -67,7 +67,7 @@ export function onKeyDown(event: KeyboardEvent): void {
     return runKey(event.key, true);
   }
   if (mod || event.altKey || event.isComposing) return;
-  if (document.querySelector('dialog[open]')) return; // Esc closes it natively
+  if (document.querySelector('[role="dialog"][data-open]')) return; // a dialog takes its own Esc (ui/Modal)
   // while a take is on, Enter stops it and Esc throws it away, from the box too (it's read-only then)
   const { phase } = getState().voice;
   if (phase !== 'idle' && (event.key === 'Enter' || event.key === 'Escape')) {
@@ -90,9 +90,9 @@ export function onKeyDown(event: KeyboardEvent): void {
       else (event.target as HTMLElement).blur();
     } else if (!typing) {
       // as the other shortcuts: the button clicked last lets go, or Chromium rings it now (a menu's own Esc hands focus
-      // back to its trigger, so focus inside a popover stays)
+      // back to its trigger, so focus inside a menu stays)
       const focused = document.activeElement;
-      if (focused instanceof HTMLElement && !focused.closest('[popover]')) focused.blur();
+      if (focused instanceof HTMLElement && !focused.closest('[role="menu"]')) focused.blur();
       runKey('Escape', false);
     }
     return;

@@ -43,7 +43,7 @@ function addRows(node: TreeDir, path: string, depth: number, context: TreeContex
         data-part='dir'
         data-through={through || undefined}
         aria-expanded={!closed}
-        className='flex h-control-xs w-full items-center gap-1 rounded-none pr-3 font-semibold whitespace-nowrap select-none'
+        className='flex h-6 w-full items-center gap-1 rounded-none pr-3 font-semibold whitespace-nowrap select-none'
         style={{ paddingLeft: indentAt(depth) + 'px' }}
         {...tipAttrs(dirPath + (through ? ' — ' + DIR_TITLE[through] : ''), { cut: !through })}
         onClick={() => toggleDir(dirPath)}
@@ -68,7 +68,7 @@ function addRows(node: TreeDir, path: string, depth: number, context: TreeContex
           aria-hidden
           data-part='guide'
           data-active={holdsActive || undefined}
-          className='pointer-events-none absolute inset-y-0 w-px bg-line-strong data-active:bg-faint'
+          className='pointer-events-none absolute inset-y-0 w-px bg-input data-active:bg-faint'
           style={{ left: indentAt(depth) + TWISTIE / 2 + 'px' }}
         />
         {dirRows}

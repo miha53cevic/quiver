@@ -36,7 +36,7 @@ export function Drawer({ width }: { width: number }) {
       data-tab={tab}
       // over the plan, never wider than leaves a strip of it showing
       style={{ width }}
-      className='absolute inset-y-0 right-0 z-(--z-sticky) flex max-w-[calc(100%-120px)] bg-bg shadow-3'
+      className='absolute inset-y-0 right-0 z-10 flex max-w-[calc(100%-120px)] bg-background shadow-lg'
     >
       <Resizer
         id='drawer-resizer'
@@ -53,10 +53,10 @@ export function Drawer({ width }: { width: number }) {
         <div
           className={cn(
             'flex flex-none items-center gap-2 border-b py-2 pr-2 pl-4 motion-colors',
-            scrolled ? 'border-line' : 'border-transparent',
+            scrolled ? 'border-border' : 'border-transparent',
           )}
         >
-          <h2 data-part='drawer-title' className='m-0 flex-1 text-sm font-semibold'>
+          <h2 data-part='drawer-title' className='m-0 flex-1 text-xs font-semibold'>
             {tab === 'chat' ? 'Chat' : 'Decisions'}
           </h2>
           <IconButton size='xs' label='Close the drawer' shortcut='Esc' data-part='drawer-close' onClick={closeDrawer}>

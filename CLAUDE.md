@@ -17,7 +17,7 @@ apps/lens/          the code review tool: a CLI and an Electron app
 apps/floorplan/     planning with your agent in the browser: a CLI
 apps/sprig/         the git phase: an Electron app
 apps/ui-sandbox/    every @quiver/ui primitive in each state: a local dev server (`bun run sandbox`)
-packages/ui/        @quiver/ui: the design system (tokens, Tailwind theme, primitives, motion, the design checks)
+packages/ui/        @quiver/ui: the design system (shadcn/ui on Base UI in quiver's colors: tokens, Tailwind theme, primitives, motion, the design checks)
 packages/theme/     @quiver/theme: the suggested themes, how a swatch is derived, how a page wears one
 packages/update/    @quiver/update: how every app updates itself (a desktop app's bundle swap in ./bundle)
 packages/desktop/   @quiver/desktop: the Electron apps' shared parts (Forge config, security, smoke runner, icons, zip,

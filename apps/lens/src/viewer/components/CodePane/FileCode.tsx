@@ -133,7 +133,7 @@ export function FileCode() {
     >
       <div
         // the review pill floats over the code: the last rows can scroll out from under it, as the ruler's do
-        className={clsx('code pb-[64px]', pairs && 'split', wraps && 'wrap')}
+        className={clsx('code pb-16', pairs && 'split', wraps && 'wrap')}
         style={pairs && !wraps ? splitWidth(widestLine(file), gutter) : undefined}
         id='code'
         onClick={findUsages}

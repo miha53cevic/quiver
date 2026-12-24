@@ -269,7 +269,7 @@ describe('what the agent is doing', () => {
     expect(text('[data-part=agent]')).toMatch(/agent· writing · \d+s/);
     // the tab's seconds tick in place: it reads as plain text, no rolled-out digits in it
     expect(text('[data-part=status]')).toMatch(/^Agent working · \d+s$/);
-    expect(must('[data-part=agent]').querySelectorAll('.skeleton')).toHaveLength(3);
+    expect(must('[data-part=agent]').querySelectorAll('[data-part=skeleton]')).toHaveLength(3);
   });
 
   test('a reply ends the working state; with the chat not shown it peeks over the composer, in a hidden tab the icon’s badge', async () => {
@@ -617,11 +617,9 @@ describe('keys, as lens has them', () => {
     await click('[data-part=comment-toggle]');
 
     const item = must('#show-keys');
-    item.closest<HTMLElement>('[popover]')!.showPopover?.();
     item.focus();
     await key('body', 'Escape');
     expect(document.activeElement).toBe(item);
-    item.closest<HTMLElement>('[popover]')!.hidePopover?.();
   });
 
   test('tooltips only where the look doesn’t say: Chat and Decisions have theirs, Comment and the menu’s switches none', async () => {
@@ -670,13 +668,23 @@ describe('keys, as lens has them', () => {
   test('a click on the dim closes a dialog; a drag out of it that ends there doesn’t', async () => {
     await key('body', '?');
     await until(() => $$('[data-part=key-row]').length > 5, 'the keys');
-    const dialog = must('[data-part=keys]');
-    fireEvent.pointerDown(must('[data-part=key-groups]'));
-    fireEvent.click(dialog);
+    const dim = must('[data-part=scrim][data-open]');
+    // as a mouse sends them: the press, then the release and its click
+    const press = (element: Element) => {
+      fireEvent.pointerDown(element, { pointerType: 'mouse', button: 0 });
+      fireEvent.mouseDown(element, { button: 0 });
+    };
+    const release = (element: Element) => {
+      fireEvent.pointerUp(element, { pointerType: 'mouse', button: 0 });
+      fireEvent.mouseUp(element, { button: 0 });
+      fireEvent.click(element, { button: 0 });
+    };
+    press(must('[data-part=key-groups]'));
+    release(dim);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect($$('[data-part=key-row]').length).toBeGreaterThan(5);
-    fireEvent.pointerDown(dialog);
-    fireEvent.click(dialog);
+    press(dim);
+    release(dim);
     await until(() => $$('[data-part=key-row]').length === 0, 'the keys closed');
   });
 });
@@ -724,7 +732,11 @@ describe('the plan menu', () => {
     await until(() => $('#plan-other'), 'the other plan');
     // the plan on screen has painted: it's what stays behind while the other one loads
     await fromSdk({ type: 'painted' });
-    expect(must('[role=group][aria-label=Plans]').textContent).toContain('other');
+    // a section is a group named by its title (aria-labelledby)
+    const plans = [...document.querySelectorAll('[role=group]')].find(
+      (group) => document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent === 'Plans',
+    );
+    expect(plans?.textContent).toContain('other');
     await click('#plan-other');
     await until(
       () => /^\/plan\/other\.html\?v=\d+&assets=0$/.test($('[data-part=frame]')?.getAttribute('src') ?? ''),

@@ -3,26 +3,19 @@
 // title shows in the header when it said one. The harness is test/fixtures/viewerPage.ts.
 
 import assert from 'node:assert/strict';
-import { payload, settle, $, $$, pageTest, usePage } from './fixtures/viewerPage.ts';
+import { payload, pick, selectOptions, $, $$, pageTest, usePage } from './fixtures/viewerPage.ts';
 
 usePage();
 
 pageTest("Settings' Pull requests menu picks git alone, or a CLI by its name", async (page) => {
-  const menu = $('#pr-cli') as HTMLSelectElement;
-  assert.deepEqual(
-    [...menu.options].map((option) => [option.value, option.textContent]),
-    [
-      ['', 'git only'],
-      ['gh', 'GitHub CLI'],
-    ],
-  );
-  assert.equal(menu.value, '');
-  menu.value = 'gh';
-  menu.dispatchEvent(new Event('change', { bubbles: true }));
-  await settle();
-  menu.value = '';
-  menu.dispatchEvent(new Event('change', { bubbles: true }));
-  await settle();
+  const menu = $('#pr-cli');
+  assert.deepEqual(await selectOptions(menu), [
+    ['', 'git only'],
+    ['gh', 'GitHub CLI'],
+  ]);
+  assert.equal(menu.dataset.value, '');
+  await pick(menu, 'gh');
+  await pick(menu, '');
   assert.deepEqual(
     page.requests.filter((request) => request.path === '/api/settings').map((request) => request.body),
     [{ prCli: 'gh' }, { prCli: null }],

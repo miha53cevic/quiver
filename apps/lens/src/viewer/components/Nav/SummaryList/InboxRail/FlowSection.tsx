@@ -40,7 +40,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
       className={
         bare
           ? 'group/flow'
-          : 'group/flow not-data-open:cursor-pointer rounded-lg border border-line bg-[color-mix(in_oklab,var(--surface-2)_45%,transparent)] data-flow-page:border-selected-ring data-flow-page:bg-selected-bg'
+          : 'group/flow not-data-open:cursor-pointer rounded-xl border border-border bg-[color-mix(in_oklab,var(--muted)_45%,transparent)] data-flow-page:bg-accent'
       }
       data-inbox-flow={key}
       // folded, the whole section opens it, not only its head
@@ -51,7 +51,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
           open={open}
           data-part='inbox-flow-head'
           // no hover tint: on an open flow it would cover the head, not the section. The tooltip answers instead
-          className='group/head grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 rounded-lg px-3 py-2 text-text not-disabled:hover:bg-transparent hover:[&>.pk]:text-accent group-[:not([data-open]):hover]/flow:[&>.pk]:text-accent'
+          className='group/head grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 rounded-xl px-3 py-2 text-foreground not-disabled:hover:bg-transparent hover:[&>.pk]:text-primary group-[:not([data-open]):hover]/flow:[&>.pk]:text-primary'
           {...tipAttrs(flow.flow?.why)}
           onClick={(event) => {
             event.stopPropagation();
@@ -63,11 +63,11 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
           <span
             data-part='t'
             data-opens={hasPage || undefined}
-            className='overflow-hidden text-md font-semibold text-ellipsis data-opens:underline-offset-4 data-opens:hover:underline whitespace-nowrap [transition:color_var(--motion)] group-hover/head:text-accent group-data-done/flow:font-medium group-data-done/flow:text-muted group-[:not([data-open]):hover]/flow:text-accent'
+            className='overflow-hidden text-sm font-semibold text-ellipsis data-opens:underline-offset-4 data-opens:hover:underline whitespace-nowrap [transition:color_var(--motion)] group-hover/head:text-primary group-data-done/flow:font-medium group-data-done/flow:text-muted-foreground group-[:not([data-open]):hover]/flow:text-primary'
           >
             {flow.flow ? flow.flow.title : 'Not in a story'}
           </span>
-          <span data-part='n' className='text-xs text-muted group-data-done/flow:text-add'>
+          <span data-part='n' className='text-xs text-muted-foreground group-data-done/flow:text-add'>
             {toRead.length > 0 ? toRead.length + ' to read' : 'all read'}
           </span>
           {/* open, its rail draws the path */}
@@ -79,7 +79,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
               {flow.flow.path}
             </span>
           )}
-          <span className='col-[2/-1] mt-1 h-[3px] overflow-hidden rounded-full bg-line'>
+          <span className='col-[2/-1] mt-1 h-[3px] overflow-hidden rounded-full bg-border'>
             <i
               className='block h-full rounded-full bg-add [transition:width_var(--motion-move)]'
               style={{ width: (100 * read.length) / total + '%' }}
@@ -95,7 +95,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
               'flex flex-col gap-2',
               // the flow's path as a line its steps sit on, the cards hanging off it
               railed &&
-                'relative pl-4 before:absolute before:top-3 before:bottom-3 before:left-[5px] before:w-[2px] before:rounded-full before:bg-line',
+                'relative pl-4 before:absolute before:top-3 before:bottom-3 before:left-[5px] before:w-[2px] before:rounded-full before:bg-border',
             )}
           >
             {entries.map((entry, index) =>
@@ -106,7 +106,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
                   key={'step:' + index}
                   data-part='inbox-step'
                   data-done={entry.done || undefined}
-                  className="relative pt-1 eyebrow sm before:absolute before:top-[calc(50%+2px)] before:-left-[15px] before:size-[10px] before:-translate-y-1/2 before:rounded-full before:border-2 before:border-line-strong before:bg-surface before:content-[''] data-done:text-faint data-done:before:border-add data-done:before:bg-add"
+                  className="relative pt-1 eyebrow sm before:absolute before:top-[calc(50%+2px)] before:-left-[15px] before:size-[10px] before:-translate-y-1/2 before:rounded-full before:border-2 before:border-input before:bg-card before:content-[''] data-done:text-faint data-done:before:border-add data-done:before:bg-add"
                 >
                   {entry.name}
                   {entry.done && <span className='ml-2 font-normal text-add'>read</span>}

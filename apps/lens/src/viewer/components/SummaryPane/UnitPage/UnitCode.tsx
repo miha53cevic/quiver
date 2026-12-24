@@ -69,7 +69,7 @@ export function UnitCode({ unit, hoveredCite }: { unit: Unit; hoveredCite: strin
         className={clsx(LINE_NOTE, 'k-' + concern.kind)}
       >
         <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-          <b className='eyebrow sm inline-flex items-center gap-1 text-(--k,var(--line-strong))'>
+          <b className='eyebrow sm inline-flex items-center gap-1 text-(--k,var(--input))'>
             <SignalIcon signal={concern.kind} confirmed={mark === 'real'} /> {concernLabel(concern, mark)}
           </b>
           <span className='ml-auto inline-flex flex-wrap items-center gap-1'>
@@ -134,7 +134,7 @@ export function UnitCode({ unit, hoveredCite }: { unit: Unit; hoveredCite: strin
         )}
         {unit.renamedFrom && (
           <>
-            <div className='px-4 py-1 font-sans text-sm text-muted'>was {unit.renamedFrom.id}</div>
+            <div className='px-4 py-1 font-sans text-xs text-muted-foreground'>was {unit.renamedFrom.id}</div>
             {unit.renamedFrom.removals.flatMap((block, blockIndex) =>
               block.lines.map((text, lineIndex) => (
                 <RemovedRow key={blockIndex + ':' + lineIndex} text={text} gutter={plan.gutter} />

@@ -17,7 +17,7 @@ export function Filter({ inputId, clearId, wrapperId, hidden, placeholder, value
   return (
     <Field
       data-part='nav-filter'
-      className='sticky top-[calc(-1*var(--space-4))] z-(--z-sticky) mb-2'
+      className='sticky top-[calc(-1*calc(var(--spacing)*4))] z-10 mb-2'
       wrapperId={wrapperId}
       style={hiddenStyle(hidden)}
       icon={<Search size={13} />}

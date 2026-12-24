@@ -40,7 +40,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
       {summary ? (
         <h1
           data-part='sum-headline'
-          className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-text'
+          className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-foreground'
         >
           <AgentText text={summary.headline} />
         </h1>
@@ -48,7 +48,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
         <h1
           data-part='sum-headline'
           data-pending=''
-          className='m-0 font-mono text-xl/[1.3] font-medium text-balance text-muted'
+          className='m-0 font-mono text-xl/[1.3] font-medium text-balance text-muted-foreground'
         >
           {unitLabel(unit)}
         </h1>
@@ -57,7 +57,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
         <div
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-tone-line bg-surface [--tone:var(--mod)] px-3 py-2 text-md/[1.5] text-mod'
+          className='rounded-md border border-tone-line bg-card [--tone:var(--mod)] px-3 py-2 text-sm/[1.5] text-mod'
         >
           The code changed since this was summarized.{' '}
           {running ? (
@@ -72,7 +72,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
         !summary && (
           <div
             data-part='sum-note'
-            className='rounded-md border border-line bg-surface px-3 py-2 text-md/[1.5] text-muted'
+            className='rounded-md border border-border bg-card px-3 py-2 text-sm/[1.5] text-muted-foreground'
           >
             {running ? 'On its way: your agent is writing this summary.' : 'Not summarized yet. '}
             {running ? null : checkout ? (

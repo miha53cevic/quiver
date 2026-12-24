@@ -38,20 +38,20 @@ export function UpdateRow({
   });
   return (
     <li
-      className={clsx(ROW, offered ? 'border-tone-line [--tone:var(--accent)]' : 'border-line')}
+      className={clsx(ROW, offered ? 'border-tone-line [--tone:var(--primary)]' : 'border-border')}
       id='setup-update'
       data-state={update.kind}
     >
       <RefreshCw size={16} />
       <span className='grid min-w-0 gap-1'>
         <span className='flex items-center gap-2 leading-[1.4] font-semibold'>
-          {offered && <span className='dot [--dot:var(--accent)]' />}
+          {offered && <span className='dot [--dot:var(--primary)]' />}
           {text.title}
         </span>
         <span
           className={clsx(
-            'text-sm leading-[1.55] [overflow-wrap:anywhere] [&_code]:text-text',
-            update.kind === 'failed' ? 'text-danger' : 'text-muted',
+            'text-xs leading-[1.55] [overflow-wrap:anywhere] [&_code]:text-foreground',
+            update.kind === 'failed' ? 'text-destructive' : 'text-muted-foreground',
           )}
         >
           {textParts(text.line).map((part, index) => (part.code ? <code key={index}>{part.text}</code> : part.text))}
@@ -70,13 +70,16 @@ export function UpdateRow({
       </span>
       <span className='flex items-center gap-3 self-center'>
         {update.kind === 'current' && (
-          <span className='inline-flex items-center gap-1 text-sm whitespace-nowrap text-add'>
+          <span className='inline-flex items-center gap-1 text-xs whitespace-nowrap text-add'>
             <Check size={13} />
             Latest
           </span>
         )}
         {text.busy && (
-          <span data-part='update-busy' className='inline-flex items-center gap-2 text-sm whitespace-nowrap text-muted'>
+          <span
+            data-part='update-busy'
+            className='inline-flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground'
+          >
             <Spinner />
             {text.busy}
           </span>

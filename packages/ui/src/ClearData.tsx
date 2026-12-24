@@ -24,7 +24,7 @@ interface ClearDataDialogProps {
   busy?: boolean;
   /** The ticked kinds that hold something, each in its scope */
   onClear: (picks: Record<string, ClearScope>) => void;
-  /** The <dialog>'s id, for the page's own use */
+  /** The dialog's id, for the page's own use */
   id?: string;
 }
 
@@ -87,7 +87,7 @@ export function ClearDataDialog({
       closeButton
       footer={
         <>
-          <span className='min-w-0 flex-1 text-sm text-muted'>{note}</span>
+          <span className='min-w-0 flex-1 text-xs text-muted-foreground'>{note}</span>
           <Button data-part='clear-cancel' variant='ghost' onClick={onClose}>
             Cancel
           </Button>
@@ -138,7 +138,7 @@ export function ClearDataDialog({
                 }
               />
               {checked.has(kind.id) && kind.warning && (
-                <p data-part='clear-warning' className='m-0 pr-3 pb-2 pl-[40px] text-sm/[1.45] text-risk'>
+                <p data-part='clear-warning' className='m-0 pr-3 pb-2 pl-10 text-xs/[1.45] text-risk'>
                   {kind.warning}
                 </p>
               )}
@@ -150,7 +150,7 @@ export function ClearDataDialog({
         <ul
           data-part='clear-gone'
           aria-label='What goes'
-          className="m-0 grid list-none gap-1 rounded-md bg-tone-tint px-3 py-2 [--tone:var(--danger)] [&_li]:font-mono [&_li]:text-xs [&_li]:[overflow-wrap:anywhere] [&_li]:before:text-danger [&_li]:before:content-['−_']"
+          className="m-0 grid list-none gap-1 rounded-md bg-tone-tint px-3 py-2 [--tone:var(--destructive)] [&_li]:font-mono [&_li]:text-xs [&_li]:[overflow-wrap:anywhere] [&_li]:before:text-destructive [&_li]:before:content-['−_']"
         >
           {gone.map((path) => (
             <li key={path}>{path}</li>

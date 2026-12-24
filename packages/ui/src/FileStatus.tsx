@@ -31,7 +31,7 @@ export function StatusLetter({ status, letter }: { status: FileStatus; letter?: 
       data-part='status-letter'
       data-status={status}
       className={
-        'inline-block w-[12px] flex-none text-center font-mono text-sm leading-none font-semibold text-tone ' +
+        'inline-block w-[12px] flex-none text-center font-mono text-xs leading-none font-semibold text-tone ' +
         TONES[status]
       }
     >
@@ -46,12 +46,12 @@ export function StatusBadge({ status }: { status: FileStatus }) {
     <span
       data-part='status-badge'
       className={
-        'inline-flex flex-none items-center gap-2 rounded-full bg-tone-tint p-1 pr-2 font-sans text-sm/[1.3] font-semibold whitespace-nowrap text-tone ' +
+        'inline-flex flex-none items-center gap-2 rounded-full bg-tone-tint p-1 pr-2 font-sans text-xs/[1.3] font-semibold whitespace-nowrap text-tone ' +
         TONES[status]
       }
     >
       {/* the letter centered by its line box, not by the font's metrics (which sit capitals high or low) */}
-      <span className='inline-block size-4 rounded-full bg-tone-tint-strong text-center font-sans text-2xs/[16px] font-bold'>
+      <span className='inline-block size-4 rounded-full bg-tone-tint-strong text-center font-sans text-xs/[16px] font-bold'>
         {LETTERS[status]}
       </span>
       {NAMES[status]}

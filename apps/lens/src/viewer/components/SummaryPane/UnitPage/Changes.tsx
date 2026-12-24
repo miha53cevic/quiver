@@ -20,12 +20,12 @@ export function Changes({ changes, onHover }: ChangesProps) {
         <p
           key={changeIndex}
           data-part='scn'
-          className='-mx-2 my-0 rounded-md px-2 py-1 text-base/[1.6] hover:bg-hover-bg [&_del]:text-muted [&_del]:decoration-del [&_ins]:rounded-xs [&_ins]:bg-add-bg [&_ins]:px-1 [&_ins]:text-text [&_ins]:no-underline [&_ins]:shadow-[inset_0_-1.5px_0_var(--add)]'
+          className='-mx-2 my-0 rounded-md px-2 py-1 text-sm/[1.6] hover:bg-accent [&_del]:text-muted-foreground [&_del]:decoration-del [&_ins]:rounded-xs [&_ins]:bg-add-bg [&_ins]:px-1 [&_ins]:text-foreground [&_ins]:no-underline [&_ins]:shadow-[inset_0_-1.5px_0_var(--add)]'
           data-line={change.line}
           onMouseEnter={() => onHover(change.line)}
           onMouseLeave={() => onHover(null)}
         >
-          <span className='font-serif text-muted italic'>
+          <span className='font-serif text-muted-foreground italic'>
             When <AgentText text={change.when} />:
           </span>{' '}
           {change.before ? (
@@ -36,7 +36,7 @@ export function Changes({ changes, onHover }: ChangesProps) {
               <ArrowRight size={12} className='align-[-1px] text-faint' />{' '}
             </>
           ) : (
-            <span className='mr-2 rounded-xs bg-add p-1 align-[2px] leading-none text-surface eyebrow sm'>new</span>
+            <span className='mr-2 rounded-xs bg-add p-1 align-[2px] leading-none text-card eyebrow sm'>new</span>
           )}
           <ins>
             <AgentText text={change.now} />

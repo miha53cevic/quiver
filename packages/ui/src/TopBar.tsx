@@ -6,7 +6,7 @@ export function TopBar({ className, children }: { className?: string; children: 
   return (
     <header
       data-part='header'
-      className={cn('flex h-[52px] flex-none items-center gap-2 border-b border-line bg-bg px-3', className)}
+      className={cn('flex h-[52px] flex-none items-center gap-2 border-b border-border bg-background px-3', className)}
     >
       {children}
     </header>
@@ -15,5 +15,5 @@ export function TopBar({ className, children }: { className?: string; children: 
 
 /** A hairline between two groups of the bar's controls. */
 export function TopBarDivider() {
-  return <span data-part='header-divider' className='mx-1 h-5 w-px flex-none bg-line' />;
+  return <span data-part='header-divider' className='mx-1 h-5 w-px flex-none bg-border' />;
 }

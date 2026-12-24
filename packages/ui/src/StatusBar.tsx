@@ -3,15 +3,14 @@
 // editor's status bar has them: one that leads somewhere is itself the button. The page decides
 // what it says; this draws it, the same in the viewer and in the app's own screens.
 
-import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Check, CircleAlert, MessageSquare, TriangleAlert, Unplug, X } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from './Button.tsx';
-import { MenuItem, MenuPanel } from './Menu.tsx';
+import { Menu, MenuItem } from './Menu.tsx';
 import { riseIn } from './motion.ts';
 import { Spinner } from './Spinner.tsx';
 import { tipAttrs } from './Tip.tsx';
-import { cssPx } from './zoom.ts';
 
 export type StatusKind = 'gone' | 'failed' | 'working' | 'waiting' | 'done' | 'idle';
 
@@ -56,25 +55,25 @@ export interface BarNotice {
 
 // the color carries meaning only on the icon and the label; the reason after it is ordinary muted text
 const ICON_COLORS: Record<StatusKind, string> = {
-  gone: 'text-danger',
-  failed: 'text-danger',
-  working: 'text-accent',
+  gone: 'text-destructive',
+  failed: 'text-destructive',
+  working: 'text-primary',
   waiting: 'text-question',
   done: 'text-add',
   idle: '',
 };
 // at rest: deliberately dull, so any other status stands out against it
 const LABEL_COLORS: Record<StatusKind, string> = {
-  gone: 'text-danger font-semibold',
-  failed: 'text-danger font-semibold',
-  working: 'text-text font-semibold',
-  waiting: 'text-text font-semibold',
-  done: 'text-text font-semibold',
-  idle: 'text-muted font-normal',
+  gone: 'text-destructive font-semibold',
+  failed: 'text-destructive font-semibold',
+  working: 'text-foreground font-semibold',
+  waiting: 'text-foreground font-semibold',
+  done: 'text-foreground font-semibold',
+  idle: 'text-muted-foreground font-normal',
 };
 const NOTICE_DOTS: Record<'live' | 'accent', string> = {
   live: '[--dot:var(--add)]',
-  accent: '[--dot:var(--accent)]',
+  accent: '[--dot:var(--primary)]',
 };
 // every item: the bar's full height, a tint under the pointer; the items touch, so their tints meet
 const ITEM = 'inline-flex h-full flex-none items-center gap-2 px-2';
@@ -130,7 +129,7 @@ export function StatusBar({ status, notices }: { status: BarStatus; notices: Bar
   return (
     <footer
       data-part='status-bar'
-      className='flex h-[28px] flex-none items-center border-t border-line bg-bg px-1 text-xs whitespace-nowrap text-muted'
+      className='flex h-[28px] flex-none items-center border-t border-border bg-background px-1 text-xs whitespace-nowrap text-muted-foreground'
       id='status-bar'
     >
       {/* polite: a screen reader hears what the bar says, without being interrupted */}
@@ -163,7 +162,12 @@ export function StatusBar({ status, notices }: { status: BarStatus; notices: Bar
           id='status-action'
           variant='ghost'
           size='sm'
-          className={clsx(ITEM, ITEM_BUTTON, 'font-semibold', status.action.primary ? 'text-accent' : 'text-text')}
+          className={clsx(
+            ITEM,
+            ITEM_BUTTON,
+            'font-semibold',
+            status.action.primary ? 'text-primary' : 'text-foreground',
+          )}
           onClick={status.action.run}
         >
           {status.action.label}
@@ -193,8 +197,6 @@ export function StatusBar({ status, notices }: { status: BarStatus; notices: Bar
  */
 function Notices({ notices }: { notices: BarNotice[] }) {
   const [fit, setFit] = useState(Infinity);
-  const menuId = useId();
-  const menuRef = useRef<HTMLDivElement>(null);
   // a new callback for each set of notices: React calls it again once they're drawn, and it measures them
   const noticeKey = notices.map((notice) => notice.id + '\n' + notice.text).join('\n\n');
   const followRoom = useCallback(
@@ -254,18 +256,22 @@ function Notices({ notices }: { notices: BarNotice[] }) {
       })}
       {folded.length > 0 && (
         <>
-          <Button
-            variant='ghost'
-            size='sm'
-            data-part='status-more'
-            className={clsx(ITEM, ITEM_BUTTON, 'order-last font-semibold text-text')}
-            popoverTarget={menuId}
-            aria-label={folded.length + ' more'}
-            onClick={(event) => placeAbove(menuRef.current, event.currentTarget)}
+          {/* above its item (the bar is at the bottom), right-aligned with it */}
+          <Menu
+            side='top'
+            className='w-auto max-w-[480px]'
+            button={
+              <Button
+                variant='ghost'
+                size='sm'
+                data-part='status-more'
+                className={clsx(ITEM, ITEM_BUTTON, 'order-last font-semibold text-foreground')}
+                aria-label={folded.length + ' more'}
+              >
+                +{folded.length}
+              </Button>
+            }
           >
-            +{folded.length}
-          </Button>
-          <MenuPanel panelRef={menuRef} id={menuId} className='w-auto max-w-[480px]'>
             {folded.map((notice) => (
               <MenuItem
                 key={notice.id}
@@ -276,7 +282,7 @@ function Notices({ notices }: { notices: BarNotice[] }) {
                 {notice.text}
               </MenuItem>
             ))}
-          </MenuPanel>
+          </Menu>
         </>
       )}
     </div>
@@ -304,13 +310,4 @@ export function noticesThatFit(widths: number[], room: number): number {
   let count = 0;
   while (count < widths.length && used + widths[count] <= room) used += widths[count++];
   return count;
-}
-
-/** The "+N" menu opens above its item (the bar is at the bottom), right-aligned with it. */
-function placeAbove(menu: HTMLElement | null, trigger: HTMLElement) {
-  if (!menu) return;
-  const rect = trigger.getBoundingClientRect();
-  menu.style.top = 'auto';
-  menu.style.bottom = cssPx(window.innerHeight - rect.top) + 6 + 'px';
-  menu.style.right = Math.max(8, cssPx(window.innerWidth - rect.right)) + 'px';
 }

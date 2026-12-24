@@ -103,12 +103,12 @@ export function Tab({
       ref={tabRef}
       className={cn(
         // the focus ring goes around the whole tab, its buttons included
-        'group/tab flex max-w-[280px] flex-none items-center rounded-full border border-transparent pr-1 text-sm whitespace-nowrap text-muted select-none hover:text-text has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-focus data-active:border-selected-ring data-active:bg-selected-bg data-active:text-text data-dragging:text-text',
+        'group/tab flex max-w-[280px] flex-none items-center rounded-full border border-transparent pr-1 text-xs whitespace-nowrap text-muted-foreground select-none hover:text-foreground has-[[role=tab]:focus-visible]:outline-2 has-[[role=tab]:focus-visible]:outline-offset-2 has-[[role=tab]:focus-visible]:outline-ring data-active:bg-accent data-active:font-medium data-active:text-foreground data-dragging:text-foreground',
         mono && 'font-mono',
         floatButtons && 'relative pr-2',
         label && 'relative pr-0',
         flat &&
-          'h-full rounded-none border-0 border-r border-line pr-2 data-active:border-line data-active:bg-surface data-active:shadow-[inset_0_1px_0_var(--accent)] [&>[role=tab]]:rounded-none [&>[role=tab]]:pl-4',
+          'h-full rounded-none border-0 border-r border-border pr-2 data-active:border-border data-active:bg-card data-active:shadow-[inset_0_1px_0_var(--primary)] [&>[role=tab]]:rounded-none [&>[role=tab]]:pl-4',
         className,
       )}
       onAuxClick={(event: MouseEvent) => {
@@ -124,7 +124,7 @@ export function Tab({
         id={id}
         className={cn(
           'flex min-w-0 items-center gap-2 rounded-full py-1 pr-1 pl-3 text-inherit leading-[1.5] focus-visible:outline-none [&_svg]:flex-none',
-          label && 'size-control justify-center p-0',
+          label && 'size-8 justify-center p-0',
         )}
         role='tab'
         aria-label={label}
@@ -139,7 +139,7 @@ export function Tab({
           data-part='tab-buttons'
           // solid, in the tab's own color (the page's, the selected tint over it in front): the buttons cover the
           // words' end with no fade. Only the buttons take clicks, so the tab stays clickable up to them
-          className='pointer-events-none absolute inset-y-0 right-1 hidden items-center rounded-r-full bg-bg pl-1 group-focus-within/tab:flex group-hover/tab:flex group-data-active/tab:[background:linear-gradient(var(--selected-bg),var(--selected-bg)),var(--bg)] [&>*]:pointer-events-auto'
+          className='pointer-events-none absolute inset-y-0 right-1 hidden items-center rounded-r-full bg-background pl-1 group-focus-within/tab:flex group-hover/tab:flex group-data-active/tab:[background:linear-gradient(var(--accent),var(--accent)),var(--background)] [&>*]:pointer-events-auto'
         >
           {actions}
           {close}

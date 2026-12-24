@@ -24,7 +24,7 @@ export function SummaryPane() {
     <div
       key={page === 'unit' ? 'unit:' + (unit?.id ?? '') : page === 'flow' ? 'flow:' + flow : (page ?? 'none')}
       data-part='summary-pane'
-      className='min-w-0 flex-1 overflow-auto bg-bg'
+      className='min-w-0 flex-1 overflow-auto bg-background'
       id='summary-pane'
       style={hiddenStyle(!shown)}
       data-unit={unit?.id}
@@ -35,7 +35,7 @@ export function SummaryPane() {
         (unit ? (
           <UnitPage unit={unit} />
         ) : (
-          <div className='mx-auto mt-[calc(var(--screen-h)*0.12)] max-w-[560px] px-6 leading-[1.6] text-muted'>
+          <div className='mx-auto mt-[calc(var(--screen-h)*0.12)] max-w-[560px] px-6 leading-[1.6] text-muted-foreground'>
             nothing changed
           </div>
         ))}

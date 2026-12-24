@@ -21,7 +21,7 @@ export function SectionHead({ title, count, open, onToggle, children, className 
       <Disclosure
         open={open}
         onClick={onToggle}
-        className='eyebrow min-w-0 flex-1 gap-1 px-1 py-0 text-2xs font-normal text-muted'
+        className='eyebrow min-w-0 flex-1 gap-1 px-1 py-0 text-xs font-normal text-muted-foreground'
       >
         {title}
         {count !== undefined && <span className='text-faint'>{count}</span>}

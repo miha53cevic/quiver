@@ -12,7 +12,7 @@ export function Swatch({ bg, accent }: SwatchProps) {
   return (
     <span
       data-part='swatch'
-      className='inline-block size-4 flex-none rounded-full border border-line-strong bg-[linear-gradient(135deg,var(--swatch-bg,var(--code-bg))_50%,currentColor_50%)] text-accent'
+      className='inline-block size-4 flex-none rounded-full border border-input bg-[linear-gradient(135deg,var(--swatch-bg,var(--code-bg))_50%,currentColor_50%)] text-primary'
       style={style}
     />
   );

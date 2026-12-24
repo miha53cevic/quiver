@@ -67,7 +67,7 @@ export function KeysDialog() {
           />
         </div>
       }
-      bodyClassName='block text-md'
+      bodyClassName='block text-sm'
     >
       {groups.length === 0 ? (
         <div className='no-match'>no shortcut matches</div>

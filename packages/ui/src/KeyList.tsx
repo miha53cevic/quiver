@@ -13,7 +13,7 @@ export function keycap(key: string): string {
 /** The groups, side by side when there's room for two of them (320px each) */
 export function KeyGroups({ children }: { children: ReactNode }) {
   return (
-    <div data-part='key-groups' className='columns-[2_320px] gap-x-8'>
+    <div data-part='key-groups' className='columns-[2_320px] gap-x-12'>
       {children}
     </div>
   );
@@ -36,8 +36,8 @@ export function KeyGroup({ label, id, here, badges, children }: KeyGroupProps) {
     <section data-part='key-group' data-group={id} data-here={here || undefined} className='mb-5 break-inside-avoid'>
       {label && (
         <h3 className='m-0 mb-1 flex items-center gap-2'>
-          <span className={cn('eyebrow', here && 'text-accent')}>{label}</span>
-          {here && <Tag color='var(--accent)'>you are here</Tag>}
+          <span className={cn('eyebrow', here && 'text-primary')}>{label}</span>
+          {here && <Tag color='var(--primary)'>you are here</Tag>}
           {badges}
         </h3>
       )}
@@ -61,9 +61,9 @@ export function KeyRow({ action, hint, badges, keys }: KeyRowProps) {
   return (
     <div
       data-part='key-row'
-      className='grid min-h-control grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line last:border-b-0'
+      className='grid min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border last:border-b-0'
     >
-      <span className='min-w-0 text-text'>
+      <span className='min-w-0 text-foreground'>
         {action}
         {hint && <span className='ml-2 text-xs text-faint'>{hint}</span>}
         {badges}

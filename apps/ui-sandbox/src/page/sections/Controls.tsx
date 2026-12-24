@@ -130,7 +130,7 @@ export function SwitchSpecimens() {
       </Specimen>
       <Specimen label='with words of its own'>
         <Switch checked={named} onChange={setNamed}>
-          <span className='text-sm'>Use gh</span>
+          <span className='text-xs'>Use gh</span>
         </Switch>
       </Specimen>
     </Panel>

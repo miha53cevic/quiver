@@ -31,7 +31,7 @@ const SLOW_SECONDS = 20;
 
 /** A section's header in a send: its icon and count, in the kind's own color. */
 const Header = ({ icon, className, children }: { icon: ReactNode; className: string; children: ReactNode }) => (
-  <div className={cn('flex items-center gap-2 text-2xs font-semibold tracking-caps uppercase', className)}>
+  <div className={cn('flex items-center gap-2 text-xs font-semibold tracking-caps uppercase', className)}>
     {icon}
     {children}
   </div>
@@ -71,7 +71,7 @@ const Tiles = ({ attachments }: { attachments: Attachment[] }) => (
 function Attachments({ attachments }: { attachments: Attachment[] }) {
   return (
     <div className='flex flex-col gap-2'>
-      <Header icon={<Paperclip size={13} />} className='text-muted'>
+      <Header icon={<Paperclip size={13} />} className='text-muted-foreground'>
         {plural(attachments.length, 'attachment')}
       </Header>
       <Tiles attachments={attachments} />
@@ -82,7 +82,7 @@ function Attachments({ attachments }: { attachments: Attachment[] }) {
 function Comments({ entry }: { entry: UserEntry }) {
   return (
     <div className='flex flex-col gap-2'>
-      <Header icon={<MessageSquare size={13} />} className='text-accent'>
+      <Header icon={<MessageSquare size={13} />} className='text-primary'>
         {plural(entry.comments.length, 'comment')}
       </Header>
       {entry.comments.map((comment) => (
@@ -90,7 +90,7 @@ function Comments({ entry }: { entry: UserEntry }) {
           <TextLink
             quiet
             icon={null}
-            className='block truncate text-xs text-muted'
+            className='block truncate text-xs text-muted-foreground'
             onClick={() => reveal(comment.target.selector)}
           >
             On “{comment.target.label}”
@@ -114,7 +114,10 @@ function Comments({ entry }: { entry: UserEntry }) {
 function Action({ entry }: { entry: UserEntry }) {
   const build = entry.kind === 'build';
   return (
-    <Header icon={build ? <Hammer size={13} /> : <Power size={13} />} className={build ? 'text-accent' : 'text-danger'}>
+    <Header
+      icon={build ? <Hammer size={13} /> : <Power size={13} />}
+      className={build ? 'text-primary' : 'text-destructive'}
+    >
       {build ? 'Build it' : 'Ended the plan'}
     </Header>
   );
@@ -140,12 +143,12 @@ function Sent({ entry, queued = false }: { entry: UserEntry; queued?: boolean })
       data-part='user-send'
       data-kind={entry.kind}
       data-queued={queued || undefined}
-      className='ml-7 flex flex-col gap-2'
+      className='ml-8 flex flex-col gap-2'
     >
       <div
         className={cn(
-          'flex flex-col gap-3 rounded-lg px-3 py-2',
-          queued ? 'border border-dashed border-line-strong' : 'bg-surface-2',
+          'flex flex-col gap-3 rounded-xl px-3 py-2',
+          queued ? 'border border-dashed border-input' : 'bg-muted',
         )}
       >
         {queued && (
@@ -154,7 +157,7 @@ function Sent({ entry, queued = false }: { entry: UserEntry; queued?: boolean })
           </div>
         )}
         {parts.flatMap((part, index) =>
-          index ? [<div key={`rule${index}`} className='h-px bg-line' />, part] : [part],
+          index ? [<div key={`rule${index}`} className='h-px bg-border' />, part] : [part],
         )}
       </div>
     </div>
@@ -165,7 +168,7 @@ function Sent({ entry, queued = false }: { entry: UserEntry; queued?: boolean })
 function AgentReply({ entry }: { entry: AgentEntry }) {
   return (
     <div ref={riseIn} data-part='agent-reply' className='flex flex-col gap-1'>
-      <div className='flex items-center gap-2 text-xs text-muted'>
+      <div className='flex items-center gap-2 text-xs text-muted-foreground'>
         <span className='dot [--dot:var(--faint)]' />
         agent
       </div>
@@ -180,18 +183,18 @@ function Divider({ revision, latest }: { revision: number; latest: boolean }) {
   const shown = usePlanner((state) => state.view?.state.revision);
   const seeChanges = latest && revision === shown && changes && changes.count > 0;
   return (
-    <div data-part='revision-divider' className='flex items-center gap-2 text-2xs text-faint'>
-      <span className='h-px flex-1 bg-line' />
-      <span className='font-medium text-muted'>rev {revision}</span>
+    <div data-part='revision-divider' className='flex items-center gap-2 text-xs text-faint'>
+      <span className='h-px flex-1 bg-border' />
+      <span className='font-medium text-muted-foreground'>rev {revision}</span>
       {seeChanges && (
         <>
           ·
-          <TextLink quiet icon={null} data-part='see-changes' className='text-accent' onClick={() => stepChange(0)}>
+          <TextLink quiet icon={null} data-part='see-changes' className='text-primary' onClick={() => stepChange(0)}>
             see {plural(changes.count, 'change')}
           </TextLink>
         </>
       )}
-      <span className='h-px flex-1 bg-line' />
+      <span className='h-px flex-1 bg-border' />
     </div>
   );
 }
@@ -200,8 +203,8 @@ function Divider({ revision, latest }: { revision: number; latest: boolean }) {
 function Writing({ building, working, seconds }: { building: boolean; working: string; seconds: number }) {
   return (
     <div key='working' ref={riseIn} data-part='agent' data-state='working' className='flex flex-col gap-2'>
-      <div className='flex items-center gap-2 text-xs text-muted'>
-        <span className='dot pulse [--dot:var(--accent)]' />
+      <div className='flex items-center gap-2 text-xs text-muted-foreground'>
+        <span className='dot pulse [--dot:var(--primary)]' />
         agent
         <span className='text-faint'>{`· ${building ? 'building' : 'writing'} · ${working}`}</span>
       </div>
@@ -211,7 +214,7 @@ function Writing({ building, working, seconds }: { building: boolean; working: s
             <Skeleton width='64%' />
             {['78%', '62%', '70%'].map((width) => (
               <div key={width} className='flex items-center gap-2 pl-2'>
-                <span className='dot [--dot:var(--skeleton)]' />
+                <span className='dot [--dot:var(--muted)]' />
                 <Skeleton width={width} />
               </div>
             ))}
@@ -225,7 +228,7 @@ function Writing({ building, working, seconds }: { building: boolean; working: s
         )}
       </div>
       {seconds >= SLOW_SECONDS && (
-        <div data-part='agent-slow' className='text-2xs text-faint'>
+        <div data-part='agent-slow' className='text-xs text-faint'>
           {building ? 'Building can take a few minutes.' : 'Still on it: a bigger edit takes a minute.'}
         </div>
       )}
@@ -237,12 +240,12 @@ function Writing({ building, working, seconds }: { building: boolean; working: s
 function Quiet({ building, working }: { building: boolean; working: string }) {
   return (
     <div key='quiet' ref={riseIn} data-part='agent' data-state='quiet' className='flex flex-col gap-2'>
-      <div className='flex items-center gap-2 text-xs text-muted'>
+      <div className='flex items-center gap-2 text-xs text-muted-foreground'>
         <span className='dot [--dot:var(--risk)]' />
         agent
         <span className='text-faint'>{`· ${building ? 'building' : 'writing'} · no word for ${working}`}</span>
       </div>
-      <p className='m-0 text-xs text-muted'>
+      <p className='m-0 text-xs text-muted-foreground'>
         Still {building ? 'building' : 'writing'}, or the agent stopped. If it replies, the reply shows up here.
       </p>
     </div>
@@ -273,7 +276,7 @@ function Agent() {
   }
   // nobody will pick it up: no spinner and no wait time, only what to run
   return (
-    <div data-part='agent' data-state='none' className='text-sm leading-[1.55] text-muted'>
+    <div data-part='agent' data-state='none' className='text-xs leading-[1.55] text-muted-foreground'>
       {unread ? 'Sent, but no agent is listening. ' : 'No agent is listening. '}
       Run <CopyCommand command={`floorplan listen ${view?.name ?? '<plan>'}`} /> in your agent, or ask it to.
     </div>
@@ -293,7 +296,7 @@ export function Conversation() {
   const lastReply = shown.findLast((entry) => entry.from === 'agent');
   let sentOn = -1;
   return (
-    <section data-part='conversation' className='relative flex flex-col gap-4 text-md'>
+    <section data-part='conversation' className='relative flex flex-col gap-4 text-sm'>
       {shown.flatMap((entry) => {
         if (entry.from === 'user') {
           sentOn = entry.revision;

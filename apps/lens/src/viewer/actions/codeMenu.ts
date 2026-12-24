@@ -1,13 +1,11 @@
 // The code's own right-click menu (components/CodeMenu.tsx): ask about the lines, note them, copy
 // them. It opens on a line of code only; everywhere else, and with Shift held, the browser's stays.
 
-import { getState } from '../store.ts';
+import { getState, update } from '../store.ts';
 import { askSelection } from '../model/askContext.ts';
 import { askSelLabel, codeRowAt, keepRow, selectionHas } from '../ask/selection.ts';
-import { openAt } from '@quiver/ui/Menu.tsx';
+import { afterPress } from '@quiver/ui/Menu.tsx';
 import { noteDone, noteFailure } from './status.ts';
-
-export const CODE_MENU = 'code-menu';
 
 /** A right-click on a line: inside the kept selection the menu acts on it, outside it the line becomes the selection. */
 export function onContextMenu(event: MouseEvent): void {
@@ -16,7 +14,19 @@ export function onContextMenu(event: MouseEvent): void {
   if (!row) return;
   event.preventDefault();
   if (!selectionHas(row)) keepRow(row);
-  openAt(document.getElementById(CODE_MENU), event.clientX, event.clientY);
+  openContextMenu('code', event);
+}
+
+/** Opens a right-click menu where the pointer was, once the press is over (`afterPress`). */
+export function openContextMenu(kind: 'code' | 'tab', event: MouseEvent): void {
+  const at = { kind, x: event.clientX, y: event.clientY };
+  update({ contextMenu: null });
+  afterPress(() => update({ contextMenu: at }));
+}
+
+/** Esc, a click outside or a pick closed it. */
+export function closeContextMenu(): void {
+  update({ contextMenu: null });
 }
 
 export async function copy(text: string, what: string) {

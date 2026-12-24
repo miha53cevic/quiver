@@ -13,7 +13,7 @@ import { usePlanner } from '../../store.ts';
 const PinNumber = ({ n, className }: { n: number; className?: string }) => (
   <span
     className={cn(
-      'grid size-4 flex-none place-items-center rounded-full rounded-bl-none bg-accent text-2xs font-bold text-accent-fg',
+      'grid size-4 flex-none place-items-center rounded-full rounded-bl-none bg-primary text-xs font-bold text-primary-foreground',
       className,
     )}
   >
@@ -31,7 +31,7 @@ export function CommentList() {
     <div
       data-part='tray'
       aria-label='Comments that go with your next send'
-      className='relative flex max-h-[160px] flex-none flex-col overflow-y-auto border-b border-line py-1'
+      className='relative flex max-h-[160px] flex-none flex-col overflow-y-auto border-b border-border py-1'
     >
       {queue.map((comment, at) => (
         <div
@@ -39,10 +39,10 @@ export function CommentList() {
           data-part='queued-comment'
           data-comment-id={comment.id}
           data-editing={editing === comment.id || undefined}
-          className='flex items-center gap-2 py-1 pr-3 pl-4 text-sm data-editing:bg-selected-bg'
+          className='flex items-center gap-2 py-1 pr-3 pl-4 text-xs data-editing:bg-accent'
         >
           <PinNumber n={at + 1} />
-          <span className='max-w-[30%] flex-none truncate text-muted'>{comment.target.label}</span>
+          <span className='max-w-[30%] flex-none truncate text-muted-foreground'>{comment.target.label}</span>
           <TextLink
             quiet
             icon={null}
@@ -56,14 +56,14 @@ export function CommentList() {
             <span
               data-part='comment-attachments'
               aria-label={`${comment.attachments.length} attached`}
-              className='inline-flex flex-none items-center gap-1 text-xs text-muted'
+              className='inline-flex flex-none items-center gap-1 text-xs text-muted-foreground'
             >
               <Paperclip size={12} />
               {comment.attachments.length}
             </span>
           ) : null}
           {editing === comment.id ? (
-            <span aria-hidden className='size-control-xs flex-none' />
+            <span aria-hidden className='size-6 flex-none' />
           ) : (
             <IconButton
               size='xs'

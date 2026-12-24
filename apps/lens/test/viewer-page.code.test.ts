@@ -99,7 +99,7 @@ pageTest('the fold level pins the regions scored above it', async () => {
   );
   await click($('#threshold [data-value="1"]'));
   assert.equal($$('#code .region.pinned').length, 0);
-  assert.equal($('#threshold [aria-checked="true"]').dataset.value, '1');
+  assert.equal($('#threshold [aria-pressed="true"]').dataset.value, '1');
   assert.equal($('#threshold-hint').textContent, 'Level 1 folds import, guard, logging.');
 });
 
@@ -117,7 +117,7 @@ pageTest(
 pageTest(
   'a reopened viewer comes back at the fold level the reader picked',
   async () => {
-    assert.equal($('#threshold [aria-checked="true"]').dataset.value, '0');
+    assert.equal($('#threshold [aria-pressed="true"]').dataset.value, '0');
     assert.deepEqual(
       $$('#code .region.pinned').map((region) => region.dataset.cat),
       ['guard', 'logging'],
@@ -129,7 +129,7 @@ pageTest(
 pageTest(
   'a fold level picked over another config is dropped: the new config wins',
   async () => {
-    assert.equal($('#threshold [aria-checked="true"]').dataset.value, '1');
+    assert.equal($('#threshold [aria-pressed="true"]').dataset.value, '1');
     assert.equal($$('#code .region.pinned').length, 0);
   },
   { foldLevel: { level: 0, base: 2 } },
@@ -629,7 +629,7 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
       .filter((page) => !page.hidden)
       .map((page) => page.dataset.page);
   await key(',');
-  assert.ok(($('#settings-modal') as HTMLDialogElement).open);
+  assert.ok($('#settings-modal').hasAttribute('data-open'));
   assert.deepEqual(
     $$('#settings-modal [role="tab"]').map((tab) => tab.textContent),
     ['General', 'Code', 'Summary', 'AI', 'Experimental', 'Debug', 'Config'],
@@ -659,10 +659,14 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
   fireEvent.keyDown($('#settings-tab-code'), { key: 'ArrowDown' });
   await settle();
   assert.deepEqual(shownPages(), ['summary'], '↓ moves down the rail');
-  ($('#settings-modal') as HTMLDialogElement).close();
+  // as Esc closes it
+  $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
   await key(',');
   assert.deepEqual(shownPages(), ['summary'], 'it opens again where it was left');
-  ($('#settings-modal') as HTMLDialogElement).close();
+  // as Esc closes it
+  $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
 
   assert.deepEqual(
     [...$('#settings-btn').closest('[data-part="menu"]')!.querySelectorAll('[role="menuitem"]')].map((item) => item.id),
@@ -676,9 +680,11 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
     page.requests.some((request) => request.method === 'POST' && request.path === '/api/settings/reveal'),
     'a click asks the server to show it in Finder or Explorer',
   );
-  ($('#settings-modal') as HTMLDialogElement).close();
+  // as Esc closes it
+  $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
   await click($('#keys-btn'));
-  assert.ok(($('#keys-modal') as HTMLDialogElement).open);
+  assert.ok($('#keys-modal').hasAttribute('data-open'));
   assert.equal(
     document.activeElement,
     $('#keys-filter'),
@@ -726,8 +732,8 @@ pageTest(
 );
 
 pageTest('Code | Summary is one switch: the picked view is checked, and a click or v moves it', async () => {
-  const picked = () => $('#view-switch [aria-checked="true"]').id;
-  assert.equal($('#view-switch').getAttribute('role'), 'radiogroup');
+  const picked = () => $('#view-switch [aria-pressed="true"]').id;
+  assert.equal($('#view-switch').getAttribute('role'), 'group');
   assert.equal(picked(), 'view-code');
   await click($('#view-summary'));
   assert.equal(picked(), 'view-summary');
@@ -878,7 +884,7 @@ pageTest('j / k keep the open file in sight in the tree', async () => {
 });
 
 pageTest('the code clears the review pill, as the ruler does', async () => {
-  assert.ok($('#code').classList.contains('pb-[64px]'));
+  assert.ok($('#code').classList.contains('pb-16'));
 });
 
 pageTest('removed lines keep their syntax colors, in both views', async () => {
@@ -897,29 +903,31 @@ pageTest('removed lines keep their syntax colors, in both views', async () => {
 });
 
 pageTest("the page's tooltip: a button's shows on hover, after a wait, and leaves with the pointer", async () => {
-  const tooltip = () => $('[data-part="tooltip"]');
+  // in the page while it shows (and through its exit)
+  const shown = () => document.querySelector<HTMLElement>('[data-part="tooltip"][data-open]');
+  const tooltip = () => $('[data-part="tooltip"][data-open]');
   const button = $('#search-btn');
   fireEvent.pointerOver(button);
-  assert.ok(!tooltip().dataset.open, 'not at once: the pointer may only be passing');
+  assert.equal(shown(), null, 'not at once: the pointer may only be passing');
   await pause(400);
-  assert.equal(tooltip().dataset.open, 'true');
-  assert.equal(tooltip().querySelector('kbd')?.textContent, '⌘', 'its label and the keycap');
+  assert.ok(shown());
+  assert.equal(tooltip().querySelector('[data-slot="kbd"]')?.textContent, '⌘', 'its label and the keycap');
   assert.equal(button.getAttribute('aria-describedby'), tooltip().id, 'read out as the title was');
 
   fireEvent.pointerOut(button, { relatedTarget: document.body });
-  assert.ok(!tooltip().dataset.open);
+  assert.equal(shown(), null);
   assert.ok(!button.hasAttribute('aria-describedby'));
 
   fireEvent.pointerOver($('#ask-btn'));
-  assert.equal(tooltip().dataset.open, 'true', 'just after another: at once');
+  assert.ok(shown(), 'just after another: at once');
   assert.match(tooltip().textContent!, /^Ask your agent/);
   await key('Escape');
-  assert.ok(!tooltip().dataset.open, 'Esc closes it');
+  assert.equal(shown(), null, 'Esc closes it');
 
   // a tree row's path shows only while its name is cut off, and the page's rows aren't
   fireEvent.pointerOver($('#tree [data-part="file"]'));
   await pause(400);
-  assert.ok(!tooltip().dataset.open, 'nothing the row does not already say');
+  assert.equal(shown(), null, 'nothing the row does not already say');
 });
 
 pageTest("the editor's ruler is its scrollbar", async () => {
@@ -974,7 +982,7 @@ pageTest(
   async (page) => {
     const opened = () =>
       page.requests.filter((request) => request.path === '/api/editor').map((request) => request.body);
-    assert.equal(($('#editor') as HTMLSelectElement).value, 'vscode', 'Settings → General has the pick');
+    assert.equal($('#editor').dataset.value, 'vscode', 'Settings → General has the pick');
     await click($('#open-in-editor'));
     assert.deepEqual(opened(), [{ editor: 'vscode', file: 'src/orders.ts', line: 9 }], 'the first change');
     await rightClick($('#code .row[data-line="17"]'));
@@ -1056,7 +1064,7 @@ pageTest(
     const before = rows();
     await click($('#editor-layout'));
     assert.deepEqual(postedView(page).at(-1), { editorLayout: true, inEditor: true });
-    assert.equal($('#layout [aria-checked="true"]').textContent, 'Editor');
+    assert.equal($('#layout [aria-pressed="true"]').textContent, 'Editor');
     assert.equal($$('#side-by-side').length, 0, 'the picker stands in for the switch');
     assert.ok(($('#hunks-only') as HTMLButtonElement).disabled);
     assert.ok(($('#show-removed') as HTMLButtonElement).disabled);

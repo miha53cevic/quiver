@@ -20,7 +20,7 @@ export function Verdict({ finding, mark, size = 'sm' }: VerdictProps) {
       variant={value === 'dismissed' ? 'ghost' : 'default'}
       size={size}
       // "real", once given, is the reader's check: green, as viewed is
-      className={value === 'real' ? 'aria-pressed:border-add aria-pressed:bg-add aria-pressed:text-surface' : undefined}
+      className={value === 'real' ? 'aria-pressed:border-add aria-pressed:bg-add aria-pressed:text-card' : undefined}
       data-part='vbtn'
       data-mark={value}
       aria-pressed={mark === value}

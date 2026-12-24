@@ -1,19 +1,14 @@
 @layer base {
-  /* The page itself: reset, type, focus, scrollbars, and the few helpers every area uses. */
-
-  * {
-    box-sizing: border-box;
-  }
-
+  /* The page itself on top of Tailwind's reset (preflight): type, focus, scrollbars, and the few helpers every
+     area uses. */
   body {
-    margin: 0;
     display: flex;
     flex-direction: column;
     height: var(--screen-h);
-    background: var(--bg);
-    color: var(--text);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
   }
 
   /* React's root: its children lay out as the body's own */
@@ -21,29 +16,18 @@
     display: contents;
   }
 
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-    color: inherit;
-  }
-
-  /* buttons look like nothing until a component styles them (ui/Button for the usual look) */
+  /* a button is clicked: the pointer says so (preflight leaves buttons the default arrow) */
   button {
-    background: none;
-    border: 0;
-    padding: 0;
     cursor: pointer;
   }
   button:disabled {
-    opacity: var(--disabled);
+    opacity: 0.5;
     cursor: default;
   }
 
   /* one focus ring for everything, on keyboard focus only */
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
@@ -51,21 +35,19 @@
     font-family: var(--font-mono);
   }
 
-  /* a key: its label centered in a keycap, in the UI font (mono fonts draw ⌘ ⇧ ↵ badly) */
-  kbd {
+  /* a key in markup built as text (an answer, a hint): shadcn's Kbd's look, its label centered, in the UI font
+     (mono fonts draw ⌘ ⇧ ↵ badly). Kbd.tsx draws the same with shadcn's Kbd, whose group is a <kbd> too */
+  kbd:not([data-slot]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
-    box-sizing: border-box;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 var(--space-2);
-    border: 1px solid var(--line-strong);
+    gap: calc(var(--spacing) * 1);
+    min-width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    padding: 0 calc(var(--spacing) * 1);
     border-radius: var(--radius-sm);
-    box-shadow: inset 0 -1px 0 var(--line-strong);
-    background: var(--surface);
-    color: var(--text);
+    background: var(--muted);
+    color: var(--muted-foreground);
     font: 500 var(--text-xs)/1 var(--font-sans);
     white-space: nowrap;
     vertical-align: middle;
@@ -78,6 +60,7 @@
 
   /* icons (lucide) take the text's color and sit on its line */
   svg.lucide {
+    display: inline-block;
     flex: none;
     vertical-align: -0.15em;
   }
@@ -87,7 +70,7 @@
     flex: none;
     width: 6px;
     height: 6px;
-    border-radius: var(--radius-full);
+    border-radius: calc(infinity * 1px);
     background: var(--dot, currentColor);
   }
 
@@ -102,7 +85,7 @@
     text-transform: uppercase;
   }
   :where(.eyebrow.sm) {
-    font-size: var(--text-2xs);
+    font-size: var(--text-xs);
   }
 
   /* a caret that turns when its section opens (.pk: Disclosure's) */
@@ -113,10 +96,6 @@
   .caret.open,
   .pk.open {
     transform: rotate(90deg);
-  }
-
-  .spin {
-    animation: spin 0.9s linear infinite;
   }
 
   /* a dot that says something is live (an agent listening, writing): its ring pulses */
@@ -140,6 +119,7 @@
     animation-duration: 260ms;
     animation-timing-function: ease-out;
   }
+  /* what an app's own sheet turns by name (floorplan's loading mark); animate-spin brings Tailwind's own */
   @keyframes spin {
     to {
       transform: rotate(360deg);
@@ -151,8 +131,8 @@
     height: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--line-strong);
-    border: 2px solid var(--bg);
+    background: var(--input);
+    border: 2px solid var(--background);
     border-radius: var(--radius-sm);
   }
   ::-webkit-scrollbar-track {
@@ -172,40 +152,16 @@
     *::after {
       transition: none !important;
     }
-    :not(.spin, .pulse, .pending, .keep-motion) {
+    :not(.animate-spin, .pulse, .pending, .keep-motion) {
       animation: none !important;
     }
   }
 
-  /*
-   * A placeholder block (Skeleton.tsx). Its gradient is fixed to the window, so every block is a slice of the
-   * same sweep: a screen of them moves as one surface, not as forty of them.
-   */
-  .skeleton {
-    display: block;
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    background: linear-gradient(100deg, var(--skeleton) 42%, var(--skeleton-glint) 50%, var(--skeleton) 58%) 0 0 /
-      calc(var(--screen-w) * 2) 100% fixed;
-    animation: skeleton-sweep 1.8s linear infinite;
-  }
   /* a placeholder hidden until the wait is worth showing, 150 ms (animate-[wait-hidden_150ms]) */
   @keyframes wait-hidden {
     from,
     to {
       visibility: hidden;
-    }
-  }
-  @keyframes skeleton-sweep {
-    to {
-      background-position: calc(var(--screen-w) * -2) 0;
-    }
-  }
-  /* less motion (above stops the sweep): the shape alone says it, without the glint caught mid-way */
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton {
-      background: var(--skeleton);
     }
   }
 

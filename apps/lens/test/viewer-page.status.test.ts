@@ -44,7 +44,7 @@ pageTest('the status bar says what is running once it has run a moment, then res
   }) as typeof fetch;
   await click($('#theme-github-light'));
   assert.deepEqual(status(), REST, 'a quick action never shows');
-  assert.equal(($('#theme-github-light') as HTMLButtonElement).disabled, true, 'its control waits at once');
+  assert.equal($('#theme-github-light').getAttribute('aria-disabled'), 'true', 'its control waits at once');
   await pause(220);
   assert.deepEqual(status(), { kind: 'working', label: 'Applying github-light…', detail: '' });
   release();
@@ -331,7 +331,7 @@ test('problems in .lens.json show as a notice, and a click opens Settings on the
       ['.lens.json: 2 problems'],
     );
     await click(notices()[0]);
-    assert.ok(($('#settings-modal') as HTMLDialogElement).open);
+    assert.ok($('#settings-modal').hasAttribute('data-open'));
     assert.deepEqual(
       $$('#settings-modal [data-part="config-problem"]').map((problem) => problem.textContent),
       ['folds.loging', 'foldLevel'],
@@ -439,7 +439,7 @@ test("the page the server sends carries its theme's colors on <html>, before any
     html.startsWith(
       `<html lang="en" data-appearance="light" style="--code-fg:${light.fg};--code-bg:${light.bg};--theme-accent:${light.accent}` +
         `;--diff-add-text-src:${light.diff.addText};--diff-del-text-src:${light.diff.delText}` +
-        `;--bg-src:${light.chrome.bg};--raised-src:${light.chrome.raised}`,
+        `;--background-src:${light.chrome.background};--popover-src:${light.chrome.popover}`,
     ),
   );
   assert.match(html, /;--mod-src:#005cc5ff">/, "the theme's chrome colors follow, the ones it sets");
@@ -467,7 +467,7 @@ pageTest(
 
 pageTest('? opens every shortcut on one page, in groups, the view the reader is in first', async () => {
   await key('?');
-  assert.ok(($('#keys-modal') as HTMLDialogElement).open);
+  assert.ok($('#keys-modal').hasAttribute('data-open'));
   assert.equal(document.activeElement, $('#keys-filter'), 'what is typed next filters');
   const groups = () =>
     $$('#keys-modal [data-part="key-group"]').map(
@@ -481,13 +481,13 @@ pageTest('? opens every shortcut on one page, in groups, the view the reader is 
   // each key its own keycap: ⌘P is ⌘ and P
   const search = $$('#keys-modal [data-part="key-row"]').find((row) => row.textContent!.includes('Search in files'))!;
   assert.deepEqual(
-    [...search.querySelectorAll('kbd')].map((cap) => cap.textContent),
+    [...search.querySelectorAll('[data-slot="kbd"]')].map((cap) => cap.textContent),
     ['⌘', 'P', 'Ctrl', 'P'],
   );
   // a capital letter is drawn with its shift
   const nextNote = $$('#keys-modal [data-part="key-row"]').find((row) => row.textContent!.includes('Next note'))!;
   assert.deepEqual(
-    [...nextNote.querySelectorAll('kbd')].map((cap) => cap.textContent),
+    [...nextNote.querySelectorAll('[data-slot="kbd"]')].map((cap) => cap.textContent),
     ['⇧', 'N'],
   );
   const jk = $$('#keys-modal [data-part="key-row"]').find((row) => row.textContent!.includes('Next / previous file'))!;
@@ -502,16 +502,17 @@ pageTest('? opens every shortcut on one page, in groups, the view the reader is 
   await type($('#keys-filter'), 'nothing like it');
   assert.equal($('#keys-modal .no-match')?.textContent, 'no shortcut matches');
 
-  ($('#keys-modal') as HTMLDialogElement).close();
+  // as Esc closes it
+  $('#keys-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
-  assert.ok(!($('#keys-modal') as HTMLDialogElement).open);
+  assert.equal($$('#keys-modal[data-open]').length, 0);
   await key('?');
   assert.equal(($('#keys-filter') as HTMLInputElement).value, '', 'closing clears the filter');
 });
 
 pageTest('search lists where a name is defined, then its usages; Enter jumps, even into a hidden stretch', async () => {
   await key('p', { ctrlKey: true });
-  assert.ok(($('#search-modal') as HTMLDialogElement).open);
+  assert.ok($('#search-modal').hasAttribute('data-open'));
   await type($('#search-input'), 'toOrder');
   assert.deepEqual(
     $$('#search-results > div').map((row) => row.textContent),
@@ -533,14 +534,14 @@ pageTest('search lists where a name is defined, then its usages; Enter jumps, ev
   assert.equal($('#search-word').getAttribute('aria-pressed'), 'true', 'word is a toggle in the query');
   fireEvent.keyDown($('#search-input'), { key: 'Enter' });
   await settle();
-  assert.ok(!($('#search-modal') as HTMLDialogElement).open);
+  assert.equal($$('#search-modal[data-open]').length, 0);
   assert.ok($('#code .row[data-line="14"]').classList.contains('flash'), 'line 14 was hidden: its stretch opened');
 });
 
 pageTest('⌘⇧P finds a file by its path, its name first; ↵ opens it, and ⌘P comes back to that mode', async () => {
   await key('p', { ctrlKey: true, shiftKey: true });
-  assert.ok(($('#search-modal') as HTMLDialogElement).open);
-  assert.equal($('#search-mode-files').getAttribute('aria-checked'), 'true');
+  assert.ok($('#search-modal').hasAttribute('data-open'));
+  assert.equal($('#search-mode-files').getAttribute('aria-pressed'), 'true');
   assert.equal($$('#search-word').length, 0, 'word and case are for the code');
   await type($('#search-input'), 'orders');
   assert.deepEqual(
@@ -548,7 +549,9 @@ pageTest('⌘⇧P finds a file by its path, its name first; ↵ opens it, and �
     ['Morders.tssrc'],
     'hide tests leaves the test file out',
   );
-  ($('#search-modal') as HTMLDialogElement).close();
+  // as Esc closes it
+  $('#search-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
   await key('t');
   await key('p', { ctrlKey: true, shiftKey: true });
   assert.deepEqual(
@@ -558,7 +561,7 @@ pageTest('⌘⇧P finds a file by its path, its name first; ↵ opens it, and �
   );
   await type($('#search-input'), 'ordtest');
   assert.deepEqual(
-    $$('#search-results [data-path] .text-accent').map((mark) => mark.textContent),
+    $$('#search-results [data-path] .text-primary').map((mark) => mark.textContent),
     ['ord', 'test'],
     'fuzzy: the characters in order, each run marked',
   );
@@ -570,11 +573,11 @@ pageTest('⌘⇧P finds a file by its path, its name first; ↵ opens it, and �
   );
   fireEvent.keyDown($('#search-input'), { key: 'Enter' });
   await settle();
-  assert.ok(!($('#search-modal') as HTMLDialogElement).open);
+  assert.equal($$('#search-modal[data-open]').length, 0);
   assert.equal($('[data-part="tab"][data-active] [data-part="tab-name"]').textContent, 'orders.test.ts');
 
   await key('p', { ctrlKey: true });
-  assert.equal($('#search-mode-files').getAttribute('aria-checked'), 'true', 'the palette opens as it was left');
+  assert.equal($('#search-mode-files').getAttribute('aria-pressed'), 'true', 'the palette opens as it was left');
   await click($('#search-mode-text'));
   assert.ok($('#search-word'), 'back to the code');
   assert.ok($$('#search-results [data-part="search-hit"]').length > 0);
@@ -643,13 +646,8 @@ pageTest('tabs: a double-click keeps a tab, w closes the active one, and a refre
 });
 
 pageTest('a danger menu item has its own hover and focus tints, not the neutral ones', async () => {
-  const classes = [...$('#end-session').classList];
-  assert.ok(!classes.some((name) => name.endsWith(':bg-hover-bg')));
-  assert.ok(classes.includes('[--tone:var(--danger)]'));
-  assert.deepEqual(
-    classes.filter((name) => name.endsWith(':bg-tone-tint')),
-    ['not-disabled:hover:bg-tone-tint', 'focus-visible:bg-tone-tint'],
-  );
+  // shadcn's destructive item: red, and a red tint where another item has the neutral one
+  assert.equal($('#end-session').dataset.variant, 'destructive');
 });
 
 pageTest('⏻ end stops the server and leaves a note', async (page) => {
@@ -684,10 +682,10 @@ pageTest(
       warning: null,
     });
     await click($('#clear-data'));
-    assert.ok(($('#clear-modal') as HTMLDialogElement).open);
+    assert.ok($('#clear-modal').hasAttribute('data-open'));
     assert.ok(($('#clear-confirm') as HTMLButtonElement).disabled, 'nothing ticked: nothing to clear');
     assert.equal(
-      $('#clear-scope-summaries [aria-checked="true"]').dataset.value,
+      $('#clear-scope-summaries [aria-pressed="true"]').dataset.value,
       'this',
       'the scope is in sight from the start, both counts with it',
     );
@@ -720,7 +718,7 @@ pageTest(
       ['GET null', 'POST {"picks":{"summaries":"all","marks":"this"}}'],
       "the marks are this review's, kept by the server",
     );
-    assert.ok(!($('#clear-modal') as HTMLDialogElement).open);
+    assert.equal($$('#clear-modal[data-open]').length, 0);
     assert.equal(
       $('#status [data-part="status-label"]').textContent,
       'Cleared summaries (2 reviews) and viewed and concern marks (1 mark)',

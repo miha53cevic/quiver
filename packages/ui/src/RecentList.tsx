@@ -40,7 +40,10 @@ export function RecentList({ items, onOpen, onForget, disabled, label = 'Recent'
         {items.map((item) => (
           <li key={item.id} data-part='recent-group' className='grid gap-1'>
             {item.openable === false ? (
-              <div data-part='recent-repo' className='flex items-center gap-3 px-3 py-2 font-semibold text-muted'>
+              <div
+                data-part='recent-repo'
+                className='flex items-center gap-3 px-3 py-2 font-semibold text-muted-foreground'
+              >
                 <Folder size={15} className='flex-none' />
                 {item.name}
               </div>
@@ -48,7 +51,7 @@ export function RecentList({ items, onOpen, onForget, disabled, label = 'Recent'
               <Row item={item} onOpen={onOpen} onForget={onForget} disabled={disabled} />
             )}
             {item.children && item.children.length > 0 && (
-              <ul className='m-0 ml-7 grid list-none gap-1 border-l border-line p-0 pl-2'>
+              <ul className='m-0 ml-8 grid list-none gap-1 border-l border-border p-0 pl-2'>
                 {item.children.map((child) => (
                   <Row key={child.id} item={child} onOpen={onOpen} onForget={onForget} disabled={disabled} child />
                 ))}
@@ -77,7 +80,7 @@ function Row({
   const Tag = child ? 'li' : 'div';
   return (
     <Tag
-      {...listRow(false, 'group/recent flex items-center text-text focus-within:bg-hover-bg')}
+      {...listRow(false, 'group/recent flex items-center text-foreground focus-within:bg-accent')}
       data-part='recent'
       data-worktree={child ? '' : undefined}
     >
@@ -93,7 +96,7 @@ function Row({
         {child ? <GitBranch size={13} className='flex-none text-faint' /> : <Folder size={15} className='flex-none' />}
         <span className='grid min-w-0 flex-1'>
           <span className={child ? 'font-medium' : 'font-semibold'}>{item.name}</span>
-          {item.detail && <span className='truncate text-xs text-muted'>{item.detail}</span>}
+          {item.detail && <span className='truncate text-xs text-muted-foreground'>{item.detail}</span>}
           {item.path !== undefined && (
             <span className='truncate font-mono text-xs text-faint' {...tipAttrs(item.path, { cut: true })}>
               {item.path}

@@ -24,7 +24,7 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
   const needed = needsYou(item);
   return (
     <li
-      className={clsx(ROW, needed ? 'border-tone-line [--tone:var(--risk)]' : 'border-line')}
+      className={clsx(ROW, needed ? 'border-tone-line [--tone:var(--risk)]' : 'border-border')}
       id={'setup-' + part}
       data-state={item.state}
       data-needed={needed || undefined}
@@ -35,7 +35,9 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
           {needed && <span className='dot [--dot:var(--risk)]' />}
           {name}
         </span>
-        <span className='text-sm leading-[1.55] [overflow-wrap:anywhere] text-muted [&_code]:text-text'>{what}</span>
+        <span className='text-xs leading-[1.55] [overflow-wrap:anywhere] text-muted-foreground [&_code]:text-foreground'>
+          {what}
+        </span>
         <span className='mt-1 text-xs/[1.5] [overflow-wrap:anywhere] text-faint'>
           <code>{item.where}</code>
           {item.note && (
@@ -49,7 +51,7 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
       <span className='flex items-center gap-3 self-center'>
         {needed && (
           <>
-            <span data-part='setup-state' className='text-sm whitespace-nowrap text-risk'>
+            <span data-part='setup-state' className='text-xs whitespace-nowrap text-risk'>
               {item.state === 'stale' ? 'Out of date' : 'Not installed'}
             </span>
             <Button variant='primary' disabled={busy} onClick={() => launcher.install(part)}>
@@ -59,7 +61,7 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
         )}
         {item.state === 'installed' && (
           <>
-            <span className='inline-flex items-center gap-1 text-sm whitespace-nowrap text-add'>
+            <span className='inline-flex items-center gap-1 text-xs whitespace-nowrap text-add'>
               <Check size={13} />
               Installed
             </span>
@@ -68,7 +70,9 @@ export function SetupRow({ part, icon, name, what, item, busy }: SetupRowProps) 
             </Button>
           </>
         )}
-        {item.state === 'external' && <span className='text-sm whitespace-nowrap text-muted'>Not the app's</span>}
+        {item.state === 'external' && (
+          <span className='text-xs whitespace-nowrap text-muted-foreground'>Not the app's</span>
+        )}
       </span>
     </li>
   );

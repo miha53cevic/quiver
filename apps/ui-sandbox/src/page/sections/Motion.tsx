@@ -26,7 +26,7 @@ import {
 } from '@quiver/ui/motion.ts';
 import { Panel, Specimen } from '../Specimen.tsx';
 
-const CARD = 'rounded-md border border-line bg-raised px-3 py-2 text-sm';
+const CARD = 'rounded-md border border-border bg-popover px-3 py-2 text-xs';
 
 function RiseIn() {
   const [items, setItems] = useState<number[]>([]);
@@ -100,7 +100,7 @@ function GrowOpen() {
   }, []);
   return (
     <Specimen label='growOpen / growClosed: a folder’s files'>
-      <div className='grid w-[200px] gap-1 text-sm [&>button]:px-2 [&>button]:py-1'>
+      <div className='grid w-[200px] gap-1 text-xs [&>button]:px-2 [&>button]:py-1'>
         <Disclosure
           open={open}
           onClick={() => {
@@ -113,7 +113,7 @@ function GrowOpen() {
         {open && (
           <div ref={opened} className='grid overflow-hidden pl-6'>
             {['app.ts', 'store.ts', 'types.ts'].map((name) => (
-              <div key={name} className='py-1 font-mono text-muted'>
+              <div key={name} className='py-1 font-mono text-muted-foreground'>
                 {name}
               </div>
             ))}
@@ -142,10 +142,10 @@ function SlideIn() {
         >
           {open ? 'Close the panel' : 'Open the panel'}
         </Button>
-        <div className='flex h-[88px] overflow-hidden rounded-md border border-line'>
-          <div className='flex-1 p-2 text-sm text-muted'>The page</div>
+        <div className='flex h-[88px] overflow-hidden rounded-md border border-border'>
+          <div className='flex-1 p-2 text-xs text-muted-foreground'>The page</div>
           {open && (
-            <div ref={shown} className='w-[120px] border-l border-line bg-raised p-2 text-sm'>
+            <div ref={shown} className='w-[120px] border-l border-border bg-popover p-2 text-xs'>
               Ask
             </div>
           )}
@@ -303,7 +303,7 @@ export function RollSpecimens() {
   return (
     <Panel>
       <Specimen label='Roll: up when it grows, down when it shrinks'>
-        <div className='flex items-center gap-3 text-lg'>
+        <div className='flex items-center gap-3 text-base'>
           <Button size='sm' onClick={() => setCount(Math.max(0, count - 1))}>
             Fewer
           </Button>
@@ -316,8 +316,8 @@ export function RollSpecimens() {
         </div>
       </Specimen>
       <Specimen label='Ticker: 9s → 10s keeps the s, rolls the rest'>
-        <div className='flex items-center gap-3 text-sm'>
-          <span data-part='ticker-sample' className='text-text'>
+        <div className='flex items-center gap-3 text-xs'>
+          <span data-part='ticker-sample' className='text-foreground'>
             <Ticker text={seconds + 's'} />
           </span>
           <Button size='sm' onClick={() => setRunning(!running)}>

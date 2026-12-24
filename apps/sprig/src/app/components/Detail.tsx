@@ -40,16 +40,16 @@ import { SectionHead } from './SectionHead.tsx';
 /** What a detail panel shows: Panel, or the Loading stand-in */
 const PANEL = 'flex min-h-0 flex-1 flex-col';
 /** A panel's head: its title and buttons, its facts under them */
-const HEAD = 'flex flex-none flex-col gap-2 border-b border-line p-3';
+const HEAD = 'flex flex-none flex-col gap-2 border-b border-border p-3';
 /** The head's facts: counts and names (bold) in a wrapping line */
-const FACTS = 'flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted';
+const FACTS = 'flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground';
 /** A panel's sections, a line between them */
-const SECTION = 'border-b border-line py-2 last:border-b-0';
+const SECTION = 'border-b border-border py-2 last:border-b-0';
 /** A diff's frame: the viewer's own 13px otherwise, so Settings' Code size, or the text's 12px */
 const DIFF =
-  'border-t border-line [--diffs-font-family:var(--font-code)] [--diffs-font-size:var(--text-code)] [--diffs-line-height:var(--code-line,18px)]';
+  'border-t border-border [--diffs-font-family:var(--font-code)] [--diffs-font-size:var(--text-code)] [--diffs-line-height:var(--code-line,18px)]';
 /** A note in a diff's place */
-const NOTE = cn(DIFF, 'flex items-center gap-2 p-3 text-sm text-muted');
+const NOTE = cn(DIFF, 'flex items-center gap-2 p-3 text-xs text-muted-foreground');
 
 /** git's letter, for StatusLetter's colour: U untracked, T type changed, C copied, X unknown */
 const GIT_STATUS: Record<string, FileStatus> = {
@@ -139,7 +139,7 @@ function Head({ title, children, actions }: { title: ReactNode; children?: React
   return (
     <div className={HEAD}>
       <div className='flex min-w-0 items-center gap-2'>
-        <span data-part='detail-title' className='min-w-0 flex-1 truncate text-md font-semibold'>
+        <span data-part='detail-title' className='min-w-0 flex-1 truncate text-sm font-semibold'>
           {title}
         </span>
         {actions}
@@ -209,10 +209,10 @@ function WipPanel() {
         {status && (
           <div className={FACTS}>
             <span>
-              <b className='font-medium text-text'>{status.staged.length}</b> staged
+              <b className='font-medium text-foreground'>{status.staged.length}</b> staged
             </span>
             <span>
-              <b className='font-medium text-text'>{status.unstaged.length}</b> not staged
+              <b className='font-medium text-foreground'>{status.unstaged.length}</b> not staged
             </span>
           </div>
         )}
@@ -282,7 +282,7 @@ function CommitView({ commit, detail, stale }: ViewProps<CommitDetail> & { commi
         <div className={FACTS}>
           <CopyCommand quiet command={commit.sha} shown={short(commit.sha)} />
           <span>
-            <b className='font-medium text-text'>{commit.author}</b>
+            <b className='font-medium text-foreground'>{commit.author}</b>
             {/* the login only when it says more than the name */}
             {login && login.toLowerCase() !== commit.author.toLowerCase() && <> · @{login}</>}
           </span>
@@ -293,7 +293,7 @@ function CommitView({ commit, detail, stale }: ViewProps<CommitDetail> & { commi
       <div className={SCROLL}>
         {body && (
           <div className={cn(SECTION, 'px-3')}>
-            <p className='m-0 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]'>{body}</p>
+            <p className='m-0 text-xs whitespace-pre-wrap [overflow-wrap:anywhere]'>{body}</p>
           </div>
         )}
         {detail ? (
@@ -343,7 +343,7 @@ function BranchPanel({ name }: { name: string }) {
               disabled={branch.head}
               onClick={() => void askDelete(branch.name)}
             >
-              <Trash2 size={14} className='text-danger' />
+              <Trash2 size={14} className='text-destructive' />
             </IconButton>
           </>
         }
@@ -359,11 +359,11 @@ function BranchPanel({ name }: { name: string }) {
               title={<>Commits not on {baseName}</>}
               meta={
                 <>
-                  <span className='text-text'>{detail.commits.length}</span>
+                  <span className='text-foreground'>{detail.commits.length}</span>
                   {detail.behindBase > 0 && (
                     <>
                       {' · '}
-                      <span className='text-text'>{detail.behindBase}</span> behind
+                      <span className='text-foreground'>{detail.behindBase}</span> behind
                     </>
                   )}
                 </>
@@ -374,7 +374,7 @@ function BranchPanel({ name }: { name: string }) {
                 <ListRow
                   key={commit.sha}
                   data-part='commit-row'
-                  className={cn(ROW, 'h-auto min-h-control-sm w-[calc(100%-16px)]')}
+                  className={cn(ROW, 'h-auto min-h-7 w-[calc(100%-16px)]')}
                   onClick={() => select({ kind: 'commit', sha: commit.sha })}
                 >
                   <span className='font-mono text-xs text-faint'>{short(commit.sha)}</span>
@@ -401,7 +401,7 @@ function BranchPanel({ name }: { name: string }) {
               title={<>Changes vs {baseName}</>}
               meta={
                 <>
-                  <span className='text-text'>{plural(detail.files.length, 'file')}</span>
+                  <span className='text-foreground'>{plural(detail.files.length, 'file')}</span>
                   {' · '}
                   <span className='text-add'>+{detail.add}</span> <span className='text-del'>−{detail.del}</span>
                 </>
@@ -463,14 +463,14 @@ function WorktreePanel({ path }: { path: string }) {
               disabled={tree.main || tree.current}
               onClick={() => void askRemoveWorktree(tree.path)}
             >
-              <Trash2 size={14} className='text-danger' />
+              <Trash2 size={14} className='text-destructive' />
             </IconButton>
           </>
         }
       >
         <div className={FACTS}>
           <span>
-            <b className='font-medium text-text'>{tree.branch ?? 'detached'}</b> at{' '}
+            <b className='font-medium text-foreground'>{tree.branch ?? 'detached'}</b> at{' '}
             <span className='font-mono'>{short(tree.sha)}</span>
           </span>
           {tree.prunable ? (
@@ -513,7 +513,7 @@ function StashView({ stash, detail, stale }: ViewProps<StashDetail> & { stash: S
         title={stash.message}
         actions={
           <IconButton label='Drop stash…' tip={false} size='xs' onClick={() => askDropStash(stash.sha)}>
-            <Trash2 size={14} className='text-danger' />
+            <Trash2 size={14} className='text-destructive' />
           </IconButton>
         }
       >
@@ -521,7 +521,7 @@ function StashView({ stash, detail, stale }: ViewProps<StashDetail> & { stash: S
           <span className='font-mono'>stash@{`{${stash.index}}`}</span>
           {stash.branch && (
             <span>
-              on <b className='font-medium text-text'>{stash.branch}</b>
+              on <b className='font-medium text-foreground'>{stash.branch}</b>
             </span>
           )}
           <span>{ago(stash.date)}</span>
@@ -551,7 +551,7 @@ function Section({ title, meta, children }: { title: ReactNode; meta?: ReactNode
   return (
     <div data-part='detail-section' className={SECTION}>
       <SectionHead title={title} open={open} onToggle={() => setOpen(!open)} className='pt-1'>
-        {meta && <span className='px-1 text-2xs text-muted'>{meta}</span>}
+        {meta && <span className='px-1 text-xs text-muted-foreground'>{meta}</span>}
       </SectionHead>
       {open && children}
     </div>
@@ -598,7 +598,7 @@ function FileList({ title, meta, files, folder, spec }: FileListProps) {
               data-path={file.path}
               onClick={() => toggle(file.path)}
             >
-              <ChevronRight size={12} className={cn('caret flex-none text-muted', shown && 'open')} />
+              <ChevronRight size={12} className={cn('caret flex-none text-muted-foreground', shown && 'open')} />
               <StatusLetter
                 status={GIT_STATUS[file.status] ?? 'modified'}
                 letter={file.status === '?' ? 'U' : file.status}
@@ -607,7 +607,7 @@ function FileList({ title, meta, files, folder, spec }: FileListProps) {
                 className={ROW_NAME}
                 {...(file.oldPath ? tipAttrs(`${file.oldPath} → ${file.path}`) : tipAttrs(file.path, { cut: true }))}
               >
-                {name} {dir && <span className='text-muted'>{dir}</span>}
+                {name} {dir && <span className='text-muted-foreground'>{dir}</span>}
               </span>
               {/* before the counts, so they keep the right edge in line with the section's total */}
               {/* a row's own button: under the pointer, or once the keyboard is on it */}
@@ -623,7 +623,7 @@ function FileList({ title, meta, files, folder, spec }: FileListProps) {
                 <Code size={13} />
               </IconButton>
               {(file.add !== null || file.del !== null) && (
-                <span className='flex-none text-2xs tabular-nums'>
+                <span className='flex-none text-xs tabular-nums'>
                   {file.add !== null && <span className='text-add'>+{file.add}</span>}{' '}
                   {file.del !== null && <span className='text-del'>−{file.del}</span>}
                 </span>
@@ -745,7 +745,7 @@ const SKELETON_LINES = ['72%', '55%', '84%', '38%', '66%', '47%'];
 function DiffSkeleton({ lines }: { lines: number }) {
   const count = lines > 0 ? Math.min(lines, SKELETON_LINES.length) : SKELETON_LINES.length;
   return (
-    <div className='flex flex-col gap-2 border-t border-line p-3' aria-hidden='true'>
+    <div className='flex flex-col gap-2 border-t border-border p-3' aria-hidden='true'>
       <Skeleton width='45%' />
       {SKELETON_LINES.slice(0, count).map((width, index) => (
         <span key={index} className='flex items-center gap-3'>

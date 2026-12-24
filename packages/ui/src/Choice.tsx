@@ -3,15 +3,53 @@ import clsx from 'clsx';
 import { cn } from './cn.ts';
 import { tipAttrs } from './Tip.tsx';
 import { listRow } from './ListRow.tsx';
+import { Checkbox as Tick } from './shadcn/checkbox.tsx';
+import { RadioGroup, RadioGroupItem } from './shadcn/radio-group.tsx';
 
-// the mark: a dot for one of the list, a tick for each on its own; the accent once picked (MARK and BOX: sprig's
-// Checkbox, a tick inline)
-export const MARK = 'size-[14px] border-[1.5px] border-line-strong';
-const RADIO =
-  'rounded-full group-data-checked/choice:border-accent group-data-checked/choice:bg-[radial-gradient(circle,var(--accent)_0_3.5px,transparent_4.5px)]';
-// the tick is always there, at nothing until ticked: ticking grows it, unticking is at once
-export const BOX =
-  "inline-grid place-items-center rounded-xs [transition:background_var(--motion),border-color_var(--motion)] group-data-checked/choice:border-accent group-data-checked/choice:bg-accent after:h-[3px] after:w-[7px] after:border-2 after:border-t-0 after:border-r-0 after:border-accent-fg after:[transform:translateY(-1px)_rotate(-45deg)_scale(0)] after:content-[''] group-data-checked/choice:after:[transform:translateY(-1px)_rotate(-45deg)_scale(1)] group-data-checked/choice:after:[transition:transform_var(--motion-enter)]";
+/**
+ * The mark, as shadcn draws it: a radio for one of the list, a tick for each on its own. Base UI's radio reads its
+ * group's value, and a Choice knows only whether it's picked, so each radio sits in a group of its own that adds no
+ * box (`contents`): picking one is its onChange(true), and the page unpicks the rest, as with native radios.
+ */
+function Mark({
+  type,
+  id,
+  name,
+  checked,
+  disabled,
+  onChange,
+}: {
+  type: 'radio' | 'checkbox';
+  id?: string;
+  name?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  if (type === 'checkbox') {
+    return (
+      <Tick
+        data-part='choice-checkbox'
+        id={id}
+        name={name}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={(next) => onChange(next)}
+      />
+    );
+  }
+  return (
+    <RadioGroup
+      className='contents'
+      name={name}
+      value={checked ? 'on' : null}
+      disabled={disabled}
+      onValueChange={() => onChange(true)}
+    >
+      <RadioGroupItem data-part='choice-radio' id={id} value='on' />
+    </RadioGroup>
+  );
+}
 
 interface ChoiceProps {
   /** radio: one of the list (the picker's changes, a decision's options) · checkbox: each on its own (what a dialog clears) */
@@ -36,8 +74,8 @@ interface ChoiceProps {
 }
 
 /**
- * A choice that looks like a row (ui/ListRow), the whole of it one target: picked, it takes the
- * selected look. In a `ChoiceList`.
+ * A choice that looks like a row (ui/ListRow), the whole of it one target, with shadcn's radio or checkbox at its
+ * start: picked, it takes the selected look. In a `ChoiceList`.
  */
 export function Choice({
   type,
@@ -60,36 +98,35 @@ export function Choice({
         checked,
         clsx(
           // its own input's ring only: a field in the row (the picker's custom arguments) is the field's
-          'group/choice relative grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-focus data-disabled:cursor-default data-disabled:opacity-(--disabled)',
+          'group/choice relative grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 data-disabled:cursor-default data-disabled:opacity-50',
           className,
         ),
       )}
       data-part='choice'
       data-checked={checked || undefined}
       data-disabled={disabled || undefined}
+      // a picked radio fires no change when clicked again. Every click on the row reaches the radio's hidden input
+      // (the label passes it on), and Base UI stops it there, so it's caught on the way down
+      onClickCapture={
+        toggle && type === 'radio' && checked
+          ? (event) => (event.target as HTMLInputElement).type === 'radio' && onChange(false)
+          : undefined
+      }
     >
-      <input
-        className='pointer-events-none absolute opacity-0'
-        id={id}
-        type={type}
-        name={name}
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        // a picked radio fires no change when clicked again
-        onClick={toggle && type === 'radio' && checked ? () => onChange(false) : undefined}
-      />
-      <span data-part={'choice-' + type} className={clsx(MARK, type === 'radio' ? RADIO : BOX)} />
+      <Mark type={type} id={id} name={name} checked={checked} disabled={disabled} onChange={onChange} />
       <span className='grid min-w-0'>
-        <span className='flex items-center gap-2 font-semibold text-text'>{label}</span>
+        <span className='flex items-center gap-2 font-semibold text-foreground'>{label}</span>
         {hint !== undefined && (
-          <span data-part='choice-sub' className='overflow-hidden text-sm text-ellipsis whitespace-nowrap text-muted'>
+          <span
+            data-part='choice-sub'
+            className='overflow-hidden text-xs text-ellipsis whitespace-nowrap text-muted-foreground'
+          >
             {hint}
           </span>
         )}
       </span>
       {meta !== undefined && (
-        <span data-part='choice-meta' className='text-sm whitespace-nowrap text-faint'>
+        <span data-part='choice-meta' className='text-xs whitespace-nowrap text-faint'>
           {meta}
         </span>
       )}
@@ -129,7 +166,7 @@ interface CheckboxProps {
 }
 
 /**
- * A tick and its words, inline: an option beside a field or a button ("Also delete on origin").
+ * A tick and its words, inline, on shadcn's Checkbox: an option beside a field or a button ("Also delete on origin").
  * A list of them, each a row with a hint, is Choice's.
  */
 export function Checkbox({ checked, onChange, disabled, shortcut, className, children }: CheckboxProps) {
@@ -140,18 +177,11 @@ export function Checkbox({ checked, onChange, disabled, shortcut, className, chi
       data-disabled={disabled || undefined}
       {...tipAttrs('', { shortcut, side: 'end' })}
       className={cn(
-        'group/choice relative inline-flex flex-none cursor-pointer items-center gap-2 text-sm text-muted hover:text-text has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-2 has-[>input:focus-visible]:outline-focus data-checked:text-text data-disabled:cursor-default data-disabled:opacity-(--disabled)',
+        'relative inline-flex flex-none cursor-pointer items-center gap-2 text-xs text-muted-foreground hover:text-foreground data-checked:text-foreground data-disabled:cursor-default data-disabled:opacity-50',
         className,
       )}
     >
-      <input
-        className='pointer-events-none absolute opacity-0'
-        type='checkbox'
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span className={clsx(MARK, BOX)} />
+      <Tick checked={checked} disabled={disabled} onCheckedChange={(next) => onChange(next)} />
       {children}
     </label>
   );

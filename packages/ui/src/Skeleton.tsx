@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Skeleton as Placeholder } from './shadcn/skeleton.tsx';
 
 const SIZES = {
   // a line of text: the letters' height, in the middle of the line the real text will take
   text: 'h-[0.7em] rounded-sm',
   icon: 'size-4 rounded-xs',
-  xs: 'h-control-xs rounded-md',
-  sm: 'h-control-sm rounded-md',
-  md: 'h-control rounded-md',
-  lg: 'h-control-lg rounded-md',
+  xs: 'h-6 rounded-md',
+  sm: 'h-7 rounded-md',
+  md: 'h-8 rounded-md',
+  lg: 'h-9 rounded-md',
 };
 
 interface SkeletonProps {
@@ -22,16 +23,16 @@ interface SkeletonProps {
 }
 
 /**
- * A placeholder for what isn't there yet, in the shape of what is coming. Only for that: what
+ * A placeholder for what isn't there yet, on shadcn's Skeleton, in the shape of what is coming. Only for that: what
  * is already on screen stays while it is loaded again, and what nothing is loading gets none.
  * For a load that is often quick, put the blocks in a Pending, so they show only once it's slow.
  */
 export function Skeleton({ size = 'text', width, round, className }: SkeletonProps) {
   return (
-    <span
+    <Placeholder
       data-part='skeleton'
       data-round={round || undefined}
-      className={cn('skeleton', SIZES[size], round && 'rounded-full', className)}
+      className={cn('w-full max-w-full flex-none', SIZES[size], round && 'rounded-full', className)}
       style={width ? { width } : undefined}
       aria-hidden='true'
     />

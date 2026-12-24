@@ -39,10 +39,10 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
   };
 
   return (
-    <div data-part='commits' className='overflow-hidden rounded-md border border-line bg-surface'>
+    <div data-part='commits' className='overflow-hidden rounded-md border border-border bg-card'>
       <div
         data-part='commits-bar'
-        className='flex min-h-control items-center gap-2 border-b border-line px-3 py-1 text-sm text-muted'
+        className='flex min-h-8 items-center gap-2 border-b border-border px-3 py-1 text-xs text-muted-foreground'
         {...tipAttrs('↑↓ move, ⇧↑↓ extend the run')}
       >
         {rows ? (
@@ -52,7 +52,7 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
                 ? shortSha(commits[rows.newest].sha)
                 : `${shortSha(commits[rows.oldest].sha)} → ${shortSha(commits[rows.newest].sha)}`}
             </Tag>
-            <span className='font-semibold text-text'>{plural(rows.oldest - rows.newest + 1, 'commit')}</span>
+            <span className='font-semibold text-foreground'>{plural(rows.oldest - rows.newest + 1, 'commit')}</span>
           </>
         ) : (
           <span>Pick a commit</span>
@@ -81,7 +81,7 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
           event.currentTarget.focus({ focusVisible: false, preventScroll: true });
         }}
         // ⇧ click picks a run, not the text between two clicks
-        className='grid py-1 outline-offset-[-2px] select-none focus-visible:outline-2 focus-visible:outline-focus'
+        className='grid py-1 outline-offset-[-2px] select-none focus-visible:outline-2 focus-visible:outline-ring'
       >
         {commits.map((commit, index) => {
           const picked = rows !== null && index >= rows.newest && index <= rows.oldest;
@@ -96,20 +96,20 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
               onClick={(event) => pick(index, event.shiftKey)}
               {...listRow(
                 picked,
-                'group/commit grid cursor-pointer grid-cols-[16px_56px_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-1 text-md data-selected:shadow-none',
+                'group/commit grid cursor-pointer grid-cols-[16px_56px_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-1 text-sm data-selected:shadow-none',
               )}
             >
               <span
                 className={
-                  'relative h-full before:absolute before:inset-y-[-4px] before:left-1/2 before:w-[2px] before:-translate-x-1/2 before:bg-line after:absolute after:top-1/2 after:left-1/2 after:size-2 after:-translate-1/2 after:rounded-full after:border-2 after:border-faint after:bg-surface group-data-selected/commit:before:bg-accent group-data-selected/commit:after:border-accent group-data-selected/commit:after:bg-accent'
+                  'relative h-full before:absolute before:inset-y-[-4px] before:left-1/2 before:w-[2px] before:-translate-x-1/2 before:bg-border after:absolute after:top-1/2 after:left-1/2 after:size-2 after:-translate-1/2 after:rounded-full after:border-2 after:border-faint after:bg-card group-data-selected/commit:before:bg-primary group-data-selected/commit:after:border-primary group-data-selected/commit:after:bg-primary'
                 }
               />
-              <span className={'font-mono text-sm ' + (end ? 'font-semibold text-accent' : 'text-faint')}>
+              <span className={'font-mono text-xs ' + (end ? 'font-semibold text-primary' : 'text-faint')}>
                 {shortSha(commit.sha)}
               </span>
               <span className='flex min-w-0 items-center gap-2'>
                 <span
-                  className='overflow-hidden text-ellipsis whitespace-nowrap text-text'
+                  className='overflow-hidden text-ellipsis whitespace-nowrap text-foreground'
                   {...tipAttrs(commit.subject, { cut: true })}
                 >
                   {commit.subject}
@@ -131,7 +131,7 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
       {(commits.at(-1)?.parent !== null || commitCount !== COMMIT_COUNTS[0]) && (
         <div
           data-part='commits-count'
-          className='flex items-center justify-end gap-2 border-t border-line px-3 py-1 text-xs text-faint'
+          className='flex items-center justify-end gap-2 border-t border-border px-3 py-1 text-xs text-faint'
         >
           Show
           <Select

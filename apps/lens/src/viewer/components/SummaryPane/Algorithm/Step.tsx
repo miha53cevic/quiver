@@ -10,8 +10,8 @@ function Parts({ parts }: { parts: StepPart[] }) {
     <span
       key={at}
       className={clsx(
-        part.keyword && 'font-semibold text-accent',
-        part.name && 'rounded-xs bg-surface-2 px-1 font-code text-code',
+        part.keyword && 'font-semibold text-primary',
+        part.name && 'rounded-xs bg-muted px-1 font-code text-code',
       )}
     >
       {part.text}
@@ -37,21 +37,22 @@ interface StepProps {
 export function Step({ step, heading, whole, under, onOpen }: StepProps) {
   const { row } = step;
   // where depth 0 starts: a heading's steps sit a step's indent past it
-  const start = under ? 'calc(var(--space-4) + var(--space-6))' : 'var(--space-4)';
+  const start = under ? 'calc(calc(var(--spacing)*4) + calc(var(--spacing)*6))' : 'calc(var(--spacing)*4)';
   return (
     <ListRow
       type='button'
       data-part={heading ? 'algo-trigger' : 'algo-row'}
       data-mark={step.mark}
       className={clsx(
-        'group/step relative block w-full rounded-none pr-4 text-text',
+        'group/step relative block w-full rounded-none pr-4 text-foreground',
         heading ? 'py-1 font-semibold' : 'leading-[26px]',
       )}
       style={{
-        paddingLeft: `calc(${start} + ${step.depth} * var(--space-5))`,
+        paddingLeft: `calc(${start} + ${step.depth} * calc(var(--spacing)*5))`,
         // a line under the first letter of each step this one is nested in
-        backgroundImage: 'repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--space-5))',
-        backgroundSize: `calc(${step.depth} * var(--space-5)) 100%`,
+        backgroundImage:
+          'repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px calc(var(--spacing)*5))',
+        backgroundSize: `calc(${step.depth} * calc(var(--spacing)*5)) 100%`,
         backgroundPosition: `${start} 0`,
         backgroundRepeat: 'no-repeat',
       }}
@@ -70,7 +71,7 @@ export function Step({ step, heading, whole, under, onOpen }: StepProps) {
       )}
       <span
         data-part='algo-cite'
-        className='cite absolute top-1 right-2 bg-raised font-normal opacity-0 shadow-1 [transition:opacity_var(--motion)] group-hover/step:opacity-100 group-focus-visible/step:opacity-100'
+        className='cite absolute top-1 right-2 bg-popover font-normal opacity-0 shadow-sm [transition:opacity_var(--motion)] group-hover/step:opacity-100 group-focus-visible/step:opacity-100'
       >
         {stepCite(row)}
       </span>

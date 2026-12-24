@@ -9,12 +9,10 @@ import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { Panel, Specimen, StateGrid } from '../Specimen.tsx';
 
 const STATUSES: FileStatus[] = ['added', 'modified', 'deleted', 'renamed', 'excluded'];
-const NAMES = ['main', 'develop'];
 
 export function TagSpecimens() {
   const [pressed, setPressed] = useState(true);
   const [tonedPressed, setTonedPressed] = useState(true);
-  const [names, setNames] = useState(NAMES);
   return (
     <Panel>
       <Specimen label='plain'>
@@ -50,23 +48,6 @@ export function TagSpecimens() {
         <span className='flex w-[140px]'>
           <Tag mono>src/viewer/components/Nav/Tree/FileRow.tsx</Tag>
         </span>
-      </Specimen>
-      <Specimen label='onRemove: a × at its end'>
-        {names.map((name) => (
-          <Tag
-            key={name}
-            mono
-            onRemove={() => setNames(names.filter((each) => each !== name))}
-            removeLabel={'Remove ' + name}
-          >
-            {name}
-          </Tag>
-        ))}
-        {names.length === 0 && (
-          <Button size='xs' onClick={() => setNames(NAMES)}>
-            Put them back
-          </Button>
-        )}
       </Specimen>
     </Panel>
   );
@@ -123,13 +104,13 @@ export function TextLinkSpecimens() {
   return (
     <Panel className='flex-col gap-3'>
       <Specimen label='in a sentence'>
-        <p className='m-0 text-sm text-muted'>
-          On <b className='text-text'>origin</b> → <TextLink>github.com/acme/storefront</TextLink>, fetched with plain
-          git.
+        <p className='m-0 text-xs text-muted-foreground'>
+          On <b className='text-foreground'>origin</b> → <TextLink>github.com/acme/storefront</TextLink>, fetched with
+          plain git.
         </p>
       </Specimen>
       <Specimen label='an icon, and disabled'>
-        <p className='m-0 text-sm text-muted'>
+        <p className='m-0 text-xs text-muted-foreground'>
           Saved in{' '}
           <TextLink icon={<FolderOpen size={11} />} className='font-mono'>
             ~/.config/acme/settings.json
@@ -142,13 +123,13 @@ export function TextLinkSpecimens() {
         </p>
       </Specimen>
       <Specimen label='quiet: underlined under the pointer'>
-        <div className='grid gap-1 text-sm'>
+        <div className='grid gap-1 text-xs'>
           <TextLink quiet icon={null} className='font-semibold'>
             Where do plans live?
           </TextLink>
-          <span className='text-muted'>
+          <span className='text-muted-foreground'>
             A long answer, cut off…{' '}
-            <TextLink quiet icon={null} className='text-xs text-muted'>
+            <TextLink quiet icon={null} className='text-xs text-muted-foreground'>
               show all
             </TextLink>
           </span>

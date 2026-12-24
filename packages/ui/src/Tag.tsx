@@ -1,17 +1,17 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
-import { X } from 'lucide-react';
 import { cn } from './cn.ts';
-import { IconButton } from './IconButton.tsx';
+import { Badge } from './shadcn/badge.tsx';
 
+// over shadcn's outline Badge: a control's small height, quieter text, and a name cut off rather than pushing out
 const TAG =
-  'inline-flex h-control-xs max-w-full flex-none items-center gap-1 overflow-hidden rounded-full border border-line-strong px-2 text-xs text-ellipsis whitespace-nowrap text-muted motion-colors';
+  'h-6 max-w-full flex-none justify-start rounded-full border-input font-normal text-ellipsis text-muted-foreground motion-colors';
 // with a tone: its color on the border and under it
-const TONED = 'border-tone-line bg-tone-tint text-text';
+const TONED = 'border-tone-line bg-tone-tint text-foreground';
 const BUTTON =
-  'cursor-pointer hover:bg-hover-bg hover:text-text aria-pressed:border-selected-ring aria-pressed:bg-selected-bg aria-pressed:text-text';
+  'cursor-pointer hover:bg-accent hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground';
 // on, with a tone: its color stronger
 const TONED_BUTTON =
-  'hover:border-[color-mix(in_oklab,var(--tone)_var(--tint-line-strong),var(--line))] hover:bg-tone-tint aria-pressed:border-tone-line-strong aria-pressed:bg-tone-tint-strong';
+  'hover:border-[color-mix(in_oklab,var(--tone)_var(--tint-line-strong),var(--border))] hover:bg-tone-tint aria-pressed:border-tone-line-strong aria-pressed:bg-tone-tint-strong';
 
 interface TagProps {
   children: ReactNode;
@@ -27,10 +27,6 @@ interface TagProps {
   onClick?: () => void;
   /** A button tag that's on (a filter, the picked unit): the selected look, or its tone's */
   pressed?: boolean;
-  /** It can be taken away (a name in ChipSelect): a × at its end. Not with `onClick`: a button can't hold one */
-  onRemove?: () => void;
-  /** The ×'s name: "Remove main" */
-  removeLabel?: string;
   id?: string;
   className?: string;
   /** Its element, a `<button>` or a `<span>` (a page's own motion on it) */
@@ -40,28 +36,12 @@ interface TagProps {
 }
 
 /**
- * A short label in a pill: a branch, a file's kind, what a question is about. With `onClick` it's
- * a button (a filter, a unit to open). A toggle in a form or a fold category is ui/Chip.
+ * A short label in a pill, on shadcn's Badge: a branch, a file's kind, what a question is about. With `onClick`
+ * it's a button (a filter, a unit to open). A toggle in a form or a fold category is ui/Chip.
  */
-export function Tag({
-  children,
-  color,
-  dot,
-  icon,
-  mono,
-  onClick,
-  pressed,
-  onRemove,
-  removeLabel = 'Remove',
-  id,
-  className,
-  ref,
-  ...data
-}: TagProps) {
+export function Tag({ children, color, dot, icon, mono, onClick, pressed, id, className, ref, ...data }: TagProps) {
   const classes = cn(
     TAG,
-    // the × sits closer to the edge than text does
-    onRemove && 'pr-1',
     color && TONED,
     mono && 'font-mono',
     onClick && BUTTON,
@@ -78,34 +58,22 @@ export function Tag({
           {icon}
         </span>
       )}
-      {onRemove ? <span className='min-w-0 truncate'>{children}</span> : children}
-      {onRemove && (
-        <IconButton size='xs' className='size-4' label={removeLabel} tip={false} onClick={onRemove}>
-          <X size={11} />
-        </IconButton>
-      )}
+      {children}
     </>
   );
-  if (!onClick || onRemove) {
-    return (
-      <span {...hook} {...data} ref={ref} id={id} className={classes} style={style}>
-        {inner}
-      </span>
-    );
-  }
+  const element = !onClick ? <span /> : <button type='button' aria-pressed={pressed} onClick={onClick} />;
   return (
-    <button
+    <Badge
+      variant='outline'
+      render={element}
       {...hook}
       {...data}
-      ref={ref as Ref<HTMLButtonElement>}
+      ref={ref as Ref<HTMLSpanElement>}
       id={id}
-      type='button'
       className={classes}
       style={style}
-      aria-pressed={pressed}
-      onClick={onClick}
     >
       {inner}
-    </button>
+    </Badge>
   );
 }

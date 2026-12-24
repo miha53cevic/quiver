@@ -37,7 +37,7 @@ export function FileResults({ query, found, selected }: FileResultsProps) {
             parts.push(
               matched.has(start) ? (
                 // the accent, not a text hit's tinted box: fuzzy marks fall letters apart, and a box on each is noise
-                <span key={start} className='font-semibold text-accent'>
+                <span key={start} className='font-semibold text-primary'>
                   {text}
                 </span>
               ) : (
@@ -58,7 +58,7 @@ export function FileResults({ query, found, selected }: FileResultsProps) {
           >
             <span className='text-right'>{status && <StatusLetter status={fileStatus(status)} />}</span>
             <span className='flex min-w-0 items-baseline gap-2 whitespace-nowrap'>
-              <span className='font-semibold text-text'>{marked(slash + 1, path.length)}</span>
+              <span className='font-semibold text-foreground'>{marked(slash + 1, path.length)}</span>
               <span className='min-w-0 overflow-hidden text-xs text-ellipsis text-faint'>
                 {marked(0, Math.max(0, slash))}
               </span>

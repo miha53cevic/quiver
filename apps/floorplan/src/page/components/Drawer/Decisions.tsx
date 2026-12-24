@@ -92,7 +92,7 @@ export function Decisions() {
   const revision = usePlanner((state) => state.view?.state.revision ?? 0);
   if (!decisions.length) {
     return (
-      <div data-part='no-decisions' className='grid flex-1 place-items-center text-sm text-muted'>
+      <div data-part='no-decisions' className='grid flex-1 place-items-center text-xs text-muted-foreground'>
         Nothing to decide in rev {revision}.
       </div>
     );
@@ -117,12 +117,12 @@ export function Decisions() {
           <TextLink
             quiet
             icon={null}
-            className='flex gap-2 text-sm font-semibold'
+            className='flex gap-2 text-xs font-semibold'
             onClick={() => reveal(`[data-decision="${CSS.escape(decision.id)}"]`)}
           >
             {decision.title}
             {decision.required && (
-              <Tag data-part='required' color='var(--danger)' className='font-medium'>
+              <Tag data-part='required' color='var(--destructive)' className='font-medium'>
                 required
               </Tag>
             )}

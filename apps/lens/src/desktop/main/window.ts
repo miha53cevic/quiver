@@ -265,7 +265,7 @@ export class AppWindow implements TabHost {
 
   /**
    * What a view shows until its page has painted: the pages' background, so a new tab doesn't flash.
-   * That is mixed from the theme in CSS (--bg), so the strip's page reports it; until it has, the
+   * That is mixed from the theme in CSS (--background), so the strip's page reports it; until it has, the
    * theme's own background is the nearest color there is.
    */
   private background(): string {

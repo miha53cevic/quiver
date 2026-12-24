@@ -16,10 +16,10 @@ export function Start() {
       data-part='start'
       className='min-h-0 flex-1 overflow-y-auto motion:[transition:opacity_var(--motion-move)] motion:starting:opacity-0'
     >
-      <div className='mx-auto w-full max-w-[660px] px-5 pb-7'>
+      <div className='mx-auto w-full max-w-[660px] px-5 pb-8'>
         <div className='mt-[calc(var(--screen-h)*0.09)] text-center'>
-          <Brand name='lens' as='h1' className='m-0 text-3xl' />
-          <p data-part='start-tagline' className='mt-2 mb-4 text-muted'>
+          <Brand name='lens' as='h1' className='m-0 text-5xl' />
+          <p data-part='start-tagline' className='mt-2 mb-4 text-muted-foreground'>
             Code review for the agentic era.
           </p>
           <Button id='open-repository' variant='primary' disabled={busy} onClick={() => launcher.openRepository()}>

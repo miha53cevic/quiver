@@ -38,7 +38,7 @@ export function Nav() {
       key={view}
       className={clsx(
         // a row scrolled into sight from below the top stops under the sticky filter, not behind it
-        'group/nav w-[270px] flex-none overflow-x-hidden overflow-y-auto bg-bg px-3 pt-4 pb-6 scroll-pt-[calc(var(--control-h)+var(--space-2))] text-sm',
+        'group/nav w-[270px] flex-none overflow-x-hidden overflow-y-auto bg-background px-3 pt-4 pb-6 scroll-pt-[calc(calc(var(--spacing)*8)+calc(var(--spacing)*2))] text-xs',
         // the Summary list's cards need the room
         summaryView ? 'min-w-[340px]' : 'min-w-0',
       )}

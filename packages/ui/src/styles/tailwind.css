@@ -1,97 +1,111 @@
 /*
  * Tailwind's theme for every quiver page: each app's own tailwind.css imports it first, then names its own
- * folders. The order of the layers makes any utility beat what little CSS has names: `base` (the reset and the
- * helpers) and `components` (an app's own, as lens's code rows).
- * `reference` and `inline` make a utility read the design token itself (p-1 is padding: var(--space-1)), and
- * add no variables: tokens.css stays the only place a token is set. `--*: initial` closes the scales, so a
- * class with no token behind it gives no CSS (the design checks fail it).
+ * folders. The scales are Tailwind's own (type, spacing, radius, shadows), so a class means what Tailwind and
+ * shadcn/ui mean by it and shadcn's components (src/shadcn) draw as they were designed. The colors are
+ * tokens.css's, under shadcn's names; Tailwind's palette is closed (`--color-*: initial`), so a color class with
+ * no token behind it gives no CSS and the design checks fail it.
+ * The order of the layers makes any utility beat what little CSS has names: `base` (the reset and the helpers)
+ * and `components` (an app's own, as lens's code rows).
  */
 
 @layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
+/* static: every scale's variables are set, for the stylesheets Tailwind doesn't read (an app's app.css) */
+@import 'tailwindcss/theme.css' layer(theme) theme(static);
+/* the reset shadcn's components are drawn on (margins, borders, lists and headings unstyled) */
+@import 'tailwindcss/preflight.css' layer(base);
+/* shadcn's own base: a bare `border` is a line, not the text's color. Here, right after the reset it amends, so no
+   order of a page's stylesheets puts the reset after it */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tw-animate-css';
+@import './shadcn.css';
 /* the package's own class strings, wherever it's installed: an @source is read from the file it's in */
 @source '..';
 
 /* a page whose first paint is over: what appears now may move (motion.ts) */
 @custom-variant motion (.motion &);
 @custom-variant light (&:where([data-appearance='light'], [data-appearance='light'] *));
+/* shadcn's dark: variant. A page is dark until a light theme paints data-appearance='light' on <html> */
+@custom-variant dark (&:where(:root:not([data-appearance='light']), :root:not([data-appearance='light']) *));
 
+@theme static {
+  --color-*: initial;
+
+  /* shadcn's radius scale, from tokens.css's --radius */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Tailwind's shadows, in the theme's own shadow color: deeper on a dark page */
+  --shadow-2xs: 0 1px color-mix(in oklab, var(--shadow) 8%, transparent);
+  --shadow-xs: 0 1px 2px 0 color-mix(in oklab, var(--shadow) 10%, transparent);
+  --shadow-sm:
+    0 1px 3px 0 color-mix(in oklab, var(--shadow) 15%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--shadow) 15%, transparent);
+  --shadow-md:
+    0 4px 6px -1px color-mix(in oklab, var(--shadow) 20%, transparent),
+    0 2px 4px -2px color-mix(in oklab, var(--shadow) 20%, transparent);
+  --shadow-lg:
+    0 10px 15px -3px color-mix(in oklab, var(--shadow) 25%, transparent),
+    0 4px 6px -4px color-mix(in oklab, var(--shadow) 25%, transparent);
+  --shadow-xl:
+    0 20px 25px -5px color-mix(in oklab, var(--shadow) 30%, transparent),
+    0 8px 10px -6px color-mix(in oklab, var(--shadow) 30%, transparent);
+}
+
+/* `inline`: a utility reads tokens.css's variable itself (bg-primary is background-color: var(--primary)).
+   `reference`: no variables are added, so tokens.css stays the only place a color is set (and --font-sans isn't
+   set to itself) */
 @theme inline reference {
-  --*: initial;
-
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
   --font-code: var(--font-code);
-
-  --text-2xs: var(--text-2xs);
-  --text-xs: var(--text-xs);
-  --text-sm: var(--text-sm);
-  --text-md: var(--text-md);
-  --text-base: var(--text-base);
-  --text-lg: var(--text-lg);
-  --text-xl: var(--text-xl);
-  --text-2xl: var(--text-2xl);
-  --text-3xl: var(--text-3xl);
   --text-code: var(--text-code);
 
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  --spacing-0: 0px;
-  --spacing-1: var(--space-1);
-  --spacing-2: var(--space-2);
-  --spacing-3: var(--space-3);
-  --spacing-4: var(--space-4);
-  --spacing-5: var(--space-5);
-  --spacing-6: var(--space-6);
-  --spacing-7: var(--space-7);
-  --spacing-8: var(--space-8);
-  --spacing-control-xs: var(--control-h-xs);
-  --spacing-control-sm: var(--control-h-sm);
-  --spacing-control: var(--control-h);
-  --spacing-control-lg: var(--control-h-lg);
   --spacing-screen-w: var(--screen-w);
   --spacing-screen-h: var(--screen-h);
-
-  --radius-xs: var(--radius-xs);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-full: var(--radius-full);
-
-  --shadow-1: var(--elev-1);
-  --shadow-2: var(--elev-2);
-  --shadow-3: var(--elev-3);
 
   --ease-out: var(--ease-out);
   --ease-in: var(--ease-in);
 
   --tracking-caps: var(--tracking-caps);
 
+  --color-black: var(--black);
+  --color-white: var(--white);
+
+  /* shadcn's */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* quiver's own */
+  --color-faint: var(--faint);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-raised: var(--raised);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-selected-bg: var(--selected-bg);
-  --color-selected-ring: var(--selected-ring);
-  --color-focus: var(--focus);
-  --color-field-focus: var(--field-focus);
-  --color-hover-bg: var(--hover-bg);
-  --color-skeleton: var(--skeleton);
-  --color-skeleton-glint: var(--skeleton-glint);
   --color-shadow: var(--shadow);
   --color-scrim: var(--scrim);
   --color-add: var(--add);
@@ -99,7 +113,6 @@
   --color-mod: var(--mod);
   --color-del: var(--del);
   --color-del-bg: var(--del-bg);
-  --color-danger: var(--danger);
   --color-ren: var(--ren);
   --color-bug: var(--bug);
   --color-risk: var(--risk);
@@ -141,35 +154,36 @@
   overflow-wrap: anywhere;
 
   & p {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 calc(var(--spacing) * 2);
   }
   & ul,
   & ol {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 calc(var(--spacing) * 2);
     padding-left: 1.2rem;
+    list-style: revert;
   }
   & code {
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-xs);
-    background: var(--surface-2);
-    font-size: var(--text-sm);
+    padding: 0 calc(var(--spacing) * 1);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    font-size: var(--text-xs);
   }
   & pre {
-    margin: 0 0 var(--space-2);
-    padding: var(--space-2) var(--space-3);
+    margin: 0 0 calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     overflow-x: auto;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: var(--card);
   }
   & pre code {
     padding: 0;
     background: none;
   }
   & :is(h1, h2, h3, h4, h5, h6) {
-    margin: var(--space-3) 0 var(--space-1);
+    margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 1);
     font-weight: 700;
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
     line-height: 1.4;
   }
   & li > ul,
@@ -178,36 +192,36 @@
     margin: 0;
   }
   & blockquote {
-    margin: 0 0 var(--space-2);
-    padding: 0 0 0 var(--space-3);
-    border-left: 2px solid var(--line-strong);
-    color: var(--muted);
+    margin: 0 0 calc(var(--spacing) * 2);
+    padding: 0 0 0 calc(var(--spacing) * 3);
+    border-left: 2px solid var(--input);
+    color: var(--muted-foreground);
   }
   & blockquote > :last-child {
     margin-bottom: 0;
   }
   & hr {
-    margin: var(--space-3) 0;
+    margin: calc(var(--spacing) * 3) 0;
     border: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
   }
   /* a table wider than its column scrolls in its own box */
   & table {
     display: block;
-    margin: 0 0 var(--space-2);
+    margin: 0 0 calc(var(--spacing) * 2);
     overflow-x: auto;
     border-collapse: collapse;
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
   }
   & th,
   & td {
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--line);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border: 1px solid var(--border);
     text-align: left;
     white-space: nowrap;
   }
   & th {
-    color: var(--muted);
+    color: var(--muted-foreground);
     font-weight: 600;
   }
   & .cite {

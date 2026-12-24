@@ -5,7 +5,7 @@ import { cn } from './cn.ts';
 
 // under the pointer: a list row's tint
 const DISCLOSURE =
-  'flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left [transition:background_var(--motion),color_var(--motion)] not-disabled:hover:bg-hover-bg not-disabled:hover:text-text';
+  'flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left [transition:background_var(--motion),color_var(--motion)] not-disabled:hover:bg-accent not-disabled:hover:text-foreground';
 const CARET = 'flex-none self-center text-faint';
 
 interface DisclosureProps extends ButtonHTMLAttributes<HTMLButtonElement> {

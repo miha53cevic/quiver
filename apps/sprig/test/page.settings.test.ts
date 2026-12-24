@@ -62,7 +62,7 @@ test('General: the editor and the auto-fetch are one pick each', async () => {
   const since = page.calls.length;
   await click('[aria-label="Editor"] [data-value="zed"]');
   await until(() => setting('editor') === 'zed', 'the editor');
-  await until(() => must('[aria-label="Editor"] [data-value="zed"]').getAttribute('aria-checked') === 'true');
+  await until(() => must('[aria-label="Editor"] [data-value="zed"]').getAttribute('aria-pressed') === 'true');
   await click('[aria-label="Auto-fetch"] [data-value="5"]');
   await until(() => setting('fetchMinutes') === 5, 'the fetch interval');
   assert.deepEqual(settingCalls(since), [
@@ -74,20 +74,22 @@ test('General: the editor and the auto-fetch are one pick each', async () => {
 test('General: Keyboard shortcuts shows every key, in its groups; Esc closes it and leaves Settings', async () => {
   const row = $$('[data-part="setting"]').find((each) => each.textContent?.startsWith('Keyboard shortcuts'))!;
   await click(row.querySelector('button')!);
-  await until(() => $('[data-part="keys"][open]'), 'the keys dialog');
+  await until(() => $('[data-part="keys"][data-open]'), 'the keys dialog');
   assert.deepEqual(
     $$('[data-part="keys"] [data-part="key-group"] h3').map((heading) => heading.textContent),
     ['Tabs', 'The repository', 'The bar', 'The app'],
   );
   assert.ok($$('[data-part="keys"] [data-part="key-row"]').some((each) => each.textContent?.includes('⌘⇧F')));
-  must('[data-part="keys"]').dispatchEvent(new Event('close'));
-  await until(() => !$('[data-part="keys"][open]'), 'the dialog closed');
+  fireEvent.keyDown(document.activeElement ?? must('[data-part="keys"]'), { key: 'Escape' });
+  await until(() => !$('[data-part="keys"][data-open]'), 'the dialog closed');
   assert.ok($('[data-part="settings"]'), 'Settings stays');
 });
 
 test('General: a protected branch added by its name, taken off by its ✕', async () => {
   const field = must('[role="combobox"][aria-label="Protected branches"]') as HTMLInputElement;
-  fireEvent.input(field, { target: { value: 'release' } });
+  // typed, as a keyboard does: Base UI reads an input with no inputType as an autofill, and opens no list for it
+  field.focus();
+  fireEvent.input(field, { target: { value: 'release' }, inputType: 'insertText' });
   fireEvent.keyDown(field, { key: 'Enter' });
   await tick();
   await until(() => setting('protectedBranches').includes('release'), 'the branch protected');

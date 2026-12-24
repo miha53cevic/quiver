@@ -66,7 +66,7 @@ export function ReviewPill() {
   if (pill.stage === 'start') {
     return (
       <div
-        className='absolute bottom-4 left-1/2 z-(--z-float) inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-raised p-1 whitespace-nowrap shadow-1'
+        className='absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-input bg-popover p-1 whitespace-nowrap shadow-sm'
         id='review-pill'
       >
         <Button variant='primary' size='sm' id='review-next' onClick={startReview}>
@@ -77,7 +77,7 @@ export function ReviewPill() {
   }
   return (
     <div
-      className='absolute bottom-4 left-1/2 z-(--z-float) inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-line-strong bg-raised p-1 whitespace-nowrap shadow-1'
+      className='absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-input bg-popover p-1 whitespace-nowrap shadow-sm'
       id='review-pill'
     >
       {/* on the overview no change is open: nothing to step back from or to undo */}
@@ -90,7 +90,7 @@ export function ReviewPill() {
       {pill.stage === 'all' && !pill.handoffLabel && (
         <span
           ref={riseIn}
-          className='inline-flex h-control-sm items-center gap-2 rounded-full bg-accent px-3 text-sm font-semibold text-accent-fg'
+          className='inline-flex h-7 items-center gap-2 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground'
           id='review-next'
         >
           <Check size={13} /> All {plural(pill.total, noun)} {markedWord.toLowerCase()}
@@ -101,7 +101,7 @@ export function ReviewPill() {
         <>
           <span
             ref={riseIn}
-            className='inline-flex h-control-sm items-center gap-2 rounded-full px-3 text-sm font-semibold text-add'
+            className='inline-flex h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold text-add'
             id='review-next'
           >
             <Check size={13} /> All {pill.total} {markedWord.toLowerCase()}
@@ -123,7 +123,7 @@ export function ReviewPill() {
       {pill.stage === 'done' && (
         <span
           ref={riseIn}
-          className='inline-flex h-control-sm items-center gap-2 rounded-full px-3 text-sm font-semibold text-add'
+          className='inline-flex h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold text-add'
           id='review-next'
         >
           <Check size={13} /> {markedWord}

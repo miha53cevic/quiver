@@ -30,13 +30,13 @@ export function Overview() {
 
   return (
     <div data-part='sum-inner' className={SUMMARY_COLUMN}>
-      <div data-part='kicker' className='-mb-3 flex items-center gap-2 text-md text-muted'>
+      <div data-part='kicker' className='-mb-3 flex items-center gap-2 text-sm text-muted-foreground'>
         {plural(units.length, 'change') + ' in ' + plural(fileCount, 'file')}
         {stale > 0 && <span className='text-mod'>{' · ' + stale + ' stale'}</span>}
       </div>
       <h1
         data-part='sum-headline'
-        className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-text'
+        className='m-0 font-serif text-2xl/[1.22] font-bold tracking-[-0.015em] text-balance text-foreground'
       >
         {summary.overview?.title ?? label ?? 'The changes'}
       </h1>
@@ -47,7 +47,10 @@ export function Overview() {
             <Tag
               key={signal}
               data-part='ov-stat'
-              className={clsx('sig-' + signal, '[&>span:first-child]:text-(--sig) [&_b]:text-text [&_b]:tabular-nums')}
+              className={clsx(
+                'sig-' + signal,
+                '[&>span:first-child]:text-(--sig) [&_b]:text-foreground [&_b]:tabular-nums',
+              )}
               data-sig={signal}
               color={list.signal === signal ? 'var(--sig)' : undefined}
               icon={<SignalIcon signal={signal} size={11} />}

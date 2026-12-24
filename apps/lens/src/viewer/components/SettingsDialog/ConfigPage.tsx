@@ -15,12 +15,12 @@ import { CATEGORY_WHAT, LIST_SHOWN } from './const.ts';
 /** Values as code chips; a long list shows its first few and "+N more", which opens the rest in place. */
 function Chips({ items, cut }: { items: readonly (string | number)[] | undefined; cut?: boolean }) {
   const [open, setOpen] = useState(false);
-  if (!items || items.length === 0) return <span className='text-muted'>none</span>;
+  if (!items || items.length === 0) return <span className='text-muted-foreground'>none</span>;
   const shown = cut && !open ? items.slice(0, LIST_SHOWN) : items;
   return (
     <span
       data-part='config-chips'
-      className='flex flex-wrap items-center gap-1 [&_code]:rounded-sm [&_code]:border [&_code]:border-line [&_code]:bg-surface [&_code]:px-2 [&_code]:text-xs [&_code]:text-text'
+      className='flex flex-wrap items-center gap-1 [&_code]:rounded-sm [&_code]:border [&_code]:border-border [&_code]:bg-card [&_code]:px-2 [&_code]:text-xs [&_code]:text-foreground'
     >
       {shown.map((item, itemIndex) => (
         <code key={itemIndex}>{String(item)}</code>
@@ -47,12 +47,12 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /** A setting and what it holds; `what` says what it's for, under its name. */
 function Row({ name, what, children }: { name: ReactNode; what?: string; children: ReactNode }) {
   return (
-    <div className='grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-line py-2 last:border-b-0'>
-      <span className='min-w-0 text-text'>
+    <div className='grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-border py-2 last:border-b-0'>
+      <span className='min-w-0 text-foreground'>
         {name}
         {what && <span className='block text-xs text-faint'>{what}</span>}
       </span>
-      <span className='min-w-0 text-muted'>{children}</span>
+      <span className='min-w-0 text-muted-foreground'>{children}</span>
     </div>
   );
 }
@@ -84,12 +84,12 @@ export function ConfigPage({ shown }: { shown: boolean }) {
     <section data-part='settings-page' data-page='config' hidden={!shown}>
       {configProblems.length > 0 && (
         <Group title='Skipped from the config'>
-          <p className='mt-0 mb-2 text-sm text-faint'>These values were left out; the rest of the file applies.</p>
+          <p className='mt-0 mb-2 text-xs text-faint'>These values were left out; the rest of the file applies.</p>
           {configProblems.map((problem, problemIndex) => (
             <Row
               key={problemIndex}
               name={
-                <code data-part='config-problem' className='text-sm [overflow-wrap:anywhere] text-text'>
+                <code data-part='config-problem' className='text-xs [overflow-wrap:anywhere] text-foreground'>
                   {problem.path || problem.file}
                 </code>
               }
@@ -99,9 +99,9 @@ export function ConfigPage({ shown }: { shown: boolean }) {
           ))}
         </Group>
       )}
-      <div data-part='config-lead' className='mb-5 rounded-md border border-line bg-surface p-3'>
-        <div className='text-lg font-semibold'>{threshold < 0 ? 'Folding is off' : 'Fold level ' + threshold}</div>
-        <div className='text-sm text-muted'>
+      <div data-part='config-lead' className='mb-5 rounded-md border border-border bg-card p-3'>
+        <div className='text-base font-semibold'>{threshold < 0 ? 'Folding is off' : 'Fold level ' + threshold}</div>
+        <div className='text-xs text-muted-foreground'>
           {threshold < 0
             ? 'Nothing folds.'
             : `${folding} of ${categories.length} categories fold: those scored ${threshold} or lower.`}
@@ -118,18 +118,18 @@ export function ConfigPage({ shown }: { shown: boolean }) {
               data-part='config-category'
               data-category={category}
               data-state={state}
-              className='grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-start gap-3 border-b border-line py-2 last:border-b-0'
+              className='grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-start gap-3 border-b border-border py-2 last:border-b-0'
             >
               <span
                 className={clsx(
-                  'inline-flex min-w-0 items-center gap-2 text-text',
+                  'inline-flex min-w-0 items-center gap-2 text-foreground',
                   state === 'off' && 'text-faint line-through',
                 )}
               >
                 <span className='dot' style={{ background: catColor(category) }} />
                 {category}
               </span>
-              <span className='grid min-w-0 gap-1 text-sm text-muted'>
+              <span className='grid min-w-0 gap-1 text-xs text-muted-foreground'>
                 {CATEGORY_WHAT[category] && <span>{CATEGORY_WHAT[category]}</span>}
                 {category === 'comment' && <Chips items={config.keepCommentMarkers} cut />}
                 {patterns.map((pattern, patternIndex) => (
@@ -151,7 +151,7 @@ export function ConfigPage({ shown }: { shown: boolean }) {
               </span>
               <span className='flex items-center gap-2 justify-self-end'>
                 {score !== null && <span className='text-xs text-faint tabular-nums'>score {score}</span>}
-                <Tag data-part='config-state' color={state === 'folds' ? 'var(--accent)' : undefined}>
+                <Tag data-part='config-state' color={state === 'folds' ? 'var(--primary)' : undefined}>
                   {state === 'folds' ? 'Folds' : state === 'shown' ? 'Shown' : 'Off'}
                 </Tag>
               </span>
@@ -203,7 +203,7 @@ export function ConfigFoot() {
       >
         .lens.json
       </TextLink>
-      <span className='text-line-strong'>·</span>
+      <span className='text-input'>·</span>
       edit it, then <Kbd combo='r' size='sm' /> to reload
     </div>
   );

@@ -34,7 +34,7 @@ export function TabStrip() {
   const branches = useStore((state) => state.snapshots);
   return (
     <WindowTabs
-      className='border-b border-line'
+      className='border-b border-border'
       tabs={tabs.map((tab) => {
         const snapshot = branches[tab.id];
         return {

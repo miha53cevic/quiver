@@ -17,9 +17,9 @@ import { useFront, useStore } from '../store.ts';
 import { TOOLBAR } from './look.ts';
 
 /** A count on a toolbar button: what there is to pull or push */
-const COUNT = 'text-2xs text-muted tabular-nums';
+const COUNT = 'text-xs text-muted-foreground tabular-nums';
 /** The toolbar's quiet facts at its right (gh's state, the last fetch): a ghost button in the facts' own size */
-const FACT = 'gap-2 text-xs font-normal text-muted';
+const FACT = 'gap-2 text-xs font-normal text-muted-foreground';
 
 export function Toolbar() {
   const { snapshot } = useFront();
@@ -75,7 +75,7 @@ export function Toolbar() {
         <GitBranchPlus size={14} /> Branch
       </Button>
       <span className='min-w-0 flex-1' />
-      <span className='inline-flex items-center gap-2 text-xs text-muted'>
+      <span className='inline-flex items-center gap-2 text-xs text-muted-foreground'>
         <GhState />
         <FetchState />
       </span>
@@ -122,7 +122,7 @@ function GhState() {
         <span className='dot [--dot:var(--risk)]' />
         {missing ? 'gh not installed' : 'gh signed out'}
       </Button>
-      <span className='h-[14px] w-px bg-line' />
+      <span className='h-[14px] w-px bg-border' />
     </>
   );
 }

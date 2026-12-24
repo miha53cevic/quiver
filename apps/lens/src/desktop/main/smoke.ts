@@ -151,7 +151,7 @@ export async function runSmoke(window: AppWindow, themes: Themes, repo: string):
       `(() => {
         const menu = document.getElementById('theme-menu');
         const rect = menu.getBoundingClientRect();
-        return { open: menu.matches(':popover-open'), items: menu.querySelectorAll('[role=menuitem]').length,
+        return { open: menu.hasAttribute('data-open'), items: menu.querySelectorAll('[role=menuitem]').length,
           right: Math.round(innerWidth - rect.right), top: Math.round(rect.top), pageBackground: getComputedStyle(document.body).backgroundColor };
       })()`,
     );

@@ -1,6 +1,7 @@
 // The design system's rules that a reading of the sources can hold, for every app's tests and the package's own:
-// a stylesheet or a class takes its colors, type sizes, spaces, radii, shadows, layers and timings from
-// styles/tokens.css, and writes none of its own. Node-only (it reads files): the one module pages never import.
+// a stylesheet or a class takes its colors and timings from styles/tokens.css, and its type sizes, spaces, radii,
+// shadows and layers from Tailwind's scales (styles/tailwind.css), and writes none of its own. shadcn's components
+// (src/shadcn, styles/shadcn.css) are vendored as its CLI writes them, so these rules don't read them. Node-only (it reads files): the one module pages never import.
 //
 // An app's test reads its page folders once (readDesign), then turns each rule into a test:
 //   for (const [rule, broken] of Object.entries(designFailures(design))) test(rule, () => assert.deepEqual(broken, []));
@@ -9,8 +10,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const STYLES = join(import.meta.dirname, 'styles');
-/** The one place a token is set, and so the one stylesheet these rules leave alone */
+/** The one place a token is set, and shadcn's own sheet: the stylesheets these rules leave alone */
 const TOKENS = join(STYLES, 'tokens.css');
+const VENDORED = join(STYLES, 'shadcn.css');
 
 interface Declaration {
   where: string;
@@ -101,26 +103,30 @@ function classesOf(root: string, path: string): ClassName[] {
 export function readDesign({ root, folders, skip = () => false }: DesignFolders): Design {
   const dirs = folders.map((folder) => join(root, folder));
   const stylesheets = dirs.flatMap((dir) => walk(dir, (name) => name.endsWith('.css')));
-  const shared = walk(STYLES, (name) => name.endsWith('.css')).filter((path) => path !== TOKENS);
+  const shared = walk(STYLES, (name) => name.endsWith('.css')).filter((path) => path !== TOKENS && path !== VENDORED);
   const sources = dirs
     .flatMap((dir) => walk(dir, (name) => /\.tsx?$/.test(name)))
     .filter((path) => !skip(posix(root, path)));
   return {
     root,
     stylesheets: stylesheets.map((path) => posix(root, path)).sort(),
-    declarations: [...new Set([...stylesheets.filter((path) => path !== TOKENS), ...shared])].flatMap((path) =>
-      declarationsOf(root, path),
-    ),
+    declarations: [
+      ...new Set([...stylesheets.filter((path) => path !== TOKENS && path !== VENDORED), ...shared]),
+    ].flatMap((path) => declarationsOf(root, path)),
     sources: sources.map((path) => posix(root, path)),
     classes: sources.flatMap((path) => classesOf(root, path)),
   };
 }
 
-/** The scale's steps in px, read from tokens.css: `--space-1: 4px` → 4. */
-function scale(prefix: string): number[] {
-  const tokens = readFileSync(TOKENS, 'utf8');
-  return [...tokens.matchAll(new RegExp(`${prefix}-[a-z0-9]+: ([0-9.]+)px`, 'g'))].map((match) => Number(match[1]));
-}
+/**
+ * The tokens Tailwind's scales and shadcn's names replaced: a reference to one reads as nothing. --muted and --accent
+ * are shadcn's now (a fill, and the hover), so they can't be told from their old use here.
+ */
+const RETIRED =
+  /--(?:accent-soft|bg|text|surface|surface-2|raised|line|line-strong|hover-bg|focus|field-focus|danger|accent-fg|space-\d|text-(?:2xs|md)|control-h(?:-[a-z]+)?|z-[a-z]+|elev-\d|disabled|tip-delay|selected-bg|selected-ring|skeleton|skeleton-glint)(?![\w-])/;
+
+/** Tailwind's layers: a stacked part takes one of them (shadcn's popups are z-50) */
+const LAYERS = ['auto', '0', '10', '20', '30', '40', '50'];
 
 /**
  * Each rule, as a test's name, with what breaks it: `file:line  property: value` for a stylesheet, `file: class`
@@ -132,35 +138,31 @@ export function designFailures({ declarations, classes }: Design): Record<string
   const offenders = (bad: (name: string) => boolean) => [
     ...new Set(classes.filter(({ name }) => bad(name)).map(({ where, name }) => where + ': ' + name)),
   ];
-  const steps = scale('--space');
   return {
     // a mask's colors are only its alpha (floorplan's orbit ring)
     'no stylesheet writes a color of its own': broken(
       ({ property, value }) =>
         !/^mask(?:-image)?$/.test(property) && /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/i.test(value),
     ),
-    'font sizes come from the type scale': broken(({ property, value }) => {
+    'font sizes come from the type scale (var(--text-*))': broken(({ property, value }) => {
       if (property === 'font-size') return /\d(?:px|rem|em|pt)\b/.test(value);
       // in the shorthand the size is what comes before the line height or the family
       if (property === 'font') return /\d(?:px|rem|em|pt)\b/.test(value.split('/')[0]);
       return false;
     }),
-    'padding, margins and gaps are on the 4px grid, from the space scale': broken(({ property, value }) => {
+    'padding, margins and gaps are on the spacing scale (calc(var(--spacing) * n))': broken(({ property, value }) => {
       if (!/^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block))?$|^(?:row-|column-)?gap$/.test(property))
         return false;
       // where the system's own buttons sit is the system's number
       if (value.includes('env(')) return false;
-      return [...value.matchAll(/(-?[0-9.]+)px/g)].some(([, px]) => {
-        const size = Number(px);
-        // off the grid, or a step the scale has a name for
-        return size % 4 !== 0 || steps.includes(size);
-      });
+      return [...value.matchAll(/(-?[0-9.]+)px/g)].some(([, px]) => Number(px) % 4 !== 0);
     }),
     'corners come from the radius scale': broken(
-      ({ property, value }) => /radius$/.test(property) && /\d(?:px|%)/.test(value),
+      // Tailwind's rounded-full is calc(infinity * 1px)
+      ({ property, value }) => /radius$/.test(property) && /\d(?:px|%)/.test(value.replace('calc(infinity * 1px)', '')),
     ),
     'layers and lifts come from the tokens': broken(({ property, value }) => {
-      if (property === 'z-index') return !/^var\(--z-[a-z]+\)$/.test(value);
+      if (property === 'z-index') return !LAYERS.includes(value);
       // a ring or an inset line is drawn with box-shadow too: only the page's shadow is an elevation
       if (property === 'box-shadow') return value.includes('var(--shadow)');
       return false;
@@ -192,24 +194,24 @@ export function designFailures({ declarations, classes }: Design): Record<string
         return match !== null && /\d+m?s/.test(match[1]);
       }),
     ],
-    // a disabled control is dimmed by the one token; a variant before `disabled:` is something else dimmed (lens's
-    // binary file row), and opacity-100 takes a dimming back
-    'a disabled look takes its dimming from --disabled': offenders((name) =>
-      /^(?:not-)?(?:disabled|data-disabled|aria-disabled|has-\[[^\]]*:disabled\]):opacity-(?!100$|\(--disabled\)$)/.test(
-        name,
-      ),
+    // a disabled control is dimmed as shadcn's are, by half; a variant before `disabled:` is something else dimmed
+    // (lens's binary file row), and opacity-100 takes a dimming back
+    'a disabled look is opacity-50': offenders((name) =>
+      /^(?:not-)?(?:disabled|data-disabled|aria-disabled|has-\[[^\]]*:disabled\]):opacity-(?!100$|50$)/.test(name),
     ),
-    'the retired tokens stay retired': broken(({ value }) => /var\(--accent-soft\)/.test(value)),
+    'the retired tokens stay retired': [
+      ...broken(({ value }) => RETIRED.test(value)),
+      ...offenders((name) => RETIRED.test(name)),
+    ],
     'no class writes a color of its own': offenders((name) => /\[[^\]]*#[0-9a-f]{3,8}\b/i.test(name)),
     'no class writes a font size off the type scale': offenders((name) => /(^|:)text-\[\d/.test(name)),
     'no class writes a corner off the radius scale': offenders((name) =>
       /(^|:)rounded(-[a-z]+)?-\[\d+(px|rem)\]/.test(name),
     ),
-    'no class writes a layer off the tokens': offenders((name) => /(^|:)z-\[?\d/.test(name)),
-    'arbitrary padding, margins and gaps stay on the 4px grid': offenders((name) => {
-      const match = /(?:^|:)-?(?:p|m|gap)[a-z]?(?:-[xy])?-\[(\d+)px\]/.exec(name);
-      return match !== null && Number(match[1]) % 4 !== 0;
-    }),
+    'no class writes a layer off the scale': offenders((name) => /(^|:)z-[[(]/.test(name)),
+    'no class writes a padding, margin or gap off the spacing scale': offenders((name) =>
+      /(?:^|:)-?(?:p|m|gap|space)[a-z]?(?:-[xy])?-\[-?[\d.]+(?:px|rem)\]/.test(name),
+    ),
     // a tint over what's under it is the theme's tone utilities (`[--tone:…]` with bg-tone-tint, border-tone-line):
     // mixed by hand, its strength drifts from every other tint's
     'a tint over transparent is --tone with the tone utilities': offenders((name) =>

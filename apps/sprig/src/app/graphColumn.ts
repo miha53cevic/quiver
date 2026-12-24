@@ -27,7 +27,7 @@ export const columnWidth = (lanes: number, dragged: number | null) =>
  * strings, so Tailwind finds them.
  */
 const LANE_TONES = [
-  '[--tone:var(--accent)]',
+  '[--tone:var(--primary)]',
   '[--tone:var(--ren)]',
   '[--tone:var(--breaks)]',
   '[--tone:var(--add)]',

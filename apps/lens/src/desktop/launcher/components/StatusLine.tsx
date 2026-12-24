@@ -42,7 +42,7 @@ function updateNotice(state: LauncherState): BarNotice | null {
       id: 'update',
       text,
       tone: 'accent',
-      icon: <Spinner className='flex-none text-accent' />,
+      icon: <Spinner className='flex-none text-primary' />,
       run,
       tip: 'lens restarts once it is in',
     };

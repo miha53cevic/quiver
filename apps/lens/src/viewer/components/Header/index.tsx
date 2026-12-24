@@ -44,7 +44,7 @@ export function Header() {
       {/* PR mode: "owner/repo#N", and " · its title" when the picked CLI said it */}
       {header.label && (
         <span
-          className='max-w-[calc(var(--screen-w)*0.34)] min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-muted'
+          className='max-w-[calc(var(--screen-w)*0.34)] min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground'
           id='pr-label'
           {...tipAttrs(prLabel(header.label, header.prTitle), { cut: true })}
         >
@@ -71,7 +71,7 @@ export function Header() {
         disabled={header.refreshing}
         onClick={() => refresh()}
       >
-        <RefreshCw size={15} className={header.refreshing ? 'spin' : undefined} />
+        <RefreshCw size={15} className={header.refreshing ? 'animate-spin' : undefined} />
       </IconButton>
       <MoreMenu />
     </TopBar>

@@ -18,10 +18,10 @@ export function Chip({ id, color, checked, onChange, children, className }: Chip
       data-part='chip'
       className={cn(
         // Tag's pill, so a chip and a pressed Tag read as the same kind of toggle: on, the selected look, or its color's tint
-        'relative inline-flex h-control-xs flex-none cursor-pointer items-center gap-1 rounded-full border border-line-strong px-2 text-xs whitespace-nowrap text-muted select-none motion-colors not-has-checked:hover:bg-hover-bg hover:text-text has-checked:text-text has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
+        'relative inline-flex h-6 flex-none cursor-pointer items-center gap-1 rounded-full border border-input px-2 text-xs whitespace-nowrap text-muted-foreground select-none motion-colors not-has-checked:hover:bg-accent hover:text-foreground has-checked:text-foreground has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring',
         color
           ? 'has-checked:border-tone-line has-checked:bg-tone-tint'
-          : 'has-checked:border-selected-ring has-checked:bg-selected-bg',
+          : 'has-checked:bg-muted has-checked:text-foreground',
         className,
       )}
       style={color ? ({ '--tone': color } as CSSProperties) : undefined}

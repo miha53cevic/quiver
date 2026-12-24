@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { cn } from './cn.ts';
+import { Textarea } from './shadcn/textarea.tsx';
 
 interface TextAreaProps extends ComponentProps<'textarea'> {
   /** The code's font */
@@ -13,7 +14,9 @@ interface TextAreaProps extends ComponentProps<'textarea'> {
   grow?: boolean;
 }
 
-/** Text of more than one line to type (a question or a message to the agent). One line is Field. */
+/**
+ * Text of more than one line to type (a question or a message to the agent), on shadcn's Textarea. One line is Field.
+ */
 export function TextArea({ mono, bare, grow = false, className, value, ...props }: TextAreaProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   // as tall as its text: measured from nothing, so it shrinks too (after a send empties it). An effect, as the
@@ -28,17 +31,16 @@ export function TextArea({ mono, bare, grow = false, className, value, ...props 
     element.style.height = element.scrollHeight + border + 'px';
   }, [grow, value]);
   return (
-    <textarea
+    <Textarea
       {...props}
       ref={ref}
       value={value}
       data-part='textarea'
       className={cn(
-        'min-h-0 w-full resize-none leading-[1.45] text-text placeholder:text-faint focus:outline-none',
+        // its height is grow's, or its rows: not the content's (field-sizing)
+        'field-sizing-fixed min-h-0 resize-none leading-[1.45]',
         grow && 'max-h-[min(calc(var(--screen-h)*0.4),calc(8lh+16px))]',
-        bare
-          ? 'border-0 bg-transparent p-0'
-          : 'rounded-md border border-line-strong bg-surface px-3 py-2 [transition:border-color_var(--motion)] focus:border-field-focus disabled:opacity-(--disabled)',
+        bare && 'rounded-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 dark:bg-transparent',
         mono && 'font-mono',
         className,
       )}

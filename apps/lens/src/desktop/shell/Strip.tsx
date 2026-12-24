@@ -25,13 +25,13 @@ function appButton({ update, setupMissing, gitMissing }: StripState): {
   live: boolean;
 } {
   if (update.kind === 'applying') {
-    return { label: `App: updating to lens ${update.version}`, dot: '[--dot:var(--accent)]', live: true };
+    return { label: `App: updating to lens ${update.version}`, dot: '[--dot:var(--primary)]', live: true };
   }
-  if (gitMissing) return { label: "App: git wasn't found", dot: '[--dot:var(--danger)]', live: false };
+  if (gitMissing) return { label: "App: git wasn't found", dot: '[--dot:var(--destructive)]', live: false };
   if (update.kind === 'failed') return { label: 'App: ' + update.label, dot: '[--dot:var(--risk)]', live: false };
   if (setupMissing) return { label: 'App: not everything is installed', dot: '[--dot:var(--risk)]', live: false };
   if (update.kind === 'available') {
-    return { label: `App: lens ${update.version} is available`, dot: '[--dot:var(--accent)]', live: false };
+    return { label: `App: lens ${update.version} is available`, dot: '[--dot:var(--primary)]', live: false };
   }
   return { label: 'App', dot: null, live: false };
 }

@@ -41,7 +41,7 @@ const Remove = ({ attachment }: { attachment: Attachment }) => (
     data-part='remove-attachment'
     aria-label={`Remove ${attachment.name}`}
     onClick={() => void removeAttachment(attachment.id)}
-    className='absolute top-1 right-1 inline-grid size-4 place-items-center rounded-full bg-raised text-text opacity-0 shadow-2 group-hover:opacity-100 focus-visible:opacity-100'
+    className='absolute top-1 right-1 inline-grid size-4 place-items-center rounded-full bg-popover text-foreground opacity-0 shadow-md group-hover:opacity-100 focus-visible:opacity-100'
   >
     <X size={10} strokeWidth={3} />
   </button>
@@ -67,7 +67,7 @@ export function AttachmentTile({
         data-part='attachment'
         data-kind='image'
         className={cn(
-          'group relative block flex-none overflow-hidden rounded-md border border-line bg-surface-2',
+          'group relative block flex-none overflow-hidden rounded-md border border-border bg-muted',
           height,
           big ? 'w-[112px]' : 'w-[56px]',
         )}
@@ -90,17 +90,17 @@ export function AttachmentTile({
       data-part='attachment'
       data-kind='file'
       className={cn(
-        'group relative flex max-w-[192px] flex-none items-center gap-2 rounded-md border border-line bg-surface-2 py-2 pl-2',
+        'group relative flex max-w-[192px] flex-none items-center gap-2 rounded-md border border-border bg-muted py-2 pl-2',
         height,
         removable ? 'pr-6' : 'pr-3',
       )}
     >
-      <span className='inline-grid size-control-sm flex-none place-items-center rounded-sm bg-surface text-muted'>
+      <span className='inline-grid size-7 flex-none place-items-center rounded-sm bg-card text-muted-foreground'>
         <FileText size={16} />
       </span>
       <span className='flex min-w-0 flex-col text-left'>
-        <span className='truncate text-xs text-text'>{attachment.name}</span>
-        <span className='text-2xs text-faint'>{fileSize(attachment.bytes)}</span>
+        <span className='truncate text-xs text-foreground'>{attachment.name}</span>
+        <span className='text-xs text-faint'>{fileSize(attachment.bytes)}</span>
       </span>
       {removable && <Remove attachment={attachment} />}
     </span>
@@ -128,7 +128,7 @@ export function AttachmentRow({ to }: { to: AttachTo }) {
         </div>
       )}
       {refused && (
-        <div data-part='attach-refused' role='alert' className='flex items-center gap-2 text-xs text-danger'>
+        <div data-part='attach-refused' role='alert' className='flex items-center gap-2 text-xs text-destructive'>
           <CircleAlert size={13} className='flex-none' />
           <span className='min-w-0 flex-1'>{refused}</span>
           <IconButton size='xs' label='Dismiss' tip={false} onClick={dismissRefused}>

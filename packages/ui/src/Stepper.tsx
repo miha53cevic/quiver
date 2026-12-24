@@ -1,6 +1,10 @@
 import { Minus, Plus } from 'lucide-react';
 import { IconButton } from './IconButton.tsx';
+import { ButtonGroup, ButtonGroupText } from './shadcn/button-group.tsx';
 import { tipAttrs } from './Tip.tsx';
+
+// each part of the group outlined, so the three read as one control
+const PART = 'border-input bg-transparent';
 
 interface StepperProps {
   id?: string;
@@ -19,41 +23,38 @@ interface StepperProps {
   home?: { label: string; onClick: () => void };
 }
 
-/** A value among many in a row, one step at a time (the code's size), on the Segmented's track so the two sit together in a menu. A few values are a Segmented. */
+/**
+ * A value among many, one step at a time (the code's size), on shadcn's ButtonGroup: − · the value · +. A few values
+ * are a Segmented.
+ */
 export function Stepper({ id, label, value, lessLabel, moreLabel, atMin, atMax, onStep, home }: StepperProps) {
   const shown = (
-    <output className='min-w-[5ch] text-center text-sm text-text tabular-nums' aria-live='polite'>
+    <output className='min-w-[5ch] text-center text-xs text-foreground tabular-nums' aria-live='polite'>
       {value}
     </output>
   );
   return (
-    <div
-      data-part='stepper'
-      className='inline-flex h-control-sm flex-none items-center gap-1 rounded-full bg-surface-2 px-1'
-      id={id}
-      role='group'
-      aria-label={label}
-    >
-      <IconButton label={lessLabel} size='xs' disabled={atMin} onClick={() => onStep(-1)}>
+    <ButtonGroup data-part='stepper' className='h-7 flex-none' id={id} aria-label={label}>
+      <IconButton label={lessLabel} size='sm' className={PART} disabled={atMin} onClick={() => onStep(-1)}>
         <Minus size={13} />
       </IconButton>
       {home ? (
-        <button
-          type='button'
+        <ButtonGroupText
+          render={<button type='button' />}
           data-part='stepper-home'
           aria-label={home.label}
           {...tipAttrs(home.label)}
-          className='flex h-control-xs items-center rounded-full px-1 hover:bg-hover-bg'
+          className='bg-transparent px-1 font-normal hover:bg-muted'
           onClick={home.onClick}
         >
           {shown}
-        </button>
+        </ButtonGroupText>
       ) : (
-        shown
+        <ButtonGroupText className='bg-transparent px-1 font-normal'>{shown}</ButtonGroupText>
       )}
-      <IconButton label={moreLabel} size='xs' disabled={atMax} onClick={() => onStep(1)}>
+      <IconButton label={moreLabel} size='sm' className={PART} disabled={atMax} onClick={() => onStep(1)}>
         <Plus size={13} />
       </IconButton>
-    </div>
+    </ButtonGroup>
   );
 }

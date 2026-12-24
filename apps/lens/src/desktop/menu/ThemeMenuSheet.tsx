@@ -2,15 +2,10 @@ import { MenuPanel } from '@quiver/ui/Menu.tsx';
 import { ThemeList } from '@quiver/ui/ThemeMenu.tsx';
 import { useMenu } from './store.ts';
 
-/** Places the menu where the strip's button is and opens it; the browser closes it on Esc or a click outside. */
-function open(panel: HTMLDivElement | null, at: { right: number; top: number } | null) {
-  if (!panel || !at) return;
-  panel.style.top = at.top + 'px';
-  panel.style.right = Math.max(8, window.innerWidth - at.right) + 'px';
-  if (!panel.matches(':popover-open')) panel.showPopover?.();
-}
-
-/** The strip's theme menu: the viewer's (ui/ThemeMenu), whose button is in the strip's page. */
+/**
+ * The strip's theme menu: the viewer's (ui/ThemeMenu), whose button is in the strip's page. Open while the menu's store
+ * has a place for it: its top right corner where the strip's button is. Esc or a click outside closes it.
+ */
 export function ThemeMenuSheet() {
   const menu = useMenu((store) => store.menu);
   if (!menu?.at) return null;
@@ -18,10 +13,11 @@ export function ThemeMenuSheet() {
   return (
     <MenuPanel
       id='theme-menu'
+      open
+      anchor={{ x: at.right, y: at.top }}
+      align='end'
       className='w-[240px]'
-      // opened as it is put in the page: a ref callback, not an effect
-      panelRef={(panel) => open(panel, at)}
-      onToggle={(isOpen) => {
+      onOpenChange={(isOpen) => {
         if (!isOpen) window.lensApp.menu.close();
       }}
     >

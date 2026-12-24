@@ -17,7 +17,7 @@ export function Headlines() {
   if (summarized.length === 0) return null;
   return (
     <div data-part='ov-headlines'>
-      <div className='mb-2 text-accent eyebrow'>What changed</div>
+      <div className='mb-2 text-primary eyebrow'>What changed</div>
       <div className='flex flex-col'>
         {summarized.map((unit) => (
           <ListRow
@@ -26,7 +26,7 @@ export function Headlines() {
             className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2'
             onClick={() => openSummaryUnit(unit.id)}
           >
-            <span className='min-w-0 text-md text-text'>
+            <span className='min-w-0 text-sm text-foreground'>
               <AgentText text={unit.summary!.headline} />
             </span>
             <span className='inline-flex items-center gap-1'>

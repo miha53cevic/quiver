@@ -17,11 +17,11 @@ export function DockSheet() {
       data-part='dock-sheet'
       aria-label='Show the composer'
       aria-expanded={false}
-      className='group/sheet pointer-events-auto h-5 w-[160px] cursor-pointer self-center rounded-t-md border border-b-0 border-tone-line-strong [--tone:var(--line-strong)] bg-[color-mix(in_oklab,var(--surface)_55%,transparent)] p-0 shadow-1 backdrop-blur-[14px] backdrop-saturate-150'
+      className='group/sheet pointer-events-auto h-5 w-[160px] cursor-pointer self-center rounded-t-md border border-b-0 border-tone-line-strong [--tone:var(--input)] bg-[color-mix(in_oklab,var(--card)_55%,transparent)] p-0 shadow-sm backdrop-blur-[14px] backdrop-saturate-150'
       onClick={toggleDock}
     >
       <span
-        className='mx-auto mt-2 block h-1 w-[36px] rounded-full bg-line-strong motion-colors group-hover/sheet:bg-muted'
+        className='mx-auto mt-2 block h-1 w-[36px] rounded-full bg-input motion-colors group-hover/sheet:bg-muted-foreground'
         aria-hidden
       />
     </button>

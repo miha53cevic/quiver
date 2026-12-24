@@ -222,6 +222,36 @@ export async function click(element: Element) {
   await settle();
 }
 
+/** A ui/Select's options as [value, label]: its list opened, read, and closed again */
+export async function selectOptions(select: Element): Promise<[string, string][]> {
+  await click(select);
+  const options = $$('[data-open] [role="option"]').map((option): [string, string] => [
+    option.dataset.value ?? '',
+    option.textContent ?? '',
+  ]);
+  // to the list, which holds the focus while open: the page's own Escape would close more than it
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  return options;
+}
+
+/** Picks a ui/Select's option by its value, as the reader does: the list opened, the option clicked */
+export async function pick(select: Element, value: string) {
+  await click(select);
+  const option = $$('[data-open] [role="option"]').find((candidate) => candidate.dataset.value === value);
+  assert.ok(option, `no option ${value}`);
+  // Base UI picks on the pointer's release, as a press drags onto an option and lets go there: a bare click picks none
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+    const init = { bubbles: true, cancelable: true, button: 0 };
+    option.dispatchEvent(
+      type.startsWith('pointer')
+        ? new PointerEvent(type, { ...init, pointerType: 'mouse' })
+        : new MouseEvent(type, init),
+    );
+  }
+  await settle();
+}
+
 export async function type(element: Element, text: string) {
   fireEvent.input(element, { target: { value: text } });
   await settle();

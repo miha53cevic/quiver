@@ -1,126 +1,155 @@
-// A menu that pops over the page. The browser's popover keeps its open state, closes it on
-// Esc or a click outside, and puts it above everything, as <dialog> does for the dialogs.
+// A menu that pops over the page: Base UI's Menu in shadcn's DropdownMenu look, its items shadcn's. Base UI keeps it
+// open or closed, closes it on Esc, a click outside or a pick, moves through it with the arrows, and places it against
+// its button (`Menu`) or a spot (`MenuPanel`: a right-click, a button of the page's own), inside the window.
+// A menu stays in the page while closed (its Portal's keepMounted): the lens app picks a theme by clicking its row
+// (`#theme-<name>`), and the page tests read a menu's rows without opening it.
 
-import { useId, useRef, type ReactNode, type Ref } from 'react';
+import { Menu as Base } from '@base-ui/react/menu';
+import type { ReactElement, ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from './cn.ts';
 import { IconButton } from './IconButton.tsx';
 import { Kbd } from './Kbd.tsx';
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from './shadcn/dropdown-menu.tsx';
 import { SwitchTrack } from './Switch.tsx';
 import { tipAttrs } from './Tip.tsx';
-import { cssPx } from './zoom.ts';
 
-/**
- * What floats over the page (a menu, a hover card, a tooltip, a list of suggestions): its edge and its surface. On a
- * light theme the raised color is the code's own, so the paper tone sets it off what it floats over. Each adds its own
- * radius, padding and shadow by its size.
- */
-export const FLOAT = 'border border-line-strong bg-raised text-text light:bg-bg';
-// it grows from its button's corner, and goes quicker than it came
-const MENU =
-  'fixed inset-auto m-0 max-h-[calc(var(--screen-h)-80px)] w-[300px] origin-top-right overflow-y-auto rounded-lg p-2 text-md opacity-0 shadow-2 [scale:0.96] [transition:opacity_var(--motion-exit),scale_var(--motion-exit),translate_var(--motion-exit),display_var(--motion-exit)_allow-discrete,overlay_var(--motion-exit)_allow-discrete] [translate:0_-4px] [&:popover-open]:opacity-100 [&:popover-open]:[scale:1] [&:popover-open]:[transition:opacity_var(--motion-enter),scale_var(--motion-enter),translate_var(--motion-enter),display_var(--motion-enter)_allow-discrete,overlay_var(--motion-enter)_allow-discrete] [&:popover-open]:[translate:0_0] starting:[&:popover-open]:opacity-0 starting:[&:popover-open]:[scale:0.96] starting:[&:popover-open]:[translate:0_-4px]';
-/** A menu's row: an item, a switch, or an option of a list that floats (ChipSelect's suggestions) */
-export const ITEM =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left not-disabled:hover:bg-hover-bg focus-visible:bg-hover-bg focus-visible:-outline-offset-2 [&_kbd]:text-muted';
-const DANGER = 'text-danger [--tone:var(--danger)] not-disabled:hover:bg-tone-tint focus-visible:bg-tone-tint';
+// shadcn's dropdown-menu-content, at a width of its own rather than its anchor's (a spot has none)
+const POPUP =
+  'max-h-[min(calc(var(--available-height)-16px),calc(var(--screen-h)-80px))] w-[300px] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95';
 
-interface MenuProps {
+/** A point on the screen, in px as a pointer event gives it (a right-click's) */
+export interface MenuPoint {
+  x: number;
+  y: number;
+}
+
+interface PopupProps {
+  id?: string;
+  className?: string;
+  /** What it sits against: its trigger when left out */
+  anchor?: Element | MenuPoint | null;
+  side?: 'top' | 'bottom';
+  /**
+   * Which of the anchor's edges it lines up with: end (for a button on the right), start for one on the left. At a
+   * point it starts there (a right-click's menu), unless `end` puts its right edge there.
+   */
+  align?: 'start' | 'end';
+  /** Its data-part, for a menu the page finds on its own (ThemeMenu's); `menu` without it */
+  part?: string;
+  /** Its trigger's id, as `data-menu-of`: the menu sits at the end of the page, not by its button */
+  of?: string;
+  children: ReactNode;
+}
+
+function Popup({ id, className, anchor, side = 'bottom', align, part = 'menu', of, children }: PopupProps) {
+  const point = anchor && 'x' in anchor;
+  return (
+    <Base.Portal keepMounted>
+      <Base.Positioner
+        anchor={point ? spot(anchor) : anchor}
+        side={side}
+        align={align ?? (point ? 'start' : 'end')}
+        sideOffset={point ? 0 : 6}
+        collisionPadding={8}
+        className='isolate z-50 outline-none'
+      >
+        <Base.Popup id={id} data-part={part} data-menu-of={of} className={cn(POPUP, className)}>
+          {children}
+        </Base.Popup>
+      </Base.Positioner>
+    </Base.Portal>
+  );
+}
+
+// as Floating UI reads a point: a rectangle with no size
+const spot = ({ x, y }: MenuPoint) => ({
+  getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: 0, height: 0 }),
+});
+
+interface MenuProps extends Omit<PopupProps, 'anchor' | 'id' | 'of'> {
   /** The trigger's id */
   id?: string;
   /** The trigger's tooltip and accessible name */
-  label: string;
-  /** What the trigger shows */
-  trigger: ReactNode;
+  label?: string;
+  /** What the trigger shows, in an IconButton */
+  trigger?: ReactNode;
   triggerClass?: string;
-  className?: string;
-  /** Which of its button's edges the menu lines up with: end (the default, for buttons on the right), start for one on the left */
-  align?: 'start' | 'end';
-  /** The panel's data-part, for a menu the page finds on its own (ThemeMenu's); `menu` without it */
-  part?: string;
-  children: ReactNode;
+  /** A trigger of the page's own instead (a Button with words, a Tag), given its own label */
+  button?: ReactElement;
+  /** It opened or closed, by whatever means (its trigger, a pick, Esc, a click outside) */
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function Menu({ id, label, trigger, triggerClass, className, align = 'end', part, children }: MenuProps) {
-  const popoverId = useId();
-  const menuRef = useRef<HTMLDivElement>(null);
+/** A menu under its button: an IconButton of `trigger`, or the page's own `button`. */
+export function Menu({ id, label, trigger, triggerClass, button, onOpenChange, ...popup }: MenuProps) {
   return (
-    <>
-      <IconButton
-        id={id}
-        label={label}
-        className={triggerClass}
-        popoverTarget={popoverId}
-        onClick={(event) => placeUnder(menuRef.current, event.currentTarget, align)}
-      >
-        {trigger}
-      </IconButton>
-      <MenuPanel panelRef={menuRef} id={popoverId} className={className} part={part}>
-        {children}
-      </MenuPanel>
-    </>
+    <Base.Root onOpenChange={onOpenChange && ((open) => onOpenChange(open))}>
+      <Base.Trigger
+        render={
+          button ?? (
+            <IconButton id={id} label={label ?? ''} className={triggerClass}>
+              {trigger}
+            </IconButton>
+          )
+        }
+      />
+      <Popup of={id} {...popup} />
+    </Base.Root>
   );
 }
 
-interface MenuPanelProps {
-  id?: string;
-  className?: string;
-  panelRef?: Ref<HTMLDivElement>;
-  /** It opened or closed, by whatever means (a pick, Esc, a click outside) */
-  onToggle?: (open: boolean) => void;
-  /** Its data-part: `menu` without it */
-  part?: string;
-  children: ReactNode;
+interface MenuPanelProps extends PopupProps {
+  open: boolean;
+  /** Esc, a click outside or a pick closed it: the page's state follows */
+  onOpenChange: (open: boolean) => void;
 }
 
 /**
- * The menu itself, without a button: `Menu` opens it under its own, and a page whose button is
- * somewhere else opens it with `showPopover()` and places it.
+ * A menu the page opens itself, at a spot or against an element of its own (a right-click's point: `afterPress`
+ * says when). Its `open` is the page's state.
  */
-export function MenuPanel({ id, className, panelRef, onToggle, part = 'menu', children }: MenuPanelProps) {
+export function MenuPanel({ open, onOpenChange, ...popup }: MenuPanelProps) {
   return (
-    <div
-      ref={panelRef}
-      id={id}
-      popover='auto'
-      role='menu'
-      data-part={part}
-      className={cn(FLOAT, MENU, className)}
-      onToggle={onToggle && ((event) => onToggle(event.newState === 'open'))}
-    >
-      {children}
-    </div>
+    <Base.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+      <Popup {...popup} />
+    </Base.Root>
   );
 }
 
 /**
- * The menu opens under its trigger, lined up with its right edge (or its left, `start`), and is kept
- * 8px inside the window either way once it's open and has a size.
+ * Whether a pointer button is down now. macOS fires contextmenu on the press, not the release, and a menu opened
+ * then would take the release for a click outside it (or on the row under the pointer): so the press is followed
+ * from here, and the menu opens once it's over.
  */
-export function placeUnder(menu: HTMLElement | null, trigger: HTMLElement, align: 'start' | 'end') {
-  if (!menu) return;
-  const rect = trigger.getBoundingClientRect();
-  menu.style.top = cssPx(rect.bottom) + 6 + 'px';
-  if (align === 'start') {
-    menu.style.right = 'auto';
-    menu.style.left = Math.max(8, cssPx(rect.left)) + 'px';
-  } else {
-    menu.style.left = 'auto';
-    menu.style.right = Math.max(8, cssPx(window.innerWidth - rect.right)) + 'px';
-  }
-  // the popover opens after this click: measured then
-  requestAnimationFrame(() => {
-    const box = menu.getBoundingClientRect();
-    if (!box.width) return;
-    if (box.left < 8 || box.right > window.innerWidth - 8) {
-      const most = cssPx(window.innerWidth - box.width) - 8;
-      menu.style.right = 'auto';
-      menu.style.left = Math.max(8, Math.min(cssPx(box.left), most)) + 'px';
-    }
-  });
+let held = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => (held = true), true);
+  window.addEventListener('pointerup', () => (held = false), true);
+  window.addEventListener('pointercancel', () => (held = false), true);
+  window.addEventListener('blur', () => (held = false));
 }
 
-function closeMenu(item: HTMLElement) {
-  item.closest<HTMLElement>('[popover]')?.hidePopover?.();
+/**
+ * Runs `open` (a right-click menu's) once the press that asked for it is over: at once after a release, or when it
+ * comes. `onCancel`: the press was cancelled, so nothing opens.
+ */
+export function afterPress(open: () => void, onCancel?: () => void) {
+  if (!held) return open();
+  const settle = (event: Event) => {
+    window.removeEventListener('pointerup', settle, true);
+    window.removeEventListener('pointercancel', settle, true);
+    if (event.type === 'pointerup') setTimeout(open);
+    else onCancel?.();
+  };
+  window.addEventListener('pointerup', settle, true);
+  window.addEventListener('pointercancel', settle, true);
 }
 
 interface MenuItemProps {
@@ -156,73 +185,24 @@ export function MenuItem({
   children,
 }: MenuItemProps) {
   return (
-    <button
+    <DropdownMenuItem
       data-part='menu-item'
       {...data}
       id={id}
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
       aria-checked={checked}
-      className={cn(ITEM, danger && DANGER)}
+      variant={danger ? 'destructive' : 'default'}
       disabled={disabled}
-      onClick={(event) => {
-        closeMenu(event.currentTarget);
-        onSelect();
-      }}
+      className='gap-2 px-2 [&_kbd]:ml-auto'
+      onClick={onSelect}
     >
       {icon}
       <span className='min-w-0 flex-1'>{children}</span>
       {hint !== undefined && <span className='text-xs whitespace-nowrap text-faint'>{hint}</span>}
       {shortcut && <Kbd combo={shortcut} />}
-      {checked && <Check size={13} data-part='menu-check' className='flex-none text-accent' />}
-    </button>
+      {checked && <Check size={13} data-part='menu-check' className='flex-none text-primary' />}
+    </DropdownMenuItem>
   );
-}
-
-/**
- * Whether a pointer button is down now. macOS fires contextmenu on the press, not the release, and the
- * menu is opened from an effect, a frame or so later: by then a quick tap may already be over, so the
- * press is followed from here rather than from the event.
- */
-let held = false;
-if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', () => (held = true), true);
-  window.addEventListener('pointerup', () => (held = false), true);
-  window.addEventListener('pointercancel', () => (held = false), true);
-  window.addEventListener('blur', () => (held = false));
-}
-
-/** An open menu at a point (a right-click, under a row): its top left corner there, kept 8px inside the window. */
-export function placeAt(menu: HTMLElement, x: number, y: number) {
-  const { width, height } = menu.getBoundingClientRect();
-  menu.style.right = 'auto';
-  // in CSS px, as the menu's own 8px margin is
-  const [left, top, right, bottom] = [x, y, window.innerWidth - width, window.innerHeight - height].map(cssPx);
-  menu.style.left = Math.max(8, Math.min(left, right - 8)) + 'px';
-  menu.style.top = Math.max(8, Math.min(top, bottom - 8)) + 'px';
-}
-
-/**
- * Opens a menu panel at a point (a right-click's, in screen px), kept inside the window once it has a size. Called
- * from the contextmenu event (lens) or from an effect a frame later (sprig): either way it waits for a press that's
- * still down. `onCancel`: the press that opened it was cancelled, so it never opened.
- */
-export function openAt(menu: HTMLElement | null, x: number, y: number, onCancel?: () => void) {
-  if (!menu) return;
-  const show = () => {
-    // happy-dom has no popovers: the page tests click its items as they are
-    if (!menu.matches(':popover-open')) menu.showPopover?.();
-    placeAt(menu, x, y);
-  };
-  if (!held) return show();
-  // opened while the button is down, the popover's light dismiss would close it on the release
-  const settle = (event: Event) => {
-    window.removeEventListener('pointerup', settle, true);
-    window.removeEventListener('pointercancel', settle, true);
-    if (event.type === 'pointerup') setTimeout(show);
-    else onCancel?.();
-  };
-  window.addEventListener('pointerup', settle, true);
-  window.addEventListener('pointercancel', settle, true);
 }
 
 interface MenuSwitchProps {
@@ -239,32 +219,32 @@ interface MenuSwitchProps {
 /** A setting turned on or off: the menu stays open, so several can change in a row. */
 export function MenuSwitch({ id, shortcut, tip, disabled, checked, onChange, children }: MenuSwitchProps) {
   return (
-    <button
+    <DropdownMenuCheckboxItem
       data-part='menu-switch'
       id={id}
-      role='menuitemcheckbox'
-      aria-checked={checked}
-      className={ITEM}
-      {...tipAttrs(tip)}
+      checked={checked}
+      onCheckedChange={(next) => onChange(next)}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      // the switch says it's on: shadcn's tick stays out
+      className='gap-2 px-2 *:data-[slot=dropdown-menu-checkbox-item-indicator]:hidden'
+      {...tipAttrs(tip)}
     >
       <span className='min-w-0 flex-1'>{children}</span>
       {shortcut && <Kbd combo={shortcut} />}
       <SwitchTrack checked={checked} />
-    </button>
+    </DropdownMenuCheckboxItem>
   );
 }
 
 export function MenuSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div data-part='menu-section' role='group' aria-label={title}>
-      <div className='eyebrow px-2 pt-2 pb-1'>{title}</div>
+    <DropdownMenuGroup data-part='menu-section'>
+      <DropdownMenuLabel className='eyebrow px-2 pt-2 pb-1'>{title}</DropdownMenuLabel>
       {children}
-    </div>
+    </DropdownMenuGroup>
   );
 }
 
 export function MenuSeparator() {
-  return <div data-part='menu-separator' className='my-1 h-px bg-line' role='separator' />;
+  return <DropdownMenuSeparator data-part='menu-separator' />;
 }

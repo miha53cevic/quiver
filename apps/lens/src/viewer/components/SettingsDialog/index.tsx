@@ -61,9 +61,9 @@ export function SettingsDialog() {
       // its controls answer their keys (z, d, l…) while it's shut, and its settings file stays read
       keepMounted
       // the rail and the page side by side, edge to edge under a line: the page scrolls on its own
-      bodyClassName='flex-row gap-0 overflow-hidden border-y border-line p-0'
+      bodyClassName='flex-row gap-0 overflow-hidden border-y border-border p-0'
       footer={
-        <span className='min-w-0 flex-1 text-sm [overflow-wrap:anywhere] text-faint [&_code]:text-text'>
+        <span className='min-w-0 flex-1 text-xs [overflow-wrap:anywhere] text-faint [&_code]:text-foreground'>
           {page === 'config' ? <ConfigFoot /> : <SettingsFile />}
         </span>
       }
@@ -73,7 +73,7 @@ export function SettingsDialog() {
         role='tablist'
         aria-orientation='vertical'
         aria-label='settings'
-        className='flex w-[9.5rem] flex-none flex-col gap-1 border-r border-line p-2'
+        className='flex w-[9.5rem] flex-none flex-col gap-1 border-r border-border p-2'
         onKeyDown={onRailKey}
       >
         {VIEW_PAGES.filter(({ id }) => pages.includes(id)).map(({ id, label }) => railRow(id, label))}
@@ -85,7 +85,7 @@ export function SettingsDialog() {
         id='settings-body'
         role='tabpanel'
         aria-labelledby={'settings-tab-' + page}
-        className='min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 text-md'
+        className='min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 text-sm'
       >
         <ViewPages page={page} />
         <ConfigPage shown={page === 'config'} />

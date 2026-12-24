@@ -49,7 +49,7 @@ export function PanelToggle() {
         {open > 0 && (
           <span
             data-part='decisions-open'
-            className='absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-2 px-1 text-2xs font-bold text-muted tabular-nums ring-1 ring-line'
+            className='absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-muted px-1 text-xs font-bold text-muted-foreground tabular-nums ring-1 ring-border'
           >
             {open}
           </span>

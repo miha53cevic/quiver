@@ -18,14 +18,14 @@ export function CrashPanel({ app, error, what, onReport }: CrashPanelProps) {
   return (
     <main
       data-part='crash'
-      className='mx-auto flex min-h-full max-w-[60ch] flex-col items-center justify-center gap-3 px-4 py-8 text-center text-text'
+      className='mx-auto flex min-h-full max-w-[60ch] flex-col items-center justify-center gap-3 px-4 py-12 text-center text-foreground'
       role='alert'
     >
-      <TriangleAlert size={20} className='text-danger' />
-      <h1 className='m-0 text-lg font-semibold'>
+      <TriangleAlert size={20} className='text-destructive' />
+      <h1 className='m-0 text-base font-semibold'>
         {app} couldn't draw {what}
       </h1>
-      <p className='m-0 text-sm text-muted'>
+      <p className='m-0 text-xs text-muted-foreground'>
         {onReport
           ? 'Reloading starts the page over. If it happens again, report it.'
           : 'Reloading starts the page over. If it happens again, copy the error into a bug report.'}

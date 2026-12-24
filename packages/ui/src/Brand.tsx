@@ -16,7 +16,7 @@ export function Brand({ name, as: Tag = 'span', className }: BrandProps) {
       className={cn('m-0 mr-1 flex-none font-serif text-xl leading-none font-bold tracking-[-0.01em]', className)}
     >
       {name}
-      <em className='text-accent not-italic'>.</em>
+      <em className='text-primary not-italic'>.</em>
     </Tag>
   );
 }

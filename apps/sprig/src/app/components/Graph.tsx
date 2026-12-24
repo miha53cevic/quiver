@@ -37,16 +37,16 @@ const COLUMNS = 'grid grid-cols-[var(--lanes-w)_minmax(0,1fr)_80px_80px] items-c
  */
 const GRAPH_ROW = cn(
   COLUMNS,
-  'group/row absolute inset-x-0 h-[34px] cursor-default text-sm not-data-selected:not-data-skeleton:hover:bg-hover-bg data-selected:bg-selected-bg',
+  'group/row absolute inset-x-0 h-[34px] cursor-default text-xs not-data-selected:not-data-skeleton:hover:bg-accent data-selected:bg-accent',
 );
 /** The message's cell: past its padding, cut off; while the detail pane slides, held at the width it ends at */
 const MSG =
   'flex min-w-0 items-center gap-1 overflow-hidden pl-2 whitespace-nowrap group-data-sliding/graph:w-(--msg-hold)';
 /** The date's cell */
-const DATE = 'text-xs whitespace-nowrap text-muted';
+const DATE = 'text-xs whitespace-nowrap text-muted-foreground';
 /** A row's slice of the lanes: those past the column's edge are cut off (dotX pins their commits inside it) */
 const LANES = 'h-[34px] overflow-hidden';
-const GRAPH = 'group/graph relative flex min-w-0 flex-1 flex-col bg-bg';
+const GRAPH = 'group/graph relative flex min-w-0 flex-1 flex-col bg-background';
 
 interface Chip {
   name: string;
@@ -205,14 +205,14 @@ export function Graph() {
                       cy={ROW / 2}
                       r={9}
                       className={laneClass(headLane)}
-                      fill='var(--bg)'
+                      fill='var(--background)'
                       stroke='var(--tone)'
                       strokeWidth={2}
                       strokeDasharray='2 2'
                     />
                   </svg>
                   <span data-part='graph-msg' className={MSG}>
-                    <span className='truncate text-muted italic'>
+                    <span className='truncate text-muted-foreground italic'>
                       Uncommitted changes · {plural(snapshot.uncommitted, 'file')}
                     </span>
                   </span>
@@ -305,7 +305,7 @@ function GraphHead() {
       data-part='graph-head'
       className={cn(
         COLUMNS,
-        'eyebrow h-[28px] flex-none border-b border-line text-2xs font-normal text-faint select-none',
+        'eyebrow h-[28px] flex-none border-b border-border text-xs font-normal text-faint select-none',
       )}
     >
       <span className='truncate pl-3'>Graph</span>
@@ -326,7 +326,7 @@ function ColumnEdge({ width, max }: { width: number; max: number }) {
   return (
     <div
       data-part='graph-edge'
-      className='absolute inset-y-0 left-[calc(var(--lanes-w)-4px)] z-(--z-sticky) w-[9px] cursor-col-resize bg-line bg-clip-content px-1 motion-bg hover:bg-accent data-dragging:bg-accent'
+      className='absolute inset-y-0 left-[calc(var(--lanes-w)-4px)] z-10 w-[9px] cursor-col-resize bg-border bg-clip-content px-1 motion-bg hover:bg-primary data-dragging:bg-primary'
       role='separator'
       aria-orientation='vertical'
       onDoubleClick={() => setPanes({ graph: null })}
@@ -408,7 +408,7 @@ function Lanes({ row, width, head, wipAbove, login }: LanesProps) {
           cy={mid}
           r={head ? 6.5 : 5}
           className={laneClass(row.lane)}
-          fill={head ? 'var(--bg)' : 'var(--tone)'}
+          fill={head ? 'var(--background)' : 'var(--tone)'}
           stroke='var(--tone)'
           strokeWidth={head ? 3 : 0}
         />
@@ -449,7 +449,7 @@ function AvatarDot({ x, y, lane, head, commit, login }: AvatarDotProps) {
   const clip = `dot-${commit.sha}`;
   return (
     <g className={laneClass(lane)} {...tipAttrs(tip)}>
-      {head && <circle cx={x} cy={y} r={DOT_R + 3} fill='var(--bg)' stroke='var(--tone)' strokeWidth={1.5} />}
+      {head && <circle cx={x} cy={y} r={DOT_R + 3} fill='var(--background)' stroke='var(--tone)' strokeWidth={1.5} />}
       <circle cx={x} cy={y} r={DOT_R} fill='var(--tone)' />
       {picture ? (
         <>
@@ -467,9 +467,9 @@ function AvatarDot({ x, y, lane, head, commit, login }: AvatarDotProps) {
           />
         </>
       ) : agent ? (
-        <Bot x={x - 7.5} y={y - 7.5} width={15} height={15} color='var(--bg)' strokeWidth={2.25} />
+        <Bot x={x - 7.5} y={y - 7.5} width={15} height={15} color='var(--background)' strokeWidth={2.25} />
       ) : (
-        <text x={x} y={y} dy='0.36em' textAnchor='middle' fontSize={10} fontWeight={700} fill='var(--bg)'>
+        <text x={x} y={y} dy='0.36em' textAnchor='middle' fontSize={10} fontWeight={700} fill='var(--background)'>
           {initials}
         </text>
       )}
@@ -489,12 +489,12 @@ function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
       data-part='ref'
       data-head={chip.head || undefined}
       className={cn(
-        'inline-flex h-[20px] max-w-[220px] flex-none cursor-default items-center gap-1 rounded-full bg-tone-tint pr-2 pl-1 text-xs text-text select-none',
+        'inline-flex h-[20px] max-w-[220px] flex-none cursor-default items-center gap-1 rounded-full bg-tone-tint pr-2 pl-1 text-xs text-foreground select-none',
         laneClass(lane),
         '[&>svg]:flex-none [&>svg]:text-tone',
-        chip.head && 'bg-tone font-semibold text-accent-fg [&>svg]:text-current',
-        chip.remote && 'bg-transparent text-muted shadow-[inset_0_0_0_1px_var(--line-strong)]',
-        chip.tag && 'border border-dashed border-line-strong bg-transparent',
+        chip.head && 'bg-tone font-semibold text-primary-foreground [&>svg]:text-current',
+        chip.remote && 'bg-transparent text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)]',
+        chip.tag && 'border border-dashed border-input bg-transparent',
       )}
       onClick={(event) => {
         if (!local) return;
@@ -524,13 +524,15 @@ function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
           <FolderGit2 size={11} />
         </span>
       )}
-      {chip.counts && <span className={cn('text-2xs', chip.head ? 'text-current' : 'text-muted')}>{chip.counts}</span>}
+      {chip.counts && (
+        <span className={cn('text-xs', chip.head ? 'text-current' : 'text-muted-foreground')}>{chip.counts}</span>
+      )}
       {chip.branch?.pr && (
         // the graph's chips keep their PR marks smaller; on the solid fill, in the fill's text colour
         <PrMark
           pr={chip.branch.pr}
           stacked={chip.branch.state === 'stacked'}
-          className={cn('text-2xs', chip.head && 'text-current opacity-100')}
+          className={cn('text-xs', chip.head && 'text-current opacity-100')}
         />
       )}
     </span>

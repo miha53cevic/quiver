@@ -30,7 +30,7 @@ bun run format    # format the code
 | `apps/floorplan` | planning with your agent in the browser: a CLI |
 | `apps/sprig` | the git phase: an Electron app |
 | `apps/ui-sandbox` | every `@quiver/ui` primitive in each state, on a local page: never released |
-| `packages/ui` | `@quiver/ui`: the design system every app's pages wear |
+| `packages/ui` | `@quiver/ui`: the design system every app's pages wear (shadcn/ui on Base UI, in quiver's colors) |
 | `packages/theme` | `@quiver/theme`: the themes every app offers, and how a page wears one |
 | `packages/update` | `@quiver/update`: how every app updates itself |
 | `packages/desktop` | `@quiver/desktop`: the Electron apps' Forge build, lock-down and smoke run |

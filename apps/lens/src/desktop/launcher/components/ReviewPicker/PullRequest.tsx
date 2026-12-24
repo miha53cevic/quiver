@@ -54,7 +54,7 @@ export function PullRequest({ repo, value, onChange }: PullRequestProps) {
       ) : github && prs ? (
         <NoOpenPrs github={github} />
       ) : (
-        <p data-part='hint' className='mx-2 mt-2 mb-0 text-sm/[1.5] text-muted'>
+        <p data-part='hint' className='mx-2 mt-2 mb-0 text-xs/[1.5] text-muted-foreground'>
           {github ? (
             <>
               On <b>{github.remote}</b> →{' '}
@@ -119,19 +119,19 @@ function OpenPrRow({ pr, selected, onPick }: { pr: OpenPr; selected: boolean; on
       type='button'
       selected={selected}
       data-number={pr.number}
-      className='grid w-full grid-cols-[20px_48px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-md'
+      className='grid w-full grid-cols-[20px_48px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-sm'
       onClick={onPick}
     >
       {/* the author's initial: no avatars, so the page loads nothing from outside */}
       <span
         aria-hidden
-        className='grid size-5 place-items-center rounded-full border border-line-strong bg-raised text-2xs font-semibold text-muted'
+        className='grid size-5 place-items-center rounded-full border border-input bg-popover text-xs font-semibold text-muted-foreground'
       >
         {pr.author.slice(0, 1).toUpperCase()}
       </span>
-      <span className='font-mono text-sm text-muted'>#{pr.number}</span>
+      <span className='font-mono text-xs text-muted-foreground'>#{pr.number}</span>
       <span className='flex min-w-0 items-center gap-2'>
-        <span className='overflow-hidden text-ellipsis whitespace-nowrap text-text'>{pr.title}</span>
+        <span className='overflow-hidden text-ellipsis whitespace-nowrap text-foreground'>{pr.title}</span>
         {pr.draft && <Tag>Draft</Tag>}
       </span>
       <span className='text-xs whitespace-nowrap text-faint'>

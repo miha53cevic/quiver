@@ -18,8 +18,8 @@ export function Wordmark({ className }: { className?: string }) {
         strokeLinejoin='round'
         aria-hidden
       >
-        <path d={LOGO.stem} stroke='var(--text)' />
-        <path d={LOGO.leaf} stroke='var(--accent)' />
+        <path d={LOGO.stem} stroke='var(--foreground)' />
+        <path d={LOGO.leaf} stroke='var(--primary)' />
       </svg>
       <Brand name='sprig' />
     </span>

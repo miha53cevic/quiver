@@ -24,14 +24,14 @@ function stepsAt(steps: SequenceStep[], moment: Moment): SequenceStep[] {
 const STEP =
   '[&_line]:fill-none [&_line]:stroke-(--step) [&_line]:[stroke-width:var(--step-w)] [&_path]:fill-none [&_path]:stroke-(--step) [&_path]:[stroke-width:var(--step-w)] [&_text]:fill-(--step-text) [&_text]:text-xs';
 const STEPS: Record<string, string> = {
-  plain: '[--step-text:var(--muted)] [--step-w:1.3] [--step:var(--muted)]',
+  plain: '[--step-text:var(--muted-foreground)] [--step-w:1.3] [--step:var(--muted-foreground)]',
   added: '[--step-text:var(--add)] [--step-w:2] [--step:var(--add)]',
   changed: '[--step-text:var(--mod)] [--step-w:2] [--step:var(--mod)]',
   removed:
     '[--step-text:var(--del)] [--step-w:2] [--step:var(--del)] [&_line]:[stroke-dasharray:5_4] [&_path]:[stroke-dasharray:5_4]',
 };
 const HEADS: Record<string, string> = {
-  plain: 'fill-muted stroke-none',
+  plain: 'fill-muted-foreground stroke-none',
   added: 'fill-add stroke-none',
   changed: 'fill-mod stroke-none',
   removed: 'fill-del stroke-none',
@@ -86,7 +86,7 @@ export function SequenceDiagram({
         {sequence.lanes.map((lane) => (
           <g
             key={lane}
-            className='[&_line]:stroke-line [&_line]:[stroke-dasharray:3_4] [&_text]:fill-text [&_text]:text-sm [&_text]:font-semibold'
+            className='[&_line]:stroke-border [&_line]:[stroke-dasharray:3_4] [&_text]:fill-foreground [&_text]:text-xs [&_text]:font-semibold'
           >
             <text x={x(lane)} y={HEAD_H / 2} textAnchor='middle'>
               {lane}

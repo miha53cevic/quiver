@@ -75,7 +75,7 @@ export function WindowTabs({
       data-part='window-tabs'
       className={cn(
         // the right inset is where Windows draws its window buttons; the left, macOS's traffic lights
-        'flex h-[40px] flex-none items-center gap-1 bg-bg pr-[max(var(--space-3),calc(var(--screen-w)-env(titlebar-area-x,0px)-env(titlebar-area-width,var(--screen-w))))] pl-[max(var(--space-3),env(titlebar-area-x,0px))] select-none [-webkit-app-region:drag] [:root[data-platform=darwin]:not([data-fullscreen])_&]:pl-[max(78px,env(titlebar-area-x,0px))] [&_button]:[-webkit-app-region:no-drag] [&>span]:min-w-[48px]',
+        'flex h-[40px] flex-none items-center gap-1 bg-background pr-[max(calc(var(--spacing)*3),calc(var(--screen-w)-env(titlebar-area-x,0px)-env(titlebar-area-width,var(--screen-w))))] pl-[max(calc(var(--spacing)*3),env(titlebar-area-x,0px))] select-none [-webkit-app-region:drag] [:root[data-platform=darwin]:not([data-fullscreen])_&]:pl-[max(78px,env(titlebar-area-x,0px))] [&_button]:[-webkit-app-region:no-drag] [&>span]:min-w-[48px]',
         className,
       )}
       onMouseDown={keepFocus ? (event) => event.preventDefault() : undefined}
@@ -123,7 +123,7 @@ export function WindowTabs({
                 )}
               </span>
               <span className='font-semibold'>{tab.title}</span>
-              {tab.detail && <span className='overflow-hidden text-ellipsis text-muted'>{tab.detail}</span>}
+              {tab.detail && <span className='overflow-hidden text-ellipsis text-muted-foreground'>{tab.detail}</span>}
             </Tab>
           );
         })}

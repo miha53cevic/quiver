@@ -11,7 +11,7 @@ export function Banner() {
   return (
     <Strip
       data-kind={gone ? 'gone' : 'failed'}
-      className='absolute inset-x-0 top-0 z-(--z-sticky) shadow-2'
+      className='absolute inset-x-0 top-0 z-10 shadow-md'
       icon={gone ? <Unplug size={14} /> : <CircleAlert size={14} />}
       title={gone ? 'The planner stopped' : 'Not saved'}
     >

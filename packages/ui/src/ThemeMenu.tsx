@@ -54,11 +54,14 @@ export function ThemeList({ theme, themes, busy, onPick }: ThemeListProps) {
   );
 }
 
-/** The code theme: a button that shows it, and the menu to pick another. The whole page follows the pick. */
-export function ThemeMenu(props: ThemeListProps) {
+/**
+ * The code theme: a button that shows it, and the menu to pick another. The whole page follows the pick. `id`: its
+ * button's, `theme-btn` unless the page has two.
+ */
+export function ThemeMenu({ id = 'theme-btn', ...props }: ThemeListProps & { id?: string }) {
   return (
     <Menu
-      id='theme-btn'
+      id={id}
       label={'Code theme: ' + props.theme}
       triggerClass={THEME_TRIGGER}
       part='theme-menu'

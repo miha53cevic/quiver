@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import clsx from 'clsx';
+import { Kbd as KeyCap, KbdGroup } from './shadcn/kbd.tsx';
 
 const MODIFIERS = new Set(['⌘', '⇧', '⌥', '⌃']);
 
@@ -25,29 +25,22 @@ function joined(combo: string): { key: string; text?: boolean }[] {
 }
 
 /**
- * A keyboard shortcut: md beside a control, each key its own keycap; sm in a line of small text (a
- * hint), the whole combo in one cap.
+ * A keyboard shortcut, on shadcn's Kbd: md beside a control, each key its own keycap; sm in a line of small text
+ * (a hint), the whole combo in one cap.
  */
 export function Kbd({ combo, size = 'md' }: { combo: string; size?: 'md' | 'sm' }) {
   return (
-    <span
-      data-part='kbd-combo'
-      data-size={size}
-      className={clsx(
-        'inline-flex items-center gap-1 align-middle whitespace-nowrap',
-        size === 'sm' && '[&_kbd]:h-[18px] [&_kbd]:min-w-[18px] [&_kbd]:px-1',
-      )}
-    >
+    <KbdGroup data-part='kbd-combo' data-size={size} className='align-middle whitespace-nowrap'>
       {(size === 'sm' ? joined(combo) : parts(combo)).map((part, partIndex) => (
         <Fragment key={partIndex}>
           {part.text ? (
             <span>{part.key}</span>
           ) : (
-            // a lowercase letter centers on its x-height, everything else on the capitals
-            <kbd className={/^[a-z]$/.test(part.key) ? 'lower' : undefined}>{part.key}</kbd>
+            // a lowercase letter centers on its x-height, everything else on the capitals (base.css)
+            <KeyCap className={/^[a-z]$/.test(part.key) ? 'lower' : undefined}>{part.key}</KeyCap>
           )}
         </Fragment>
       ))}
-    </span>
+    </KbdGroup>
   );
 }

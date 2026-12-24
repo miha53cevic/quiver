@@ -25,10 +25,10 @@ export function Algorithm({ algorithm }: { algorithm: PseudocodeView }) {
       data-part='algorithm'
       data-side={side ?? undefined}
       data-moment={moment}
-      className='flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-1'
+      className='flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'
     >
-      <header className='flex min-h-control-lg items-center gap-2 border-b border-line px-4 py-2 text-sm text-muted'>
-        <span className='font-semibold whitespace-nowrap text-text'>Algorithm</span>
+      <header className='flex min-h-9 items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground'>
+        <span className='font-semibold whitespace-nowrap text-foreground'>Algorithm</span>
         <span className='overflow-hidden text-xs text-ellipsis whitespace-nowrap text-faint'>
           {algorithmCounts(algorithm.rows)}
         </span>
@@ -50,7 +50,7 @@ export function Algorithm({ algorithm }: { algorithm: PseudocodeView }) {
           footer={footer}
           onClose={() => setExpanded(false)}
         >
-          <div className='min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-surface'>
+          <div className='min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-card'>
             <Steps rows={algorithm.rows} moment={moment} onOpen={() => setExpanded(false)} />
           </div>
         </DrawingDialog>

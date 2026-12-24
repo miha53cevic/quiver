@@ -27,7 +27,7 @@ export function Setup() {
       data-part='setup'
       className='min-h-0 flex-1 overflow-y-auto motion:[transition:opacity_var(--motion-move)] motion:starting:opacity-0'
     >
-      <div className='mx-auto w-full max-w-[660px] px-5 pb-7'>
+      <div className='mx-auto w-full max-w-[660px] px-5 pb-8'>
         <div className='mt-6 mb-4 flex flex-wrap items-center gap-4 [&_h1]:m-0 [&_h1]:font-serif [&_h1]:text-xl/[1.2] [&_h1]:font-bold'>
           <h1>App</h1>
           <span className='flex-1' />
@@ -39,11 +39,11 @@ export function Setup() {
         <ul className='m-0 grid list-none gap-3 p-0'>
           <UpdateRow update={update} version={version} whatsNew={whatsNew} daily={daily} checkedAt={checkedAt} />
           {canCheck && (
-            <li className={clsx(ROW, 'border-line')} id='setup-daily-update'>
+            <li className={clsx(ROW, 'border-border')} id='setup-daily-update'>
               <CalendarClock size={16} />
               <span className='grid min-w-0 gap-1'>
                 <span className='leading-[1.4] font-semibold'>Auto-check for updates</span>
-                <span className='text-sm leading-[1.55] text-muted'>Checks once a day.</span>
+                <span className='text-xs leading-[1.55] text-muted-foreground'>Checks once a day.</span>
               </span>
               <span className='flex items-center self-center'>
                 <Switch
@@ -83,7 +83,7 @@ export function Setup() {
             busy={busy}
           />
         </ul>
-        <p data-part='hint' className='mx-2 mt-4 mb-0 text-sm/[1.5] text-muted'>
+        <p data-part='hint' className='mx-2 mt-4 mb-0 text-xs/[1.5] text-muted-foreground'>
           Uninstall removes only what the app installed. A <code>lens</code> command or a skill folder that came from
           somewhere else is never touched.
         </p>

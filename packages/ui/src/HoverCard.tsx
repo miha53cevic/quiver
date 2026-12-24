@@ -1,12 +1,12 @@
-// A card about what is under the pointer, next to it: what a name in the code is (TypeScript's
-// hover). Unlike a menu it takes no focus and closes nothing else (a manual popover), and its
-// owner opens and closes it. Mounted only while shown, keyed by its anchor: a new anchor is a new card.
+// A card about what is under the pointer, next to it: what a name in the code is (TypeScript's hover). Base UI's
+// PreviewCard in shadcn's HoverCard look, open for as long as it's mounted: its owner decides when, from where the
+// pointer rests, so it has no trigger of its own and sits against a spot (`anchor`) instead, which shadcn's
+// HoverCardContent can't pass to its positioner. It takes no focus. Keyed by its anchor: a new anchor is a new card.
 // Each child is a section, ruled off from the next (the declaration, then its doc).
 
 import type { HTMLAttributes, ReactNode } from 'react';
+import { PreviewCard } from '@base-ui/react/preview-card';
 import { cn } from './cn.ts';
-import { FLOAT } from './Menu.tsx';
-import { cssPx } from './zoom.ts';
 
 /** What the card sits against, in screen px as getBoundingClientRect gives them */
 export interface HoverAnchor {
@@ -15,50 +15,39 @@ export interface HoverAnchor {
   bottom: number;
 }
 
-interface HoverCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'popover'> {
+interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
   anchor: HoverAnchor;
   children: ReactNode;
 }
 
-/** px between the anchor and the card, and the card and the window's edge */
-const GAP = 4;
-const MARGIN = 8;
-
 export function HoverCard({ anchor, className, children, ...props }: HoverCardProps) {
+  const { left, top, bottom } = anchor;
+  // as Floating UI reads a spot: a rectangle with no width
+  const spot = { getBoundingClientRect: () => DOMRect.fromRect({ x: left, y: top, width: 0, height: bottom - top }) };
   return (
-    <div
-      ref={(card) => {
-        if (!card) return;
-        card.showPopover?.(); // happy-dom has no popovers: the card is read where it is
-        place(card, anchor);
-      }}
-      popover='manual'
-      data-part='hover-card'
-      {...props}
-      className={cn(
-        FLOAT,
-        'fixed inset-auto m-0 flex max-h-[min(360px,calc(var(--screen-h)-16px))] max-w-[min(600px,calc(var(--screen-w)-16px))] flex-col divide-y divide-line overflow-auto rounded-md text-sm shadow-2 [&>*]:px-3 [&>*]:py-2',
-        className,
-      )}
-    >
-      {children}
-    </div>
+    <PreviewCard.Root open>
+      <PreviewCard.Portal>
+        <PreviewCard.Positioner
+          anchor={spot}
+          side='bottom'
+          align='start'
+          sideOffset={4}
+          collisionPadding={8}
+          className='isolate z-50'
+        >
+          <PreviewCard.Popup
+            data-part='hover-card'
+            {...props}
+            className={cn(
+              // shadcn's hover-card-content, but its width and padding: each section pads itself
+              'flex max-h-[min(360px,calc(var(--available-height)-16px))] max-w-[min(600px,calc(var(--screen-w)-16px))] origin-(--transform-origin) flex-col divide-y divide-border overflow-auto rounded-lg bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 *:px-3 *:py-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+              className,
+            )}
+          >
+            {children}
+          </PreviewCard.Popup>
+        </PreviewCard.Positioner>
+      </PreviewCard.Portal>
+    </PreviewCard.Root>
   );
-}
-
-/** Under the anchor, or over it when there's no room below; inside the window either way */
-function place(card: HTMLElement, anchor: HoverAnchor) {
-  const { width, height } = card.getBoundingClientRect();
-  const [left, top, bottom, screenW, screenH, cardW, cardH] = [
-    anchor.left,
-    anchor.top,
-    anchor.bottom,
-    window.innerWidth,
-    window.innerHeight,
-    width,
-    height,
-  ].map(cssPx);
-  card.style.left = Math.max(MARGIN, Math.min(left, screenW - cardW - MARGIN)) + 'px';
-  const below = bottom + GAP;
-  card.style.top = (below + cardH <= screenH - MARGIN ? below : Math.max(MARGIN, top - GAP - cardH)) + 'px';
 }

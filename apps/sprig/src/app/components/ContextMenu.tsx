@@ -1,34 +1,36 @@
 // The right-click menu for a branch, a remote branch or a commit: ui/Menu's panel, opened at the
-// pointer. The popover closes itself (Esc, a click outside, a pick); the store's `menu` follows it.
+// pointer once the press is over (`afterPress`). It closes itself (Esc, a click outside, a pick); the store's `menu`
+// follows it.
 
 import { ArrowDown, ArrowRightLeft, ArrowUp, Copy, GitBranchPlus, GitMerge, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { MenuItem, MenuPanel, MenuSection, MenuSeparator, openAt } from '@quiver/ui/Menu.tsx';
+import { useEffect, useState, type ReactNode } from 'react';
+import { afterPress, MenuItem, MenuPanel, MenuSection, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { ask, askDelete, pull, push, switchTo } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { pushInfo, short } from '../format.ts';
-import { getState, update, useFront, useStore, type Menu } from '../store.ts';
+import { update, useFront, useStore, type Menu } from '../store.ts';
 
 export function ContextMenu() {
   const menu = useStore((state) => state.menu);
-  const panel = useRef<HTMLDivElement>(null);
+  // the menu the press asked for, once the press is over
+  const [shown, setShown] = useState<Menu | null>(null);
+  // the store's menu is set by a right-click anywhere in the app: the press it came from is followed from here
   useEffect(() => {
-    if (menu) openAt(panel.current, menu.x, menu.y, () => update({ menu: null }));
-    else if (panel.current?.matches(':popover-open')) panel.current.hidePopover();
+    setShown(null);
+    if (menu)
+      afterPress(
+        () => setShown(menu),
+        () => update({ menu: null }),
+      );
   }, [menu]);
-  useEffect(() => {
-    const element = panel.current;
-    if (!element) return;
-    // before it closes, at once: a right-click elsewhere closes this one (its pointerdown) before
-    // it opens the next, and `toggle` would come after that and close the new one too
-    const closing = (event: Event) => {
-      if ((event as ToggleEvent).newState === 'closed' && getState().menu) update({ menu: null });
-    };
-    element.addEventListener('beforetoggle', closing);
-    return () => element.removeEventListener('beforetoggle', closing);
-  }, []);
   return (
-    <MenuPanel panelRef={panel} className='w-auto min-w-[240px] origin-top-left text-sm'>
+    <MenuPanel
+      open={shown !== null && shown === menu}
+      // a right-click elsewhere closes this one (its pointerdown) before it opens the next
+      onOpenChange={(open) => !open && update({ menu: null })}
+      anchor={menu && { x: menu.x, y: menu.y }}
+      className='w-auto min-w-[240px] text-xs'
+    >
       {menu && <Items menu={menu} />}
     </MenuPanel>
   );

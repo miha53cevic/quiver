@@ -32,7 +32,7 @@ export function Results({ query, hits, selected }: ResultsProps) {
   if (definitionCount > 0) {
     rows.push(
       <GroupHead key='defined' defined count={definitionCount}>
-        <span className='font-semibold text-accent'>Defined at</span>
+        <span className='font-semibold text-primary'>Defined at</span>
       </GroupHead>,
     );
   }
@@ -48,7 +48,7 @@ export function Results({ query, hits, selected }: ResultsProps) {
           count={hits.filter((other) => !other.declares && other.fileIndex === hit.fileIndex).length}
         >
           {file.status && <StatusLetter status={fileStatus(file.status)} />}
-          <span className='font-semibold whitespace-nowrap text-text'>{file.file.slice(slash + 1)}</span>
+          <span className='font-semibold whitespace-nowrap text-foreground'>{file.file.slice(slash + 1)}</span>
           <span className='min-w-0 flex-1 overflow-hidden text-xs text-ellipsis whitespace-nowrap text-faint'>
             {file.file.slice(0, Math.max(0, slash))}
           </span>

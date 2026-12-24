@@ -1,15 +1,19 @@
 # @quiver/ui — notes for Claude
 
-The design system every app's pages wear: the tokens, the Tailwind theme, the base reset, the
-primitives and the motion core. quiver's root `CLAUDE.md` holds too; these rules hold for every
-app's UI, wherever it sits.
+The design system every app's pages wear: shadcn/ui (base-nova: Base UI underneath, the Nova style) in quiver's
+colors, with quiver's primitives over it, and the motion core. quiver's root `CLAUDE.md` holds too; these rules hold
+for every app's UI, wherever it sits.
 
 ## Layout
 
 ```
-src/styles/   tokens.css (the one place a token is set), tailwind.css (the theme; `@source '..'` scans
-              the package), base.css (the reset and the few helpers)
-src/*.tsx     the primitives; cn.ts, zoom.ts, motion.ts, tooltip.tsx, clear.ts (Clear saved data's kinds)
+src/styles/   tokens.css (the one place a token is set), tailwind.css (Tailwind's theme and preflight, the
+              colors mapped; `@source '..'` scans the package), shadcn.css (shadcn's own, vendored),
+              base.css (the page on top of preflight, and the few helpers)
+src/shadcn/   shadcn's components as `shadcn add` writes them, vendored: `bun run shadcn [names…]` adds or
+              refreshes them (scripts/shadcn.ts). Never edited by hand; check.ts doesn't read them
+src/*.tsx     the primitives (quiver's API, a shadcn component inside); cn.ts, zoom.ts, motion.ts,
+              tooltip.tsx, clear.ts (Clear saved data's kinds)
 src/check.ts  the design rules a reading of the sources can hold, for every app's tests (Node only)
 src/bundle.ts bundlePage: a page's one script and stylesheet, safe to inline (Node only)
 test/         the rules over the package's own sources, and its tokens against its theme and motion
@@ -33,14 +37,17 @@ test/         the rules over the package's own sources, and its tokens against i
   floorplan, sprig: `test/design.test.ts`) runs `check.ts` over its page folders: `readDesign`, then
   `designFailures`, `undrawnParts`, `nativeTitles` and `missingCss` (against its bundled pages), and
   lists its own stylesheets. A new rule goes in `check.ts`, so every app keeps it.
-- Less motion asked for: `base.css` stops every animation and transition but `.spin`, `.pulse`,
+- Less motion asked for: `base.css` stops every animation and transition but `.animate-spin`, `.pulse`,
   `.pending` and `.keep-motion`. An app marks its own exceptions (a flash, a progress line) with
   `keep-motion`: its own sheet can't take one back from that rule.
 
 ## Design (all apps)
 
 - **New UI follows the design system.** Before designing or mocking, read `tokens.css` and the
-  primitives, and match the nearest existing component. Look at the sandbox first (`bun run
+  primitives, and match the nearest existing component. A primitive is a thin mapping onto a
+  shadcn component (`src/shadcn/`): its props in quiver's words, shadcn's look and Base UI's behavior
+  (keys, focus, placing, dismissing). Where shadcn's part can't take what's needed (an anchor, a
+  `keepMounted`), the primitive builds on Base UI's parts with shadcn's classes, and says so. Look at the sandbox first (`bun run
   sandbox` at the root, `apps/ui-sandbox`): every primitive in each state, in any theme, two side
   by side. Don't invent colors, radii, shapes or tinted boxes; if something is really missing, add
   a token or primitive and say so.
@@ -50,57 +57,65 @@ test/         the rules over the package's own sources, and its tokens against i
   sandbox (`apps/ui-sandbox/src/page/sections/`, named in `SECTIONS`; its coverage test fails
   without one) and its states in `apps/ui-sandbox/test/page.test.ts`.
 - The primitives: `Button`, `IconButton`, `Field` (`end` after the text, `invalid`), `TextArea`,
-  `Select`, `ChipSelect` (a list of names), `Menu` (`MenuItem` (`checked`: one of a few, a tick at its
-  end), `MenuSwitch`, `MenuSection`, `MenuPanel`, `openAt` for a right-click), `Segmented`, `Switch`,
+  `Select` (its value in `data-value`), `ChipSelect` (a list of names, on Combobox), `Menu` (under its
+  `trigger`, or a `button` of the page's own; `MenuItem` (`checked`: one of a few, a tick at its end),
+  `MenuSwitch`, `MenuSection`, `MenuPanel` (open where the page says: `anchor` an element or a point,
+  `afterPress` for a right-click); every menu stays in the page while shut and names its trigger in
+  `data-menu-of`), `Segmented`, `Switch`,
   `Stepper` (`home` resets; `zoom.ts`'s `stepIn` / `stepZoom` step a value), `Tab` (`flat` for editor
   tabs; `label` for an icon tab; a strip's tabs move by dragging with `tabSort`'s `startTabDrag` from
-  `onPointerDown`), `WindowTabs` (a desktop app's strip of tabs in its title bar), `Tag` (`onRemove` for
-  a ×), `TextLink` (`quiet`: underlined under the pointer only), `Disclosure`, `ListRow` / `listRow()`,
+  `onPointerDown`), `WindowTabs` (a desktop app's strip of tabs in its title bar), `Tag`, `TextLink` (`quiet`: underlined under the pointer only), `Disclosure`, `ListRow` / `listRow()`,
   `RecentList` (a start screen's recent folders, worktrees under one), `Chip`, `Choice` / `ChoiceList` /
   `Checkbox` (a tick inline), `Tip` / `tipAttrs`, `HoverCard`, `TopBar`, `Brand` (the app's `name`),
   `Swatch`, `ThemeMenu`, `StatusBar`, `Kbd`, `Spinner`, `FileStatus` (`StatusLetter`'s `letter`: git's
   own), `ProgressRing`, `CopyCommand` (`quiet`: a value in its place, a sha; "Copied" rolls in), `Banner` (something wrong, in a `tone`, with its `actions`;
   `wrap`, `alert`, `inset` when it sits in the page), `Empty` (a pane with nothing to show), `Skeleton`
-  / `Pending`, `Modal` (`closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full, `keepMounted`;
-  `DIALOG` and `SCRIM_DIALOG` for a dialog of an app's own, as lens's search palette), `Lightbox`,
+  / `Pending`, `Modal` (on Base UI's Dialog: `closeButton`, `bar`, `titleEnd`, `width` sm / md / lg / full,
+  `keepMounted`; `DIALOG` and `SCRIM` for a dialog of an app's own on Base UI, as lens's search palette;
+  open, a dialog is `[role="dialog"][data-open]`, its dim `[data-part="scrim"]`), `Lightbox`,
   `SettingRow` / `SettingsTitle`, `ClearDataDialog` (Clear saved data, on `clear.ts`'s kinds), `KeyList`
   (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys), `Roll`
   / `Ticker` (a count, a clock), `ErrorBoundary` / `CrashPanel` (the app's name as `app`). Every
-  control's `size` names a control height: `xs` 22 · `sm` 26 · `md` 30 · `lg` 36 (Button, IconButton,
-  Field, Segmented, Select, Skeleton). What floats over the page (a menu, a hover card, a tooltip, a
-  list of suggestions) takes `Menu.tsx`'s `FLOAT`, and a row in it `ITEM`. The UI sizes every app offers
-  are `zoom.ts`'s `UI_ZOOMS`. Helpers in `base.css`: `.dot` (`.pulse` for live), `.eyebrow`, `.caret`,
-  `.spin`, `.pending`, and `[data-was]` (the old text `rollLabel` and `rollChar` roll away); a new one
-  only for generated HTML or many readers.
+  control's `size` names a shadcn size: `xs` · `sm` · `md` (shadcn's default, `h-8`) · `lg` (Button,
+  IconButton, Field, Segmented, Select, Skeleton). What floats over the page is shadcn's popover look
+  (`bg-popover`, `ring-1 ring-foreground/10`, its shadow) from the component that draws it. The UI sizes
+  every app offers are `zoom.ts`'s `UI_ZOOMS`. Helpers in `base.css`: `.dot` (`.pulse` for live),
+  `.eyebrow`, `.caret`, `.pending`, and `[data-was]` (the old text `rollLabel` and `rollChar` roll away); a
+  spinner is Tailwind's `animate-spin`; a new helper only for generated HTML or many readers.
 - **Styling is Tailwind v4** utilities in `className`; `clsx` for conditions. A stylesheet is the
   rare case: an app's `app.css` holds what utilities can't say, and its design test lists every
   stylesheet it has.
 - **Hooks aren't classes**: tests and code find elements by `data-part`, state is `data-*`. A
   primitive puts its `data-part` before `{...props}`. A `base.css` helper is the exception.
-- **Tokens**: components use the semantic tokens (`--bg`, `--surface`, `--text`, `--muted`,
-  `--line`, `--accent`, the diff and signal colors), mixed from the code theme's colors, with a
-  light set under `data-appearance='light'`. Never raw colors. The scales are closed: type
-  `text-2xs`…`text-2xl` + `text-code`; space on a 4px grid (2, 6, 10px aren't on it); radius
-  `rounded-xs`…`rounded-full`; control heights `h-control-xs` 22 / `-sm` 26 / `h-control` 30 /
-  `-lg` 36; disabled `opacity-(--disabled)` (check.ts fails another); elevation `shadow-1` (card,
-  tooltip), `-2` (menu), `-3` (dialog); layers `z-(--z-sticky|float|tip)`. Tints are `--tint*` over transparent (`--tone` + `bg-tone-tint`,
-  `border-tone-line`). Small-caps labels are `.eyebrow`.
+- **Tokens**: components use shadcn's color tokens under shadcn's names (`--background`,
+  `--foreground`, `--card`, `--popover`, `--primary` (the theme's accent), `--secondary`, `--muted`,
+  `--muted-foreground`, `--accent` (the hover tint), `--destructive`, `--border`, `--input`,
+  `--ring`) and quiver's own (`--faint`, the diff and signal colors, `--scrim`, the tints), mixed from
+  the code theme's colors (`--<token>-src`, `@quiver/theme`), with a light set under
+  `data-appearance='light'`. Never raw colors. The scales are Tailwind's own: its type steps +
+  `text-code`, its spacing (check.ts fails a px off the 4px grid and an arbitrary padding, margin or
+  gap), shadcn's radii from `--radius`, its shadows, layers `z-10` (sticky) and `z-50` (what floats);
+  disabled is `opacity-50`. A retired quiver token or class (`--bg`, `--surface`, `h-control`,
+  `shadow-1`, `--selected-bg`, …) fails check.ts. Tints are `--tint*` over transparent (`--tone` +
+  `bg-tone-tint`, `border-tone-line`). Small-caps labels are `.eyebrow`.
 - **Window size** is `--screen-w` / `--screen-h`, never `vw`/`vh`/`w-screen` (the UI zoom zooms
   those). A screen length set as a style or `scrollTop` goes through `cssPx` (`zoom.ts`).
-- **Motion** is short and only for what just changed, never what the page arrives with. Timings
-  come from the `--motion*` tokens; CSS where it can (`starting:` for popovers and dialogs),
-  otherwise `motion.ts`: ref callbacks `riseIn` / `fadeIn` / `widenIn`, or after the change
+- **Motion** is short and only for what just changed, never what the page arrives with. Popovers,
+  menus, dialogs and tooltips play shadcn's (tw-animate-css's `animate-in` / `animate-out`); the
+  page's own timings come from the `--motion*` tokens; CSS where it can, otherwise `motion.ts`: ref callbacks `riseIn` / `fadeIn` / `widenIn`, or after the change
   `slideIn`, `growOpen`, `pop`, `flip`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`,
   called off by `stay`. An app's own motion builds on `animate`, `leave` and `MOTION` (floorplan's
   dock), in the app.
-- **One highlight color**: the theme's accent. Selected is `--selected-bg` / `--selected-ring`; the
-  picked option of a switch or segmented control and primary buttons are solid `--accent`. Hover is
-  `--hover-bg` (never `--surface-2`) and never replaces a selected look. Green, red and the signal
-  colors keep their meaning.
-- **Skeletons** only for what isn't there yet; what's on screen stays while it reloads. Waits under
-  150 ms show nothing (`animate-[wait-hidden_150ms]`).
-- **Tooltips** are the app's own (`tipAttrs`, shown by `tooltip.tsx`; each page calls
-  `installTooltips()`), never a native `title` except on frames, and only where a control's look
+- **States are shadcn's**: hover and the row a menu or list has highlighted are `bg-accent`; selected
+  (a list's row, a tab) is `data-selected:` / `data-active:` `bg-accent` with `font-medium`; pressed
+  (a toggle, a filter tag) is `aria-pressed:bg-muted`; on (a switch, a checkbox) and primary buttons
+  are solid `--primary`, the theme's one highlight color. Green, red and the signal colors keep
+  their meaning.
+- **Skeletons** (shadcn's, `data-part="skeleton"`) only for what isn't there yet; what's on screen
+  stays while it reloads. Waits under 150 ms show nothing (`animate-[wait-hidden_150ms]`).
+- **Tooltips** are shadcn's Tooltip, the page's one (`tipAttrs` marks an element, `tooltip.tsx` shows
+  it against it, so an answer's HTML gets one too; each page calls `installTooltips()`), never a
+  native `title` except on frames, and only where a control's look
   doesn't say what it does. An `IconButton`'s label is its tooltip, with its key; `tip={false}`
   when the icon says it (✕, a trash can). A button with words or a menu row that names itself
   gets none; text gets one only when it's cut off (`{ cut: true }`) or the tooltip adds something.

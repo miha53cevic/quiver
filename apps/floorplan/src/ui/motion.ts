@@ -307,8 +307,8 @@ export function flash(element: Element | null): void {
   animate(
     element,
     [
-      { boxShadow: own + '0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent)' },
-      { boxShadow: own + '0 0 0 8px color-mix(in oklab, var(--accent) 0%, transparent)' },
+      { boxShadow: own + '0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent)' },
+      { boxShadow: own + '0 0 0 8px color-mix(in oklab, var(--primary) 0%, transparent)' },
     ],
     700,
   );

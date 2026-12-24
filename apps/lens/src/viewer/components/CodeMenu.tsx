@@ -5,7 +5,7 @@ import { openInEditor } from '../actions/editor.ts';
 import { MenuItem, MenuPanel, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { askOpenAndFocus } from '../ask/rail.ts';
 import { startNote } from '../actions/notes.ts';
-import { CODE_MENU, copySelectedLines, copySelectedPlace } from '../actions/codeMenu.ts';
+import { closeContextMenu, copySelectedLines, copySelectedPlace } from '../actions/codeMenu.ts';
 
 /**
  * The code's right-click menu (actions/codeMenu.ts), on the lines it was opened on. It takes the
@@ -13,8 +13,9 @@ import { CODE_MENU, copySelectedLines, copySelectedPlace } from '../actions/code
  */
 export function CodeMenu() {
   const editor = useLens((state) => state.editor);
+  const at = useLens((state) => (state.contextMenu?.kind === 'code' ? state.contextMenu : null));
   return (
-    <MenuPanel id={CODE_MENU} className='w-[240px] origin-top-left'>
+    <MenuPanel id='code-menu' open={at !== null} onOpenChange={closeContextMenu} anchor={at} className='w-[240px]'>
       <MenuItem id='code-menu-ask' icon={<MessageSquare size={14} />} shortcut='a' onSelect={askOpenAndFocus}>
         Ask about these lines
       </MenuItem>

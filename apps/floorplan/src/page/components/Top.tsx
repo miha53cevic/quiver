@@ -55,7 +55,7 @@ function PlanMenu() {
     <MenuItem
       key={plan.name}
       id={'plan-' + plan.name}
-      icon={<Check size={14} className={plan.name === name ? 'text-accent' : 'invisible'} />}
+      icon={<Check size={14} className={plan.name === name ? 'text-primary' : 'invisible'} />}
       onSelect={() => openPlan(plan.name)}
     >
       <span className='flex items-center justify-between gap-3'>
@@ -71,12 +71,12 @@ function PlanMenu() {
       id='plan-menu'
       label='Plans in this repository'
       align='start'
-      triggerClass='inline-flex w-auto max-w-[40vw] gap-1 rounded-md px-2 text-md font-semibold text-text'
+      triggerClass='inline-flex w-auto max-w-[40vw] gap-1 rounded-md px-2 text-sm font-semibold text-foreground'
       className='w-[320px]'
       trigger={
         <>
           <span className='truncate'>{name ?? 'No plan'}</span>
-          <ChevronDown size={13} className='flex-none text-muted' />
+          <ChevronDown size={13} className='flex-none text-muted-foreground' />
         </>
       }
     >
@@ -118,7 +118,7 @@ function MoreMenu() {
   const trigger = (
     <span className='relative inline-flex'>
       <Ellipsis size={16} />
-      {newRelease && <span id='update-dot' className='dot absolute -top-1 -right-1 [--dot:var(--accent)]' />}
+      {newRelease && <span id='update-dot' className='dot absolute -top-1 -right-1 [--dot:var(--primary)]' />}
       {skillNeeded && !newRelease && (
         <span id='skill-dot' className='dot absolute -top-1 -right-1 [--dot:var(--risk)]' />
       )}
@@ -138,12 +138,12 @@ function MoreMenu() {
         <>
           <MenuItem
             id='update-release'
-            icon={<ArrowUpCircle size={14} className='text-accent' />}
+            icon={<ArrowUpCircle size={14} className='text-primary' />}
             onSelect={() => void copyUpdateCommand()}
           >
             <span className='flex flex-col'>
               <span>floorplan {newRelease} is out</span>
-              <span className='text-xs text-muted'>Copy `floorplan update`</span>
+              <span className='text-xs text-muted-foreground'>Copy `floorplan update`</span>
             </span>
           </MenuItem>
           <MenuSeparator />
@@ -226,7 +226,7 @@ export function Top() {
       <Brand name='floorplan' />
       <PlanMenu />
       {view && (
-        <span data-part='revision' className='flex-none text-sm text-faint'>
+        <span data-part='revision' className='flex-none text-xs text-faint'>
           rev <Roll value={view.state.revision} />
         </span>
       )}
@@ -238,7 +238,7 @@ export function Top() {
         size='sm'
         data-part='comment-toggle'
         aria-pressed={commenting}
-        className='aria-pressed:border-selected-ring aria-pressed:bg-selected-bg aria-pressed:text-text'
+        className='aria-pressed:bg-muted aria-pressed:text-foreground'
         onClick={() => setCommenting(!commenting)}
       >
         <MousePointerClick size={14} /> Comment

@@ -5,9 +5,10 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from './shadcn/alert.tsx';
 
 /** A Banner's tint over the page's surface, for what continues it below (sprig's bar's warning under its row) */
-export const BANNER_INSET = 'bg-[color-mix(in_oklab,var(--tone)_var(--tint),var(--surface))]';
+export const BANNER_INSET = 'bg-[color-mix(in_oklab,var(--tone)_var(--tint),var(--card))]';
 
 interface BannerProps {
   /** Its color, for the icon, the word, the tint and the line under it: a signal (`var(--risk)`). Red by default */
@@ -33,8 +34,9 @@ interface BannerProps {
   [data: `data-${string}`]: string | undefined;
 }
 
+/** On shadcn's Alert, laid out as a strip across what it's about rather than a card. */
 export function Banner({
-  tone = 'var(--danger)',
+  tone = 'var(--destructive)',
   icon,
   title,
   children,
@@ -46,15 +48,15 @@ export function Banner({
   ...data
 }: BannerProps) {
   return (
-    <div
+    <Alert
       data-part='banner'
       {...data}
       role={alert ? 'alert' : undefined}
       style={{ '--tone': tone } as CSSProperties}
       className={cn(
         // the tint over the raised surface, not over what's under it: the strip can float over the page
-        'flex min-h-control-lg items-center gap-2 border-b border-tone-line px-4 py-1 text-sm',
-        inset ? BANNER_INSET : 'bg-[color-mix(in_oklab,var(--tone)_var(--tint),var(--raised))]',
+        'flex min-h-9 items-center gap-2 rounded-none border-0 border-b border-tone-line px-4 py-1 text-xs text-foreground',
+        inset ? BANNER_INSET : 'bg-[color-mix(in_oklab,var(--tone)_var(--tint),var(--popover))]',
         className,
       )}
     >
@@ -62,25 +64,25 @@ export function Banner({
         {icon}
       </span>
       {title !== undefined && (
-        <span data-part='banner-title' className='flex-none font-semibold text-tone'>
+        <AlertTitle data-part='banner-title' className='flex-none font-semibold text-tone'>
           {title}
-        </span>
+        </AlertTitle>
       )}
-      <span
+      <AlertDescription
         data-part='banner-text'
         className={cn(
-          'min-w-0 flex-1',
+          'min-w-0 flex-1 text-xs text-wrap md:text-wrap',
           wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'truncate',
-          title === undefined ? 'text-text' : 'text-muted',
+          title === undefined ? 'text-foreground' : 'text-muted-foreground',
         )}
       >
         {children}
-      </span>
+      </AlertDescription>
       {actions && (
-        <span data-part='banner-actions' className='flex flex-none items-center gap-2'>
+        <AlertAction data-part='banner-actions' className='static flex flex-none items-center gap-2'>
           {actions}
-        </span>
+        </AlertAction>
       )}
-    </div>
+    </Alert>
   );
 }

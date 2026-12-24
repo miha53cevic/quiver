@@ -4,7 +4,7 @@ import { cn } from './cn.ts';
 
 // the text's own color, underlined: the accent stays the one color for what's selected
 const TEXT_LINK =
-  'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 text-left align-bottom text-text underline decoration-line-strong underline-offset-2 [transition:text-decoration-color_var(--motion)] not-disabled:hover:decoration-text disabled:cursor-default disabled:opacity-(--disabled) [&>svg]:flex-none [&>svg]:text-muted';
+  'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 text-left align-bottom text-foreground underline decoration-input underline-offset-2 [transition:text-decoration-color_var(--motion)] not-disabled:hover:decoration-foreground disabled:cursor-default disabled:opacity-50 [&>svg]:flex-none [&>svg]:text-muted-foreground';
 
 // a link among other text it belongs to (a title, a "show all"), quiet until pointed at: underlined then, in its own color
 const QUIET = 'no-underline not-disabled:hover:underline not-disabled:hover:decoration-current';

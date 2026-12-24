@@ -45,6 +45,25 @@ function $(selector: string): HTMLElement {
 }
 const $$ = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 const count = (selector: string) => $$(selector).length;
+/** Picks a ui/Select's option by its value, as the reader does: the list opened, the option clicked */
+async function pick(select: Element, value: string) {
+  await click(select);
+  const option = [...document.querySelectorAll<HTMLElement>('[data-open] [role="option"]')].find(
+    (candidate) => candidate.dataset.value === value,
+  );
+  assert.ok(option, `no option ${value}`);
+  // Base UI picks on the pointer's release, as a press drags onto an option and lets go there: a bare click picks none
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+    const init = { bubbles: true, cancelable: true, button: 0 };
+    option.dispatchEvent(
+      type.startsWith('pointer')
+        ? new PointerEvent(type, { ...init, pointerType: 'mouse' })
+        : new MouseEvent(type, init),
+    );
+  }
+  await settle();
+}
+
 async function click(element: Element) {
   fireEvent.click(element);
   await settle();
@@ -77,11 +96,11 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-segmented [data-part="seg"]'), 5);
   assert.equal(count('#g-segmented [data-part="seg"][data-size="sm"]'), 3, 'sm, the default');
   assert.equal(count('#g-segmented [data-part="seg"][data-size="md"]'), 1, 'a row of its own');
-  assert.equal(count('#g-segmented [data-size="lg"] [aria-checked="true"]'), 1);
+  assert.equal(count('#g-segmented [data-size="lg"] [aria-pressed="true"]'), 1);
   assert.equal(count('#g-stepper [data-part="stepper"]'), 4);
   assert.equal(count('#g-stepper [data-part="stepper-home"][aria-label="Back to 100%"]'), 1, 'a value that resets');
   assert.equal(
-    count('#g-stepper [data-part="stepper"] [data-part="icon-btn"][data-size="xs"]:disabled'),
+    count('#g-stepper [data-part="stepper"] [data-part="icon-btn"][data-size="sm"]:disabled'),
     2,
     'a stepper at an end can only go back',
   );
@@ -114,38 +133,32 @@ pageTest('each primitive renders, in the states the design system names', '', as
   );
   assert.equal(count('#g-textarea textarea'), 6, 'empty, with text, disabled, grow, mono, bare');
   assert.equal(count('#g-textarea textarea:disabled'), 1);
-  assert.equal(count('#g-select [data-part="select"] select'), 5);
-  assert.equal(count('#g-select [data-part="select"] select:disabled'), 1);
+  assert.equal(count('#g-select [data-part="select"][role="combobox"]'), 5);
+  assert.equal(count('#g-select [data-part="select"]:disabled'), 1);
   assert.equal(count('#g-select [data-part="select"][data-size="sm"]'), 1, 'one beside a small field');
 
-  assert.equal(count('#g-menu [role="menu"]:not(:has([id^=theme-])) [role="menuitem"]'), 6, 'and the right-click one');
-  assert.equal(count('#g-menu [role="menu"] [role="menuitem"]:disabled'), 1);
-  assert.equal(count('#g-menu [data-part="menu-switch"]'), 2);
-  assert.ok(count('#g-menu [data-part="menu-item"]') > 6, 'each item, the theme menu’s too');
-  assert.ok(count('#g-menu [data-part="menu-section"]') >= 2);
-  assert.ok(count('#g-menu [data-part="menu-separator"]') >= 1);
-  assert.equal(count('#g-menu [data-part="theme-menu"][role="menu"]'), 1, 'the theme menu’s panel names itself');
-  assert.equal(
-    count('#g-menu [popovertarget] [data-part="swatch"]'),
-    1,
-    'the theme menu shows the theme on its button',
-  );
-  assert.equal(count('#g-menu [role="menu"]:has([id^=theme-]) [role="menuitemradio"] [data-part="swatch"]'), 4);
-  assert.equal(count('#g-menu [role="menu"]:has([id^=theme-]) [role="menuitemradio"][aria-checked="true"]'), 1);
-  assert.equal(count('#g-menu [role="menuitemradio"][data-mic]'), 3, 'one of a few, picked here');
-  assert.equal(
-    count('#g-menu [data-mic][aria-checked="true"] [data-part="menu-check"]'),
-    1,
-    'the tick on the picked one',
-  );
-  assert.equal(count('#g-menu [data-mic][aria-checked="false"] [data-part="menu-check"]'), 0);
-  assert.equal(count('#g-menu [role="menu"]:has([id^=theme-]) [data-part="menu-check"]'), 1, 'the theme it is given');
+  // the menus sit at the page's end, each named by its button
+  const MENUS = '[data-menu-of^="sample-"], #sample-context';
+  const THEME = '[data-menu-of="sample-theme-btn"]';
+  assert.equal(count(`:is(${MENUS}):not(${THEME}) [role="menuitem"]`), 6, 'and the right-click one');
+  assert.equal(count(`:is(${MENUS}) [role="menuitem"][aria-disabled="true"]`), 1);
+  assert.equal(count(`:is(${MENUS}) [data-part="menu-switch"]`), 2);
+  assert.ok(count(`:is(${MENUS}) [data-part="menu-item"]`) > 6, 'each item, the theme menu’s too');
+  assert.ok(count(`:is(${MENUS}) [data-part="menu-section"]`) >= 2);
+  assert.ok(count(`:is(${MENUS}) [data-part="menu-separator"]`) >= 1);
+  assert.equal(count(`${THEME}[data-part="theme-menu"][role="menu"]`), 1, 'the theme menu’s panel names itself');
+  assert.equal(count('#sample-theme-btn [data-part="swatch"]'), 1, 'the theme menu shows the theme on its button');
+  assert.equal(count(`${THEME} [role="menuitemradio"] [data-part="swatch"]`), 4);
+  assert.equal(count(`${THEME} [role="menuitemradio"][aria-checked="true"]`), 1);
+  assert.equal(count('[data-menu-of="sample-mic"] [role="menuitemradio"][data-mic]'), 3, 'one of a few, picked here');
+  assert.equal(count('[data-mic][aria-checked="true"] [data-part="menu-check"]'), 1, 'the tick on the picked one');
+  assert.equal(count('[data-mic][aria-checked="false"] [data-part="menu-check"]'), 0);
+  assert.equal(count(`${THEME} [data-part="menu-check"]`), 1, 'the theme it is given');
 
-  assert.equal(count('#g-tag [data-part="tag"]'), 10);
+  assert.equal(count('#g-tag [data-part="tag"]'), 8);
   assert.equal(count('#g-tag button[data-part="tag"]'), 3, 'a tag that does something is a button');
   assert.equal(count('#g-tag [data-toned]'), 2);
   assert.equal(count('#g-tag [data-part="tag"][aria-pressed="true"]'), 2, 'pressed, plain and toned');
-  assert.equal(count('#g-tag span[data-part="tag"] [data-part="icon-btn"][aria-label^="Remove "]'), 2, 'a × each');
   assert.equal(count('#g-status [data-part="status-letter"]'), 10, "its own letters, and git's");
   assert.deepEqual(
     $$('#g-status [data-part="status-letter"]')
@@ -157,7 +170,7 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-status [data-part="status-badge"]'), 5);
   assert.equal(count('#g-kbd [data-part="kbd-combo"]'), 5);
   assert.equal(count('#g-kbd [data-part="kbd-combo"][data-size="sm"]'), 1, 'a keycap for a hint');
-  assert.equal(count('#g-kbd [data-variant="primary"] kbd'), 2, 'keycaps on a primary button');
+  assert.equal(count('#g-kbd [data-variant="primary"] [data-slot="kbd"]'), 2, 'keycaps on a primary button');
   assert.equal(count('#g-text-link p [data-part="text-link"]'), 3, 'a link inside a sentence');
   assert.equal(count('#g-text-link [data-part="text-link"]:disabled'), 1);
   assert.equal(count('#g-text-link [data-part="text-link"][data-quiet]'), 2, 'quiet: a title, a show all');
@@ -198,7 +211,7 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('[data-part="hover-card"]'), 0, 'a hover card waits for the pointer');
   fireEvent.pointerOver($('#g-hover-card [data-part="hover-target"]'));
   await settle();
-  assert.equal(count('[data-part="hover-card"][popover="manual"] pre'), 1, 'it says what the name is');
+  assert.equal(count('[data-part="hover-card"] pre'), 1, 'it says what the name is');
   fireEvent.pointerOut($('#g-hover-card [data-part="hover-target"]'));
   await settle();
   assert.equal(count('[data-part="hover-card"]'), 0, 'and goes with it');
@@ -208,13 +221,17 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-copy-command [data-part="copy-cmd"]'), 5);
   assert.equal(count('#g-copy-command [data-part="copy-cmd"][data-wrap]'), 1, 'a block that wraps its command');
   assert.equal(count('#g-progress [data-part="progress"]'), 4);
-  assert.equal(count('#g-progress [data-part="spinner"].spin'), 3);
+  assert.equal(count('#g-progress [data-part="spinner"].animate-spin'), 3);
   assert.equal(count('#g-progress .dot.pulse'), 1);
-  assert.equal(count('#g-skeleton [data-part="skeleton"].skeleton'), 10);
+  assert.equal(count('#g-skeleton [data-part="skeleton"]'), 10);
   assert.equal(count('#g-skeleton [data-part="pending"]'), 1);
   assert.equal(count('#g-skeleton [data-round]'), 2);
-  assert.equal(count('#g-skeleton .skeleton[aria-hidden="true"]'), 10, 'a placeholder says nothing to a reader');
-  assert.equal(count('#g-skeleton .pending[aria-busy="true"] .skeleton'), 2);
+  assert.equal(
+    count('#g-skeleton [data-part="skeleton"][aria-hidden="true"]'),
+    10,
+    'a placeholder says nothing to a reader',
+  );
+  assert.equal(count('#g-skeleton .pending[aria-busy="true"] [data-part="skeleton"]'), 2);
 
   assert.equal(count('#g-status-bar [data-part="status-bar"]'), 8, 'one per kind, a narrow one, one with its own icon');
   assert.equal(count('#g-status-bar #status[data-kind="failed"] #status-action'), 0, 'the action sits beside it');
@@ -226,8 +243,8 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-banner [data-kind="paused"] [data-part="banner-actions"] button'), 2);
   assert.equal(count('#g-banner [data-kind="gone"] [data-part="banner-actions"]'), 0, 'no actions, no room for them');
   assert.equal($('#g-banner [data-kind="paused"]').style.getPropertyValue('--tone'), 'var(--risk)');
-  assert.ok($('#g-banner [data-kind="inset"]').className.includes('var(--surface)'), 'inset: over the surface');
-  assert.ok($('#g-banner [data-kind="paused"]').className.includes('var(--raised)'), 'over the page: the raised one');
+  assert.ok($('#g-banner [data-kind="inset"]').className.includes('var(--card)'), 'inset: over the surface');
+  assert.ok($('#g-banner [data-kind="paused"]').className.includes('var(--popover)'), 'over the page: the raised one');
   assert.equal($('#g-banner [data-kind="failed"] [data-part="banner-title"]').textContent, 'Not saved');
   assert.equal($$('#g-status-bar [data-part="status-notices"]')[0]!.children.length, 4);
   assert.equal(
@@ -256,13 +273,13 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-key-list [data-part="key-row"]'), 9);
   assert.ok($('#g-key-list').textContent!.includes('⇧N'), 'a capital letter is shown with ⇧');
   assert.equal(count('#g-resizer [data-part="resizer"][role="separator"][tabindex="0"]'), 2);
-  assert.equal(count('#g-lightbox [data-part="lightbox"]'), 1);
+  assert.equal(count('[data-part="lightbox"]'), 0, 'a lightbox is in the page only while open');
   assert.equal(count('#g-roll [data-part="ticker"]'), 1);
   assert.equal(count('#g-roll [data-part="roll"]'), 1);
 
   for (const id of ['g-type', 'g-space', 'g-radius', 'g-heights', 'g-color', 'g-tint', 'g-elevation', 'g-layers'])
     assert.ok(count(`#${id} [data-part="specimen"]`) > 0, id + ' draws its steps');
-  assert.equal(count('#g-color [data-part="color-chip"]'), 31);
+  assert.equal(count('#g-color [data-part="color-chip"]'), 30);
 });
 
 pageTest('the states can be tried: a field clears, a modal opens and closes, a boundary catches', '', async () => {
@@ -271,15 +288,12 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   assert.equal(field.querySelector('input')!.value, '');
   assert.equal(field.querySelector('[data-part="icon-btn"][data-size="xs"]'), null, 'and its clear button goes');
 
-  await click($('#g-tag [aria-label="Remove main"]'));
-  assert.equal(count('#g-tag [aria-label^="Remove "]'), 1, 'a tag’s × takes it away');
-
-  assert.equal(count('[data-part="sandbox-modal-sm"][open]'), 0);
+  assert.equal(count('[data-part="sandbox-modal-sm"][data-open]'), 0);
   await click($$('#g-modal [data-part="btn"]')[0]!);
-  assert.equal(count('[data-part="sandbox-modal-sm"][open]'), 1);
+  assert.equal(count('[data-part="sandbox-modal-sm"][data-open]'), 1);
   assert.ok($('[data-part="sandbox-modal-sm"] [data-variant="primary"]').matches(':disabled'), 'nothing named yet');
   await click($('[data-part="sandbox-modal-sm"] [data-variant="ghost"]'));
-  assert.equal(count('[data-part="sandbox-modal-sm"][open]'), 0);
+  assert.equal(count('[data-part="sandbox-modal-sm"][data-open]'), 0);
 
   await click($$('#g-recent-list [data-part="recent-open"]')[1]!);
   assert.equal($('#g-recent-list [data-part="sandbox-opened"]').textContent, 'opened /Users/you/code/quiver-wt/plan');
@@ -287,10 +301,10 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   assert.equal(count('#g-recent-list [data-part="recent"][data-worktree]'), 1, 'forgotten');
 
   await click($$('#g-clear-data [data-part="btn"]')[0]!);
-  assert.equal(count('[data-part="clear"][open]'), 1);
+  assert.equal(count('[data-part="clear"][data-open]'), 1);
   assert.ok($('#clear-confirm').matches(':disabled'), 'nothing ticked: nothing to clear');
   assert.ok($('#clear-notes').matches(':disabled'), 'nothing saved: nothing to tick');
-  assert.equal(count('#clear-scope-summaries [role="radio"]'), 2, 'two scopes, side by side');
+  assert.equal(count('#clear-scope-summaries [aria-pressed]'), 2, 'two scopes, side by side');
   assert.equal(count('#clear-scope-timings'), 0, 'one scope: no pick');
   await click($('[data-part="choice"][data-kind="summaries"]'));
   assert.equal(count('[data-part="clear-warning"]'), 1);
@@ -302,7 +316,7 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   );
   assert.ok(!$('#clear-confirm').matches(':disabled'));
   await click($('[data-part="clear-cancel"]'));
-  assert.equal(count('[data-part="clear"][open]'), 0);
+  assert.equal(count('[data-part="clear"][data-open]'), 0);
   await click($$('#g-clear-data [data-part="btn"]')[1]!);
   assert.equal(
     count('[data-part="clear"] [data-part="choice"][data-checked]'),
@@ -314,11 +328,11 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   await click($('[data-part="clear-cancel"]'));
 
   await click($$('#g-modal [data-part="btn"]')[2]!);
-  assert.equal(count('[data-part="sandbox-modal-lg"][open]'), 1);
+  assert.equal(count('[data-part="sandbox-modal-lg"][data-open]'), 1);
   assert.equal(count('[data-part="sandbox-modal-lg"] [data-part="modal-foot"]'), 0, 'no footer');
   assert.equal(document.activeElement, $('[data-part="sandbox-modal-lg"] [data-part="modal-head"] input'), 'its bar');
   await click($('[data-part="sandbox-modal-lg"] [data-part="modal-close"]'));
-  assert.equal(count('[data-part="sandbox-modal-lg"][open]'), 0, 'the ✕ closes it');
+  assert.equal(count('[data-part="sandbox-modal-lg"][data-open]'), 0, 'the ✕ closes it');
 
   const quiet = console.error;
   console.error = () => {}; // React reports the error the boundary catches
@@ -334,12 +348,13 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   await click($('#g-menu [data-part="context-target"]'));
   fireEvent.contextMenu($('#g-menu [data-part="context-target"]'));
   await settle();
-  await click($$('#g-menu [role="menuitem"]').find((item) => item.textContent === 'Copy')!);
+  assert.equal($('#sample-context').dataset.open, '', 'a right-click opens it');
+  await click($$('#sample-context [role="menuitem"]').find((item) => item.textContent === 'Copy')!);
   assert.equal($('#g-menu [data-part="context-target"]').textContent, 'Picked: Copy');
 
-  await click($('#g-menu [data-mic="airpods"]'));
-  assert.equal($('#g-menu [data-mic="airpods"]').getAttribute('aria-checked'), 'true', 'a pick moves the tick');
-  assert.equal($('#g-menu [data-mic="default"]').getAttribute('aria-checked'), 'false');
+  await click($('[data-mic="airpods"]'));
+  assert.equal($('[data-mic="airpods"]').getAttribute('aria-checked'), 'true', 'a pick moves the tick');
+  assert.equal($('[data-mic="default"]').getAttribute('aria-checked'), 'false');
 
   await click($('#tab-icon-decisions'));
   assert.equal($('#tab-icon-decisions').getAttribute('aria-selected'), 'true', 'an icon tab comes in front');
@@ -364,10 +379,10 @@ pageTest('the new primitives can be tried: a resizer, a lightbox, a count, a res
   assert.equal(after.style.width, '180px', 'the panel after the handle narrows as its edge moves toward it');
 
   await click($('#g-lightbox [data-part="lightbox-open"]'));
-  assert.ok($('[data-part="lightbox"]').hasAttribute('open'));
+  assert.ok($('[data-part="lightbox"]').hasAttribute('data-open'));
   assert.ok($('[data-part="lightbox"] img').getAttribute('src')!.startsWith('data:image/svg+xml'));
   await click($('[data-part="lightbox-close"]'));
-  assert.ok(!$('[data-part="lightbox"]').hasAttribute('open'));
+  assert.equal(count('[data-part="lightbox"][data-open]'), 0);
 
   const roll = $('#g-roll [data-part="roll-sample"]');
   await click([...document.querySelectorAll<HTMLElement>('#g-roll button')].find((b) => b.textContent === 'More')!);
@@ -411,7 +426,7 @@ pageTest('the frame: theme, UI size and compare are painted and kept in the URL'
   assert.equal(root.dataset.appearance, 'light', 'the URL named it');
   assert.equal(root.style.getPropertyValue('--code-bg'), themeNamed('github-light').bg);
 
-  await click($('[data-part="header"] [id="theme-monokai"]'));
+  await click($('[data-menu-of="theme-btn"] [id="theme-monokai"]'));
   assert.equal(root.dataset.appearance, 'dark');
   assert.equal(location.search, '?theme=monokai');
 
@@ -425,8 +440,7 @@ pageTest('the frame: theme, UI size and compare are painted and kept in the URL'
   const quiet = console.error;
   console.error = () => {};
   try {
-    fireEvent.change($('select#compare'), { target: { value: 'github-light' } });
-    await settle();
+    await pick($('#compare'), 'github-light');
   } finally {
     console.error = quiet;
   }

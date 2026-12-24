@@ -27,10 +27,10 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
       className={clsx(
         ROW,
         error
-          ? 'border-tone-line [--tone:var(--danger)]'
+          ? 'border-tone-line [--tone:var(--destructive)]'
           : needed
             ? 'border-tone-line [--tone:var(--risk)]'
-            : 'border-line',
+            : 'border-border',
       )}
       id={'setup-' + integration.id}
       data-part='integration'
@@ -41,10 +41,10 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
       <span className='grid min-w-0 gap-1'>
         <span className='flex items-center gap-2 leading-[1.4] font-semibold'>
           {ready && !integration.required && <span data-part='ready-dot' className='dot pulse [--dot:var(--add)]' />}
-          {needed && <span className={clsx('dot', error ? '[--dot:var(--danger)]' : '[--dot:var(--risk)]')} />}
+          {needed && <span className={clsx('dot', error ? '[--dot:var(--destructive)]' : '[--dot:var(--risk)]')} />}
           {integration.name}
         </span>
-        <span className='text-sm leading-[1.55] [overflow-wrap:anywhere] text-muted [&_code]:text-text'>
+        <span className='text-xs leading-[1.55] [overflow-wrap:anywhere] text-muted-foreground [&_code]:text-foreground'>
           {integration.says}
         </span>
         {integration.loginCommand && (
@@ -60,7 +60,7 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
       </span>
       <span className='flex items-center gap-3 self-center'>
         {ready && integration.label && (
-          <span className='inline-flex items-center gap-1 text-sm whitespace-nowrap text-add'>
+          <span className='inline-flex items-center gap-1 text-xs whitespace-nowrap text-add'>
             <Check size={13} />
             {integration.label}
           </span>
@@ -68,7 +68,7 @@ export function IntegrationCard({ integration }: { integration: IntegrationInfo 
         {needed && integration.label && (
           <span
             data-part='setup-state'
-            className={clsx('text-sm whitespace-nowrap', error ? 'text-danger' : 'text-risk')}
+            className={clsx('text-xs whitespace-nowrap', error ? 'text-destructive' : 'text-risk')}
           >
             {integration.label}
           </span>

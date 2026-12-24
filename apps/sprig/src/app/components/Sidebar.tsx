@@ -37,9 +37,9 @@ import { SectionHead } from './SectionHead.tsx';
 
 const DRAG_TYPE = 'application/x-sprig-branch';
 
-const FILTER = 'flex items-center gap-1 border-b border-line p-2';
+const FILTER = 'flex items-center gap-1 border-b border-border p-2';
 /** A branch another is dragged over: the accent around it, inside */
-const DROP = 'data-drop:shadow-[inset_0_0_0_2px_var(--accent)]';
+const DROP = 'data-drop:shadow-[inset_0_0_0_2px_var(--primary)]';
 /** Gone from origin (a branch) or from disk (a worktree's folder): an icon in the warning colour */
 const GONE = 'inline-flex flex-none text-risk';
 
@@ -132,7 +132,7 @@ export function Sidebar() {
                 void openBranchMenu(event.clientX, event.clientY, remote.name, true);
               }}
             >
-              <Cloud size={13} className='flex-none text-muted' />
+              <Cloud size={13} className='flex-none text-muted-foreground' />
               <span className={ROW_NAME} {...tipAttrs(remote.short, { cut: true })}>
                 {remote.short}
               </span>
@@ -192,7 +192,7 @@ export function Sidebar() {
                     onClick={() => select({ kind: 'stash', sha: stash.sha })}
                     {...tipAttrs(stash.message, { cut: true })}
                   >
-                    <Archive size={13} className='flex-none text-muted' />
+                    <Archive size={13} className='flex-none text-muted-foreground' />
                     <span className={ROW_NAME}>{stash.message}</span>
                     <span className={ROW_META}>{ago(stash.date)}</span>
                   </div>
@@ -210,7 +210,7 @@ export function Sidebar() {
  * stacking with them.
  */
 const FILTERS: { value: Filter; label: string; icon: typeof List; tone: string }[] = [
-  { value: 'all', label: 'All branches', icon: List, tone: 'aria-pressed:text-text' },
+  { value: 'all', label: 'All branches', icon: List, tone: 'aria-pressed:text-foreground' },
   {
     value: 'open',
     label: 'Open branches (not merged)',
@@ -247,7 +247,7 @@ function FilterBar() {
         }}
       />
       {/* Segmented's track, with icon buttons that always wear the state they show */}
-      <span className='inline-flex flex-none rounded-full bg-surface-2 p-1' role='group' aria-label='Show'>
+      <span className='inline-flex flex-none rounded-full bg-muted p-1' role='group' aria-label='Show'>
         {FILTERS.map(({ value, label, icon: Icon, tone }) => (
           <IconButton
             key={value}
@@ -309,13 +309,13 @@ function BranchRow({ branch, root, selected }: { branch: Branch; root: string; s
       {...dragProps}
     >
       {/* every branch the same icon, the checked-out one in the accent: its PR mark says how it stands */}
-      <GitBranch size={13} className={cn('flex-none', branch.head ? 'text-accent' : 'text-muted')} />
+      <GitBranch size={13} className={cn('flex-none', branch.head ? 'text-primary' : 'text-muted-foreground')} />
       <span className={ROW_NAME} {...tipAttrs(branch.name, { cut: true })}>
         {branch.name}
       </span>
       {branch.worktree && (
         <span {...tipAttrs(`Checked out in ${worktreeName(root, branch.worktree)}`)}>
-          <FolderGit2 size={12} className='text-muted' />
+          <FolderGit2 size={12} className='text-muted-foreground' />
         </span>
       )}
       {branch.state === 'gone' && (
@@ -367,15 +367,15 @@ function WorktreeRow({
           <FolderX size={13} />
         </span>
       ) : (
-        <FolderGit2 size={13} className='flex-none text-muted' />
+        <FolderGit2 size={13} className='flex-none text-muted-foreground' />
       )}
       <span className='flex min-w-0 flex-1 flex-col leading-[1.3]'>
         <span className='truncate'>
           {name}
-          {tree.current && <span className='text-muted'> · this one</span>}
+          {tree.current && <span className='text-muted-foreground'> · this one</span>}
         </span>
         <span
-          className='truncate text-2xs text-muted'
+          className='truncate text-xs text-muted-foreground'
           {...tipAttrs(`${tree.branch ?? 'detached'} · ${tree.sha.slice(0, 7)}`, { cut: true })}
         >
           {tree.branch ?? 'detached'} · {tree.sha.slice(0, 7)}
@@ -398,7 +398,7 @@ function WorktreeRow({
 }
 
 const PR_ICONS = { open: GitPullRequest, draft: GitPullRequestDraft, merged: GitMerge, closed: GitPullRequestClosed };
-const PR_TONES = { open: 'text-add', draft: 'text-muted', merged: 'text-breaks', closed: 'text-del' };
+const PR_TONES = { open: 'text-add', draft: 'text-muted-foreground', merged: 'text-breaks', closed: 'text-del' };
 /** merged, but into a branch outside Merged into: the merged mark, fainter */
 const PR_STACKED = 'text-breaks opacity-60';
 

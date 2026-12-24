@@ -1,5 +1,7 @@
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
+import { Tabs, TabsList, TabsTrigger } from './shadcn/tabs.tsx';
+import { ToggleGroup, ToggleGroupItem } from './shadcn/toggle-group.tsx';
 import { tipAttrs } from './Tip.tsx';
 
 interface Option<T> {
@@ -34,8 +36,8 @@ interface SegmentedProps<T extends string | number> {
 }
 
 /**
- * One of a few values, side by side (the fold level, Code | Summary). A value no option has
- * picks none: a filter that's off.
+ * One of a few values, side by side (the fold level, Code | Summary): shadcn's ToggleGroup, one pressed at a time,
+ * or its Tabs when each option shows a panel of its own. A value no option has picks none: a filter that's off.
  */
 export function Segmented<T extends string | number>({
   id,
@@ -47,80 +49,80 @@ export function Segmented<T extends string | number>({
   tabs = false,
   fill = false,
 }: SegmentedProps<T>) {
-  // A new callback for each value, and for each set of options (one that comes or goes moves the
-  // rest): React calls it again once that is drawn, and the highlight slides there. It also
-  // follows the options' size (a font, a badge, being shown).
-  const optionKey = options.map((option) => option.value).join('\n');
-  const followPick = useCallback(
-    (group: HTMLDivElement | null) => {
-      if (!group) return;
-      placeHighlight(group);
-      if (typeof ResizeObserver !== 'function') return;
-      const observer = new ResizeObserver(() => placeHighlight(group));
-      observer.observe(group);
-      return () => observer.disconnect();
-    },
-    [value, optionKey],
+  // Base UI's values are strings: an option is found again by its own
+  const byKey = new Map(options.map((option) => [String(option.value), option.value]));
+  const pick = (key: unknown) => {
+    const picked = byKey.get(String(key));
+    if (picked !== undefined) onChange(picked);
+  };
+  const height = { sm: 'h-7', md: 'h-8', lg: 'h-9' }[size];
+  // shadcn's list sets its own height through its Tabs' orientation, which this takes back
+  const listHeight = {
+    sm: 'group-data-horizontal/tabs:h-7',
+    md: 'group-data-horizontal/tabs:h-8',
+    lg: 'group-data-horizontal/tabs:h-9',
+  }[size];
+  const inner = (option: Option<T>) => (
+    <>
+      {option.icon}
+      {/* one flex item: the gap is between it and its icon or badge, never inside it ("All 69") */}
+      <span className='whitespace-nowrap'>{option.label}</span>
+      {option.badge}
+    </>
   );
+  if (tabs) {
+    return (
+      <Tabs value={String(value)} onValueChange={pick} className={clsx('gap-0', fill ? 'w-full' : 'flex-none')}>
+        <TabsList
+          data-part='seg'
+          data-size={size}
+          id={id}
+          aria-label={label}
+          className={clsx(listHeight, fill && 'w-full')}
+        >
+          {options.map((option) => (
+            <TabsTrigger
+              key={option.value}
+              id={option.id}
+              value={String(option.value)}
+              data-value={option.value}
+              className={clsx('text-xs', size === 'lg' && 'px-4')}
+              {...tipAttrs(option.tip, { shortcut: option.shortcut })}
+              aria-label={option.ariaLabel}
+            >
+              {inner(option)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    );
+  }
   return (
-    <div
-      ref={followPick}
+    <ToggleGroup
       data-part='seg'
       data-size={size}
-      className={clsx(
-        'group/seg relative rounded-full bg-surface-2 p-1',
-        fill ? 'flex w-full' : 'inline-flex flex-none',
-        { sm: 'h-control-sm', md: 'h-control', lg: 'h-control-lg' }[size],
-      )}
       id={id}
-      role={tabs ? 'tablist' : 'radiogroup'}
       aria-label={label}
+      size={{ sm: 'sm', md: 'default', lg: 'lg' }[size] as 'sm' | 'default' | 'lg'}
+      spacing={1}
+      value={byKey.has(String(value)) ? [String(value)] : []}
+      // one is always picked: pressing the picked one again leaves it so
+      onValueChange={(picked) => picked.length > 0 && pick(picked[0])}
+      className={clsx(height, fill ? 'w-full' : 'flex-none')}
     >
-      {/* the picked option's highlight, which slides from one option to the next (placeHighlight); positioned, the options paint over it */}
-      <span
-        data-part='seg-highlight'
-        className='invisible absolute top-1 bottom-1 rounded-full bg-accent group-data-placed/seg:visible group-data-placed/seg:[transition:left_var(--motion-move),width_var(--motion-move)]'
-        aria-hidden
-      />
       {options.map((option) => (
-        <button
+        <ToggleGroupItem
           key={option.value}
           id={option.id}
-          role={tabs ? 'tab' : 'radio'}
-          aria-checked={tabs ? undefined : option.value === value}
-          aria-selected={tabs ? option.value === value : undefined}
+          value={String(option.value)}
           data-value={option.value}
-          className={clsx(
-            'relative inline-flex min-w-[26px] items-center justify-center gap-2 rounded-full text-sm text-muted [transition:background_var(--motion),color_var(--motion)] hover:text-text aria-checked:bg-accent aria-checked:font-semibold aria-checked:text-accent-fg aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-accent-fg group-data-placed/seg:aria-checked:bg-transparent group-data-placed/seg:aria-selected:bg-transparent',
-            size === 'lg' ? 'px-4 font-medium' : 'px-2',
-            fill && 'flex-1',
-          )}
+          className={clsx('text-xs', size === 'lg' && 'px-4', fill && 'flex-1')}
           {...tipAttrs(option.tip, { shortcut: option.shortcut })}
           aria-label={option.ariaLabel}
-          onClick={() => onChange(option.value)}
         >
-          {option.icon}
-          {/* one flex item: the gap is between it and its icon or badge, never inside it ("All 69") */}
-          <span className='whitespace-nowrap'>{option.label}</span>
-          {option.badge}
-        </button>
+          {inner(option)}
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
-}
-
-/**
- * Puts the highlight under the picked option. Until it can (an option not laid out yet, as while
- * hidden), the option draws its own, without moving.
- */
-function placeHighlight(group: HTMLElement) {
-  const highlight = group.querySelector<HTMLElement>('[data-part="seg-highlight"]');
-  const picked = group.querySelector<HTMLElement>('[aria-checked="true"], [aria-selected="true"]');
-  if (!highlight || !picked || picked.offsetWidth === 0) {
-    delete group.dataset.placed;
-    return;
-  }
-  highlight.style.left = picked.offsetLeft + 'px';
-  highlight.style.width = picked.offsetWidth + 'px';
-  group.dataset.placed = '';
 }

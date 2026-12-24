@@ -61,7 +61,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
   rare case and joins the list in `test/tokens.test.ts`.
 - The code rows' classes and the helpers are the exceptions to `data-part` hooks. Never animate code
   rows (a row's flash is marked `keep-motion`).
-- Never invert `--text` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the
+- Never invert `--foreground` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the
   editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
 - The tab strip's page (`src/desktop/shell/`) keeps native titles (`test/rules.test.ts`).
 
@@ -70,7 +70,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 - **Shared state in Zustand, a component's own in `useState`.** Remount with a `key` to reset. Scroll positions and other state that shouldn't re-render go in `scrollStore`. No state in module-level `let`s or `Map`s (resources and caches are fine).
 - **Selectors** pick a slice; they may return state values or a memoized `model/` result, never build new objects or arrays.
 - **Avoid `useEffect` / `useLayoutEffect`**: put the work in the action, a handler, a `key`, a ref callback or a store subscription in `main.tsx`. When none fits, comment why right above it (`test/rules.test.ts`).
-- Names are camelCase and say what they hold (`unit`, not `u`). Icons are `lucide-react` with a `size` (`SignalIcon` for signals). Dialogs are `@quiver/ui`'s `Modal`, open while the store's `dialog` names them (`openDialog`, `closeDialog`); a drawing's is mounted only while open, and the search palette is a `<dialog>` of its own on Modal's `DIALOG` and `SCRIM_DIALOG`.
+- Names are camelCase and say what they hold (`unit`, not `u`). Icons are `lucide-react` with a `size` (`SignalIcon` for signals). Dialogs are `@quiver/ui`'s `Modal`, open while the store's `dialog` names them (`openDialog`, `closeDialog`); a drawing's is mounted only while open, and the search palette is a Base UI dialog of its own (open while `searchOpen`) on Modal's `DIALOG` and `SCRIM`.
 - **Files**: a one-file component is `Name.tsx`, never `Name/index.tsx` alone (`test/rules.test.ts`). Past ~150 lines, split into a `Name/` folder (`index.tsx`, `const.ts`, `util.ts`, `hooks.ts`, `types.ts`, `Sub.tsx`). Shared components sit directly in `components/`. No React context today; if ever needed, provider and context in separate files.
 
 ## The Summary view extends the Code view

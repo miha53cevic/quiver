@@ -112,15 +112,15 @@ function AgentSkills() {
     <section
       data-part='skill'
       data-state={skill.state}
-      className='flex flex-col gap-3 rounded-lg border border-line bg-surface px-5 py-4'
+      className='flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4'
     >
       <div className='flex w-full items-center gap-3'>
-        <span className='inline-grid size-control-lg flex-none place-items-center rounded-md bg-surface-2 text-accent'>
+        <span className='inline-grid size-9 flex-none place-items-center rounded-md bg-muted text-primary'>
           <Sparkles size={18} />
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
-          <span className='text-md font-semibold'>Agent skills</span>
-          <span className='text-sm text-muted'>{SKILL_LINE[skill.state]}</span>
+          <span className='text-sm font-semibold'>Agent skills</span>
+          <span className='text-xs text-muted-foreground'>{SKILL_LINE[skill.state]}</span>
           <span className='text-xs [overflow-wrap:anywhere] text-faint'>{skill.where.join(' · ')}</span>
         </span>
         <Tag
@@ -138,7 +138,7 @@ function AgentSkills() {
         )}
       </div>
       {skill.fromCheckout && skill.state !== 'linked' && skill.state !== 'installed' && (
-        <span className='flex flex-col gap-1 text-xs text-muted'>
+        <span className='flex flex-col gap-1 text-xs text-muted-foreground'>
           From a checkout, link it instead:
           <CopyCommand block command='bun run install-local' />
         </span>
@@ -178,21 +178,21 @@ function Step({
         <span
           className={cn(
             'inline-grid size-6 flex-none place-items-center rounded-full text-xs font-semibold motion-colors',
-            state === 'done' && 'bg-accent text-accent-fg',
-            state === 'current' && 'border-2 border-accent text-accent',
-            state === 'todo' && 'border border-line-strong text-faint',
+            state === 'done' && 'bg-primary text-primary-foreground',
+            state === 'current' && 'border-2 border-primary text-primary',
+            state === 'todo' && 'border border-input text-faint',
           )}
         >
           {state === 'done' ? <Check size={14} strokeWidth={3} /> : n}
         </span>
-        {!last && <span className={cn('my-1 w-px flex-1', state === 'done' ? 'bg-accent' : 'bg-line')} />}
+        {!last && <span className={cn('my-1 w-px flex-1', state === 'done' ? 'bg-primary' : 'bg-border')} />}
       </span>
       <div className={cn('flex min-w-0 flex-col gap-3', !last && 'pb-5')}>
         <div className='flex min-h-6 items-center gap-2'>
-          <span className={cn('flex-1 text-md font-semibold', state === 'todo' && 'text-faint')}>{title}</span>
+          <span className={cn('flex-1 text-sm font-semibold', state === 'todo' && 'text-faint')}>{title}</span>
           {action}
         </div>
-        {summary && state !== 'current' && <div className='-mt-2 text-sm text-muted'>{summary}</div>}
+        {summary && state !== 'current' && <div className='-mt-2 text-xs text-muted-foreground'>{summary}</div>}
         {state === 'current' && children}
       </div>
     </li>
@@ -215,9 +215,9 @@ function Watching({ what }: { what: string }) {
   return (
     <div
       data-part='whisper-waiting'
-      className='flex items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-sm text-muted'
+      className='flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground'
     >
-      <Loader2 size={14} className='spin flex-none' />
+      <Loader2 size={14} className='flex-none animate-spin' />
       <span className='min-w-0 flex-1'>Waiting for {what}. This updates by itself when it's there.</span>
       <Button
         size='xs'
@@ -255,7 +255,7 @@ function Whisper() {
         : ['Step 2 of 3', undefined];
   const installed = whisper?.models.find((model) => model.file === whisper.model);
   return (
-    <section data-part='whisper' data-state={state} className='flex flex-col rounded-lg border border-line bg-surface'>
+    <section data-part='whisper' data-state={state} className='flex flex-col rounded-xl border border-border bg-card'>
       {/* a bare button: the card's own header opens it (an icon tile, two lines, its state, the chevron at the end);
           Disclosure is a row with its chevron first */}
       <button
@@ -264,16 +264,16 @@ function Whisper() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          'flex w-full cursor-pointer items-center gap-3 rounded-lg px-5 py-4 text-left hover:bg-hover-bg',
-          open && 'rounded-b-none border-b border-line',
+          'flex w-full cursor-pointer items-center gap-3 rounded-xl px-5 py-4 text-left hover:bg-accent',
+          open && 'rounded-b-none border-b border-border',
         )}
       >
-        <span className='inline-grid size-control-lg flex-none place-items-center rounded-md bg-surface-2 text-accent'>
+        <span className='inline-grid size-9 flex-none place-items-center rounded-md bg-muted text-primary'>
           <AudioLines size={18} />
         </span>
         <span className='flex min-w-0 flex-1 flex-col'>
-          <span className='text-md font-semibold'>Whisper</span>
-          <span className='text-sm text-muted'>Talk instead of type: the mic in the composer, or ⌘.</span>
+          <span className='text-sm font-semibold'>Whisper</span>
+          <span className='text-xs text-muted-foreground'>Talk instead of type: the mic in the composer, or ⌘.</span>
         </span>
         <Tag
           data-part='whisper-state'
@@ -285,7 +285,7 @@ function Whisper() {
         </Tag>
         <ChevronDown
           size={16}
-          className={cn('flex-none text-muted [transition:transform_var(--motion)]', open && 'rotate-180')}
+          className={cn('flex-none text-muted-foreground [transition:transform_var(--motion)]', open && 'rotate-180')}
         />
       </button>
 
@@ -302,7 +302,7 @@ function Whisper() {
               </>
             }
           >
-            <span className='text-sm text-muted'>
+            <span className='text-xs text-muted-foreground'>
               It runs the speech model on your Mac. Install it with Homebrew, in a terminal:
             </span>
             <CopyCommand block command={BREW_COMMAND} />
@@ -378,8 +378,14 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
   };
   return (
     <>
-      <span className='text-sm text-muted'>Bigger is slower and better with accents. You can add another later.</span>
-      <div className='flex flex-col overflow-hidden rounded-md border border-line' role='radiogroup' aria-label='Model'>
+      <span className='text-xs text-muted-foreground'>
+        Bigger is slower and better with accents. You can add another later.
+      </span>
+      <div
+        className='flex flex-col overflow-hidden rounded-md border border-border'
+        role='radiogroup'
+        aria-label='Model'
+      >
         {rows.map((row, index) => (
           <Choice
             key={row.file}
@@ -388,11 +394,11 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
             data-model={row.file}
             checked={(have(picked) ? current : picked) === row.file}
             onChange={() => pick(row.file)}
-            className={cn('rounded-none', index > 0 && 'border-t border-line')}
+            className={cn('rounded-none', index > 0 && 'border-t border-border')}
             label={
               <>
                 {row.label}
-                {row.recommended && <Tag color='var(--accent)'>Recommended</Tag>}
+                {row.recommended && <Tag color='var(--primary)'>Recommended</Tag>}
               </>
             }
             hint={row.hint}
@@ -405,14 +411,14 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
           data-model={OTHER}
           checked={picked === OTHER}
           onChange={() => setPicked(OTHER)}
-          className='rounded-none border-t border-line'
+          className='rounded-none border-t border-border'
           label='Other model'
           hint='One not listed here, such as a newer one'
         />
       </div>
       {picked === OTHER && (
         <div className='flex flex-col gap-1'>
-          <label htmlFor='whisper-other' className='text-sm text-muted'>
+          <label htmlFor='whisper-other' className='text-xs text-muted-foreground'>
             Its file name from{' '}
             <TextLink onClick={() => window.open(`${WHISPER_REPO}/tree/main`, '_blank', 'noopener')}>
               huggingface.co/ggerganov/whisper.cpp
@@ -431,14 +437,16 @@ function Models({ whisper }: { whisper: WhisperStatus }) {
         </div>
       )}
       {have(file) ? (
-        <span className='text-sm text-muted'>
-          Using <span className='text-text'>{current}</span>.
+        <span className='text-xs text-muted-foreground'>
+          Using <span className='text-foreground'>{current}</span>.
         </span>
       ) : picked === OTHER && !isOtherModel(typed) ? (
-        typed && <span className='text-sm text-muted'>A model's file name starts with ggml- and ends in .bin.</span>
+        typed && (
+          <span className='text-xs text-muted-foreground'>A model's file name starts with ggml- and ends in .bin.</span>
+        )
       ) : (
         <>
-          <span className='text-sm text-muted'>Run this to download it into {whisper.dir}:</span>
+          <span className='text-xs text-muted-foreground'>Run this to download it into {whisper.dir}:</span>
           <CopyCommand block wrap command={modelCommand(file)} />
           <Watching what='the model' />
         </>
@@ -473,11 +481,11 @@ function Words() {
 
   return (
     <div className='flex flex-col gap-2'>
-      <label htmlFor='voice-words' className='text-sm text-muted'>
+      <label htmlFor='voice-words' className='text-xs text-muted-foreground'>
         Names, libraries and terms Whisper wouldn't know, one per line, spelled as they should come out. They go with
         every take; the top ones first.
       </label>
-      <div className='rounded-md border border-line-strong bg-surface px-3 py-2 focus-within:border-field-focus'>
+      <div className='rounded-md border border-input bg-card px-3 py-2 focus-within:border-ring'>
         <TextArea
           grow
           bare
@@ -493,22 +501,22 @@ function Words() {
         />
       </div>
       <div className='flex items-center gap-3'>
-        <div className='h-1 flex-1 overflow-hidden rounded-full bg-surface-2'>
+        <div className='h-1 flex-1 overflow-hidden rounded-full bg-muted'>
           <div
-            className={cn('h-full rounded-full', left.length ? 'bg-danger' : 'bg-accent')}
+            className={cn('h-full rounded-full', left.length ? 'bg-destructive' : 'bg-primary')}
             style={{ width: `${Math.min(100, (tokens / PROMPT_BUDGET) * 100)}%` }}
           />
         </div>
         <span
           data-part='words-count'
-          className={cn('text-xs tabular-nums', left.length ? 'text-danger' : 'text-muted')}
+          className={cn('text-xs tabular-nums', left.length ? 'text-destructive' : 'text-muted-foreground')}
         >
           {words.length} {words.length === 1 ? 'word' : 'words'}
           {left.length > 0 && ` · Whisper won't see the last ${left.length}`}
         </span>
       </div>
       {left.length > 0 && (
-        <span data-part='words-left' className='text-xs text-muted'>
+        <span data-part='words-left' className='text-xs text-muted-foreground'>
           Not heard: {left.slice(0, 6).join(', ')}
           {left.length > 6 ? '…' : ''}. Move the ones that matter up.
         </span>
@@ -537,11 +545,11 @@ function TryIt() {
   const parts = result ? (known ? result.text.split(known) : [result.text]) : [];
   const heard = parts.filter((_, index) => index % 2 === 1).length;
   return (
-    <div data-part='try' className='flex flex-col gap-2 rounded-md border border-line p-3'>
+    <div data-part='try' className='flex flex-col gap-2 rounded-md border border-border p-3'>
       <div className='flex items-center gap-3'>
-        <span className='min-w-0 flex-1 text-sm'>
+        <span className='min-w-0 flex-1 text-xs'>
           <span className='font-semibold'>Try it</span>
-          <span className='text-muted'>
+          <span className='text-muted-foreground'>
             {phase === 'recording'
               ? ` · recording from ${device}…`
               : phase === 'starting'
@@ -551,16 +559,16 @@ function TryIt() {
                   : ` · say a sentence with one of your words (${device})`}
           </span>
         </span>
-        {phase === 'recording' && <span className='dot pulse [--dot:var(--danger)]' />}
+        {phase === 'recording' && <span className='dot pulse [--dot:var(--destructive)]' />}
         <MicButton target='try' />
       </div>
       {phase === 'idle' && voice?.notice && <Notice />}
       {result && phase === 'idle' && (
-        <span data-part='try-result' className='rounded-sm bg-surface-2 px-3 py-2 text-sm'>
+        <span data-part='try-result' className='rounded-sm bg-muted px-3 py-2 text-xs'>
           “
           {parts.map((part, index) =>
             index % 2 === 1 ? (
-              <mark key={index} className='rounded-xs bg-tone-tint-strong [--tone:var(--add)] px-1 text-text'>
+              <mark key={index} className='rounded-xs bg-tone-tint-strong [--tone:var(--add)] px-1 text-foreground'>
                 {part}
               </mark>
             ) : (
@@ -568,12 +576,12 @@ function TryIt() {
             ),
           )}
           ”
-          <span className='block pt-1 text-xs text-muted'>
+          <span className='block pt-1 text-xs text-muted-foreground'>
             {(result.ms / 1000).toFixed(1)} s{model ? ` · ${model}` : ''}
             {words.length > 0 && (heard ? ' · your words were heard' : ' · none of your words in it')}
           </span>
           {result.unsure.length > 0 && (
-            <span data-part='try-unsure' className='block text-xs text-muted'>
+            <span data-part='try-unsure' className='block text-xs text-muted-foreground'>
               Not sure of: {result.unsure.map((word) => `“${word}”`).join(', ')}
             </span>
           )}

@@ -25,9 +25,9 @@ export function RunProgress({ build, command }: { build: BuildProgress; command:
     build.stage === 'fixes' ? steps(build).length : steps(build).findIndex((step) => step.stage === build.stage);
   return (
     <div data-part='run-progress' className='flex flex-col gap-3'>
-      <div className='flex flex-wrap items-center gap-2 text-sm text-muted'>
+      <div className='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
         <span className='dot pulse' />
-        <b className='font-semibold text-text'>Your agent is writing this</b>
+        <b className='font-semibold text-foreground'>Your agent is writing this</b>
         <span data-part='run-quiet'>{'· last write ' + agoText(build.quietMs) + ' ago'}</span>
       </div>
       <div className='flex flex-wrap items-center gap-2'>
@@ -36,32 +36,32 @@ export function RunProgress({ build, command }: { build: BuildProgress; command:
             key={step.stage}
             data-part='run-step'
             data-active={stepIndex === current ? '' : undefined}
-            className={stepIndex === current ? 'border-selected-ring bg-selected-bg text-text' : undefined}
+            className={stepIndex === current ? 'bg-muted text-foreground' : undefined}
             icon={stepIndex < current ? <Check size={11} /> : undefined}
           >
             {step.label}
           </Tag>
         ))}
         {build.stage === 'fixes' && (
-          <Tag data-part='run-step' data-active='' className='border-selected-ring bg-selected-bg text-text'>
+          <Tag data-part='run-step' data-active='' className='bg-muted text-foreground'>
             Fixing what submit rejected
           </Tag>
         )}
       </div>
       {/* lens can't see the reader's own agent: if it died, the way to start it again must still be there. Its own run it can stop. */}
       {ownRun ? (
-        <div data-part='run-restart' className='text-sm text-muted'>
+        <div data-part='run-restart' className='text-xs text-muted-foreground'>
           <Button data-part='run-stop' size='sm' onClick={() => void stopAgentRun(ownRun)}>
             Stop
           </Button>
         </div>
       ) : (
-        <div data-part='run-restart' className='text-sm text-muted'>
+        <div data-part='run-restart' className='text-xs text-muted-foreground'>
           <SummaryRun command={command}>{(copy) => <>Agent stopped? Run {copy} again.</>}</SummaryRun>
         </div>
       )}
-      <div className='flex flex-col gap-2 text-lg'>
-        <div className='mb-1 text-accent eyebrow'>Agent summary</div>
+      <div className='flex flex-col gap-2 text-base'>
+        <div className='mb-1 text-primary eyebrow'>Agent summary</div>
         <Skeleton />
         <Skeleton />
         <Skeleton width='62%' />

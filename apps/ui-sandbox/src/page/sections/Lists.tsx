@@ -35,7 +35,7 @@ function WindowStrip({ hints = false, none = false }: { hints?: boolean; none?: 
   const [active, setActive] = useState<WindowTab['id']>(1);
   return (
     <WindowTabs
-      className='w-[720px] rounded-md border border-line'
+      className='w-[720px] rounded-md border border-border'
       tabs={tabs}
       activeId={none ? null : active}
       hints={hints}
@@ -78,14 +78,14 @@ export function WindowTabsSpecimens() {
         <WindowStrip none />
       </Specimen>
       <Specimen label='the room for macOS’s traffic lights shows only with data-platform=darwin on <html>, and not in full screen'>
-        <span className='text-sm text-muted'>(the sandbox sets neither)</span>
+        <span className='text-xs text-muted-foreground'>(the sandbox sets neither)</span>
       </Specimen>
     </Panel>
   );
 }
 
 const FILES = ['src/app.ts', 'src/store.ts', 'src/types.ts'];
-const LIST = 'grid w-[260px] gap-1 font-mono text-sm [&>button]:px-2 [&>button]:py-1 [&>button]:font-mono';
+const LIST = 'grid w-[260px] gap-1 font-mono text-xs [&>button]:px-2 [&>button]:py-1 [&>button]:font-mono';
 
 export function TabSpecimens() {
   const [tab, setTab] = useState(0);
@@ -186,7 +186,7 @@ export function TabSpecimens() {
             <ListChecks size={16} />
             <span
               data-part='tab-badge'
-              className='absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-surface-2 px-1 text-2xs font-bold text-muted tabular-nums ring-1 ring-line'
+              className='absolute -top-1 -right-1 grid h-4 min-w-4 place-items-center rounded-full bg-muted px-1 text-xs font-bold text-muted-foreground tabular-nums ring-1 ring-border'
             >
               2
             </span>
@@ -246,7 +246,7 @@ export function ListRowSpecimens() {
         </div>
       </Specimen>
       <Specimen label='listRow(): a row that holds buttons of its own'>
-        <div className='grid w-[260px] gap-1 text-sm'>
+        <div className='grid w-[260px] gap-1 text-xs'>
           {['storefront', 'docs-site'].map((name, index) => (
             <div
               key={name}
@@ -275,7 +275,7 @@ export function DisclosureSpecimens() {
           <Disclosure open={open} onClick={() => setOpen(!open)}>
             src/app.ts:42
           </Disclosure>
-          {open && <div className='px-6 text-sm text-faint'>what it shows, under it</div>}
+          {open && <div className='px-6 text-xs text-faint'>what it shows, under it</div>}
         </div>
       </Specimen>
       <Specimen label='disclosureSummaryHtml: the same row in markup built as text (a <details>)'>
@@ -285,7 +285,7 @@ export function DisclosureSpecimens() {
             open
             dangerouslySetInnerHTML={{
               __html:
-                disclosureSummaryHtml('src/store.ts:12') + '<div class="px-6 text-sm text-faint">what it shows</div>',
+                disclosureSummaryHtml('src/store.ts:12') + '<div class="px-6 text-xs text-faint">what it shows</div>',
             }}
           />
         </div>
@@ -337,7 +337,7 @@ export function RecentListSpecimens() {
       >
         <div className='grid w-full max-w-[560px] gap-2'>
           <RecentList items={items} onOpen={setOpened} onForget={forget} />
-          <p data-part='sandbox-opened' className='m-0 px-2 text-xs text-muted'>
+          <p data-part='sandbox-opened' className='m-0 px-2 text-xs text-muted-foreground'>
             {opened ? 'opened ' + opened : 'nothing opened yet'}
           </p>
         </div>

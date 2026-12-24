@@ -54,9 +54,8 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
         // a card keeps its ground under the pointer: its edge answers. Read: still a card on the flow's ground
         // (a light theme loses a see-through one), only quieter
         clsx(
-          'group/card grid cursor-pointer grid-cols-[13px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-md border border-line bg-raised p-3 not-data-selected:hover:border-line-strong not-data-selected:hover:bg-raised data-selected:border-selected-ring',
-          read ? 'shadow-none' : 'shadow-1',
-          active && 'data-selected:shadow-[0_0_0_1px_var(--selected-ring),var(--elev-1)]',
+          'group/card grid cursor-pointer grid-cols-[13px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-md border border-border bg-popover p-3 not-data-selected:hover:border-input not-data-selected:hover:bg-popover data-selected:border-input',
+          read ? 'shadow-none' : 'shadow-sm',
         ),
       )}
       data-part='inbox-card'
@@ -67,10 +66,10 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
       onClick={() => openSummaryUnit(unit.id)}
     >
       {/* the tree's tick box: the same mark for a change read in both views */}
-      <span className='flex h-[1.35em] items-center self-start text-md'>
+      <span className='flex h-[1.35em] items-center self-start text-sm'>
         <ViewedBox checked={read} changed={changed} onToggle={() => toggleUnitViewed(unit)} />
       </span>
-      <span className='col-[2/-1] min-w-0 self-baseline text-md leading-[1.35] font-semibold [overflow-wrap:anywhere] text-text group-data-pending/card:font-normal group-data-pending/card:text-faint group-data-pending/card:italic group-data-read/card:font-medium group-data-read/card:text-muted'>
+      <span className='col-[2/-1] min-w-0 self-baseline text-sm leading-[1.35] font-semibold [overflow-wrap:anywhere] text-foreground group-data-pending/card:font-normal group-data-pending/card:text-faint group-data-pending/card:italic group-data-read/card:font-medium group-data-read/card:text-muted-foreground'>
         {summary ? summary.headline : unitLabel(unit)}
       </span>
       <span
@@ -97,7 +96,11 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
           </span>
         ))}
         {drawn && (
-          <span data-part='drawn' className='inline-flex text-muted' {...tipAttrs('Has a preview or a sequence')}>
+          <span
+            data-part='drawn'
+            className='inline-flex text-muted-foreground'
+            {...tipAttrs('Has a preview or a sequence')}
+          >
             <PanelsTopLeft size={12} />
           </span>
         )}
