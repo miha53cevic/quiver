@@ -1,6 +1,5 @@
-// The ? dialog: the planner's keys (shared/keys.ts), as lens's ? help lists its own. Its title and Close stay put;
-// only the list scrolls (ui/Modal.tsx).
-import { Button } from '@quiver/ui/Button.tsx';
+// The ? dialog: the planner's keys (shared/keys.ts), as lens's and sprig's ? help list their own, closed by its ✕
+// as theirs are. Its title stays put; only the list scrolls (ui/Modal.tsx).
 import { KeyGroup, KeyGroups, KeyRow } from '@quiver/ui/KeyList.tsx';
 import { Modal } from '@quiver/ui/Modal.tsx';
 import { KEY_HELP } from '../../shared/keys.ts';
@@ -16,11 +15,7 @@ export function KeysDialog() {
       part='keys'
       title='Keyboard shortcuts'
       description='While no text box has focus, in the plan too.'
-      footer={
-        <Button data-part='keys-close' onClick={() => showKeys(false)}>
-          Close
-        </Button>
-      }
+      closeButton
     >
       <KeyGroups>
         <KeyGroup>
