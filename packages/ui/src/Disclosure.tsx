@@ -21,7 +21,7 @@ interface DisclosureProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Disclosure({ open, className, children, ...props }: DisclosureProps) {
   return (
     <button type='button' data-part='disclosure' {...props} aria-expanded={open} className={cn(DISCLOSURE, className)}>
-      <ChevronRight className={clsx('pk', CARET, open && 'open')} size={12} />
+      <ChevronRight className={clsx('caret', CARET, open && 'open')} size={12} />
       {children}
     </button>
   );
@@ -30,7 +30,7 @@ export function Disclosure({ open, className, children, ...props }: DisclosurePr
 /** lucide's chevron-right, as the markup the component draws */
 const CHEVRON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
-  ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right pk ' +
+  ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right caret ' +
   CARET +
   ' [details[open]>summary>&]:rotate-90">' +
   '<path d="m9 18 6-6-6-6"/></svg>';

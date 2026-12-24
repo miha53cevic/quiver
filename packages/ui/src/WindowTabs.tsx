@@ -45,7 +45,7 @@ interface WindowTabsProps {
 }
 
 /** The number that picks the tab at this index: ⌘1–⌘8, and ⌘9 the last one, as in a browser. */
-export function hintOf(index: number, count: number): string | null {
+function hintOf(index: number, count: number): string | null {
   if (index < 8) return String(index + 1);
   return index === count - 1 ? '9' : null;
 }

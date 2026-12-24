@@ -181,7 +181,6 @@ pageTest('each primitive renders, in the states the design system names', '', as
     ['Uadded', 'Tmodified', 'Ddeleted', 'Crenamed', 'Xexcluded'],
     'a letter of git’s, the color still its status’s',
   );
-  assert.equal(count('#g-status [data-part="status-badge"]'), 5);
   assert.equal(count('#g-kbd [data-part="kbd-combo"]'), 5);
   assert.equal(count('#g-kbd [data-part="kbd-combo"][data-size="sm"]'), 1, 'a keycap for a hint');
   assert.equal(count('#g-kbd [data-variant="primary"] [data-slot="kbd"]'), 2, 'keycaps on a primary button');
@@ -220,7 +219,7 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-list-row button[data-part="list-row"]:disabled'), 1);
   assert.equal(count('#g-disclosure [data-part="disclosure"][aria-expanded="true"]'), 1);
   assert.equal(count('#g-disclosure [data-part="disclosure"]:disabled'), 1);
-  assert.equal(count('#g-disclosure details[open] > summary[data-part="disclosure"] svg.pk'), 1, 'as markup too');
+  assert.equal(count('#g-disclosure details[open] > summary[data-part="disclosure"] svg.caret'), 1, 'as markup too');
 
   assert.equal(count('[data-part="hover-card"]'), 0, 'a hover card waits for the pointer');
   fireEvent.pointerOver($('#g-hover-card [data-part="hover-target"]'));

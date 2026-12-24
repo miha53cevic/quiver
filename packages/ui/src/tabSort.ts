@@ -5,7 +5,7 @@
 import { cssPx } from './zoom.ts';
 
 /** How far the pointer moves (screen px) before a press is a drag and not a click: Chrome's own. */
-export const DRAG_THRESHOLD = 4;
+const DRAG_THRESHOLD = 4;
 
 /** How near the row's edge (screen px) the pointer scrolls an overflowing row, and how far per frame. */
 const EDGE = 24;

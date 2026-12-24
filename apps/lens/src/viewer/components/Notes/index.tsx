@@ -34,7 +34,7 @@ export function NoteCard({ note, placed }: { note: ReaderNote; placed: PlacedNot
       data-note={note.id}
     >
       <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow sm'>
+        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow'>
           <SignalIcon signal={note.kind} /> {note.kind}
         </b>
         <span data-part='rn-meta' className='min-w-0 font-mono text-xs text-muted-foreground'>

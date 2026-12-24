@@ -31,7 +31,7 @@ export interface BarStatus {
   icon?: ReactNode;
 }
 
-export interface BarAction {
+interface BarAction {
   label: string;
   /** The one thing left to do gets the accent */
   primary?: boolean;

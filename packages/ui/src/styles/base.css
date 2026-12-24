@@ -25,10 +25,11 @@
     cursor: default;
   }
 
-  /* one focus ring for everything, on keyboard focus only */
+  /* keyboard focus on what isn't a shadcn control (a row, a chip, a bare button): shadcn's own ring
+     (focus-visible:ring-3 ring-ring/50, which turns the outline off), drawn as an outline */
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+    outline-offset: 0;
   }
 
   code {
@@ -75,8 +76,7 @@
   }
 
   /* a label in small capitals over what it names: a section, a kind, a layer. A place sets only
-   its color and its spacing, which win over these (:where weighs nothing); .sm is the smaller
-   one, inside a row or a note */
+   its color and its spacing, which win over these (:where weighs nothing) */
   :where(.eyebrow) {
     color: var(--faint);
     font-size: var(--text-xs);
@@ -84,17 +84,12 @@
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
-  :where(.eyebrow.sm) {
-    font-size: var(--text-xs);
-  }
 
-  /* a caret that turns when its section opens (.pk: Disclosure's) */
-  .caret,
-  .pk {
+  /* a caret that turns when its section opens (Disclosure's, lens's tree and regions) */
+  .caret {
     transition: transform var(--motion);
   }
-  .caret.open,
-  .pk.open {
+  .caret.open {
     transform: rotate(90deg);
   }
 

@@ -36,7 +36,7 @@ export function Changes({ changes, onHover }: ChangesProps) {
               <ArrowRight size={12} className='align-[-1px] text-faint' />{' '}
             </>
           ) : (
-            <span className='mr-2 rounded-xs bg-add p-1 align-[2px] leading-none text-card eyebrow sm'>new</span>
+            <span className='mr-2 rounded-xs bg-add p-1 align-[2px] leading-none text-card eyebrow'>new</span>
           )}
           <ins>
             <AgentText text={change.now} />

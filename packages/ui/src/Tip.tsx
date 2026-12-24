@@ -13,7 +13,7 @@ export function Tip({ label, shortcut }: { label?: string; shortcut?: string }) 
   );
 }
 
-export interface TipOptions {
+interface TipOptions {
   /** Its key: a tooltip on a control is there to teach it */
   shortcut?: string;
   /** Which part of the element the tooltip lines up with: its middle (the default), or its end for controls on the right */

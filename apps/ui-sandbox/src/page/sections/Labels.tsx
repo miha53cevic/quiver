@@ -4,7 +4,7 @@ import { FolderOpen, GitBranch, SquareCheck } from 'lucide-react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Count } from '@quiver/ui/Count.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
-import { StatusBadge, StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
+import { StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
@@ -95,7 +95,6 @@ export function FileStatusSpecimens() {
           label: "git's letter (untracked, type changed, copied)",
           cells: STATUSES.map((status) => <StatusLetter status={status} letter={GIT_LETTERS[status]} />),
         },
-        { label: 'StatusBadge', cells: STATUSES.map((status) => <StatusBadge status={status} />) },
       ]}
     />
   );

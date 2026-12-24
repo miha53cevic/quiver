@@ -31,7 +31,7 @@ export function NoteComposer({ draft }: { draft: NoteDraft }) {
   return (
     <div data-part='line-note' className={clsx(LINE_NOTE, 'k-' + kind)} id='note-composer'>
       <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow sm'>
+        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow'>
           {draft.editing ? 'edit note' : 'your note'}
         </b>
         <span data-part='rn-meta' className='min-w-0 font-mono text-xs text-muted-foreground'>

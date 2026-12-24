@@ -45,7 +45,6 @@ pageTest('the page opens on the first file of the tree, folded, hunks only', asy
   );
   // the editor's header: its path as a breadcrumb, the lines the diff added and removed; the tab has its status
   assert.equal($('[data-part="tab"][data-active] [data-part="status-letter"]').textContent, 'M');
-  assert.equal($$('[data-part="code-head"] [data-part="status-badge"]').length, 0, 'the tab says it');
   assert.deepEqual(
     $$('[data-part="code-head"] [data-part="crumb"]').map((crumb) => crumb.textContent),
     ['src'],

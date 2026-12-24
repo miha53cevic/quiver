@@ -52,7 +52,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
           open={open}
           data-part='inbox-flow-head'
           // no hover tint: on an open flow it would cover the head, not the section. The tooltip answers instead
-          className='group/head grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 rounded-xl px-3 py-2 text-foreground not-disabled:hover:bg-transparent hover:[&>.pk]:text-primary group-[:not([data-open]):hover]/flow:[&>.pk]:text-primary'
+          className='group/head grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 rounded-xl px-3 py-2 text-foreground not-disabled:hover:bg-transparent hover:[&>.caret]:text-primary group-[:not([data-open]):hover]/flow:[&>.caret]:text-primary'
           {...tipAttrs(flow.flow?.why)}
           onClick={(event) => {
             event.stopPropagation();
@@ -109,7 +109,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
                   key={'step:' + index}
                   data-part='inbox-step'
                   data-done={entry.done || undefined}
-                  className="relative pt-1 eyebrow sm before:absolute before:top-[calc(50%+2px)] before:-left-[15px] before:size-[10px] before:-translate-y-1/2 before:rounded-full before:border-2 before:border-input before:bg-card before:content-[''] data-done:text-faint data-done:before:border-add data-done:before:bg-add"
+                  className="relative pt-1 eyebrow before:absolute before:top-[calc(50%+2px)] before:-left-[15px] before:size-[10px] before:-translate-y-1/2 before:rounded-full before:border-2 before:border-input before:bg-card before:content-[''] data-done:text-faint data-done:before:border-add data-done:before:bg-add"
                 >
                   {entry.name}
                   {entry.done && <span className='ml-2 font-normal text-add'>read</span>}
@@ -121,7 +121,7 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
             <Disclosure
               open={readOpen}
               data-part='inbox-read-toggle'
-              className='text-faint eyebrow sm'
+              className='text-faint eyebrow'
               onClick={() => toggleInboxRead(key)}
             >
               Read{' '}

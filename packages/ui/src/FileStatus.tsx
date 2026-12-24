@@ -10,16 +10,6 @@ const TONES: Record<FileStatus, string> = {
 };
 
 const LETTERS: Record<FileStatus, string> = { added: 'A', modified: 'M', deleted: 'D', renamed: 'R', excluded: '⊘' };
-const NAMES: Record<FileStatus, string> = {
-  added: 'Added',
-  modified: 'Modified',
-  deleted: 'Deleted',
-  renamed: 'Renamed',
-  excluded: 'Excluded',
-};
-
-/** Its color, as --tone, for what shows a status its own way (a code card's top edge). */
-export const fileStatusTone = (status: FileStatus): string => TONES[status];
 
 /**
  * The status as one colored letter: the tree's rows and the tabs. `letter` shows git's own in its place (sprig's C for
@@ -36,25 +26,6 @@ export function StatusLetter({ status, letter }: { status: FileStatus; letter?: 
       }
     >
       {letter ?? LETTERS[status]}
-    </span>
-  );
-}
-
-/** The status spelled out, in its color: a code card's header. */
-export function StatusBadge({ status }: { status: FileStatus }) {
-  return (
-    <span
-      data-part='status-badge'
-      className={
-        'inline-flex flex-none items-center gap-2 rounded-full bg-tone-tint p-1 pr-2 font-sans text-xs/[1.3] font-semibold whitespace-nowrap text-tone ' +
-        TONES[status]
-      }
-    >
-      {/* the letter centered by its line box, not by the font's metrics (which sit capitals high or low) */}
-      <span className='inline-block size-4 rounded-full bg-tone-tint-strong text-center font-sans text-xs/[16px] font-bold'>
-        {LETTERS[status]}
-      </span>
-      {NAMES[status]}
     </span>
   );
 }

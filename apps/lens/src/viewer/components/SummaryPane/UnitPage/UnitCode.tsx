@@ -69,7 +69,7 @@ export function UnitCode({ unit, hoveredCite }: { unit: Unit; hoveredCite: strin
         className={clsx(LINE_NOTE, 'k-' + concern.kind)}
       >
         <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-          <b className='eyebrow sm inline-flex items-center gap-1 text-(--k,var(--input))'>
+          <b className='eyebrow inline-flex items-center gap-1 text-(--k,var(--input))'>
             <SignalIcon signal={concern.kind} confirmed={mark === 'real'} /> {concernLabel(concern, mark)}
           </b>
           <span className='ml-auto inline-flex flex-wrap items-center gap-1'>

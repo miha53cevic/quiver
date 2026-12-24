@@ -21,7 +21,7 @@ export interface RecentItem {
   children?: RecentItem[];
 }
 
-export interface RecentListProps {
+interface RecentListProps {
   items: RecentItem[];
   onOpen: (id: string) => void;
   onForget: (id: string) => void;
