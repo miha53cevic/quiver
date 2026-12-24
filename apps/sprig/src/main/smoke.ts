@@ -257,7 +257,7 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     await until('settings', `!!document.querySelector('[data-part="settings"]')`);
     await shot('13-settings-repo');
     await js(
-      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'General').click()`,
+      `[...document.querySelectorAll('[data-part="settings-tab"]')].find((b) => b.textContent === 'General').click()`,
     );
     await shot('14-settings-general');
     // Help → Keyboard Shortcuts, over Settings
@@ -278,14 +278,14 @@ export async function runSmoke(window: AppWindow, repo: string): Promise<void> {
     window.core.command('settings');
     await until('settings again', `!!document.querySelector('[data-part="settings"]')`);
     await js(
-      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'General').click()`,
+      `[...document.querySelectorAll('[data-part="settings-tab"]')].find((b) => b.textContent === 'General').click()`,
     );
     await js(
-      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'Integrations').click()`,
+      `[...document.querySelectorAll('[data-part="settings-tab"]')].find((b) => b.textContent === 'Integrations').click()`,
     );
     await shot('15-settings-integrations');
     await js(
-      `[...document.querySelectorAll('[data-part="settings-nav"]')].find((b) => b.textContent === 'Updates').click()`,
+      `[...document.querySelectorAll('[data-part="settings-tab"]')].find((b) => b.textContent === 'Updates').click()`,
     );
     await shot('15b-settings-updates');
     window.core.command('settings');

@@ -21,23 +21,16 @@ import { stepIn } from '@quiver/ui/zoom.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { ChipSelect } from '@quiver/ui/ChipSelect.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
-import { cn } from '@quiver/ui/cn.ts';
-import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { Menu, MenuItem } from '@quiver/ui/Menu.tsx';
 import { Segmented } from '@quiver/ui/Segmented.tsx';
-import { SettingRow } from '@quiver/ui/SettingRow.tsx';
+import { SettingRow, SettingsNav, SettingsNavGroup, SettingsNavItem, SettingsTitle } from '@quiver/ui/SettingRow.tsx';
 import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
 import { confirm } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { tilde } from '../format.ts';
 import { getState, update, useFront, useStore, type SettingsPage } from '../store.ts';
-
-/** A group's name in the nav: the eyebrow's capitals, in the text's colour */
-const GROUP = 'eyebrow px-2 pt-5 pb-2 text-xs text-foreground';
-/** A page's title */
-const TITLE = 'mt-0 mb-4 text-xl font-bold';
 
 const fetchLabel = (minutes: number) => (minutes ? `${minutes} min` : 'Off');
 
@@ -51,30 +44,29 @@ export function Settings() {
   }, []);
   if (!app) return null;
   const nav = (value: SettingsPage, label: string) => (
-    <ListRow
-      selected={page === value}
-      data-part='settings-nav'
-      className='px-4 py-1 text-xs'
-      onClick={() => setPage(value)}
-    >
+    <SettingsNavItem id={'settings-tab-' + value} selected={page === value} onSelect={() => setPage(value)}>
       {label}
-    </ListRow>
+    </SettingsNavItem>
   );
   return (
     <div className='flex min-h-0 flex-1' data-part='settings'>
-      <nav className='flex w-[200px] flex-none flex-col gap-1 border-r border-border bg-card px-2 py-3'>
-        <div className={cn(GROUP, 'pt-1')}>App</div>
+      <SettingsNav label='Settings' className='bg-card py-3 text-xs'>
+        <SettingsNavGroup>App</SettingsNavGroup>
         {nav('general', 'General')}
         {nav('integrations', 'Integrations')}
         {nav('updates', 'Updates')}
         {snapshot && (
           <>
-            <div className={GROUP}>This repository</div>
+            <SettingsNavGroup>This repository</SettingsNavGroup>
             {nav('repo', snapshot.name)}
           </>
         )}
-      </nav>
-      <div className='min-w-0 flex-1 overflow-y-auto px-6 py-5'>
+      </SettingsNav>
+      <div
+        role='tabpanel'
+        aria-labelledby={'settings-tab-' + page}
+        className='min-w-0 flex-1 overflow-y-auto px-6 py-5'
+      >
         {page === 'general' && <General app={app} />}
         {page === 'integrations' && <Integrations app={app} />}
         {page === 'updates' && <Updates app={app} />}
@@ -141,7 +133,7 @@ function General({ app }: { app: AppState }) {
   const locals = useLocals();
   return (
     <>
-      <h2 className={TITLE}>General</h2>
+      <SettingsTitle>General</SettingsTitle>
       <Row label='Text size' hint='The whole window.'>
         <SizeStepper
           label='Text size'
@@ -220,7 +212,7 @@ function Integrations({ app }: { app: AppState }) {
         : null;
   return (
     <>
-      <h2 className={TITLE}>Integrations</h2>
+      <SettingsTitle>Integrations</SettingsTitle>
       <Row
         label='git'
         hint={
@@ -281,7 +273,7 @@ function Updates({ app }: { app: AppState }) {
   });
   return (
     <>
-      <h2 className={TITLE}>Updates</h2>
+      <SettingsTitle>Updates</SettingsTitle>
       <Row
         label={text.title}
         hint={
@@ -339,7 +331,7 @@ function RepoPage({ app }: { app: AppState }) {
   const appProtected = app.settings.protectedBranches.join(', ');
   return (
     <>
-      <h2 className={TITLE}>{snapshot.name}</h2>
+      <SettingsTitle>{snapshot.name}</SettingsTitle>
       <Row label='Folder'>
         <TextLink
           quiet

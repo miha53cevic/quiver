@@ -21,7 +21,7 @@ afterAll(async () => {
 /** The setting calls made since `since`: [key, value] */
 const settingCalls = (since: number) =>
   page.calls.slice(since).flatMap(([name, args]) => (name === 'app:setSetting' ? [args] : []));
-const nav = (label: string) => $$('[data-part="settings-nav"]').find((row) => row.textContent === label)!;
+const nav = (label: string) => $$('[data-part="settings-tab"]').find((row) => row.textContent === label)!;
 const setting = <K extends keyof ReturnType<SprigPage['core']['state']>['settings']>(key: K) =>
   page.core.state().settings[key];
 
@@ -31,7 +31,7 @@ test('the gear opens Settings over the tabs, on this repository’s page; no tab
   assert.equal(must('[aria-label="Settings"]').getAttribute('aria-pressed'), 'true');
   assert.equal($$('[data-part="window-tabs"] [data-part="tab"][data-active]').length, 0);
   assert.deepEqual(
-    $$('[data-part="settings-nav"]').map((row) => row.textContent),
+    $$('[data-part="settings-tab"]').map((row) => row.textContent),
     ['General', 'Integrations', 'Updates', 'repo'],
   );
   assert.ok(nav('repo').hasAttribute('data-selected'), 'a repository open: its own page first');
