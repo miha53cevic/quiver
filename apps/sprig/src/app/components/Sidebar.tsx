@@ -237,6 +237,7 @@ function FilterBar() {
         id='branch-show'
         label='Show'
         size='sm'
+        icons
         value={filter}
         onChange={(value) => update({ filter: value })}
         options={FILTERS.map(({ value, label, icon: Icon, tone }) => ({
