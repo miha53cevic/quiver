@@ -69,6 +69,18 @@ export function SegmentedSpecimens() {
           onChange={setIcons}
         />
       </Specimen>
+      <Specimen label='icons: square, as narrow as an IconButton'>
+        <Segmented
+          label='shown as'
+          icons
+          options={[
+            { value: 'code', label: <Code size={14} />, ariaLabel: 'Code', tip: 'Code' },
+            { value: 'text', label: <FileText size={14} />, ariaLabel: 'Text', tip: 'Text' },
+          ]}
+          value={icons}
+          onChange={setIcons}
+        />
+      </Specimen>
     </Panel>
   );
 }

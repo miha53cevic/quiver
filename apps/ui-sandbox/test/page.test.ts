@@ -93,8 +93,9 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-icon-button [data-part="icon-btn"][aria-pressed="true"]'), 3);
   assert.equal(count('#g-icon-button [data-part="icon-btn"]:not([data-tip])'), 3, 'an icon that says itself');
 
-  assert.equal(count('#g-segmented [data-part="seg"]'), 5);
-  assert.equal(count('#g-segmented [data-part="seg"][data-size="sm"]'), 3, 'sm, the default');
+  assert.equal(count('#g-segmented [data-part="seg"]'), 6);
+  assert.equal(count('#g-segmented [data-part="seg"][data-size="sm"]'), 4, 'sm, the default');
+  assert.equal(count('#g-segmented [data-part="seg"] button.px-0'), 2, 'icons: square items');
   assert.equal(count('#g-segmented [data-part="seg"][data-size="md"]'), 1, 'a row of its own');
   assert.equal(count('#g-segmented [data-size="lg"] [aria-pressed="true"]'), 1);
   assert.equal(count('#g-stepper [data-part="stepper"]'), 4);

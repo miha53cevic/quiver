@@ -33,6 +33,8 @@ interface SegmentedProps<T extends string | number> {
   tabs?: boolean;
   /** The options share the whole width (a filter along a sidebar) */
   fill?: boolean;
+  /** Each option is an icon alone (its name in `ariaLabel` and `tip`): square, as narrow as an IconButton */
+  icons?: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function Segmented<T extends string | number>({
   size = 'sm',
   tabs = false,
   fill = false,
+  icons = false,
 }: SegmentedProps<T>) {
   // Base UI's values are strings: an option is found again by its own
   const byKey = new Map(options.map((option) => [String(option.value), option.value]));
@@ -116,7 +119,7 @@ export function Segmented<T extends string | number>({
           id={option.id}
           value={String(option.value)}
           data-value={option.value}
-          className={clsx('text-xs', size === 'lg' && 'px-4', fill && 'flex-1')}
+          className={clsx('text-xs', size === 'lg' && 'px-4', fill && 'flex-1', icons && 'px-0')}
           {...tipAttrs(option.tip, { shortcut: option.shortcut })}
           aria-label={option.ariaLabel}
         >
