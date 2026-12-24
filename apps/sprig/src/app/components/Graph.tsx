@@ -4,19 +4,20 @@
 // while there is any.
 
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Bot, Cloud, FolderGit2, GitBranch, Tag } from 'lucide-react';
+import { Bot, Cloud, FolderGit2, GitBranch, Tag as TagIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGENT_EMAIL } from '../../shared/agent.ts';
 import type { Branch, GraphRow, RepoSnapshot } from '../../shared/types.ts';
 import { cn } from '@quiver/ui/cn.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Tag as ChipTag } from '@quiver/ui/Tag.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
 import { clickSelect, loadMore, openBranchMenu, select, setPanes, switchTo } from '../actions.ts';
 import { dragEdge } from '../drag.ts';
 import { ago, plural, short, worktreeName } from '../format.ts';
-import { columnWidth, dotX, laneTone, laneX, naturalWidth } from '../graphColumn.ts';
+import { columnWidth, dotX, laneColor, laneTone, laneX, naturalWidth } from '../graphColumn.ts';
 import { SCROLL } from './look.ts';
 import { update, useFront, useStore, type Selection } from '../store.ts';
 import { PrMark } from './Sidebar.tsx';
@@ -478,9 +479,9 @@ function AvatarDot({ x, y, lane, head, commit, login }: AvatarDotProps) {
 }
 
 /**
- * A branch, a remote branch or a tag on its commit: a soft pill in its lane's colour, the current branch's filled
- * solid, a remote's outlined, a tag's dashed. sprig's own: no primitive draws a pill in a lane's colour, and
- * it's clicked, double-clicked and right-clicked on a row that's clicked too.
+ * A branch, a remote branch or a tag on its commit: a Tag in its lane's colour, the current branch's filled solid, a
+ * remote's untoned, a tag's dashed. Tag takes no double- or right-click, and the row under it is clicked too, so a
+ * span around it takes those.
  */
 function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
   const local = !chip.remote && !chip.tag && chip.name !== 'HEAD';
@@ -488,14 +489,7 @@ function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
     <span
       data-part='ref'
       data-head={chip.head || undefined}
-      className={cn(
-        'inline-flex h-[20px] max-w-[220px] flex-none cursor-default items-center gap-1 rounded-full bg-tone-tint pr-2 pl-1 text-xs text-foreground select-none',
-        laneClass(lane),
-        '[&>svg]:flex-none [&>svg]:text-tone',
-        chip.head && 'bg-tone font-semibold text-primary-foreground [&>svg]:text-current',
-        chip.remote && 'bg-transparent text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)]',
-        chip.tag && 'border border-dashed border-input bg-transparent',
-      )}
+      className='inline-flex max-w-[220px] min-w-0 flex-none cursor-default select-none'
       onClick={(event) => {
         if (!local) return;
         event.stopPropagation();
@@ -512,29 +506,39 @@ function RefChip({ chip, lane }: { chip: Chip; lane: number }) {
         void openBranchMenu(event.clientX, event.clientY, chip.name, chip.remote);
       }}
     >
-      {chip.tag ? <Tag size={11} /> : chip.remote ? <Cloud size={11} /> : <GitBranch size={11} />}
-      <span className='truncate' {...tipAttrs(chip.name, { cut: true })}>
-        {chip.name}
-      </span>
-      {chip.worktree && (
-        <span
-          className={cn('inline-flex flex-none', chip.head ? 'text-current' : 'text-tone')}
-          {...tipAttrs(`Checked out in ${chip.worktree}`)}
-        >
-          <FolderGit2 size={11} />
+      <ChipTag
+        color={chip.remote ? undefined : laneColor(lane)}
+        icon={chip.tag ? <TagIcon size={11} /> : chip.remote ? <Cloud size={11} /> : <GitBranch size={11} />}
+        className={cn(
+          'h-5 gap-1',
+          chip.head &&
+            'border-transparent bg-tone font-semibold text-primary-foreground [&_[data-part=tag-icon]]:text-current',
+          chip.tag && 'border-dashed',
+        )}
+      >
+        <span className='truncate' {...tipAttrs(chip.name, { cut: true })}>
+          {chip.name}
         </span>
-      )}
-      {chip.counts && (
-        <span className={cn('text-xs', chip.head ? 'text-current' : 'text-muted-foreground')}>{chip.counts}</span>
-      )}
-      {chip.branch?.pr && (
-        // the graph's chips keep their PR marks smaller; on the solid fill, in the fill's text colour
-        <PrMark
-          pr={chip.branch.pr}
-          stacked={chip.branch.state === 'stacked'}
-          className={cn('text-xs', chip.head && 'text-current opacity-100')}
-        />
-      )}
+        {chip.worktree && (
+          <span
+            className={cn('inline-flex flex-none', chip.head ? 'text-current' : 'text-tone')}
+            {...tipAttrs(`Checked out in ${chip.worktree}`)}
+          >
+            <FolderGit2 size={11} />
+          </span>
+        )}
+        {chip.counts && (
+          <span className={cn('text-xs', chip.head ? 'text-current' : 'text-muted-foreground')}>{chip.counts}</span>
+        )}
+        {chip.branch?.pr && (
+          // the graph's chips keep their PR marks smaller; on the solid fill, in the fill's text colour
+          <PrMark
+            pr={chip.branch.pr}
+            stacked={chip.branch.state === 'stacked'}
+            className={cn('text-xs', chip.head && 'text-current opacity-100')}
+          />
+        )}
+      </ChipTag>
     </span>
   );
 }

@@ -21,10 +21,10 @@ import { useState, type DragEvent } from 'react';
 import type { Branch, Pr, Worktree } from '../../shared/types.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { cn } from '@quiver/ui/cn.ts';
-import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { listRow } from '@quiver/ui/ListRow.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
+import { Segmented } from '@quiver/ui/Segmented.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Field } from '@quiver/ui/Field.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
@@ -204,25 +204,11 @@ export function Sidebar() {
   );
 }
 
-/**
- * `tone`: the colour of the state it shows, always, so the icons tell the filters apart; the pressed ring
- * says which one is picked. It names IconButton's own variants, so `cn` replaces its colours rather than
- * stacking with them.
- */
-const FILTERS: { value: Filter; label: string; icon: typeof List; tone: string }[] = [
-  { value: 'all', label: 'All branches', icon: List, tone: 'aria-pressed:text-foreground' },
-  {
-    value: 'open',
-    label: 'Open branches (not merged)',
-    icon: GitBranch,
-    tone: 'text-add not-disabled:not-aria-pressed:hover:text-add aria-pressed:text-add',
-  },
-  {
-    value: 'merged',
-    label: 'Merged, stacked and gone branches',
-    icon: GitMerge,
-    tone: 'text-breaks not-disabled:not-aria-pressed:hover:text-breaks aria-pressed:text-breaks',
-  },
+/** `tone`: its icon's colour, always, so the icons tell the filters apart; Segmented's pressed look says which is picked */
+const FILTERS: { value: Filter; label: string; icon: typeof List; tone?: string }[] = [
+  { value: 'all', label: 'All branches', icon: List },
+  { value: 'open', label: 'Open branches (not merged)', icon: GitBranch, tone: 'text-add' },
+  { value: 'merged', label: 'Merged, stacked and gone branches', icon: GitMerge, tone: 'text-breaks' },
 ];
 
 function FilterBar() {
@@ -246,23 +232,21 @@ function FilterBar() {
           }
         }}
       />
-      {/* Segmented's track, with icon buttons that always wear the state they show */}
-      <span className='inline-flex flex-none rounded-full bg-muted p-1' role='group' aria-label='Show'>
-        {FILTERS.map(({ value, label, icon: Icon, tone }) => (
-          <IconButton
-            key={value}
-            data-filter={value}
-            label={label}
-            size='xs'
-            tipSide='start'
-            className={tone}
-            aria-pressed={filter === value}
-            onClick={() => update({ filter: value })}
-          >
-            <Icon size={14} />
-          </IconButton>
-        ))}
-      </span>
+      {/* each icon keeps its own colour, picked or not: the colour is the branches it shows */}
+      <Segmented
+        id='branch-show'
+        label='Show'
+        size='sm'
+        value={filter}
+        onChange={(value) => update({ filter: value })}
+        options={FILTERS.map(({ value, label, icon: Icon, tone }) => ({
+          value,
+          id: `branch-show-${value}`,
+          label: <Icon size={14} className={tone} />,
+          ariaLabel: label,
+          tip: label,
+        }))}
+      />
     </div>
   );
 }

@@ -37,3 +37,5 @@ const LANE_TONES = [
   '[--tone:var(--bug)]',
 ];
 export const laneTone = (lane: number) => LANE_TONES[lane % LANE_TONES.length]!;
+/** The same colour as a value, for a primitive that takes its tone as one (a chip's Tag) */
+export const laneColor = (lane: number) => LANE_TONES[lane % LANE_TONES.length]!.slice('[--tone:'.length, -1);

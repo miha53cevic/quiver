@@ -76,7 +76,7 @@ function Cleanup({ part, title, description, go, count, onGo, rows, skipped, chi
       {!rows ? (
         <div className='flex flex-col gap-1' aria-label='Looking'>
           {['40%', '55%', '33%'].map((width) => (
-            <div key={width} className='flex items-center gap-3 rounded-md border border-border px-3 py-3'>
+            <div key={width} className='flex items-center gap-3 px-3 py-2'>
               <Skeleton size='icon' />
               <div className='flex flex-1 flex-col gap-2'>
                 <Skeleton width={width} />
