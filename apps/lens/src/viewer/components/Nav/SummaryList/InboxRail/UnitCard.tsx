@@ -54,7 +54,7 @@ export function UnitCard({ unit, active }: { unit: Unit; active: boolean }) {
         // a card keeps its ground under the pointer: its edge answers. Read: still a card on the flow's ground
         // (a light theme loses a see-through one), only quieter
         clsx(
-          'group/card grid cursor-pointer grid-cols-[13px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-md border border-border bg-popover p-3 not-data-selected:hover:border-input not-data-selected:hover:bg-popover data-selected:border-input',
+          'group/card grid cursor-pointer grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 rounded-md border border-border bg-popover p-3 not-data-selected:hover:border-input not-data-selected:hover:bg-popover data-selected:border-input',
           read ? 'shadow-none' : 'shadow-sm',
         ),
       )}

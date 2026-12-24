@@ -6,3 +6,6 @@
  */
 export const SUMMARY_COLUMN =
   'flex flex-col gap-5 px-6 pt-6 pb-[104px] [&>*]:min-w-0 [&>*]:max-w-[880px] [&>[data-part=code-card]]:max-w-none [&>[data-part=algorithm-section]]:max-w-none';
+
+/** A Banner as a note in the summary's column (out of date, not summarized yet): boxed on its own, not a strip */
+export const NOTE = 'rounded-lg border border-tone-line py-2';

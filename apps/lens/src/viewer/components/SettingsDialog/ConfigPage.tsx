@@ -6,6 +6,7 @@ import { catColor } from '../../shared.ts';
 import { isBusy } from '../../model/status.ts';
 import { revealConfigFile } from '../../actions/viewSettings.ts';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card, CardHeader } from '@quiver/ui/Card.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
@@ -99,14 +100,16 @@ export function ConfigPage({ shown }: { shown: boolean }) {
           ))}
         </Group>
       )}
-      <div data-part='config-lead' className='mb-5 rounded-md border border-border bg-card p-3'>
-        <div className='text-base font-semibold'>{threshold < 0 ? 'Folding is off' : 'Fold level ' + threshold}</div>
-        <div className='text-xs text-muted-foreground'>
-          {threshold < 0
-            ? 'Nothing folds.'
-            : `${folding} of ${categories.length} categories fold: those scored ${threshold} or lower.`}
-        </div>
-      </div>
+      <Card size='sm' data-part='config-lead' className='mb-5'>
+        <CardHeader
+          title={threshold < 0 ? 'Folding is off' : 'Fold level ' + threshold}
+          description={
+            threshold < 0
+              ? 'Nothing folds.'
+              : `${folding} of ${categories.length} categories fold: those scored ${threshold} or lower.`
+          }
+        />
+      </Card>
       <Group title='What folds'>
         {categories.map((category) => {
           const score = scoreOf(category);

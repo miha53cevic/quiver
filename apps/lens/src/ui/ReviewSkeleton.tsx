@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Brand } from '@quiver/ui/Brand.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { TopBar } from '@quiver/ui/TopBar.tsx';
 
@@ -92,7 +93,7 @@ export function ReviewSkeleton() {
             <Skeleton size='sm' round width='132px' />
           </div>
           <div className='flex min-h-0 flex-1 px-6 pb-4'>
-            <div className='flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'>
+            <Card flush className='min-w-0 flex-1'>
               <div className='flex flex-none items-center gap-2 border-b border-border px-4 pt-3 pb-2 font-mono text-xs/[1.5]'>
                 <Skeleton width='30ch' />
                 <Skeleton width='5ch' />
@@ -114,7 +115,7 @@ export function ReviewSkeleton() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>

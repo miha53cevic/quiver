@@ -1,4 +1,5 @@
 import { useCallback, type ReactNode, type Ref, type UIEvent } from 'react';
+import { Card } from '@quiver/ui/Card.tsx';
 import { cn } from '@quiver/ui/cn.ts';
 import { StatusLetter, type FileStatus } from '@quiver/ui/FileStatus.tsx';
 import { Tab } from '@quiver/ui/Tab.tsx';
@@ -53,18 +54,15 @@ export function CodeCard(props: CodeCardProps) {
     },
     [bodyRef, flush],
   );
-  return (
-    <div
-      data-part='code-card'
-      data-card={props.part}
-      data-flush={flush || undefined}
-      className={cn(
-        // the corners clip the code: the header and the rows stay inside the card
-        'flex min-h-0 flex-col overflow-hidden bg-card',
-        flush ? 'flex-1' : 'rounded-md border border-border',
-        props.className,
-      )}
-    >
+  const box = {
+    'data-part': 'code-card',
+    'data-card': props.part,
+    'data-flush': flush ? '' : undefined,
+    // the corners clip the code: the header and the rows stay inside the card
+    className: cn('flex min-h-0 flex-col overflow-hidden bg-card', flush && 'flex-1', props.className),
+  };
+  const inside = (
+    <>
       {!flush && (
         <div
           data-part='code-tabs'
@@ -111,7 +109,15 @@ export function CodeCard(props: CodeCardProps) {
         </div>
         {props.ruler}
       </div>
-    </div>
+    </>
+  );
+  // flush, it is the pane's own; otherwise a card in the summary
+  return flush ? (
+    <div {...box}>{inside}</div>
+  ) : (
+    <Card flush {...box}>
+      {inside}
+    </Card>
   );
 }
 

@@ -6,6 +6,7 @@ import { openSummaryFlow } from '../../../../actions/summary.ts';
 import { flowAlgorithm } from '../../../../model/summaryList.ts';
 import { useLens } from '../../../../store.ts';
 import { Disclosure } from '@quiver/ui/Disclosure.tsx';
+import { Progress } from '@quiver/ui/Progress.tsx';
 import { UnitCard } from './UnitCard.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 
@@ -79,12 +80,14 @@ export function FlowSection({ flow, isActive, bare }: FlowSectionProps) {
               {flow.flow.path}
             </span>
           )}
-          <span className='col-[2/-1] mt-1 h-[3px] overflow-hidden rounded-full bg-border'>
-            <i
-              className='block h-full rounded-full bg-add [transition:width_var(--motion-move)]'
-              style={{ width: (100 * read.length) / total + '%' }}
-            />
-          </span>
+          <Progress
+            inline
+            value={read.length}
+            max={total}
+            tone='var(--add)'
+            label='changes viewed'
+            className='col-[2/-1] mt-1'
+          />
         </Disclosure>
       )}
       {open && (

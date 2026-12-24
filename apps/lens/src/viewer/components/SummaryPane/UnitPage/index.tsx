@@ -2,11 +2,12 @@
 // break, and its code (CodeRows in a code card, as in the Code view).
 
 import { fileStatus } from '../../../shared.ts';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Clock, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useLens } from '../../../store.ts';
 import { type Unit, unitLabel } from '../../../model/signals.ts';
 import { openUnitInCode } from '../../../actions/summary.ts';
+import { Banner } from '@quiver/ui/Banner.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { CodeCard, removedCount } from '../../CodeCard/index.tsx';
@@ -20,7 +21,7 @@ import { CheckoutFirst } from '../CheckoutFirst.tsx';
 import { runGoing } from '../../../model/status.ts';
 import { shownUnit } from '../../../model/plans.ts';
 import { AgentText } from '../../AgentText.tsx';
-import { SUMMARY_COLUMN } from '../const.ts';
+import { NOTE, SUMMARY_COLUMN } from '../const.ts';
 
 // Mounted per unit (SummaryPane's key): another unit starts afresh.
 export function UnitPage({ unit }: { unit: Unit }) {
@@ -54,10 +55,16 @@ export function UnitPage({ unit }: { unit: Unit }) {
         </h1>
       )}
       {unit.stale ? (
-        <div
+        <Banner
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-tone-line bg-card [--tone:var(--mod)] px-3 py-2 text-sm/[1.5] text-mod'
+          tone='var(--mod)'
+          icon={<RefreshCw size={14} />}
+          title='Out of date'
+          alert={false}
+          wrap
+          inset
+          className={NOTE}
         >
           The code changed since this was summarized.{' '}
           {running ? (
@@ -67,12 +74,17 @@ export function UnitPage({ unit }: { unit: Unit }) {
           ) : (
             <SummaryRun command={command}>{(copy) => <>Run {copy} again to update it.</>}</SummaryRun>
           )}
-        </div>
+        </Banner>
       ) : (
         !summary && (
-          <div
+          <Banner
             data-part='sum-note'
-            className='rounded-md border border-border bg-card px-3 py-2 text-sm/[1.5] text-muted-foreground'
+            tone='var(--muted-foreground)'
+            icon={<Clock size={14} />}
+            alert={false}
+            wrap
+            inset
+            className={NOTE}
           >
             {running ? 'On its way: your agent is writing this summary.' : 'Not summarized yet. '}
             {running ? null : checkout ? (
@@ -80,7 +92,7 @@ export function UnitPage({ unit }: { unit: Unit }) {
             ) : (
               <SummaryRun command={command}>{(copy) => <>Run {copy} in your agent.</>}</SummaryRun>
             )}
-          </div>
+          </Banner>
         )
       )}
       {summary && summary.concerns.length > 0 && <Concerns unit={unit} />}

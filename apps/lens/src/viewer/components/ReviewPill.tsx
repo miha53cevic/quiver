@@ -20,6 +20,12 @@ import { riseIn } from '@quiver/ui/motion.ts';
 /** What the pill offers, for the open file or change. */
 type Stage = 'hidden' | 'start' | 'todo' | 'last' | 'done' | 'all';
 
+/** It floats over the code: the popover look, as a menu's */
+const PILL =
+  'absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-lg bg-popover p-1 whitespace-nowrap shadow-md ring-1 ring-foreground/10';
+/** Where the review stands, in Next's place and sized as a small Button: nothing clicks it. Green: viewed */
+const STATE = 'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-add';
+
 export function ReviewPill() {
   const pill = useLens((state) => {
     const codeView = state.view === 'code';
@@ -65,10 +71,7 @@ export function ReviewPill() {
 
   if (pill.stage === 'start') {
     return (
-      <div
-        className='absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-input bg-popover p-1 whitespace-nowrap shadow-sm'
-        id='review-pill'
-      >
+      <div className={PILL} id='review-pill'>
         <Button variant='primary' size='sm' id='review-next' onClick={startReview}>
           Start review <ArrowRight size={13} />
         </Button>
@@ -76,10 +79,7 @@ export function ReviewPill() {
     );
   }
   return (
-    <div
-      className='absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-input bg-popover p-1 whitespace-nowrap shadow-sm'
-      id='review-pill'
-    >
+    <div className={PILL} id='review-pill'>
       {/* on the overview no change is open: nothing to step back from or to undo */}
       {!pill.onOverview && (
         <Button variant='ghost' size='sm' id='review-prev' aria-label='Prev' disabled={pill.atStart} onClick={prev}>
@@ -88,22 +88,14 @@ export function ReviewPill() {
       )}
       {/* the review's state where Next was, sized as that button: nothing clicks it, so a span, not a Button */}
       {pill.stage === 'all' && !pill.handoffLabel && (
-        <span
-          ref={riseIn}
-          className='inline-flex h-7 items-center gap-2 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground'
-          id='review-next'
-        >
+        <span ref={riseIn} className={STATE} id='review-next'>
           <Check size={13} /> All {plural(pill.total, noun)} {markedWord.toLowerCase()}
         </span>
       )}
       {/* the review is done and there's something for the agent: handing it over is what's next */}
       {pill.stage === 'all' && pill.handoffLabel && (
         <>
-          <span
-            ref={riseIn}
-            className='inline-flex h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold text-add'
-            id='review-next'
-          >
+          <span ref={riseIn} className={STATE} id='review-next'>
             <Check size={13} /> All {pill.total} {markedWord.toLowerCase()}
           </span>
           <Button
@@ -121,11 +113,7 @@ export function ReviewPill() {
         </>
       )}
       {pill.stage === 'done' && (
-        <span
-          ref={riseIn}
-          className='inline-flex h-7 items-center gap-2 rounded-full px-3 text-xs font-semibold text-add'
-          id='review-next'
-        >
+        <span ref={riseIn} className={STATE} id='review-next'>
           <Check size={13} /> {markedWord}
         </span>
       )}

@@ -5,6 +5,7 @@ import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { SequenceDiagram } from './SequenceDiagram.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 
 const STEP_DOT: Record<StepChange, string> = { added: 'var(--add)', changed: 'var(--mod)', removed: 'var(--del)' };
 
@@ -29,10 +30,7 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
     </>
   );
   return (
-    <section
-      data-part='sequence-card'
-      className='flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'
-    >
+    <Card flush data-part='sequence-card'>
       <header className='flex min-h-9 items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground'>
         <span className='overflow-hidden font-semibold text-ellipsis whitespace-nowrap text-foreground'>
           {sequence.title}
@@ -59,6 +57,6 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
           <SequenceDiagram sequence={sequence} moment={moment} unitId={unitId} fill onOpen={() => setExpanded(false)} />
         </DrawingDialog>
       )}
-    </section>
+    </Card>
   );
 }

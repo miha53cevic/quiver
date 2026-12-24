@@ -3,6 +3,8 @@ import { COMMIT_COUNTS, type CommitCount, type RepoInfo } from '../../../shared/
 import { shortSha } from '../../../shared/choice.ts';
 import { plural } from '../../../../cli-app/text.ts';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
+import { cn } from '@quiver/ui/cn.ts';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Select } from '@quiver/ui/Select.tsx';
 import { listRow } from '@quiver/ui/ListRow.tsx';
@@ -39,7 +41,7 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
   };
 
   return (
-    <div data-part='commits' className='overflow-hidden rounded-md border border-border bg-card'>
+    <Card size='sm' flush data-part='commits'>
       <div
         data-part='commits-bar'
         className='flex min-h-8 items-center gap-2 border-b border-border px-3 py-1 text-xs text-muted-foreground'
@@ -81,11 +83,15 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
           event.currentTarget.focus({ focusVisible: false, preventScroll: true });
         }}
         // ⇧ click picks a run, not the text between two clicks
-        className='grid py-1 outline-offset-[-2px] select-none focus-visible:outline-2 focus-visible:outline-ring'
+        className='grid p-1 outline-offset-[-2px] select-none focus-visible:outline-2 focus-visible:outline-ring'
       >
         {commits.map((commit, index) => {
           const picked = rows !== null && index >= rows.newest && index <= rows.oldest;
           const end = picked && (index === rows.newest || index === rows.oldest);
+          // a run reads as one block: rounded only at its two ends
+          const corners = picked
+            ? cn(index === rows.newest && 'rounded-t-md', index === rows.oldest && 'rounded-b-md')
+            : 'rounded-md';
           return (
             <div
               key={commit.sha}
@@ -96,7 +102,10 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
               onClick={(event) => pick(index, event.shiftKey)}
               {...listRow(
                 picked,
-                'group/commit grid cursor-pointer grid-cols-[16px_56px_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-1 text-sm data-selected:shadow-none',
+                cn(
+                  'group/commit grid cursor-pointer grid-cols-[16px_56px_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-2 py-1 text-sm',
+                  corners,
+                ),
               )}
             >
               <span
@@ -143,6 +152,6 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
           />
         </div>
       )}
-    </div>
+    </Card>
   );
 }

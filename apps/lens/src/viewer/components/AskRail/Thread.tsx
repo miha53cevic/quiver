@@ -5,6 +5,7 @@ import { askGoto, askOpenCite } from '../../ask/answers.ts';
 import { askMarkdown } from '../../ask/markdown.ts';
 import { askSelLabel } from '../../ask/selection.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Message } from '@quiver/ui/Message.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
@@ -64,12 +65,7 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
   const answer = question.answer;
   return (
     <>
-      <div
-        ref={riseIn}
-        data-part='ask-q'
-        data-stale={question.stale || undefined}
-        className='flex max-w-[92%] flex-col gap-2 self-end rounded-[var(--radius-xl)_var(--radius-xl)_var(--radius-xs)_var(--radius-xl)] border border-border bg-card px-3 py-2 data-stale:opacity-55'
-      >
+      <Message ref={riseIn} data-part='ask-q' stale={question.stale}>
         <div className='flex flex-wrap gap-1 empty:hidden'>
           <Tag className='' mono onClick={() => askGoto(question)}>
             {question.label}
@@ -81,7 +77,7 @@ function QuestionAndAnswer({ question, listening, files }: QuestionAndAnswerProp
           )}
         </div>
         <div className='[overflow-wrap:anywhere] whitespace-pre-wrap'>{question.text}</div>
-      </div>
+      </Message>
       {/* keyed, so the answer is a new element: it fades in over where its placeholder was */}
       {answer ? (
         <div

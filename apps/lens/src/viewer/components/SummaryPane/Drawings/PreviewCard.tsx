@@ -5,6 +5,7 @@ import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { UnitChips } from './UnitChips.tsx';
 import { openUnitFromPreview } from '../../../actions/previews.ts';
+import { Card } from '@quiver/ui/Card.tsx';
 
 /**
  * The preview's sandboxed frame. In the card its screen sets its height (actions/previews.ts); one
@@ -46,9 +47,10 @@ export function PreviewCard({ preview, unitId }: { preview: PreviewView; unitId:
   const beforeNow = preview.before && <BeforeNow value={moment} onChange={setMoment} />;
   const chips = <UnitChips units={preview.units} picked={picked} onPick={pick} />;
   return (
-    <section
+    <Card
+      flush
       data-part='preview-card'
-      className='flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm'
+
       data-preview={preview.title}
     >
       <header className='flex min-h-9 items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground'>
@@ -79,6 +81,6 @@ export function PreviewCard({ preview, unitId }: { preview: PreviewView; unitId:
           <PreviewFrame title={preview.title} src={src} fill />
         </DrawingDialog>
       )}
-    </section>
+    </Card>
   );
 }

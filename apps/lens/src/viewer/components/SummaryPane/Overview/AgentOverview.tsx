@@ -1,5 +1,8 @@
 import type { SummaryView } from '../../../../cli-app/summary/view.ts';
+import { RefreshCw } from 'lucide-react';
+import { Banner } from '@quiver/ui/Banner.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { NOTE } from '../const.ts';
 import { CheckoutFirst } from '../CheckoutFirst.tsx';
 import { SummaryRun } from '../SummaryRun.tsx';
 import { RunProgress } from './RunProgress.tsx';
@@ -116,10 +119,16 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
       </div>
       {/* a run over a written overview is the status bar's to say, as any reload of what's on screen is */}
       {overview.stale && !build && (
-        <div
+        <Banner
           data-part='sum-note'
           data-stale=''
-          className='rounded-md border border-tone-line bg-card [--tone:var(--mod)] px-3 py-2 text-sm/[1.5] text-mod'
+          tone='var(--mod)'
+          icon={<RefreshCw size={14} />}
+          title='Out of date'
+          alert={false}
+          wrap
+          inset
+          className={NOTE}
         >
           The diff changed since this overview was written.{' '}
           {summary.checkout ? (
@@ -127,7 +136,7 @@ export function AgentOverview({ summary, anySummarized, checking }: AgentOvervie
           ) : (
             <SummaryRun command={summary.command}>{(command) => <>Run {command} again to update it.</>}</SummaryRun>
           )}
-        </div>
+        </Banner>
       )}
     </>
   );

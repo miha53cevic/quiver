@@ -9,6 +9,7 @@ import { openSummaryUnit } from '../../../actions/summary.ts';
 import { jumpToLine } from '../../../actions/views.ts';
 import { plural } from '../../../shared.ts';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Card } from '@quiver/ui/Card.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { AgentText } from '../../AgentText.tsx';
 import { CopiedLabel } from '../../CopiedLabel.tsx';
@@ -107,7 +108,7 @@ export function RealConcerns() {
         )}
       </div>
       {count > 0 && (
-        <div data-part='ov-real-items' className='flex flex-col rounded-md border border-border bg-card p-2'>
+        <Card size='sm' flush data-part='ov-real-items' className='p-2'>
           {real.notes.map((note) => (
             <Item
               key={note.id}
@@ -118,7 +119,7 @@ export function RealConcerns() {
             />
           ))}
           {real.items.map(findingItem)}
-        </div>
+        </Card>
       )}
       {shown && (
         <pre className='m-0 font-mono text-xs/[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-muted-foreground select-all'>

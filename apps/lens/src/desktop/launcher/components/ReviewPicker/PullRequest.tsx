@@ -122,10 +122,10 @@ function OpenPrRow({ pr, selected, onPick }: { pr: OpenPr; selected: boolean; on
       className='grid w-full grid-cols-[20px_48px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-sm'
       onClick={onPick}
     >
-      {/* the author's initial: no avatars, so the page loads nothing from outside */}
+      {/* the author's initial, as shadcn's Avatar falls back: no avatars, so the page loads nothing from outside */}
       <span
         aria-hidden
-        className='grid size-5 place-items-center rounded-full border border-input bg-popover text-xs font-semibold text-muted-foreground'
+        className='grid size-5 place-items-center rounded-full bg-muted text-xs font-medium text-muted-foreground'
       >
         {pr.author.slice(0, 1).toUpperCase()}
       </span>
