@@ -14,8 +14,9 @@ const VARIANTS = {
 
 const SIZES = { lg: 'lg', md: 'default', sm: 'sm', xs: 'xs' } as const;
 
-// on (a verdict given): shadcn's pressed toggle. A key on a primary button: its own colors would vanish into it
-const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground';
+// on (a verdict given, a mode): shadcn's pressed toggle, still on under the pointer (dark ghost's hover, bg-muted/50,
+// comes later in the sheet and would fade it). A key on a primary button: its own colors would vanish into it
+const PRESSED = 'aria-pressed:bg-muted aria-pressed:hover:bg-muted aria-pressed:text-foreground';
 const ON_PRIMARY = '[&_kbd]:bg-primary-foreground/15 [&_kbd]:text-primary-foreground';
 // busy looks like the button at work, not a disabled one; the spinner takes its icon's place
 const BUSY = 'aria-busy:opacity-100 aria-busy:[&>svg:not(.animate-spin)]:hidden';

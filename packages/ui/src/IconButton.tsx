@@ -48,7 +48,7 @@ export function IconButton({
       disabled={props.disabled || busy}
       aria-busy={busy || undefined}
       className={cn(
-        'relative flex-none text-muted-foreground aria-busy:opacity-100 aria-pressed:bg-muted aria-pressed:text-foreground',
+        'relative flex-none text-muted-foreground aria-busy:opacity-100 aria-pressed:bg-muted aria-pressed:hover:bg-muted aria-pressed:text-foreground',
         className,
       )}
       aria-label={label}

@@ -233,12 +233,12 @@ export function Top() {
       <Changes />
       <span className='flex-1' />
       {view && <PanelToggle />}
-      {/* a mode, so it says so in words; highlighted only while on, and not in the accent */}
+      {/* a mode, so it says so in words; ghost, so only on has a fill (Button's pressed), and not in the accent */}
       <Button
         size='sm'
+        variant='ghost'
         data-part='comment-toggle'
         aria-pressed={commenting}
-        className='aria-pressed:bg-muted aria-pressed:text-foreground'
         onClick={() => setCommenting(!commenting)}
       >
         <MousePointerClick size={14} /> Comment
