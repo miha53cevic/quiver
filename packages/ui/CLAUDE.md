@@ -78,7 +78,7 @@ test/         the rules over the package's own sources, and its tokens against i
   open, a dialog is `[role="dialog"][data-open]`, its dim `[data-part="scrim"]`), `Lightbox`,
   `SettingRow` / `SettingsTitle`, `SettingsNav` (a settings page's pages at its side: `SettingsNavItem`,
   `SettingsNavGroup`), `ClearDataDialog` (Clear saved data, on `clear.ts`'s kinds), `KeyList`
-  (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys), `Roll`
+  (`KeyGroups`, `KeyGroup`, `KeyRow`: a ? dialog's list), `Resizer` (a panel's edge, with keys; `axis="y"` for one across, a panel under the code), `Roll`
   / `Ticker` (a count, a clock), `ErrorBoundary` / `CrashPanel` (the app's name as `app`). Every
   control's `size` names a shadcn size: `xs` · `sm` · `md` (shadcn's default, `h-8`) · `lg` (Button,
   IconButton, Field, Segmented, Select, Skeleton). A surface that holds one thing is a `Card` (its ring,

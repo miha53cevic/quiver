@@ -306,7 +306,8 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-key-list [data-part="key-group"][data-here]'), 1, 'the group the reader is in');
   assert.equal(count('#g-key-list [data-part="key-row"]'), 9);
   assert.ok($('#g-key-list').textContent!.includes('⇧N'), 'a capital letter is shown with ⇧');
-  assert.equal(count('#g-resizer [data-part="resizer"][role="separator"][tabindex="0"]'), 2);
+  assert.equal(count('#g-resizer [data-part="resizer"][role="separator"][tabindex="0"]'), 3);
+  assert.equal(count('#g-resizer [data-part="resizer"][data-axis="y"][aria-orientation="horizontal"]'), 1);
   assert.equal(count('[data-part="lightbox"]'), 0, 'a lightbox is in the page only while open');
   assert.equal(count('#g-roll [data-part="ticker"]'), 1);
   assert.equal(count('#g-roll [data-part="roll"]'), 1);
@@ -411,6 +412,13 @@ pageTest('the new primitives can be tried: a resizer, a lightbox, a count, a res
   fireEvent.keyDown($('#sandbox-resizer-after'), { key: 'ArrowRight' });
   await settle();
   assert.equal(after.style.width, '180px', 'the panel after the handle narrows as its edge moves toward it');
+  const below = $('#sandbox-panel-below');
+  fireEvent.keyDown($('#sandbox-resizer-below'), { key: 'ArrowUp' });
+  await settle();
+  assert.equal(below.style.height, '120px', 'across: ↑ moves the edge away from the panel below, which grows');
+  fireEvent.keyDown($('#sandbox-resizer-below'), { key: 'End' });
+  await settle();
+  assert.equal(below.style.height, '60px', 'End: the lowest');
 
   await click($('#g-lightbox [data-part="lightbox-open"]'));
   assert.ok($('[data-part="lightbox"]').hasAttribute('data-open'));

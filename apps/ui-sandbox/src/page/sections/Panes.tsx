@@ -1,4 +1,4 @@
-// What a page's panes and pictures use: Resizer (a panel's edge), Lightbox (an image on its own).
+// What a page's panes and pictures use: Resizer (a panel's edge, upright or across), Lightbox (an image on its own).
 import { useMemo, useState } from 'react';
 import { Lightbox } from '@quiver/ui/Lightbox.tsx';
 import { Resizer } from '@quiver/ui/Resizer.tsx';
@@ -6,10 +6,12 @@ import { themeNamed } from '@quiver/theme';
 import { Panel, Specimen } from '../Specimen.tsx';
 
 const LIMITS = { min: 120, max: 320 };
+const HEIGHTS = { min: 60, max: 200 };
 
 export function ResizerSpecimens() {
   const [left, setLeft] = useState(180);
   const [right, setRight] = useState(200);
+  const [bottom, setBottom] = useState(100);
   return (
     <Panel>
       <Specimen
@@ -52,6 +54,34 @@ export function ResizerSpecimens() {
           />
           <div id='sandbox-panel-after' className='flex-none bg-card p-3' style={{ width: right }}>
             {right}px
+          </div>
+        </div>
+      </Specimen>
+      <Specimen
+        wide
+        label='a panel under the code (axis y): drag, ↑ ↓ (20px), Home and End (the limits), double-click (back to the first height)'
+      >
+        <div
+          data-part='resizer-sample'
+          className='flex h-[260px] w-full max-w-[880px] flex-col overflow-hidden rounded-xl border border-border text-xs text-muted-foreground'
+        >
+          <div className='min-h-0 flex-1 p-3'>the code</div>
+          <Resizer
+            id='sandbox-resizer-below'
+            label='Resize the panel below'
+            panelId='sandbox-panel-below'
+            panel='after'
+            axis='y'
+            width={bottom}
+            limits={HEIGHTS}
+            initial={100}
+            widthAt={(event, panel) =>
+              Math.min(HEIGHTS.max, Math.max(HEIGHTS.min, panel.getBoundingClientRect().bottom - event.clientY))
+            }
+            onResize={setBottom}
+          />
+          <div id='sandbox-panel-below' className='flex-none bg-card p-3' style={{ height: bottom }}>
+            {bottom}px
           </div>
         </div>
       </Specimen>
