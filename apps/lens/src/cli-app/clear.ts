@@ -6,6 +6,7 @@ import { WORKTREES_DIR } from './summary/store.ts';
 import { NOTES_DIR, readStoredNotes } from './notes/store.ts';
 import { countMarks, MARKS_DIR, readStoredMarks } from './marks/store.ts';
 import { countText } from './text.ts';
+import { REPO_VIEW_FILE } from './repoView.ts';
 import { readTimings, timingsPath } from './timings.ts';
 import { toPosix } from './paths.ts';
 import {
@@ -191,7 +192,24 @@ const worktrees: ClearKind = {
     worktreeFolders(at).length > 0 ? 'A summary written in one of them goes with it, as do its notes and marks.' : null,
 };
 
-export const CLEAR_KINDS: ClearKind[] = [summaries, notes, marks, worktrees, timings];
+/** How the review panel was left in the repository (repoView.ts): Settings' default dock holds again. */
+const view: ClearKind = {
+  id: 'view',
+  label: 'Review panel layout',
+  unit: ['layout', 'layouts'],
+  scopes: () => ['all'],
+  describe(at) {
+    const kept = existsSync(join(at.root, REPO_VIEW_FILE));
+    return { count: kept ? 1 : 0, paths: kept ? [REPO_VIEW_FILE] : [] };
+  },
+  clear(at) {
+    const plan = view.describe(at, 'all');
+    rmSync(join(at.root, REPO_VIEW_FILE), { force: true });
+    return plan;
+  },
+};
+
+export const CLEAR_KINDS: ClearKind[] = [summaries, notes, marks, view, worktrees, timings];
 
 export function clearKind(id: string): ClearKind | undefined {
   return CLEAR_KINDS.find((kind) => kind.id === id);

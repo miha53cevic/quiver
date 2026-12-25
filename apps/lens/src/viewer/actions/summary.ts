@@ -2,12 +2,13 @@
 // reader's verdicts, and the jumps from a finding or a drawing to its line in the code.
 
 import { commit, type ConcernMark, getState, type PanelDock, type PanelTab, update } from '../store.ts';
-import { type PlacedFinding, panelShown, reviewPhase } from '../model/review.ts';
+import { type PlacedFinding, panelFills, panelShown, reviewPhase } from '../model/review.ts';
 import { unitById } from '../model/signals.ts';
 import { jumpToLine, landOn, loadSummary, stampWatcher } from './views.ts';
 import { openRemovedRow } from './folds.ts';
 import { openFile } from './tabs.ts';
 import { saveMark } from './marks.ts';
+import { saveRepoView } from './viewSettings.ts';
 import { api, tracked } from './status.ts';
 import { check } from '../../ui/poll.ts';
 
@@ -34,26 +35,49 @@ export function reviewInWorktree(): Promise<boolean> {
   });
 }
 
+// The panel's place, size and whether it's closed are kept for the repository (saveRepoView): the
+// next review opens it as it was left.
+
+/** Opened or closed: the state, and kept for the repository when it changed */
+function setPanelClosed(panelClosed: boolean): void {
+  if (getState().panelClosed === panelClosed) return;
+  update({ panelClosed });
+  void saveRepoView({ panelClosed });
+}
+
 /** The panel folds to its tab row, or opens again (p, its ✕, the header's Review). */
 export function togglePanel(): void {
-  if (!panelShown(getState())) return;
-  update((state) => ({ panelClosed: !state.panelClosed, panelMax: false }));
+  const state = getState();
+  // with no file open it is the editor: there's nothing to fold it under
+  if (!panelShown(state) || panelFills(state)) {
+    if (state.panelMax) update({ panelMax: false });
+    return;
+  }
+  setPanelClosed(!state.panelClosed);
 }
 
 export function showPanelTab(panelTab: PanelTab): void {
-  update({ panelTab, panelClosed: false });
+  update({ panelTab });
+  setPanelClosed(false);
 }
 
 export function togglePanelMax(): void {
-  update((state) => ({ panelMax: !state.panelMax, panelClosed: false }));
+  update((state) => ({ panelMax: !state.panelMax }));
+  setPanelClosed(false);
 }
 
 export function setPanelDock(panelDock: PanelDock): void {
   update({ panelDock, panelMax: false });
+  void saveRepoView({ panelDock });
 }
 
-export function setPanelSize(size: number): void {
-  update((state) => ({ panelSize: { ...state.panelSize, [state.panelDock]: size } }));
+/** The panel's edge was dragged or stepped: the size of the dock it's in */
+export function setPanelSize(width: number): void {
+  const { panelDock } = getState();
+  // whole px: the server keeps no fractions
+  const size = Math.round(width);
+  update((state) => ({ panelSize: { ...state.panelSize, [panelDock]: size } }));
+  void saveRepoView({ panelSize: { [panelDock]: size } });
 }
 
 export function showDrawing(id: string): void {
@@ -67,7 +91,7 @@ export function showDrawing(id: string): void {
 export function openReview(): void {
   const state = getState();
   if (reviewPhase(state) === 'done' && panelShown(state)) {
-    update({ panelClosed: false });
+    setPanelClosed(false);
     if (state.summaryDot) void loadSummary();
     return;
   }

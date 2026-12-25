@@ -82,6 +82,8 @@ export function checkView(raw: unknown): { view: ViewSettings; bad: string[] } {
       view.foldLevel = { level: foldLevel.level, base: foldLevel.base };
     else bad.push('foldLevel');
   }
+  if (given.panelDock === 'bottom' || given.panelDock === 'right') view.panelDock = given.panelDock;
+  else if (given.panelDock !== undefined) bad.push('panelDock');
   return { view, bad };
 }
 

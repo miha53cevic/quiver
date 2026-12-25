@@ -15,6 +15,7 @@ import {
   setWordDiff,
   stepCodeSize,
   stepUiZoom,
+  setDefaultPanelDock,
 } from '../../actions/prefs.ts';
 import {
   setAgent,
@@ -71,6 +72,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
     uiZoom: state.uiZoom,
     hasSummary: state.data.summary !== null,
     buildPreviews: state.data.buildPreviews,
+    panelDock: state.data.view.panelDock ?? 'bottom',
     pseudocode: state.data.pseudocode,
     typescriptLsp: state.data.typescriptLsp,
     timings: state.data.timings,
@@ -302,6 +304,25 @@ export function ViewPages({ page }: { page: SettingsPage }) {
                 hint="the agent also draws a UI diff's screens"
               >
                 <Switch id='build-previews' checked={view.buildPreviews} onChange={setBuildPreviews} />
+              </SettingRow>,
+            )}
+            {group(
+              'Panel',
+              <SettingRow
+                label='Review panel'
+                hint="where it opens in a repository; once you move it there, that's kept"
+                hintId='panel-dock-hint'
+              >
+                <Segmented
+                  id='panel-dock'
+                  label='review panel'
+                  options={[
+                    { value: 'bottom', label: 'Under the code' },
+                    { value: 'right', label: 'Beside the code' },
+                  ]}
+                  value={view.panelDock}
+                  onChange={setDefaultPanelDock}
+                />
               </SettingRow>,
             )}
           </>,

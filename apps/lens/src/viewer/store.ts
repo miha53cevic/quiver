@@ -13,6 +13,8 @@ import type {
   ClearInfoResponse,
   HoverInfo,
   LspStatus,
+  PanelDock,
+  RepoView,
   ViewSettings,
 } from '../cli-app/api/contract.ts';
 import type { ViewerToken } from '../cli-app/render/highlight.ts';
@@ -33,8 +35,7 @@ export type { ConcernMark };
 export type SignalId = ConcernKind | 'breaks';
 /** The review panel's tabs */
 export type PanelTab = 'overview' | 'findings' | 'drawings';
-/** Where the review panel sits: under the code, or beside it */
-export type PanelDock = 'bottom' | 'right';
+export type { PanelDock };
 
 /** An open editor tab. At most one is unpinned: the "preview" tab, reused by the next single-click open. */
 export interface Tab {
@@ -288,6 +289,23 @@ function viewState(
   };
 }
 
+/**
+ * The review panel as the reader left it in this repository (RepoView), else Settings' default dock;
+ * each dock's size kept within its limits.
+ */
+export function panelState(
+  view: ViewSettings,
+  repoView: RepoView,
+): Pick<LensState, 'panelDock' | 'panelSize' | 'panelClosed'> {
+  const size = (dock: PanelDock) =>
+    within(repoView.panelSize?.[dock], PANEL_SIZE[dock].min, PANEL_SIZE[dock].max) ?? PANEL_SIZE[dock].initial;
+  return {
+    panelDock: repoView.panelDock ?? view.panelDock ?? 'bottom',
+    panelSize: { bottom: size('bottom'), right: size('right') },
+    panelClosed: repoView.panelClosed ?? false,
+  };
+}
+
 /** The state before the reader's view settings: the defaults */
 const defaultState: LensState = {
   data: INITIAL_DATA,
@@ -328,12 +346,10 @@ const defaultState: LensState = {
   viewedFiles: new Set(INITIAL_DATA.marks.files),
   search: { query: '', word: false, matchCase: false, files: false, pinOrigin: false, selected: 0 },
   searchOpen: false,
-  panelClosed: false,
   panelTab: 'overview',
   panelMax: false,
   panelDrawing: null,
-  panelDock: 'bottom',
-  panelSize: { bottom: PANEL_SIZE.bottom.initial, right: PANEL_SIZE.right.initial },
+  ...panelState(INITIAL_DATA.view, INITIAL_DATA.repoView),
   focusedFinding: null,
   summaryDot: false,
   changedOnDisk: false,

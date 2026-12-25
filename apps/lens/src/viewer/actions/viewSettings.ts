@@ -1,8 +1,9 @@
 // How the reader leaves the viewer (Settings' view settings, the panels) is kept by the server, the
-// same in every repository (~/.lens/settings.json), as the marks are for a review: the state changes first, then
-// the one change is posted, and a failure says so in the status bar. The browser keeps none of it.
+// same in every repository (~/.lens/settings.json), as the marks are for a review; the review panel's
+// place, per repository (.lens/view.json). The state changes first, then the one change is posted, and a
+// failure says so in the status bar. The browser keeps none of it.
 
-import type { ViewSettings } from '../../cli-app/api/contract.ts';
+import type { RepoView, ViewSettings } from '../../cli-app/api/contract.ts';
 import { api, tracked } from './status.ts';
 
 /** Settings' footer: the server shows the settings file in Finder or Explorer. */
@@ -21,6 +22,16 @@ export function revealConfigFile(): Promise<boolean> {
     { id: 'reveal-config', label: 'Showing .lens.json…', failed: "Couldn't show .lens.json" },
     async () => {
       await api('POST /api/config/reveal');
+    },
+  );
+}
+
+/** How the review panel was left: kept for this repository (.lens/view.json), over Settings' default dock. */
+export function saveRepoView(change: RepoView): Promise<boolean> {
+  return tracked(
+    { id: 'repo-view', label: 'Saving the panel…', failed: "Couldn't save the panel's place" },
+    async () => {
+      await api('POST /api/repo-view', { body: change });
     },
   );
 }

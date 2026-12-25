@@ -34,6 +34,7 @@ import { isLocalRequest, readCookie, sendJson } from './http.ts';
 import type {
   ClearRequest,
   EditorRequest,
+  RepoView,
   SettingsRequest,
   StampResponse,
   TimingsRequest,
@@ -41,6 +42,7 @@ import type {
   ViewSettings,
 } from '../../api/contract.ts';
 import { createRouter, HttpError, noBody, type RouteContext } from '../../api/router.ts';
+import { changeRepoView, checkRepoView, readRepoView } from '../../repoView.ts';
 import { previewResponse } from '../../summary/previews.ts';
 import { openInEditor } from '@quiver/tools/editors';
 import { isEditorId } from '@quiver/tools/editorIds';
@@ -178,6 +180,8 @@ export type ViewerPayload = Omit<ViewerInput, 'root' | 'cwd' | 'files' | 'latest
   marks: ReviewMarks;
   /** How the reader left the viewer (~/.lens/settings.json, the same in every repository) */
   view: ViewSettings;
+  /** How the review panel was left in this repository (.lens/view.json): over view.panelDock */
+  repoView: RepoView;
   /** Where that file is, as Settings shows it: the whole path, for this machine */
   settingsFile: string;
 };
@@ -312,6 +316,7 @@ export function viewerPayload(
     notes?: ReaderNote[];
     marks?: ReviewMarks;
     view?: ViewSettings;
+    repoView?: RepoView;
   },
 ): ViewerPayload {
   const { root: _root, cwd: _cwd, latestSummary: _latest, latestChange: _change, ...data } = input;
@@ -329,6 +334,7 @@ export function viewerPayload(
     notes: opts.notes ?? [],
     marks: opts.marks ?? { files: [], units: [], concerns: {} },
     view: opts.view ?? {},
+    repoView: opts.repoView ?? {},
     agents: allRunners().map(({ id, name, models, efforts }) => ({ id, name, models, efforts })),
     prClis: allPrClis().map(({ id, name }) => ({ id, name })),
     settingsFile: settingsPath(),
@@ -444,6 +450,7 @@ export async function serveViewer(
       ),
       marks: marksFor(input),
       view: viewSettings(),
+      repoView: readRepoView(input.root),
     });
   }
 
@@ -585,6 +592,11 @@ export async function serveViewer(
     .json('POST /api/view', parseView, (view) => {
       writeSettings({ view });
       // the page held for a reload carries the view as it was
+      savedVersion++;
+      return { ok: true };
+    })
+    .json('POST /api/repo-view', parseRepoView, (view) => {
+      changeRepoView(current.root, view);
       savedVersion++;
       return { ok: true };
     })
@@ -778,6 +790,13 @@ function parseView(raw: unknown): ViewSettings | { error: string } {
   const { view, bad } = checkView(raw);
   if (bad.length > 0) return { error: 'not a view setting it can be: ' + bad.join(', ') };
   if (Object.keys(view).length === 0) return { error: 'name a view setting' };
+  return view;
+}
+
+function parseRepoView(raw: unknown): RepoView | { error: string } {
+  const { view, bad } = checkRepoView(raw);
+  if (bad.length > 0) return { error: 'not how the panel can be: ' + bad.join(', ') };
+  if (Object.keys(view).length === 0) return { error: 'name a panel setting' };
   return view;
 }
 

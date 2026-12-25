@@ -1,7 +1,7 @@
 // What the reader sets: the sidebar and the view settings (the Settings dialog), which the server keeps for
 // the repository, the code's size and font and the UI's size, in cookies, and the viewed marks, which the server keeps for the review.
 
-import { commit, getState, update } from '../store.ts';
+import { commit, getState, type PanelDock, update } from '../store.ts';
 import { fileViewKey, INITIAL_DATA, type ViewFile } from '../shared.ts';
 import { CODE_SIZE_COOKIE, CODE_SIZE_DEFAULT, steppedSize } from '../codeSize.ts';
 import { CODE_FONT_COOKIE, CODE_FONT_MAX } from '../codeFont.ts';
@@ -12,7 +12,7 @@ import { toggledMark } from '../model/viewed.ts';
 import { type Layout, layoutOf } from '../model/plans.ts';
 import { visibleActive } from './tabs.ts';
 import { saveMark } from './marks.ts';
-import { saveView } from './viewSettings.ts';
+import { saveRepoView, saveView } from './viewSettings.ts';
 import { pop, slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
 
 // The sidebar: collapsed or not, its width (its folders are actions/tree.ts).
@@ -41,6 +41,16 @@ export function setNavWidth(width: number): void {
 }
 
 // The view settings: hunks only, removed lines, word diff, ignore whitespace, side by side, the layout, wrap lines, hide tests, the fold level.
+
+/**
+ * Settings' review panel dock: where it opens in a repository where it hasn't been moved. The panel
+ * moves there now too, and this repository keeps it.
+ */
+export function setDefaultPanelDock(panelDock: PanelDock): void {
+  update((state) => ({ panelDock, panelMax: false, data: { ...state.data, view: { ...state.data.view, panelDock } } }));
+  void saveView({ panelDock });
+  void saveRepoView({ panelDock });
+}
 
 export function setHunksOnly(on: boolean): void {
   update({ hunksOnly: on, expandedGaps: new Set() }); // toggling starts fresh — no stale expansions

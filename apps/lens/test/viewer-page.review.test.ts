@@ -10,6 +10,7 @@ import {
   payload,
   findOrdersId,
   postedMarks,
+  postedView,
   open,
   close,
   settle,
@@ -252,6 +253,54 @@ pageTest(
     await key('p');
     assert.ok(!$('#review-panel').hasAttribute('data-closed'), 'nothing to fold it under');
   },
+);
+
+/** What the page told the server of the panel's place in this repository */
+const postedRepoView = (page: { requests: { method: string; path: string; body: unknown }[] }) =>
+  page.requests.filter((request) => request.path === '/api/repo-view').map((request) => request.body);
+
+pageTest("the panel's place, size and closing are kept for the repository", async (page) => {
+  await click($('#review-dock'));
+  await key('p');
+  await key('p');
+  fireEvent.keyDown($('#review-resizer'), { key: 'Home' });
+  await settle();
+  assert.deepEqual(postedRepoView(page), [
+    { panelDock: 'right' },
+    { panelClosed: true },
+    { panelClosed: false },
+    { panelSize: { right: 960 } },
+  ]);
+  assert.equal($('#review-panel').style.width, '960px');
+});
+
+pageTest(
+  "opened where it was left in this repository: over Settings' default dock",
+  async () => {
+    const panel = $('#review-panel');
+    assert.ok(panel.hasAttribute('data-closed'));
+    await key('p');
+    assert.equal(panel.dataset.dock, 'right', 'not the default');
+    assert.equal(panel.style.width, '600px');
+  },
+  { panelDock: 'bottom' },
+  '',
+  () => ({ ...payload, repoView: { panelDock: 'right', panelClosed: true, panelSize: { right: 600 } } }),
+);
+
+pageTest(
+  "Settings' default dock: where it opens in a repository where it wasn't moved; picked, the panel moves there",
+  async (page) => {
+    assert.equal($('#review-panel').dataset.dock, 'right');
+    await key(',');
+    await click($('#settings-tab-summary'));
+    assert.equal($('#panel-dock [aria-pressed="true"]').dataset.value, 'right');
+    await click($('#panel-dock [data-value="bottom"]'));
+    assert.deepEqual(postedView(page).at(-1), { panelDock: 'bottom' });
+    assert.deepEqual(postedRepoView(page), [{ panelDock: 'bottom' }], 'and this repository keeps it');
+    assert.equal($('#review-panel').dataset.dock, 'bottom');
+  },
+  { panelDock: 'right' },
 );
 
 pageTest(

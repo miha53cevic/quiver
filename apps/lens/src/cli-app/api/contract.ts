@@ -38,6 +38,8 @@ export interface ApiRoutes {
   'POST /api/settings': Endpoint<SettingsRequest, SettingsRequest>;
   /** The reader's view settings, the ones that changed (~/.lens/settings.json) */
   'POST /api/view': Endpoint<ViewSettings, Ok>;
+  /** How the review panel was left in this repository (.lens/view.json): the fields that changed */
+  'POST /api/repo-view': Endpoint<RepoView, Ok>;
   /** The settings file shown in Finder or Explorer (the server picks the path, never the page) */
   'POST /api/settings/reveal': Endpoint<null, Ok>;
   /** The .lens.json in effect shown in Finder or Explorer (404 without one; the server finds it, never the page) */
@@ -89,6 +91,7 @@ export const API_ROUTES: { readonly [R in ApiRoute]: true } = {
   'GET /api/stamp': true,
   'POST /api/settings': true,
   'POST /api/view': true,
+  'POST /api/repo-view': true,
   'POST /api/settings/reveal': true,
   'POST /api/config/reveal': true,
   'POST /api/timings': true,
@@ -190,6 +193,22 @@ export interface ViewSettings {
   askOpen?: boolean;
   /** px */
   askWidth?: number;
+  /** Where the review panel docks in a repository where it hasn't been moved yet (RepoView wins) */
+  panelDock?: PanelDock;
+}
+
+/** The review panel's place: under the code, or beside it */
+export type PanelDock = 'bottom' | 'right';
+
+/**
+ * How the reader last left the review panel in one repository (.lens/view.json, repoView.ts). Each is
+ * left out until the reader sets it there.
+ */
+export interface RepoView {
+  panelDock?: PanelDock;
+  /** px: each dock's own, its height under the code and its width beside it */
+  panelSize?: Partial<Record<PanelDock, number>>;
+  panelClosed?: boolean;
 }
 
 /** What POST /api/timings takes: the viewer's steps since its last post */
