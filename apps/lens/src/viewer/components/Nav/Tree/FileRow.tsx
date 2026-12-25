@@ -7,7 +7,7 @@ import { ViewedBox } from '../../ViewedBox.tsx';
 import { StatusLetter } from '@quiver/ui/FileStatus.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { CHANGED_SINCE_VIEWED, EXCLUDED_TIP, RENAMED_FROM } from '../const.ts';
-import { NoteMark } from '../NoteMark.tsx';
+import { FileMark } from '../FileMark.tsx';
 import { KindIcon } from './KindIcon.tsx';
 import type { TreeContext } from './types.ts';
 import { indentAt, TWISTIE } from './util.ts';
@@ -66,9 +66,9 @@ export function FileRow({ entry, depth, context }: { entry: TreeFile; depth: num
           </span>
         )}
       </span>
-      {/* one cell: a row without notes keeps the letter where it was */}
+      {/* one cell: a row without marks keeps the letter where it was */}
       <span className='ml-2 inline-flex min-w-[12px] flex-none items-center justify-end gap-2'>
-        <NoteMark kinds={context.noteKinds.get(entry.path)} />
+        <FileMark kinds={context.marks.get(entry.path)} />
         {entry.status && <StatusLetter status={entry.status} />}
       </span>
     </ListRow>

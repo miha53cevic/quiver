@@ -1,12 +1,13 @@
-// The agent's review in the Code view: its findings placed on their files' lines, what the review
-// panel shows, and where the review stands, which the header's button says.
+// The agent's review in the Code view: its findings placed on their files' lines and marked in the tree,
+// what the review panel shows, and where the review stands, which the header's button says.
 
 import type { PreviewView, PseudocodeView, SequenceView, ReviewView } from '../../cli-app/review/view.ts';
-import type { LensState } from '../store.ts';
+import type { LensState, SignalId } from '../store.ts';
 import { isTestFile, memo } from '../shared.ts';
 import { type Finding, findingMark, findings, isConcern, type Marks, staleFindings, type Unit } from './signals.ts';
 import { buildStalled, runGoing } from './status.ts';
 import { activeFile } from './plans.ts';
+import { fileNoteKinds, type NoteKindCount } from './notes.ts';
 
 export interface PlacedFinding {
   finding: Finding;
@@ -79,6 +80,44 @@ export function placedFinding(state: LensState, key: string | null): PlacedFindi
   return (
     open.find((placed) => placed.finding.key === key) ?? dismissed.find((placed) => placed.finding.key === key) ?? null
   );
+}
+
+/** One signal kind on a file, as the tree marks it: how many of the reader's notes and of the agent's open findings */
+export interface FileMarkKind {
+  kind: SignalId;
+  notes: number;
+  findings: number;
+}
+
+const MARK_ORDER: SignalId[] = ['bug', 'risk', 'question', 'breaks'];
+
+const buildFileMarks = memo(
+  (
+    noteKinds: ReadonlyMap<string, readonly NoteKindCount[]>,
+    open: PlacedFinding[],
+  ): ReadonlyMap<string, readonly FileMarkKind[]> => {
+    const byPath = new Map<string, Map<SignalId, FileMarkKind>>();
+    const entry = (path: string, kind: SignalId) => {
+      const kinds = byPath.get(path) ?? new Map<SignalId, FileMarkKind>();
+      byPath.set(path, kinds);
+      const counted = kinds.get(kind) ?? { kind, notes: 0, findings: 0 };
+      kinds.set(kind, counted);
+      return counted;
+    };
+    for (const [path, kinds] of noteKinds) for (const { kind, count } of kinds) entry(path, kind).notes += count;
+    for (const placed of open) entry(placed.path, placed.finding.kind).findings++;
+    return new Map(
+      [...byPath].map(([path, kinds]) => [
+        path,
+        MARK_ORDER.flatMap((kind) => (kinds.has(kind) ? [kinds.get(kind)!] : [])),
+      ]),
+    );
+  },
+);
+
+/** Each file's marks in the tree, by its path: the reader's notes and the agent's open findings, one icon per kind. */
+export function fileMarkKinds(state: LensState): ReadonlyMap<string, readonly FileMarkKind[]> {
+  return buildFileMarks(fileNoteKinds(state.notes), findingLists(state).open);
 }
 
 /**

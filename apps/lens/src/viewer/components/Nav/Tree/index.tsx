@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { useLens } from '../../../store.ts';
 import { type TreeDir, treeModel } from '../../../model/tree.ts';
 import { toggleDir } from '../../../actions/tree.ts';
-import { fileNoteKinds } from '../../../model/notes.ts';
+import { fileMarkKinds } from '../../../model/review.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { FileRow } from './FileRow.tsx';
 import type { TreeContext } from './types.ts';
@@ -19,7 +19,7 @@ export function Tree() {
     active: state.active,
     files: state.data.files,
     viewedFiles: state.viewedFiles,
-    noteKinds: fileNoteKinds(state.notes),
+    marks: fileMarkKinds(state),
   }));
   if (!tree.hasTree) return null;
   if (tree.filter !== '' && tree.root.dirs.size === 0 && tree.root.files.length === 0) {

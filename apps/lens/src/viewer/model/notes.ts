@@ -97,7 +97,7 @@ export interface NoteKindCount {
 
 const kindsCache = new WeakMap<readonly ReaderNote[], ReadonlyMap<string, readonly NoteKindCount[]>>();
 
-/** The kinds of the reader's notes each file holds, by its path, in NOTE_KINDS' order: the tree's signal icons. */
+/** The kinds of the reader's notes each file holds, by its path, in NOTE_KINDS' order: the reader's part of the tree's marks (fileMarkKinds). */
 export function fileNoteKinds(notes: readonly ReaderNote[]): ReadonlyMap<string, readonly NoteKindCount[]> {
   let kinds = kindsCache.get(notes);
   if (!kinds) {

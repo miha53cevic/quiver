@@ -160,6 +160,27 @@ pageTest(
   },
 );
 
+pageTest("the tree marks a file's open findings, and a dismissed one leaves its mark", async () => {
+  const marks = () =>
+    $$('#nav [data-part="file"]')
+      .filter((row) => row.querySelector('[data-part="file-mark"]'))
+      .map(
+        (row) =>
+          row.querySelector('[data-part="fname"]')!.textContent +
+          ' ' +
+          [...row.querySelectorAll<HTMLElement>('[data-part="file-mark"] [data-kind]')]
+            .map((icon) => icon.dataset.kind)
+            .join(','),
+      );
+  assert.deepEqual(marks(), ['orders.ts bug,question,breaks'], 'no notes of the reader: the findings alone');
+  assert.equal(
+    $('#nav [data-part="file-mark"] [data-kind="bug"]').getAttribute('data-tip'),
+    '1 possible bug from the review',
+  );
+  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="vbtn"][data-mark="dismissed"]'));
+  assert.deepEqual(marks(), ['orders.ts question,breaks']);
+});
+
 pageTest('a caller it may break marked real: the panel copies it for the agent, callers and all', async () => {
   assert.equal($$('#review-copy').length, 0);
   await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="vbtn"][data-mark="real"]'));

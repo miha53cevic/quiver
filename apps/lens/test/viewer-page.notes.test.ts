@@ -171,13 +171,17 @@ test('your notes are marked in the tree, and ⇧N steps through them', async () 
   await openWithNotes([removedNote, storedNote()]);
   try {
     const file = $$('#nav [data-part="file"]').find((row) => row.textContent!.includes('orders.ts'))!;
-    // each kind's signal icon, as a change's card shows them
+    // each kind's signal icon, as a change's card shows them, counting the agent's findings on the file too
     assert.deepEqual(
-      [...file.querySelectorAll('[data-part="note-mark"] [class*="sig-"]')].map((icon) =>
-        icon.getAttribute('data-tip'),
-      ),
-      ['1 risk of yours', '1 question of yours'],
+      [...file.querySelectorAll('[data-part="file-mark"] [data-kind]')].map((icon) => icon.getAttribute('data-tip')),
+      [
+        '1 possible bug from the review',
+        '1 risk of yours',
+        '1 question of yours, 1 from the review',
+        '1 may break callers from the review',
+      ],
     );
+    assert.equal(file.querySelector('[data-part="file-mark"] [data-kind="question"]')!.textContent, '2');
 
     const landed = () => $$('#code .row.landed').map((row) => row.dataset.line ?? '−' + row.dataset.old);
     await key('N', { shiftKey: true });

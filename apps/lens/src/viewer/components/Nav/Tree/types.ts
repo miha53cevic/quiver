@@ -1,5 +1,5 @@
 import type { ViewFile } from '../../../shared.ts';
-import type { NoteKindCount } from '../../../model/notes.ts';
+import type { FileMarkKind } from '../../../model/review.ts';
 
 export interface TreeContext {
   filter: string;
@@ -7,5 +7,6 @@ export interface TreeContext {
   active: number;
   files: ViewFile[];
   viewedFiles: ReadonlySet<string>;
-  noteKinds: ReadonlyMap<string, readonly NoteKindCount[]>;
+  /** By path: the reader's notes and the agent's open findings (fileMarkKinds) */
+  marks: ReadonlyMap<string, readonly FileMarkKind[]>;
 }
