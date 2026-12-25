@@ -11,8 +11,6 @@ import { noticesThatFit } from '@quiver/ui/StatusBar.tsx';
 import {
   payload,
   lightTokens,
-  withMarks,
-  findOrdersId,
   open,
   postedView,
   close,
@@ -110,7 +108,9 @@ pageTest('a refresh says how many files it changed', async () => {
 pageTest('a standing notice shows only while it has something to say, and leads to it', async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
   assert.deepEqual(notices(), []);
-  // the agent submitted a summary while the reader was away
+  await key('p');
+  assert.ok($('#review-panel').hasAttribute('data-closed'));
+  // the agent submitted a review while the reader was away
   const undo = answering((path) =>
     path === '/api/stamp'
       ? new Response(JSON.stringify({ summary: payload.summary!.stamp! + 1, change: payload.changeStamp }))
@@ -119,72 +119,72 @@ pageTest('a standing notice shows only while it has something to say, and leads 
   window.dispatchEvent(new Event('focus'));
   await settle();
   undo();
-  assert.deepEqual(notices(), ['New summary waiting']);
+  assert.deepEqual(notices(), ['Newer review ready']);
   await click($('#status-bar [data-part="status-notice"]'));
   await settle();
-  assert.ok($('#summary-pane [data-part="sum-headline"]'), 'the Summary tab, with the summary loaded');
+  assert.ok(!$('#review-panel').hasAttribute('data-closed'), 'the review panel, open with the newer review');
   assert.deepEqual(notices(), []);
-  assert.deepEqual(status(), { kind: 'done', label: 'New summary loaded', detail: '' });
+  assert.deepEqual(status(), { kind: 'done', label: 'New review loaded', detail: '' });
 });
 
-pageTest("the agent's summary run is the status while it goes: units in, then the final pass", async () => {
-  const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
-  let building: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
-  const undo = answering((path) =>
+/** The stamp poll answering with a run going: `building` as the run left it */
+function building(build: () => unknown, summary = () => payload.summary!.stamp) {
+  return answering((path) =>
     path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: payload.summary!.stamp, change: payload.changeStamp, building }))
+      ? new Response(JSON.stringify({ summary: summary(), change: payload.changeStamp, building: build() }))
       : undefined,
   );
+}
+const poll = async () => {
   window.dispatchEvent(new Event('focus'));
   await settle();
-  const writing = (detail: string) => ({ kind: 'working', label: 'Agent writing summary…', detail });
-  assert.deepEqual(status(), writing('12 of 30 units'));
-  assert.deepEqual(notices(), [], 'said once: not a notice as well');
-  assert.equal($$('#status [data-part="status-item"]')[0].tagName, 'SPAN', "the reader's own agent: no run to show");
-  building = { done: 30, total: 30, stage: 'story', drawings: false, quietMs: 1000 };
-  window.dispatchEvent(new Event('focus'));
-  await settle();
-  assert.deepEqual(status(), writing('writing the story'));
-  building = null;
-  window.dispatchEvent(new Event('focus'));
-  await settle();
-  undo();
-  assert.notEqual(status().label, 'Agent writing summary…', 'the run is done');
-});
+};
 
-pageTest("a run's writes along the way aren't a new summary waiting: its end is", async () => {
+pageTest(
+  "the agent's review run is the status while it goes, and the header's button: changes in, then the story",
+  async () => {
+    const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
+    let build: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
+    const undo = building(() => build);
+    await poll();
+    const reviewing = (detail: string) => ({ kind: 'working', label: 'Agent reviewing…', detail });
+    assert.deepEqual(status(), reviewing('12 of 30 units'));
+    assert.deepEqual(notices(), [], 'said once: not a notice as well');
+    assert.equal($$('#status [data-part="status-item"]')[0].tagName, 'SPAN', "the reader's own agent: no run to show");
+    assert.equal($('#review-more').textContent!.trim(), 'Reviewing · 12 of 30');
+    assert.equal($$('#review-panel').length, 0, 'no panel while a new review is written');
+    build = { done: 30, total: 30, stage: 'story', drawings: false, quietMs: 1000 };
+    await poll();
+    assert.deepEqual(status(), reviewing('writing the story'));
+    assert.equal($('#review-more').textContent!.trim(), 'Reviewing…');
+    build = null;
+    await poll();
+    undo();
+    assert.notEqual(status().label, 'Agent reviewing…', 'the run is done');
+    assert.ok($('#review-panel'));
+  },
+);
+
+pageTest("a run's writes along the way aren't a newer review ready: its end is", async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
-  const writing = { kind: 'working', label: 'Agent writing summary…', detail: '12 of 30 units' };
-  let building: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
+  let build: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
   // a submit merged into summary.json while the run goes on
-  const undo = answering((path) =>
-    path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: payload.summary!.stamp! + 1, change: payload.changeStamp, building }))
-      : undefined,
+  const undo = building(
+    () => build,
+    () => payload.summary!.stamp! + 1,
   );
-  window.dispatchEvent(new Event('focus'));
-  await settle();
-  assert.deepEqual(notices(), [], 'the Code view: nothing waits yet');
-  assert.equal($$('#summary-dot').length, 0);
-  assert.deepEqual(status(), writing);
-  // the Summary tab takes the write as it lands, and the run stays the status
-  await click($('#view-summary'));
-  await settle();
-  assert.ok($('#summary-pane [data-part="sum-headline"]'));
-  assert.deepEqual(status(), writing, 'no "New summary loaded" mid-run');
-  await click($('#view-code'));
-  await settle();
-  window.dispatchEvent(new Event('focus'));
-  await settle();
+  await poll();
   assert.deepEqual(notices(), []);
-  building = null;
-  window.dispatchEvent(new Event('focus'));
-  await settle();
+  assert.deepEqual(status(), { kind: 'working', label: 'Agent reviewing…', detail: '12 of 30 units' });
+  await poll();
+  assert.deepEqual(notices(), []);
+  build = null;
+  await poll();
   undo();
-  assert.deepEqual(notices(), ['New summary waiting'], 'the run is done');
+  assert.deepEqual(notices(), ['Newer review ready'], 'the run is done');
 });
 
-test("a run going over a written overview is only the status bar's, and a stalled one goes back to saying what to run", async () => {
+test('a run over a review written before: the header says where it is, and a stalled one offers it again', async () => {
   const summary = payload.summary!;
   const data: ViewerPayload = {
     ...payload,
@@ -193,50 +193,39 @@ test("a run going over a written overview is only the status bar's, and a stalle
   await open({}, '', '', data);
   try {
     let quietMs = 1000;
-    const undo = answering((path) =>
-      path === '/api/stamp'
-        ? new Response(
-            JSON.stringify({
-              summary: summary.stamp,
-              change: payload.changeStamp,
-              building: { done: 3, total: 61, stage: 'changes', drawings: false, quietMs },
-            }),
-          )
-        : undefined,
-    );
-    await key('v');
-    window.dispatchEvent(new Event('focus'));
-    await settle();
-    assert.equal($$('#summary-pane [data-part="run-progress"]').length, 0, 'the overview stays as it is');
-    assert.match($('#status-bar').textContent!, /Agent writing summary…3 of 61 units/);
-    assert.equal($$('#summary-pane [data-part="sum-note"][data-stale]').length, 0, "it's being written: no command");
+    const undo = building(() => ({ done: 3, total: 61, stage: 'changes', drawings: false, quietMs }));
+    await poll();
+    assert.match($('#status-bar').textContent!, /Agent reviewing…3 of 61 units/);
+    assert.equal($$('#review-btn').length, 0, "the run is the header's: no review to open while it writes");
+    assert.equal($$('#review-panel').length, 0);
     quietMs = 60 * 60 * 1000;
-    window.dispatchEvent(new Event('focus'));
-    await settle();
+    await poll();
     undo();
-    assert.equal($$('#summary-pane [data-part="run-progress"]').length, 0);
-    assert.ok($('#summary-pane [data-part="sum-note"][data-stale]'));
+    // the review written before opens again, the dropdown beside it says what's left
+    assert.equal($('#review-btn').dataset.phase, 'stalled');
+    assert.equal($('#review-more').dataset.phase, 'stalled');
+    assert.ok($('#review-panel [data-part="review-fresh"][data-fresh="stale"]'));
+    await click($('#review-more'));
+    assert.match($('[data-part="review-menu"]').textContent!, /3 of 61 changes written, the last 1 h ago/);
+    assert.deepEqual(
+      $$('[data-part="review-menu"] [data-part="copy-cmd-text"]').map((command) => command.textContent),
+      [summary.command],
+    );
   } finally {
     await close();
   }
 });
 
-pageTest("a run with no write for a long time says that, and doesn't say an agent is writing", async () => {
+pageTest("a run with no write for a long time says that, and doesn't say an agent is reviewing", async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
-  const building = { done: 3, total: 61, stage: 'changes', drawings: false, quietMs: 2 * 60 * 60 * 1000 };
-  const undo = answering((path) =>
-    path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: payload.summary!.stamp, change: payload.changeStamp, building }))
-      : undefined,
-  );
-  window.dispatchEvent(new Event('focus'));
-  await settle();
+  const undo = building(() => ({ done: 3, total: 61, stage: 'changes', drawings: false, quietMs: 2 * 60 * 60 * 1000 }));
+  await poll();
   undo();
-  assert.deepEqual(notices(), ['Summary unfinished · 3 of 61 units · last write 2 h ago']);
-  assert.notEqual(status().label, 'Agent writing summary…');
+  assert.deepEqual(notices(), ['Review unfinished · 3 of 61 units · last write 2 h ago']);
+  assert.notEqual(status().label, 'Agent reviewing…');
 });
 
-test("a first run: the page opened before any summary, and shows the agent's run and then its summary", async () => {
+test("a first run: the page opened before any review, and shows the agent's run and then its review", async () => {
   const summary = payload.summary!;
   const fresh: ViewerPayload = {
     ...payload,
@@ -251,41 +240,35 @@ test("a first run: the page opened before any summary, and shows the agent's run
       building: { done: 0, total: 2, stage: 'changes', drawings: true, quietMs: 5000 },
     };
     const undo = answering((path) => (path === '/api/stamp' ? new Response(JSON.stringify(stamp)) : undefined));
-    window.dispatchEvent(new Event('focus'));
-    await settle();
+    await poll();
     assert.deepEqual(notices(), []);
-    assert.match($('#status-bar').textContent!, /Agent writing summary…0 of 2 units/);
-    // the page says where the run is, and doesn't ask for what is already running
-    await click($('#view-summary'));
-    await settle();
-    const run = $('#summary-pane [data-part="run-progress"]');
-    assert.ok(run, 'the overview shows the run');
-    assert.match(run.textContent!, /Your agent is writing this/);
-    assert.match(run.textContent!, /last write 5 s ago/);
+    assert.match($('#status-bar').textContent!, /Agent reviewing…0 of 2 units/);
+    // the dropdown says where the run is, and how to start it again: lens can't see the reader's own agent
+    await click($('#review-more'));
+    const menu = $('[data-part="review-menu"]');
+    assert.match(menu.textContent!, /Your agent is reviewing/);
+    assert.equal(menu.querySelector('[data-part="run-quiet"]')!.textContent, '· last write 5 s ago');
     assert.deepEqual(
-      $$('#summary-pane [data-part="run-step"]').map((step) => [step.textContent, step.dataset.active !== undefined]),
+      $$('[data-part="review-menu"] [data-part="run-step"]').map((step) => [
+        step.textContent,
+        step.dataset.active !== undefined,
+      ]),
       [
         ['Changes 0 of 2', true],
         ['Story', false],
         ['Drawings', false],
       ],
     );
-    assert.equal($$('#no-summary').length, 0, 'no command to run');
-    await key('j');
-    await settle();
-    assert.match($('#summary-pane [data-part="sum-note"]').textContent!, /^On its way: your agent is writing/);
-    await key('g');
-    await key('v');
-    await settle();
-    // the first submit: summary.json is there now, where there was none
+    assert.match(menu.textContent!, /Agent stopped\? Run it again/);
+    assert.equal($$('[data-part="review-menu"] [data-part="run-stop"]').length, 0, 'not its run to stop');
+    // the first submit: summary.json is there now, where there was none, and nothing was shown: it loads
     stamp = { summary: summary.stamp, change: payload.changeStamp, building: null };
-    window.dispatchEvent(new Event('focus'));
-    await settle();
+    await poll();
     undo();
-    assert.deepEqual(notices(), ['New summary waiting']);
-    await click($('#status-bar [data-part="status-notice"]'));
-    await settle();
-    assert.ok($('#summary-pane [data-part="sum-headline"]'), 'the Summary tab, with the summary loaded');
+    assert.deepEqual(notices(), []);
+    assert.deepEqual(status(), { kind: 'done', label: 'New review loaded', detail: '' });
+    assert.equal($('#review-btn').dataset.phase, 'done');
+    assert.ok($('#review-panel'));
   } finally {
     await close();
   }
@@ -405,7 +388,7 @@ pageTest(
   },
 );
 
-pageTest('a refresh brings the newest summary: none is left waiting', async () => {
+pageTest('a refresh brings the newest review: none is left waiting', async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
   const undo = answering((path) =>
     path === '/api/stamp'
@@ -415,11 +398,10 @@ pageTest('a refresh brings the newest summary: none is left waiting', async () =
   window.dispatchEvent(new Event('focus'));
   await settle();
   undo();
-  assert.deepEqual(notices(), ['New summary waiting']);
+  assert.deepEqual(notices(), ['Newer review ready']);
   await key('r');
   await settle();
   assert.deepEqual(notices(), []);
-  assert.equal(document.querySelector('#summary-dot'), null);
 });
 
 test("the page the server sends carries its theme's colors on <html>, before any script runs", () => {
@@ -465,19 +447,16 @@ pageTest(
   { navCollapsed: true },
 );
 
-pageTest('? opens every shortcut on one page, in groups, the view the reader is in first', async () => {
+pageTest('? opens every shortcut on one page, in groups', async () => {
   await key('?');
   assert.ok($('#keys-modal').hasAttribute('data-open'));
   assert.equal(document.activeElement, $('#keys-filter'), 'what is typed next filters');
-  const groups = () =>
-    $$('#keys-modal [data-part="key-group"]').map(
-      (group) => group.dataset.group + (group.hasAttribute('data-here') ? '*' : ''),
-    );
+  const groups = () => $$('#keys-modal [data-part="key-group"]').map((group) => group.dataset.group);
   const rows = () =>
     $$('#keys-modal [data-part="key-row"]').map(
       (row) => row.querySelector('[data-part="key-combos"]')!.textContent + ' ' + row.firstElementChild!.textContent,
     );
-  assert.deepEqual(groups(), ['code*', 'find', 'views', 'code-display', 'diff-display', 'actions', 'summary']);
+  assert.deepEqual(groups(), ['code', 'find', 'views', 'code-display', 'diff-display', 'actions']);
   // each key its own keycap: ⌘P is ⌘ and P
   const search = $$('#keys-modal [data-part="key-row"]').find((row) => row.textContent!.includes('Search in files'))!;
   assert.deepEqual(
@@ -495,7 +474,7 @@ pageTest('? opens every shortcut on one page, in groups, the view the reader is 
 
   // a key finds itself, not every action with that letter in it
   await type($('#keys-filter'), 'j');
-  assert.deepEqual(rows(), ['j/k Next / previous file', 'j/k Next / previous changeinto a folded flow too']);
+  assert.deepEqual(rows(), ['j/k Next / previous file']);
   await type($('#keys-filter'), 'word');
   assert.deepEqual(rows(), ['d Word diff']);
   assert.deepEqual(groups(), ['diff-display']);
@@ -611,15 +590,6 @@ pageTest('the row a jump lands on stays marked after the flash, until the next j
   assert.deepEqual(landed(), ['14']);
   await click($$('[data-part="code-pane"] [data-part="ruler"] [data-part="tick"]')[0]);
   assert.deepEqual(landed(), ['−9'], 'a ruler jump moves it');
-  await key('v');
-  await key('j');
-  assert.equal(
-    $$('[data-part="unit-code"] .row.landed').length,
-    1,
-    'the unit shows the same file: the mark is there too',
-  );
-  await click($('.cite'));
-  assert.equal($$('[data-part="unit-code"] .row.landed').length, 1, 'a cite moves it');
 });
 
 pageTest('tabs: a double-click keeps a tab, w closes the active one, and a refresh keeps them', async (page) => {
@@ -662,14 +632,10 @@ pageTest('⏻ end stops the server and leaves a note', async (page) => {
 });
 
 pageTest(
-  'clear saved data: nothing goes until a kind is ticked, and a cleared summary leaves the Summary tab without it',
+  'clear saved data: nothing goes until a kind is ticked, and a cleared review leaves the page',
   async (page) => {
-    await key('v');
-    await click($('[data-part="inbox-card"]'));
-    assert.equal($('[data-part="sum-headline"]').textContent, 'findOrders skips deleted orders');
-    const changedSince = () =>
-      $$('[data-part="inbox-card"]').filter((card) => card.textContent!.includes('changed since you read it')).length;
-    assert.equal(changedSince(), 1, 'reviewed before its code changed');
+    assert.ok($('#review-panel'));
+    assert.ok($('#code [data-part="line-note"][data-note="finding"]'));
 
     page.clearInfo.kinds.push({
       id: 'marks',
@@ -723,32 +689,35 @@ pageTest(
       $('#status [data-part="status-label"]').textContent,
       'Cleared summaries (2 reviews) and viewed and concern marks (1 mark)',
     );
-    assert.ok(!$('#root').textContent!.includes('skips deleted orders'), 'no summary is shown any more');
-    assert.equal(changedSince(), 0, 'the page drops them too');
+    assert.equal($$('#review-panel').length, 0, 'no review is shown any more');
+    assert.equal($$('#code [data-part="line-note"][data-note="finding"]').length, 0, 'nor its findings in the code');
+    assert.equal($('#review-more').dataset.phase, 'unwritten', 'the header offers to write it');
 
     // opened again, nothing is ticked
     await click($('#clear-data'));
     assert.ok(($('#clear-confirm') as HTMLButtonElement).disabled);
   },
-  {},
-  '',
-  () => withMarks({ units: [findOrdersId() + '@old'] }),
 );
 
-test('a summary cleared from elsewhere (another viewer, `lens clear`) leaves this page too, once it looks', async () => {
+test('a review cleared from elsewhere (another viewer, `lens clear`) leaves this page too, once it looks', async () => {
   const fresh = payload.summary!;
   try {
     await open();
     payload.summary = { ...fresh, stamp: null, units: fresh.units.map((unit) => ({ ...unit, summary: null })) };
-    await key('v');
-    await settle();
-    assert.ok($('#no-summary'), 'the overview says what to run');
-    assert.equal($('#status [data-part="status-label"]').textContent, 'The summary was cleared');
+    await poll();
+    assert.equal($$('#review-panel').length, 0);
+    assert.equal($('#review-more').dataset.phase, 'unwritten', 'the header says what to run');
+    assert.equal($('#status [data-part="status-label"]').textContent, 'The review was cleared');
   } finally {
     payload.summary = fresh;
     await close();
   }
 });
+
+const openTestFile = async () => {
+  await key('t');
+  await click($$('#tree [data-part="file"]').find((file) => file.textContent!.includes('orders.test.ts'))!);
+};
 
 const timingsPosted = (page: Page) =>
   page.requests
@@ -756,14 +725,14 @@ const timingsPosted = (page: Page) =>
     .flatMap((request) => (request.body as { timings: { name: string; detail?: string }[] }).timings);
 
 pageTest(
-  'with timings on, the page posts how long it took to load and to switch views',
+  'with timings on, the page posts how long it took to load and to open a file',
   async (page) => {
-    await click($('#view-summary'));
+    await openTestFile();
     await pause(1300);
     await settle();
     const names = timingsPosted(page).map((timing) => timing.name);
     assert.ok(names.includes('load'), names.join());
-    assert.ok(names.includes('view summary'), names.join());
+    assert.ok(names.includes('open file'), names.join());
   },
   undefined,
   undefined,
@@ -771,7 +740,7 @@ pageTest(
 );
 
 pageTest('with timings off, the page measures nothing, and the ⋯ switch turns them on', async (page) => {
-  await click($('#view-summary'));
+  await openTestFile();
   await pause(1300);
   assert.deepEqual(timingsPosted(page), []);
   await click($('#timings'));

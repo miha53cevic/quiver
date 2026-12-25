@@ -40,7 +40,6 @@ export interface LocalSettings {
 const VIEW_SWITCHES = [
   'hideTests',
   'hunksOnly',
-  'fullUnits',
   'wordDiff',
   'ignoreWhitespace',
   'sideBySide',

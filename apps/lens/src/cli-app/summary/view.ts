@@ -12,7 +12,6 @@ import {
   summaryArgs,
   summaryStamp,
   unitSetHash,
-  type ChangeRow,
   type Concern,
   type Flow,
   type PseudocodeRow,
@@ -20,7 +19,7 @@ import {
   type StoredSummary,
 } from './store.ts';
 import { citeableLabels, placedHash, removalAnchors, type Unit } from './units.ts';
-import { fitStored } from './fit.ts';
+import { fitStored, isShownLine, moveLabel } from './fit.ts';
 import type { RemovedBlock } from '../model.ts';
 
 // What the viewer's Summary tab renders: the diff's current units, each with
@@ -46,10 +45,12 @@ export interface ViewUnit extends Omit<Unit, 'removals'> {
   stale: boolean;
   /** A stale unit's: the hash its summary was written for, which the reader's marks on it are keyed by */
   staleHash: string | null;
+  /**
+   * A stale unit's concerns, moved with it, that still land on one of its lines: the viewer shows them dimmed,
+   * as written for code that changed since. Empty for any other unit.
+   */
+  staleConcerns: Concern[];
   summary: {
-    headline: string;
-    gist: string;
-    changes: ChangeRow[];
     breaks: { summary: string; callers: CallerPeek[] }[];
     concerns: Concern[];
   } | null;
@@ -105,6 +106,14 @@ export interface PseudocodeView {
   stale: boolean;
 }
 
+/** A stale unit's concerns, moved by as much as the unit did, leaving out those whose line it no longer shows. */
+function movedConcerns(stored: StoredSummary['units'][string], unit: Unit): Concern[] {
+  const fit = { ...unit, labels: [...citeableLabels(unit)] };
+  return stored.concerns
+    .map((concern) => ({ ...concern, line: moveLabel(concern.line, stored.anchor, unit.anchor) }))
+    .filter((concern) => isShownLine(fit, concern.line));
+}
+
 export function buildSummaryView(opts: {
   root: string;
   cwd: string;
@@ -135,11 +144,9 @@ export function buildSummaryView(opts: {
       displayFile: relPath(opts.cwd, join(opts.root, u.file)),
       stale,
       staleHash: stale ? stored!.units[u.id].hash : null,
+      staleConcerns: stale ? movedConcerns(stored!.units[u.id], u) : [],
       summary: s
         ? {
-            headline: s.headline,
-            gist: s.gist,
-            changes: s.changes,
             breaks: s.breaks.map((b) => ({ summary: b.summary, callers: b.callers.map((c) => peek(opts.root, c)) })),
             concerns: s.concerns,
           }

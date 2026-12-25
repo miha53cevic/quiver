@@ -143,9 +143,9 @@ function sortTree(node: TreeDir) {
   for (const dir of node.dirs.values()) sortTree(dir);
 }
 
-/** The sidebar shows: the Summary tab's list always (unless collapsed), the tree when it has files. */
+/** The sidebar shows: the tree, when it has files (unless collapsed). */
 export function navShown(state: LensState): boolean {
-  return !state.navCollapsed && (state.view !== 'code' || treeModel(state).hasTree);
+  return !state.navCollapsed && treeModel(state).hasTree;
 }
 
 /**

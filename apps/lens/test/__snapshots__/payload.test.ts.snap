@@ -166,6 +166,7 @@ payload.summary.units[].removals[].oldStart: number
 payload.summary.units[].removals[]: object
 payload.summary.units[].renamedFrom: null
 payload.summary.units[].stale: boolean
+payload.summary.units[].staleConcerns: array
 payload.summary.units[].staleHash: null
 payload.summary.units[].status: string
 payload.summary.units[].summary.breaks: array
@@ -179,19 +180,11 @@ payload.summary.units[].summary.breaks[].callers[].lines[]: object
 payload.summary.units[].summary.breaks[].callers[]: object
 payload.summary.units[].summary.breaks[].summary: string
 payload.summary.units[].summary.breaks[]: object
-payload.summary.units[].summary.changes: array
-payload.summary.units[].summary.changes[].before: string
-payload.summary.units[].summary.changes[].line: string
-payload.summary.units[].summary.changes[].now: string
-payload.summary.units[].summary.changes[].when: string
-payload.summary.units[].summary.changes[]: object
 payload.summary.units[].summary.concerns: array
 payload.summary.units[].summary.concerns[].kind: string
 payload.summary.units[].summary.concerns[].line: string
 payload.summary.units[].summary.concerns[].text: string
 payload.summary.units[].summary.concerns[]: object
-payload.summary.units[].summary.gist: string
-payload.summary.units[].summary.headline: string
 payload.summary.units[].summary: null | object
 payload.summary.units[]: object
 payload.summary: object

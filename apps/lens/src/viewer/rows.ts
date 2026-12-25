@@ -5,7 +5,6 @@
 // No DOM here: the tests run it in node (test/viewer.test.ts).
 
 import type { FileFoldModel, FoldRegion } from '../cli-app/model.ts';
-import type { ViewUnit } from '../cli-app/summary/view.ts';
 
 /** Lines of context around each change in hunks-only mode (the code view; the summary shows its units whole) */
 export const HUNK_CONTEXT = 3;
@@ -39,24 +38,7 @@ export type CodeItem =
   /** body: the region's lines, with the removed lines anchored inside it */
   | { kind: 'region'; region: FoldRegion; body: CodeItem[] }
   /** hidden unchanged lines, shown on click */
-  | { kind: 'gap'; start: number; end: number; key: string }
-  /** where the shown code jumps (a unit's ranges break) */
-  | { kind: 'break' }
-  /**
-   * Full units: the rest of the unit's file above or below it, behind one bar until opened (key in
-   * expandedGaps). The bar says how many lines it holds, what they declare and what they changed.
-   */
-  | {
-      kind: 'context';
-      side: 'above' | 'below';
-      key: string;
-      open: boolean;
-      lineCount: number;
-      names: string[];
-      added: number;
-      removed: number;
-      body: CodeItem[];
-    };
+  | { kind: 'gap'; start: number; end: number; key: string };
 
 /**
  * The rows for `spans` (in line order). A region shows as a fold when it starts and ends
@@ -79,8 +61,8 @@ export function planCode(
   for (const region of regions) regionAt.set(region.startLine, region);
   let previous: CodeSpan | null = null;
   for (const span of spans) {
+    // spans touch: the lines between two shown stretches are a gap's
     const touches = previous !== null && previous.end + 1 === span.start;
-    if (previous !== null && !touches) items.push({ kind: 'break' });
     if (span.gap !== undefined) {
       items.push({ kind: 'gap', start: span.start, end: span.end, key: span.gap });
       previous = span;
@@ -208,47 +190,6 @@ function withGaps(
   return inOrder(shown, hidden);
 }
 
-/**
- * Full units: the rest of the unit's file, above its first line and below its last, each keyed
- * ("unit:<id>:above" / ":below") for the bar that opens it, and shown whole once open: the Summary
- * tab doesn't follow hunks only. Null when the unit has no lines in the file.
- */
-export function contextSpans(unit: ViewUnit, file: FileFoldModel): { above: UnitContext; below: UnitContext } | null {
-  if (unit.ranges.length === 0) return null;
-  const first = Math.min(...unit.ranges.map((range) => range.start));
-  const last = Math.max(...unit.ranges.map((range) => range.end));
-  const stretch = (side: 'above' | 'below', start: number, end: number): UnitContext => {
-    const key = 'unit:' + unit.id + ':' + side;
-    return { key, start, end, spans: start > end ? [] : [{ start, end }] };
-  };
-  return { above: stretch('above', 1, first - 1), below: stretch('below', last + 1, file.lineCount) };
-}
-
-/** A stretch of a unit's file outside the unit: its lines, and the spans that show them. */
-export interface UnitContext {
-  key: string;
-  start: number;
-  end: number;
-  spans: CodeSpan[];
-}
-
-/** The top-level names a file declares between two lines, in order (a class's members left out). */
-export function declaredIn(file: FileFoldModel, start: number, end: number): string[] {
-  const names = (file.declarations || [])
-    .filter((declaration) => declaration.kind !== 'method' && declaration.kind !== 'property')
-    .filter((declaration) => declaration.line >= start && declaration.line <= end)
-    .map((declaration) => declaration.name);
-  return [...new Set(names)];
-}
-
-/**
- * The Summary tab's spans for a unit: its ranges, whole. Hunks only is the Code view's: a unit is
- * already the code around its change, and cutting it up hides what the summary talks about.
- */
-export function unitSpans(unit: ViewUnit): CodeSpan[] {
-  return unit.ranges.map((range) => ({ start: range.start, end: range.end }));
-}
-
 // Side by side: the same plan, drawn as rows of old · new.
 
 /** A row of the side-by-side layout: the plan's items, with the removed lines paired with what replaced them. */
@@ -260,9 +201,7 @@ export type SplitItem =
   /** old: the old side's lines the fold hides, so its left half can say so (null when it has none) */
   | { kind: 'region'; region: FoldRegion; body: SplitItem[]; old: OldStretch | null }
   /** a gap's unchanged lines, numbered on the old side too */
-  | (Extract<CodeItem, { kind: 'gap' }> & { oldStart: number; oldEnd: number })
-  | Extract<CodeItem, { kind: 'break' }>
-  | (Omit<Extract<CodeItem, { kind: 'context' }>, 'body'> & { body: SplitItem[] });
+  | (Extract<CodeItem, { kind: 'gap' }> & { oldStart: number; oldEnd: number });
 
 /** The old side of a fold, side by side: its first and last old line, and how many of them were removed. */
 export interface OldStretch {
@@ -325,9 +264,6 @@ export function pairRows(items: CodeItem[], changed: ReadonlySet<number>, oldLin
       case 'gap':
         // a gap is unchanged lines only: each has an old number
         rows.push({ ...item, oldStart: oldLines[item.start] ?? item.start, oldEnd: oldLines[item.end] ?? item.end });
-        break;
-      case 'context':
-        rows.push({ ...item, body: pairRows(item.body, changed, oldLines) });
         break;
       default:
         rows.push(item);
@@ -435,8 +371,6 @@ export function changeRows(
           return hidden.has(item) ? [] : [{ ...item, change: changes.get(item) }];
         case 'region':
           return [{ ...item, body: rebuild(item.body) }];
-        case 'context':
-          return [{ ...item, body: changeRows(item.body, changed, path, openRemoved, noted) }];
         default:
           return [item];
       }
@@ -450,7 +384,7 @@ export function closableChanges(items: CodeItem[]): Change[] {
   const add = (change: Change | undefined) => change?.key && found.set(change.key, change);
   const walk = (body: CodeItem[]) => {
     for (const item of body) {
-      if (item.kind === 'region' || item.kind === 'context') walk(item.body);
+      if (item.kind === 'region') walk(item.body);
       else if (item.kind === 'removed') add(item.change);
       else if (item.kind === 'line') [item.change, item.above, item.below].forEach(add);
     }

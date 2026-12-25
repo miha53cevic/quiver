@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-// The viewer page with an agent picked (`agent`): lens runs it to write the summary and answer the
+// The viewer page with an agent picked (`agent`): lens runs it to write the review and answer the
 // rail, and the reader can see its runs and stop them. The harness is test/fixtures/viewerPage.ts.
 
 import { test } from 'bun:test';
@@ -36,39 +36,37 @@ const poll = async () => {
   await settle();
 };
 
-test('an agent picked: the empty summary has a button that starts it, and says while it writes', async () => {
+test('an agent picked: the header has a button that starts the review, and says while it starts', async () => {
   const page = await open({}, '', '', unsummarized('claude'));
   try {
-    await key('v');
-    await settle();
-    const how = $('#no-summary');
-    assert.equal(how.querySelectorAll('[data-part="copy-cmd-text"]').length, 0, 'nothing to copy into an agent');
-    assert.match(how.textContent!, /Not written yet\. The agent writes it/);
-    const button = how.querySelector<HTMLButtonElement>('[data-part="agent-run"]')!;
-    assert.equal(button.textContent, 'Write with agent');
-    await click(button);
+    const button = () => $('#review-btn') as HTMLButtonElement;
+    assert.equal(button().dataset.phase, 'unwritten');
+    assert.equal(button().textContent!.trim(), 'Review with agent');
+    assert.equal($$('#review-more').length, 0, 'nothing to say first: no dropdown');
+    assert.equal($$('#review-panel').length, 0, 'no review yet: no panel');
+    await click(button());
     await settle();
     assert.deepEqual(
       page.requests.filter((request) => request.path === '/api/agent/summary').map((request) => request.method),
       ['POST'],
     );
-    const running = $('#no-summary [data-part="agent-run"]') as HTMLButtonElement;
-    assert.equal(running.textContent, 'Agent is writing it');
-    assert.ok(running.disabled, "a second run can't start");
+    assert.equal(button().textContent!.trim(), 'Starting the review…');
+    assert.ok(button().disabled, "a second run can't start");
 
-    // a unit not summarized yet has the same button
-    await click($('#review-next'));
-    const note = $('#summary-pane [data-part="sum-note"]');
-    assert.match(note.textContent!, /^Not summarized yet\. Agent is writing it/);
-
-    // the run failed: the bar says so until the next run, and the button is back
+    // the run failed: the bar says so until the next run, and the header's dropdown says why
     page.agentRun = { running: false, error: 'Claude Code failed: Not logged in' };
     await poll();
-    assert.deepEqual(notices(), ["The agent's summary run failed"]);
-    assert.equal($('#summary-pane [data-part="agent-run"]').textContent, 'Write with agent');
+    assert.deepEqual(notices(), ["The agent's review failed"]);
+    assert.equal($('#review-more').dataset.phase, 'failed');
+    await click($('#review-more'));
+    assert.equal(
+      $('[data-part="review-menu"] [data-part="run-error"]').textContent,
+      'Claude Code failed: Not logged in',
+    );
+    assert.equal($('[data-part="review-menu"] [data-part="agent-run"]').textContent!.trim(), 'Try again');
     page.agentRun = { running: false, error: 'Stopped' };
     await poll();
-    assert.deepEqual(notices(), ["The agent's summary run was stopped"]);
+    assert.deepEqual(notices(), ["The agent's review was stopped"]);
     page.agentRun = { running: true, error: null };
     await poll();
     assert.deepEqual(notices(), []);
@@ -77,14 +75,14 @@ test('an agent picked: the empty summary has a button that starts it, and says w
   }
 });
 
-test('no agent picked: the summary says what to run in your agent, as before', async () => {
+test("no agent picked: the header's dropdown says what to run in your agent", async () => {
   await open({}, '', '', unsummarized(null));
   try {
-    await key('v');
-    await settle();
+    assert.equal($$('#review-btn').length, 0);
+    await click($('#review-more'));
     assert.equal($$('[data-part="agent-run"]').length, 0);
     assert.deepEqual(
-      [...$('#no-summary').querySelectorAll('[data-part="copy-cmd-text"]')].map((command) => command.textContent),
+      $$('[data-part="review-menu"] [data-part="copy-cmd-text"]').map((command) => command.textContent),
       [payload.summary!.command, payload.summary!.cli],
     );
   } finally {
@@ -128,7 +126,7 @@ pageTest('the rail with an agent listening says so itself: the bar has no notice
   assert.ok(!notices().some((notice) => notice?.startsWith('Agent listening')));
 });
 
-pageTest("Settings' Agent menu picks lens's own agent, or yours: the summary follows", async (page) => {
+pageTest("Settings' Agent menu picks lens's own agent, or yours: the review follows", async (page) => {
   const menu = $('#agent');
   assert.deepEqual(await selectOptions(menu), [
     ['', 'Your agent (skills)'],
@@ -140,12 +138,9 @@ pageTest("Settings' Agent menu picks lens's own agent, or yours: the summary fol
     page.requests.filter((request) => request.path === '/api/settings').map((request) => request.body),
     [{ agent: 'claude' }],
   );
-  await key('v');
   await settle();
   assert.equal(
-    $$('#summary-pane [data-part="copy-cmd-text"]').filter(
-      (command) => command.textContent === payload.summary!.command,
-    ).length,
+    $$('[data-part="copy-cmd-text"]').filter((command) => command.textContent === payload.summary!.command).length,
     0,
     'no /lens-review to copy anywhere',
   );

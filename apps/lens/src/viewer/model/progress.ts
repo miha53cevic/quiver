@@ -1,10 +1,8 @@
-// How far the review got: the files viewed (Code tab) and the changes reviewed (Summary tab),
-// and which one is next. The progress rings and the review pill show it.
+// How far the review got: the files viewed, and which one is next. The progress ring and the review
+// pill show it.
 
 import type { LensState } from '../store.ts';
 import { fileViewKey, isTestFile, memo } from '../shared.ts';
-import { unitViewKey } from './signals.ts';
-import { listModel } from './summaryList.ts';
 import { changedSinceViewed } from './viewed.ts';
 import { treeModel } from './tree.ts';
 
@@ -13,7 +11,7 @@ export interface Progress {
   total: number;
   /** Of those not done, the ones viewed before their code changed (model/viewed.ts) */
   changed: number;
-  /** The open file or change is viewed */
+  /** The open file is viewed */
   currentDone: boolean;
   /** The next one not viewed after the open one, or null when none is left after it: the review stops at the end */
   next: number | string | null;
@@ -59,38 +57,12 @@ const buildFileProgress = memo(
   },
 );
 
-/** The Code tab: the files viewed, of those the tree lists (hide tests applies). */
+/** The files viewed, of those the tree lists (hide tests applies). */
 export function fileProgress(state: LensState): Progress {
   return buildFileProgress(state.data.files, state.hideTests, treeModel(state).order, state.viewedFiles, state.active);
 }
 
-const buildUnitProgress = memo(
-  (list: NonNullable<ReturnType<typeof listModel>>, viewedUnits: ReadonlySet<string>, current: string | null) => {
-    const byId = new Map(list.units.map((unit) => [unit.id, unit]));
-    const isViewed = (unitId: string) => {
-      const unit = byId.get(unitId);
-      return !!unit && viewedUnits.has(unitViewKey(unit));
-    };
-    const progress: Progress = {
-      done: list.units.filter((unit) => viewedUnits.has(unitViewKey(unit))).length,
-      total: list.units.length,
-      changed: list.units.filter((unit) => changedSinceViewed(viewedUnits, unitViewKey(unit))).length,
-      currentDone: current !== null && isViewed(current),
-      next: nextNotDone(list.order, current, isViewed),
-      ...ends(list.order, current),
-    };
-    return progress;
-  },
-);
-
-/** The Summary tab: the changes reviewed (marked viewed), of those the list shows. */
-export function unitProgress(state: LensState): Progress | null {
-  const list = listModel(state);
-  if (!list) return null;
-  return buildUnitProgress(list, state.viewedUnits, state.summaryUnit === null ? null : list.activeId);
-}
-
-/** The whole diff's lines, as the code header counts a file's: the same on both tabs (every changed line is in one change). */
+/** The whole diff's lines, as the code header counts a file's. */
 export interface DiffLines {
   added: number;
   removed: number;

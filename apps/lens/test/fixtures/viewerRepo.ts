@@ -96,27 +96,19 @@ export async function analyzeViewerRepo(repo: string): Promise<ViewerInput> {
   const findOrders = unit('findOrders'),
     legacy = unit('legacyTotal');
   const stored: StoredSummary = {
-    version: 1,
+    version: 2,
     updatedAt: '',
     flows: [],
     units: {
       [findOrders.id]: {
         hash: findOrders.hash,
         anchor: findOrders.anchor,
-        headline: 'findOrders skips deleted orders',
-        gist: 'skips deleted orders',
-        needsLook: true,
-        changes: [{ when: 'an order is deleted', before: 'it was returned', now: "it's skipped", line: 'N10' }],
         breaks: [],
         concerns: [{ kind: 'bug', text: 'deleted is a string column', line: 'N10' }],
       },
       [legacy.id]: {
         hash: legacy.hash,
         anchor: legacy.anchor,
-        headline: 'legacyTotal is gone',
-        gist: 'removed',
-        needsLook: false,
-        changes: [],
         breaks: [{ summary: 'callers of legacyTotal no longer compile', callers: ['src/report.ts:3'] }],
         concerns: [{ kind: 'question', text: 'did anything still call it?', line: 'O17' }],
       },

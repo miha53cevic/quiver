@@ -1,12 +1,4 @@
-import type { View } from '../../store.ts';
 import type { KeyGroup, KeyHelp } from './const.ts';
-
-export interface KeysShown {
-  /** The groups to draw, the reader's view first; each with only the rows that match */
-  groups: KeyGroup[];
-  /** The group of the view the reader is in, or null when that view has no keys of its own here */
-  here: string | null;
-}
 
 /**
  * A row matches when the filter is in its words, or names one of its keys: "j" finds j, not every
@@ -19,18 +11,13 @@ function matches(row: KeyHelp, group: KeyGroup, query: string): boolean {
   return row.keys.some((combo) => combo === query || combo.toLowerCase().split(/\s+/).includes(query.toLowerCase()));
 }
 
-/**
- * What the ? help shows: the groups this review has (Summary with a summary), the reader's view first, cut down to what the filter matches.
- */
+/** What the ? help shows: the groups cut down to what the filter matches, each with only the rows that match. */
 export function keysShown(
   all: KeyGroup[],
-  { view, hasSummary, editorLayout, query }: { view: View; hasSummary: boolean; editorLayout: boolean; query: string },
-): KeysShown {
-  const present = all.filter((group) => group.scope !== 'summary' || hasSummary);
-  const here = present.find((group) => group.scope === view)?.id ?? null;
-  const ordered = [...present.filter((group) => group.id === here), ...present.filter((group) => group.id !== here)];
+  { editorLayout, query }: { editorLayout: boolean; query: string },
+): KeyGroup[] {
   const wanted = query.trim();
-  const groups = ordered
+  return all
     .map((group) => ({
       ...group,
       keys: group.keys
@@ -38,5 +25,4 @@ export function keysShown(
         .filter((row) => matches(row, group, wanted)),
     }))
     .filter((group) => group.keys.length > 0);
-  return { groups, here };
 }

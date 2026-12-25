@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
-import type { ConcernMark } from '../../../store.ts';
-import type { Finding } from '../../../model/signals.ts';
-import { setMark } from '../../../actions/summary.ts';
+import type { ConcernMark } from '../store.ts';
+import type { Finding } from '../model/signals.ts';
+import { setMark } from '../actions/summary.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 

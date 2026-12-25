@@ -323,7 +323,7 @@ test('the summary runner: the agent prepares, writes and submits through this le
   assert.deepEqual(runner.state(), { running: false, error: null });
   assert.ok(runner.endedAt() !== null, 'a run that ended is over, whatever it left out');
   const stored = readStored(dir, 'diff@main');
-  assert.equal(stored?.units['calc.ts#one']?.headline, 'Claude wrote this');
+  assert.deepEqual(stored?.units['calc.ts#one']?.concerns, [], 'reviewed, with nothing found');
   const [run] = runs();
   assert.ok(run.args.includes('Bash(lens summary:*)'));
   assert.equal(run.args[run.args.indexOf('--model') + 1], 'sonnet');

@@ -9,9 +9,9 @@ import { Tag } from '@quiver/ui/Tag.tsx';
 import { KEY_GROUPS, type KeyGroup } from './const.ts';
 import { keysShown } from './util.ts';
 
-function Group({ group, here }: { group: KeyGroup; here: boolean }) {
+function Group({ group }: { group: KeyGroup }) {
   return (
-    <KeyGroupBox id={group.id} label={group.label} here={here} badges={group.diff && <Tag>diff only</Tag>}>
+    <KeyGroupBox id={group.id} label={group.label} badges={group.diff && <Tag>diff only</Tag>}>
       {group.keys.map((row) => (
         <KeyRow
           key={row.keys.join()}
@@ -26,18 +26,16 @@ function Group({ group, here }: { group: KeyGroup; here: boolean }) {
 }
 
 /**
- * The ? help: every shortcut on one page, in groups, the reader's view first. Typing filters, by its
+ * The ? help: every shortcut on one page, in groups. Typing filters, by its
  * words or by a key itself.
  */
 export function KeysDialog() {
-  const { open, view, hasSummary, editorLayout } = useLens((state) => ({
+  const { open, editorLayout } = useLens((state) => ({
     open: state.dialog === 'keys-modal',
-    view: state.view,
-    hasSummary: !!state.data.summary,
     editorLayout: state.editorLayout,
   }));
   const [query, setQuery] = useState('');
-  const { groups, here } = keysShown(KEY_GROUPS, { view, hasSummary, editorLayout, query });
+  const groups = keysShown(KEY_GROUPS, { editorLayout, query });
 
   return (
     <Modal
@@ -74,7 +72,7 @@ export function KeysDialog() {
       ) : (
         <KeyGroups>
           {groups.map((group) => (
-            <Group key={group.id} group={group} here={group.id === here} />
+            <Group key={group.id} group={group} />
           ))}
         </KeyGroups>
       )}

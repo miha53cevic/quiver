@@ -23,52 +23,54 @@ import {
   storedNote,
   openWithNotes,
   usePage,
+  payload,
 } from './fixtures/viewerPage.ts';
 
 usePage();
 
-pageTest('a right-click on a line selects it and opens the code menu; Add a note writes one under it', async (page) => {
-  const line = (n: number) => $('#code .row[data-line="' + n + '"]');
-  await rightClick(line(10));
-  assert.ok(line(10).classList.contains('ask-sel'), 'the line under the pointer is the selection now');
-  assert.deepEqual(
-    $$('#code-menu [role="menuitem"] > span:first-of-type').map((label) => label.textContent),
-    ['Ask about these lines', 'Add a note', 'Copy lines', 'Copy file:line'],
-  );
+pageTest(
+  'a right-click on a line selects it and opens the code menu; Add a note writes one under it',
+  async (page) => {
+    const line = (n: number) => $('#code .row[data-line="' + n + '"]');
+    await rightClick(line(10));
+    assert.ok(line(10).classList.contains('ask-sel'), 'the line under the pointer is the selection now');
+    assert.deepEqual(
+      $$('#code-menu [role="menuitem"] > span:first-of-type').map((label) => label.textContent),
+      ['Ask about these lines', 'Add a note', 'Copy lines', 'Copy file:line'],
+    );
 
-  await click($('#code-menu-note'));
-  assert.equal(document.activeElement, $('#note-input'), 'the composer takes the keys');
-  assert.equal($('#note-composer [data-part="rn-meta"]').textContent, 'orders.ts:10');
-  assert.ok(!line(10).classList.contains('ask-sel'), 'the noted lines are no longer the Ask selection');
-  assert.ok(($('#note-save') as HTMLButtonElement).disabled, 'nothing to save yet');
-  await click($('#note-kind-risk'));
-  await type($('#note-input'), 'deleted is a string column');
-  await click($('#note-save'));
+    await click($('#code-menu-note'));
+    assert.equal(document.activeElement, $('#note-input'), 'the composer takes the keys');
+    assert.equal($('#note-composer [data-part="rn-meta"]').textContent, 'orders.ts:10');
+    assert.ok(!line(10).classList.contains('ask-sel'), 'the noted lines are no longer the Ask selection');
+    assert.ok(($('#note-save') as HTMLButtonElement).disabled, 'nothing to save yet');
+    await click($('#note-kind-risk'));
+    await type($('#note-input'), 'deleted is a string column');
+    await click($('#note-save'));
 
-  const sent = page.requests.find((request) => request.method === 'POST' && request.path === '/api/notes')!;
-  assert.deepEqual(sent.body, {
-    file: 'src/orders.ts',
-    side: 'new',
-    start: 10,
-    end: 10,
-    lines: [LINE_10],
-    kind: 'risk',
-    text: 'deleted is a string column',
-  });
-  assert.equal($$('#note-composer').length, 0);
-  const card = $('#code [data-part="line-note"][data-note="n1"]');
-  assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'goes along to your agent');
-  assert.equal(card.querySelector('[data-part="rn-text"]')!.textContent, 'deleted is a string column');
-  assert.ok(line(10).matches('.noted.k-risk'));
-  assert.ok(ticks().includes('risk N10'), 'the ruler ticks it, as it does a concern');
-  assert.equal(status().label, 'Note added');
-
-  // the Summary tab's unit shows the same note under the same line
-  await key('v');
-  await key('j');
-  assert.ok($('[data-part="unit-code"] [data-part="line-note"][data-note="n1"]'));
-  assert.ok($('[data-part="unit-code"] .row[data-line="10"]').classList.contains('noted'));
-});
+    const sent = page.requests.find((request) => request.method === 'POST' && request.path === '/api/notes')!;
+    assert.deepEqual(sent.body, {
+      file: 'src/orders.ts',
+      side: 'new',
+      start: 10,
+      end: 10,
+      lines: [LINE_10],
+      kind: 'risk',
+      text: 'deleted is a string column',
+    });
+    assert.equal($$('#note-composer').length, 0);
+    const card = $('#code [data-part="line-note"][data-note="n1"]');
+    assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'goes along to your agent');
+    assert.equal(card.querySelector('[data-part="rn-text"]')!.textContent, 'deleted is a string column');
+    assert.ok(line(10).matches('.noted.k-risk'));
+    assert.ok(ticks().includes('risk N10'), 'the ruler ticks it, as it does a concern');
+    assert.equal(status().label, 'Note added');
+  },
+  undefined,
+  undefined,
+  // no review: the agent's bug on line 10 would take the ruler's tick
+  () => ({ ...payload, summary: null }),
+);
 
 pageTest('n no longer writes a note; the code menu notes the selected lines; Esc leaves the composer', async () => {
   await key('n');
@@ -135,39 +137,28 @@ test('a note is edited in place and resolved; one whose line changed says so; on
   }
 });
 
-test('the overview copies the notes for the agent with the confirmed findings', async () => {
+test('a finding marked real: the review panel copies it with the notes, and the sidebar leaves it to the panel', async () => {
   await openWithNotes([storedNote()]);
   try {
-    await key('v');
-    assert.equal($('[data-part="ov-real-count"]').textContent, '1 note');
-    await click($('[data-part="ov-real-copy"]'));
-    assert.equal(
-      await navigator.clipboard.readText(),
-      [
-        'Act on these notes the reviewer wrote in a lens review. Fix the bugs and risks; answer the questions without changing code.',
-        '',
-        '1. [risk · reviewer] src/orders.ts:10',
-        '   deleted is a string column',
-        '',
-      ].join('\n'),
-    );
-    assert.ok($('[data-part="ov-real-copy"]').hasAttribute('data-copied'));
-    assert.notEqual(status().label, 'Copied 1 note', 'the button says it, not the status bar');
-    // with a confirmed concern too
-    await key('j');
-    await click($('[data-part="sum-inner"] [data-part="vbtn"][data-mark="real"]'));
-    await key('g');
-    assert.equal($('[data-part="ov-real-count"]').textContent, '1 note and 1 confirmed concern');
-    await click($('[data-part="ov-real-copy"]'));
+    assert.equal($$('#review-copy').length, 0, 'nothing confirmed yet');
+    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '1 note for your agent Copy');
+    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="vbtn"][data-mark="real"]'));
+    assert.equal($$('#nav [data-part="notes-for-agent"]').length, 0);
+    assert.equal($('#review-copy').textContent!.trim(), '2');
+    assert.equal($('#review-copy').dataset.tip, 'Copy 2 for your agent');
+    await click($('#review-copy'));
     const text = await navigator.clipboard.readText();
     assert.ok(text.startsWith('Act on these lens review findings: the reviewer raised some and confirmed the others.'));
-    assert.ok(text.includes('2. [bug] src/orders.ts:10 — findOrders'));
+    assert.ok(text.includes('[risk · reviewer] src/orders.ts:10'));
+    assert.ok(text.includes('[bug] src/orders.ts:10 — findOrders'));
+    assert.ok($('#review-copy').hasAttribute('data-copied'));
+    assert.notEqual(status().label, 'Copied 2', 'the button says it, not the status bar');
   } finally {
     await close();
   }
 });
 
-test('your notes are marked in the tree and the summary list, and ⇧N steps through them', async () => {
+test('your notes are marked in the tree, and ⇧N steps through them', async () => {
   const removedNote = storedNote({
     id: 'n2',
     side: 'old',
@@ -195,45 +186,6 @@ test('your notes are marked in the tree and the summary list, and ⇧N steps thr
     assert.deepEqual(landed(), ['−17']);
     await key('N', { shiftKey: true });
     assert.deepEqual(landed(), ['−17'], 'no file after it holds one');
-
-    await key('v');
-    // the summary list shows a change's notes as its signals, by their kind, beside the agent's
-    const icons = Object.fromEntries(
-      $$('#nav [data-part="inbox-card"]').map((card) => [
-        card.querySelector('[data-part="caption-unit"]')!.textContent,
-        [...card.querySelectorAll('[data-part="icons"] [class*="sig-"]')].map((icon) =>
-          [...icon.classList].find((name) => name.startsWith('sig-')),
-        ),
-      ]),
-    );
-    assert.deepEqual(icons['findOrders'], ['sig-bug', 'sig-risk'], "the agent's bug, the reader's risk");
-    assert.equal(
-      $$('#nav [data-part="inbox-card"] [data-part="icons"] .sig-risk')[0].getAttribute('data-tip'),
-      'your risk: deleted is a string column',
-    );
-    assert.equal($$('#nav [data-part="inbox-card"] [data-part="note-mark"]').length, 0, 'no dot of its own');
-    // from the overview: the first change in the list's order with a note, on that note
-    await key('N', { shiftKey: true });
-    assert.equal($('[data-part="summary-pane"] h1').textContent, 'legacyTotal is gone');
-    assert.deepEqual(
-      $$('[data-part="unit-code"] .row.landed').map((row) => row.dataset.old),
-      ['17'],
-    );
-  } finally {
-    await close();
-  }
-});
-
-test("a note of yours counts in the summary list's filter, by its kind", async () => {
-  await openWithNotes([storedNote()]); // a risk, on findOrders' line 10
-  try {
-    await key('v');
-    assert.equal($('#sig-filter [data-value="risk"] [data-part="n"]').textContent, '1', 'the agent flagged no risk');
-    await click($('#sig-filter [data-value="risk"]'));
-    assert.deepEqual(
-      $$('[data-part="inbox-card"] [data-part="caption-unit"]').map((name) => name.textContent),
-      ['findOrders'],
-    );
   } finally {
     await close();
   }
@@ -269,13 +221,6 @@ test('without a summary, the sidebar counts the notes for the agent and copies t
     await click($('#notes-copy'));
     assert.ok((await navigator.clipboard.readText()).includes('1. [risk · reviewer] src/orders.ts:10'));
     assert.ok($('#notes-copy').hasAttribute('data-copied'));
-  } finally {
-    await close();
-  }
-  // with a summary, the overview does it: the sidebar says nothing
-  await openWithNotes([storedNote()]);
-  try {
-    assert.equal($$('#nav [data-part="notes-for-agent"]').length, 0);
   } finally {
     await close();
   }

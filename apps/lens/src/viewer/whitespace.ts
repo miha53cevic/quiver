@@ -6,7 +6,6 @@
 
 import type { RemovedBlock } from '../cli-app/model.ts';
 import type { ViewerPayload } from '../cli-app/render/web/server.ts';
-import type { AnchoredRemoval, ViewUnit } from '../cli-app/summary/view.ts';
 
 type ViewFile = ViewerPayload['files'][number];
 
@@ -121,47 +120,5 @@ export function ignoringWhitespace(file: ViewFile): ViewFile {
     };
   }
   fileCache.set(file, shown);
-  return shown;
-}
-
-const unitCache = new WeakMap<ViewUnit, { file: ViewFile; unit: ViewUnit }>();
-
-/**
- * A unit as drawn with whitespace ignored, by what its file (`file`, as the payload has it) loses:
- * its lines that are now unchanged, and its removed ones, each part of a block that's left shown
- * where the file shows it.
- */
-export function unitIgnoringWhitespace(unit: ViewUnit, file: ViewFile | null): ViewUnit {
-  if (!file) return unit;
-  const cached = unitCache.get(unit);
-  if (cached && cached.file === file) return cached.unit;
-  const only = whitespaceOnly(file);
-  let shown = unit;
-  if (only.lines.size > 0) {
-    const anchorOf = new Map<number, number>();
-    // each removed line left shown: the new-side line it shows after
-    for (const block of ignoringWhitespace(file).removals || [])
-      block.lines.forEach((_, lineIndex) => anchorOf.set(block.oldStart + lineIndex, block.afterLine));
-    const removals: AnchoredRemoval[] = [];
-    for (const block of unit.removals) {
-      let piece: AnchoredRemoval | null = null;
-      block.lines.forEach((text, lineIndex) => {
-        const oldLine = block.oldStart + lineIndex;
-        if (only.old.has(oldLine)) {
-          piece = null;
-          return;
-        }
-        if (!piece) {
-          // the block's own start keeps the anchor the server gave it
-          const anchor = lineIndex === 0 ? block.anchor : (anchorOf.get(oldLine) ?? block.anchor);
-          piece = { afterLine: anchorOf.get(oldLine) ?? block.afterLine, oldStart: oldLine, lines: [], anchor };
-          removals.push(piece);
-        }
-        piece.lines.push(text);
-      });
-    }
-    shown = { ...unit, changedLines: unit.changedLines.filter((line) => !only.lines.has(line)), removals };
-  }
-  unitCache.set(unit, { file, unit: shown });
   return shown;
 }

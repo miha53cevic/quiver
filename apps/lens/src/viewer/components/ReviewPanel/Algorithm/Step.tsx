@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { stepCite, type AlgorithmStep, type StepPart } from '../../../model/pseudocode.ts';
-import { openCited } from '../../../actions/summary.ts';
+import { openCite } from '../../../actions/summary.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 
@@ -58,7 +58,7 @@ export function Step({ step, heading, whole, under, onOpen }: StepProps) {
       }}
       onClick={() => {
         onOpen?.();
-        openCited(row.unit, row.line);
+        openCite(row.unit, row.line);
       }}
     >
       <span className='[overflow-wrap:anywhere]'>

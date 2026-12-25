@@ -1,49 +1,29 @@
-// The Code view and the Summary tab: switching between them, jumping to a line.
+// What moved on the server (the stamp poll), the newer review it brings, and jumping to a line.
 
 import type { StampResponse } from '../../cli-app/api/contract.ts';
-import { commit, getState, type LensState, toggled, update, type View } from '../store.ts';
+import { commit, getState, toggled, update } from '../store.ts';
 import { flashRow } from '../shared.ts';
 import { fileSpans } from '../rows.ts';
 import { showsHunksOnly } from '../model/plans.ts';
-import { revealIfTest, visibleActive, withTab } from './tabs.ts';
+import { revealIfTest, withTab } from './tabs.ts';
 import { openFoldAround } from './folds.ts';
 import { revealInTree } from './tree.ts';
 import { isBusy, runGoing } from '../model/status.ts';
 import type { Watcher } from '../../ui/poll.ts';
 import { api, noteDone, reach, tracked } from './status.ts';
-import { measure } from './timings.ts';
+import { hasReview } from '../model/review.ts';
 import { revealColumn } from './reveal.ts';
 
-function viewChange(state: LensState, view: View): Partial<LensState> {
-  if (view === state.view) return {};
-  return view === 'code' ? { view, ...visibleActive({ ...state, view }) } : { view };
-}
-
-export function setView(view: View): void {
-  const state = getState();
-  if (view === 'summary' && !state.data.summary) return;
-  if (view !== state.view) measure('view ' + view)();
-  update({ ...viewChange(state, view), ...(view === 'summary' && { summaryChecking: true }) });
-  if (view === 'summary') {
-    if (state.summaryDot) loadSummary().finally(() => update({ summaryChecking: false }));
-    else void checkStamp(); // a submit since the last poll
-  }
-}
-
-/**
- * `branch`: another branch was checked out, and the summary is read under its key now.
- * `partial`: a write of a run still going; the run is the status, so nothing is said of it.
- */
-async function loadSummary(why: 'new' | 'branch' | 'partial' = 'new'): Promise<void> {
+/** `branch`: another branch was checked out, and the summary is read under its key now. */
+export async function loadSummary(why: 'new' | 'branch' = 'new'): Promise<void> {
   await tracked(
-    { id: 'summary', label: 'Loading the new summary…', failed: "Couldn't load the new summary" },
+    { id: 'summary', label: 'Loading the new review…', failed: "Couldn't load the new review" },
     async () => {
       const summary = await api('GET /api/summary');
       // only once it's loaded: a failed load is tried again
       update((state) => ({ summaryDot: false, data: summary ? { ...state.data, summary } : state.data }));
-      if (why === 'branch') noteDone('Another branch is checked out: the summary is read for it');
-      else if (why === 'new')
-        noteDone(summary && summary.stamp === null ? 'The summary was cleared' : 'New summary loaded');
+      if (why === 'branch') noteDone('Another branch is checked out: the review is read for it');
+      else noteDone(summary && summary.stamp === null ? 'The review was cleared' : 'New review loaded');
     },
   );
 }
@@ -51,7 +31,7 @@ async function loadSummary(why: 'new' | 'branch' | 'partial' = 'new'): Promise<v
 /**
  * What moved since this page's analysis, asked in one request: a summary the agent submitted
  * (it lands in summary.json), and the code itself (an edit, a `git add`, a new file).
- * The reader is told; nothing on screen changes until they open the Summary tab or refresh.
+ * The reader is told, and a newer review waits for them to show it; the first one shows at once.
  */
 export async function checkStamp(): Promise<void> {
   try {
@@ -59,7 +39,7 @@ export async function checkStamp(): Promise<void> {
     const response = await reach('/api/stamp');
     if (!response.ok) return;
     const stamp: StampResponse = await response.json();
-    const { data, changedOnDisk, summaryBuild, summaryDot, view } = getState();
+    const { data, changedOnDisk, summaryBuild, summaryDot } = getState();
     // only what both sides know: a review without a fingerprint (a PR) claims nothing
     const changed = stamp.change !== null && data.changeStamp !== null && stamp.change !== data.changeStamp;
     if (changed !== changedOnDisk) update({ changedOnDisk: changed });
@@ -77,18 +57,16 @@ export async function checkStamp(): Promise<void> {
       await loadSummary('branch');
       return;
     }
-    // null too: the summary was cleared, here or from another viewer of the same repository
-    // a run writes summary.json at every step (prepare, each submit): while it goes, the Summary
-    // tab takes each write as it lands, and "New summary waiting" waits for the run's end
-    if (data.summary && stamp.summary !== data.summary.stamp) {
-      const going = runGoing(getState()) !== null;
-      if (view === 'summary') await loadSummary(going ? 'partial' : 'new');
-      else if (!going && !summaryDot) update({ summaryDot: true });
+    // null too: the summary was cleared, here or from another viewer of the same repository.
+    // A run writes summary.json at every step (prepare, each submit): it's taken once the run is over,
+    // at once when nothing is shown yet, else when the reader shows it ("Newer review ready")
+    if (data.summary && stamp.summary !== data.summary.stamp && runGoing(getState()) === null) {
+      // a cleared review goes at once too: there's nothing newer to wait for
+      if (!hasReview(data.summary) || stamp.summary === null) await loadSummary();
+      else if (!summaryDot) update({ summaryDot: true });
     }
   } catch {
     /* server gone — nothing to do */
-  } finally {
-    if (getState().summaryChecking) update({ summaryChecking: false });
   }
 }
 
@@ -112,7 +90,7 @@ export const stampWatcher: Watcher = {
 };
 
 /**
- * Show the target line in the code view: expand a hidden stretch or a fold covering it,
+ * Show the target line in the code: expand a hidden stretch or a fold covering it,
  * scroll it centered, and flash it. With `at` (0-based characters of the line), the code also
  * scrolls sideways to them when they're out of sight.
  */
@@ -134,7 +112,6 @@ export function jumpToLine(
       (span) => span.gap !== undefined && line >= span.start && line <= span.end,
     );
     return {
-      ...viewChange(state, 'code'),
       ...revealIfTest(state, fileIndex),
       ...revealInTree(state, fileIndex),
       tabs: withTab(tabs, state.active, fileIndex),

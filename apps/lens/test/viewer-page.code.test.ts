@@ -287,7 +287,7 @@ pageTest('removed lines show where they were removed; x hides them', async () =>
   assert.deepEqual(rows(), HUNKS);
 });
 
-pageTest('word diff (d, on by default) marks the words a replaced line changed, in both views', async (page) => {
+pageTest('word diff (d, on by default) marks the words a replaced line changed, on both sides', async (page) => {
   const added = () => $$('#code .row[data-line="10"] .w-add').map((word) => word.textContent);
   assert.equal($('#word-diff').getAttribute('aria-checked'), 'true', 'on by default');
   await key('d');
@@ -302,12 +302,6 @@ pageTest('word diff (d, on by default) marks the words a replaced line changed, 
   await key('x');
   assert.deepEqual(added(), [], 'with the removed lines hidden there is no pair to show');
   await key('x');
-  await key('v');
-  await key('j');
-  assert.deepEqual(
-    $$('[data-part="unit-code"] .row[data-line="10"] .w-add').map((word) => word.textContent),
-    ['and deleted = 0'],
-  );
 });
 
 /** The payload with line 11 re-indented as well: removed and added again, only its whitespace changed. */
@@ -351,7 +345,7 @@ pageTest(
 /** Side by side's rows: "10|11" old|new numbers, "−9|·" a removed line beside nothing, "R6" a fold, "⋯" a gap */
 
 pageTest(
-  'side by side (l, on by default) puts each removed line beside what replaced it, in both views',
+  'side by side (l, on by default) puts each removed line beside what replaced it',
   async (page) => {
     assert.ok($$('#code .srow').length > 0, 'on by default');
     await key('l');
@@ -419,14 +413,6 @@ pageTest(
       $$('#code .half.right[data-line="10"] .w-add').map((word) => word.textContent),
       ['and deleted = 0'],
     );
-    await key('v');
-    await key('j');
-    assert.ok($('[data-part="unit-code"] .code').classList.contains('split'), 'the Summary tab too');
-    assert.ok($$('[data-part="unit-code"] .srow').length > 0);
-    assert.equal($$('[data-card="unit-card"] [data-part="ruler"]').length, 0);
-    await key('l');
-    assert.equal($$('[data-part="unit-code"] .srow').length, 0, 'l works on the Summary tab');
-    assert.deepEqual(postedView(page).at(-1), { sideBySide: false });
   },
   // the viewer's own default, not the harness's
   { sideBySide: undefined },
@@ -462,11 +448,11 @@ pageTest(
   },
 );
 
-/** The overview ruler's ticks: "add N9" a run of changes from line 9, "del O17" removed lines, "bug N10" a concern */
+/** The overview ruler's ticks: "add N9" a run of changes from line 9, "del O17" removed lines, "bug N10" a finding */
 
 pageTest('the ruler ticks the changes by row; a click opens the fold around one and flashes it', async () => {
   // the changed log line (9) is folded: its tick sits at the fold's pill, one run with line 10
-  assert.deepEqual(ticks(), ['del O9', 'add N9', 'del O17']);
+  assert.deepEqual(ticks(), ['del O9', 'add N9', 'del O17', 'bug N10', 'breaks O17']);
   const tick = $$('[data-part="code-pane"] [data-part="ruler"] [data-part="tick"]')[1];
   // rows: ⋯ R6 −9 R9 10 … (20 on screen): the run is rows 3–4
   assert.equal(tick.style.top, (3 / 20) * 100 + '%');
@@ -476,19 +462,17 @@ pageTest('the ruler ticks the changes by row; a click opens the fold around one 
   assert.ok($('#code .row[data-line="9"]').classList.contains('flash'));
 });
 
-pageTest("a unit's ruler ticks its open concerns too; a dismissed one drops off", async () => {
-  await key('v');
-  await key('j');
-  assert.deepEqual(ticks('[data-card="unit-card"]'), ['del O9', 'add N9', 'bug N10']);
-  // only a concern's tick takes the concern color
+pageTest("the ruler ticks the agent's open findings too; a dismissed one drops off", async () => {
+  // only a finding's tick takes its kind's color
   assert.deepEqual(
-    $$('[data-card="unit-card"] [data-part="ruler"] [data-part="tick"]:not([data-kind="add"], [data-kind="del"])').map(
+    $$('[data-part="code-pane"] [data-part="ruler"] [data-part="tick"]:not([data-kind="add"], [data-kind="del"])').map(
       (tick) => tick.dataset.label,
     ),
-    ['N10'],
+    ['N10', 'O17'],
   );
-  await click($('[data-part="sum-inner"] [data-part="vbtn"][data-mark="dismissed"]'));
-  assert.deepEqual(ticks('[data-card="unit-card"]'), ['del O9', 'add N9']);
+  const bug = $('#code [data-part="line-note"][data-kind="bug"]');
+  await click(bug.querySelector('[data-part="vbtn"][data-mark="dismissed"]')!);
+  assert.deepEqual(ticks(), ['del O9', 'add N9', 'del O17', 'breaks O17']);
 });
 
 pageTest('hide tests: t shows the test file, and hiding it again leaves it', async () => {
@@ -576,20 +560,6 @@ pageTest(
   '',
   () => withMarks({ files: ['src/orders.ts@old'] }),
 );
-
-test('a change reviewed before its code changed says so in the Summary list', async () => {
-  const unit = payload.summary!.units.find((candidate) => candidate.name === 'findOrders')!;
-  await open({}, '', '', withMarks({ units: [unit.id + '@old'] }));
-  try {
-    await key('v');
-    const item = $$('[data-part="inbox-card"]').find(
-      (candidate) => candidate.querySelector('[data-part="caption-unit"]')!.textContent === 'findOrders',
-    )!;
-    assert.ok(item.textContent!.includes('changed since you read it'));
-  } finally {
-    await close();
-  }
-});
 
 pageTest('the review pill marks the file viewed and opens the next one, stopping at the ends of the tree', async () => {
   const pill = () => $('#review-next').textContent!.trim();
@@ -729,16 +699,6 @@ pageTest(
     assert.equal($('#code .row[data-line]').textContent, firstLine);
   },
 );
-
-pageTest('Code | Summary is one switch: the picked view is checked, and a click or v moves it', async () => {
-  const picked = () => $('#view-switch [aria-pressed="true"]').id;
-  assert.equal($('#view-switch').getAttribute('role'), 'group');
-  assert.equal(picked(), 'view-code');
-  await click($('#view-summary'));
-  assert.equal(picked(), 'view-summary');
-  await key('v');
-  assert.equal(picked(), 'view-code');
-});
 
 pageTest('the tree filter offers its clear button only while there is text, and it empties the filter', async () => {
   const files = treeFiles().length;
@@ -886,7 +846,7 @@ pageTest('the code clears the review pill, as the ruler does', async () => {
   assert.ok($('#code').classList.contains('pb-16'));
 });
 
-pageTest('removed lines keep their syntax colors, in both views', async () => {
+pageTest('removed lines keep their syntax colors', async () => {
   const colored = (selector: string) => $$(selector).filter((row) => row.querySelector('span[style*="color"]'));
   // the blank one has nothing to color
   const removed = $$('#code .row.removed').filter((row) => row.lastElementChild!.textContent!.trim() !== '');
@@ -896,9 +856,6 @@ pageTest('removed lines keep their syntax colors, in both views', async () => {
     removed[0].lastElementChild!.textContent,
     '  const rows = await db.query("select * from orders where user = ?", [userId]);',
   );
-  await key('v');
-  await key('j');
-  assert.ok(colored('[data-part="unit-code"] .row.removed').length > 0, 'the Summary tab too');
 });
 
 pageTest("the page's tooltip: a button's shows on hover, after a wait, and leaves with the pointer", async () => {
@@ -1113,6 +1070,9 @@ pageTest(
     assert.ok($('#code .row[data-old="17"]').classList.contains('landed'));
   },
   { editorLayout: true, inEditor: true },
+  '',
+  // no review: a finding on a removed line would show its change from the start
+  () => ({ ...payload, summary: null }),
 );
 
 pageTest(
@@ -1123,20 +1083,4 @@ pageTest(
     assert.equal(barButtons().length, 0);
   },
   { editorLayout: true, inEditor: true, hideTests: false },
-);
-
-pageTest(
-  "the Editor layout on the Summary tab: a deleted unit's lines show, a change's on a click",
-  async () => {
-    const unitCode = '[data-part="unit-code"]';
-    await key('v');
-    await key('j');
-    assert.deepEqual(removedRows(unitCode), []);
-    await click($(unitCode + ' .row[data-line="10"] button.gutter-bar'));
-    assert.deepEqual(removedRows(unitCode), ['9']);
-    await key('j');
-    assert.deepEqual(removedRows(unitCode), ['17', '18', '19', '20']);
-    assert.equal(barButtons(unitCode).length, 0, 'nothing to close them to');
-  },
-  { editorLayout: true, inEditor: true },
 );

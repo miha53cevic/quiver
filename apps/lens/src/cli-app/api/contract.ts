@@ -171,7 +171,6 @@ export interface SettingsRequest {
 export interface ViewSettings {
   hideTests?: boolean;
   hunksOnly?: boolean;
-  fullUnits?: boolean;
   wordDiff?: boolean;
   ignoreWhitespace?: boolean;
   sideBySide?: boolean;

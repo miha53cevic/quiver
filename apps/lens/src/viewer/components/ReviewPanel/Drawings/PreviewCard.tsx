@@ -4,7 +4,6 @@ import type { PreviewView } from '../../../../cli-app/summary/view.ts';
 import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { UnitChips } from './UnitChips.tsx';
-import { openUnitFromPreview } from '../../../actions/previews.ts';
 import { Card } from '@quiver/ui/Card.tsx';
 
 /**
@@ -26,23 +25,19 @@ function PreviewFrame({ title, src, fill = false }: { title: string; src: string
 
 /**
  * A screen as the agent drew it, in the project's own look, alone in a sandboxed frame: its script
- * is lens's (it outlines the unit after the #, and posts its height: actions/previews.ts). On the
- * overview a unit's chip outlines it here and the page stays; on a unit's page it opens that unit.
+ * is lens's (it outlines the unit after the #, and posts its height: actions/previews.ts). A unit's
+ * chip outlines it here, and again takes the outline away.
  * Expanded, the same screen fills a dialog; it shares the card's moment and outline.
  */
-export function PreviewCard({ preview, unitId }: { preview: PreviewView; unitId: string | null }) {
+export function PreviewCard({ preview }: { preview: PreviewView }) {
   const [moment, setMoment] = useState<Moment>('now');
   const [outlined, setOutlined] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const shown = moment === 'before' && preview.before ? preview.before : preview.now;
-  const picked = unitId ?? outlined;
+  const picked = outlined;
   const src = shown + (picked ? '#' + encodeURIComponent(picked) : '');
   const pick = (id: string) => {
-    if (unitId === null) setOutlined(outlined === id ? null : id);
-    else if (id !== unitId) {
-      setExpanded(false);
-      openUnitFromPreview(id, preview.title);
-    }
+    setOutlined(outlined === id ? null : id);
   };
   const beforeNow = preview.before && <BeforeNow value={moment} onChange={setMoment} />;
   const chips = <UnitChips units={preview.units} picked={picked} onPick={pick} />;

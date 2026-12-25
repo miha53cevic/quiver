@@ -129,7 +129,10 @@ export async function runSummary(rest: string[], cwd: string): Promise<void> {
         console.log(
           `${outside.length} unit${outside.length === 1 ? ' is' : 's are'} in no flow — add each to the story it serves (or to "${HOUSEKEEPING}"):`,
         );
-        const flagged = (id: string) => (outcome.stored.units[id].needsLook ? ' (has a concern or break)' : '');
+        const flagged = (id: string) => {
+          const unit = outcome.stored.units[id];
+          return unit.concerns.length > 0 || unit.breaks.length > 0 ? ' (has a concern or break)' : '';
+        };
         for (const id of outside.slice(0, 20)) console.log(`  - ${id}${flagged(id)}`);
         if (outside.length > 20) console.log(`  - … and ${outside.length - 20} more`);
       }

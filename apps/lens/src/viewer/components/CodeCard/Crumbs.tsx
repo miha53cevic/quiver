@@ -6,11 +6,10 @@ import { tipAttrs } from '@quiver/ui/Tip.tsx';
 const SEPARATOR = <ChevronRight size={12} className='flex-none text-faint' aria-hidden />;
 
 /**
- * The file's path as an editor's breadcrumb: its folders, the file, and
- * the part of it a summary unit is. A long path gives way in its folders, the outermost first (they
+ * The file's path as an editor's breadcrumb: its folders and the file. A long path gives way in its folders, the outermost first (they
  * overflow at the start): the name and the folders nearest it stay whole.
  */
-export function Crumbs({ path, scope }: { path: string; scope?: string }) {
+export function Crumbs({ path }: { path: string }) {
   const name = baseName(path);
   const folders = path
     .slice(0, path.length - name.length)
@@ -38,14 +37,6 @@ export function Crumbs({ path, scope }: { path: string; scope?: string }) {
       <span data-part='crumb-file' className='flex-none font-medium text-foreground'>
         {name}
       </span>
-      {scope && (
-        <>
-          {SEPARATOR}
-          <span data-part='crumb-scope' className='min-w-0 overflow-hidden font-medium text-ellipsis text-foreground'>
-            {scope}
-          </span>
-        </>
-      )}
     </nav>
   );
 }

@@ -211,14 +211,3 @@ export function SplitGapRow({ start, end, oldStart, oldEnd, gapKey, gutter }: Sp
     </div>
   );
 }
-
-/** Where the shown code jumps (a unit's ranges break). */
-export function BreakRow({ gutter }: { gutter: number }) {
-  return (
-    <div className='row unit-gap'>
-      <span className='num'>{'⋯'.padStart(gutter)}</span>
-      <span className='mark' />
-      <span />
-    </div>
-  );
-}

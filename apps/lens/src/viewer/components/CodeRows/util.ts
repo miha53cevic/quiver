@@ -1,13 +1,11 @@
 import type { CSSProperties, MouseEvent } from 'react';
-import { getState } from '../../store.ts';
 import { openSearch } from '../../actions/dialogs.ts';
 
 const IDENTIFIER_CHARACTER = /[A-Za-z0-9_$]/;
 
 /**
- * Find usages: alt-click an identifier in either view's code, and search for it as a whole word. From
- * the Code view the tab being read is pinned, as the jump is a detour to come back from; the Summary
- * view is come back to with v.
+ * Find usages: alt-click an identifier in the code, and search for it as a whole word. The tab being
+ * read is pinned, as the jump is a detour to come back from.
  */
 export function findUsages(event: MouseEvent) {
   if (!event.altKey) return;
@@ -36,7 +34,7 @@ export function findUsages(event: MouseEvent) {
   const word = text.slice(start, end);
   if (!word || /^\d+$/.test(word)) return;
   event.preventDefault();
-  openSearch(word, { word: true, matchCase: true, pinOrigin: getState().view === 'code' });
+  openSearch(word, { word: true, matchCase: true, pinOrigin: true });
 }
 
 /** Unwrapped side by side: how wide a half that shows the widest line is (the stylesheet's --widest and --gutter, in characters); its scrollbar's track. */

@@ -7,15 +7,12 @@ import { CODE_SIZE_COOKIE, CODE_SIZE_DEFAULT, steppedSize } from '../codeSize.ts
 import { CODE_FONT_COOKIE, CODE_FONT_MAX } from '../codeFont.ts';
 import { stepZoom } from '@quiver/ui/zoom.ts';
 import { UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT } from '../../cli-app/zoom.ts';
-import { type Unit, unitViewKey } from '../model/signals.ts';
-import { fileProgress, type Progress, unitProgress } from '../model/progress.ts';
+import { fileProgress, type Progress } from '../model/progress.ts';
 import { toggledMark } from '../model/viewed.ts';
-import { currentUnit } from '../model/summaryList.ts';
 import { type Layout, layoutOf } from '../model/plans.ts';
 import { visibleActive } from './tabs.ts';
 import { saveMark } from './marks.ts';
 import { saveView } from './viewSettings.ts';
-import { inboxMark } from './inbox.ts';
 import { pop, slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
 
 // The sidebar: collapsed or not, its width (its folders are actions/tree.ts).
@@ -43,22 +40,17 @@ export function setNavWidth(width: number): void {
   void saveView({ navWidth: width });
 }
 
-// The view settings: hunks only, full units, removed lines, word diff, ignore whitespace, side by side, the layout, wrap lines, hide tests, the fold level.
+// The view settings: hunks only, removed lines, word diff, ignore whitespace, side by side, the layout, wrap lines, hide tests, the fold level.
 
 export function setHunksOnly(on: boolean): void {
   update({ hunksOnly: on, expandedGaps: new Set() }); // toggling starts fresh — no stale expansions
   void saveView({ hunksOnly: on });
 }
 
-export function setFullUnits(on: boolean): void {
-  update({ fullUnits: on });
-  void saveView({ fullUnits: on });
-}
-
 export function setHideTests(on: boolean): void {
   update((state) => ({
     hideTests: on,
-    ...(state.view === 'code' ? visibleActive({ ...state, hideTests: on }) : {}),
+    ...visibleActive({ ...state, hideTests: on }),
   }));
   void saveView({ hideTests: on });
 }
@@ -164,22 +156,8 @@ export function toggleFileViewed(fileIndex: number): void {
   confirmMark(before, fileProgress(getState()), fileIndex === state.active);
 }
 
-export function toggleUnitViewed(unit: Unit | null): void {
-  if (!unit) return;
-  const state = getState();
-  const key = unitViewKey(unit);
-  const viewedUnits = toggledMark(state.viewedUnits, key);
-  void saveMark({ list: 'units', key, on: viewedUnits.has(key) });
-  const before = unitProgress(state);
-  const inbox = inboxMark(state, unit, viewedUnits);
-  commit({ viewedUnits, ...inbox?.patch });
-  inbox?.done();
-  const open = currentUnit(state);
-  confirmMark(before, unitProgress(getState()), !!open && unitViewKey(open) === unitViewKey(unit));
-}
-
 /**
- * A mark the reader just made: the review pill swells when it's the open file's or change's, and
+ * A mark the reader just made: the review pill swells when it's the open file's, and
  * the ring when it was the last one. Unmarking says nothing.
  */
 function confirmMark(before: Progress | null, after: Progress | null, open: boolean) {

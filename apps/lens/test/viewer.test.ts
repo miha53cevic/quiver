@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { bundleViewer } from '../src/cli-app/render/web/bundle.ts';
 import {
   fileSpans,
-  contextSpans,
-  declaredIn,
   hiddenCount,
   changeRows,
   closableChanges,
@@ -13,19 +11,16 @@ import {
   oldStretch,
   pairRows,
   planCode,
-  unitSpans,
   type CodeItem,
   type RemovedLine,
   type SplitItem,
 } from '../src/viewer/rows.ts';
 import { lineHtml, pairWordDiffs, splitAt, wordDiff } from '../src/viewer/wordDiff.ts';
-import { ignoringWhitespace, unitIgnoringWhitespace } from '../src/viewer/whitespace.ts';
+import { ignoringWhitespace } from '../src/viewer/whitespace.ts';
 import { FONT_BOLD, FONT_ITALIC, FONT_STRIKETHROUGH, FONT_UNDERLINE } from '../src/cli-app/render/fontStyle.ts';
-import { railEntries } from '../src/viewer/model/steps.ts';
 import { revealScroll } from '../src/viewer/model/reveal.ts';
 import { fuzzyPath } from '../src/viewer/model/fuzzy.ts';
 import type { FileFoldModel, RemovedBlock } from '../src/cli-app/model.ts';
-import type { ViewUnit } from '../src/cli-app/summary/view.ts';
 import {
   algorithmBlocks,
   algorithmCounts,
@@ -62,12 +57,8 @@ function show(items: CodeItem[]): string[] {
         return '-' + item.old;
       case 'gap':
         return 'gap:' + item.start + '-' + item.end;
-      case 'break':
-        return '⋯';
       case 'region':
         return 'R' + item.region.startLine + '-' + item.region.endLine + '[' + show(item.body).join(',') + ']';
-      case 'context':
-        return item.side + (item.open ? '[' + show(item.body).join(',') + ']' : '');
     }
   });
 }
@@ -108,12 +99,8 @@ function showSplit(items: SplitItem[]): string[] {
         return (item.removed ? '-' + item.removed.old : '·') + '|' + (item.line ?? '·');
       case 'gap':
         return 'gap:' + item.start + '-' + item.end;
-      case 'break':
-        return '⋯';
       case 'region':
         return 'R' + item.region.startLine + '-' + item.region.endLine + '[' + showSplit(item.body).join(',') + ']';
-      case 'context':
-        return item.side + '[' + showSplit(item.body).join(',') + ']';
     }
   });
 }
@@ -191,8 +178,6 @@ function showEditor(items: CodeItem[]): string[] {
       }
       case 'region':
         return ['R[' + showEditor(item.body).join(',') + ']'];
-      case 'context':
-        return [item.side + '[' + showEditor(item.body).join(',') + ']'];
       default:
         return show([item]);
     }
@@ -273,71 +258,9 @@ test('fileSpans: hunks only hides the unchanged stretch behind a gap until its k
   assert.deepEqual(fileSpans(file, true, new Set(['src/a.ts:14'])), [{ start: 1, end: 20 }]);
 });
 
-test('planCode: no lines to show still shows the removed lines (a deleted file or unit)', () => {
+test('planCode: no lines to show still shows the removed lines (a deleted file)', () => {
   const removed = [{ text: 'gone', old: 1 }];
   assert.deepEqual(show(planCode([], [], (after) => (after === 0 ? removed : []))), ['-1']);
-});
-
-test("unitSpans + planCode: a unit's ranges break with ⋯; removed lines anchored before a range open it", () => {
-  const unit = {
-    id: 'src/a.ts#f',
-    ranges: [
-      { start: 1, end: 5 },
-      { start: 12, end: 15 },
-    ],
-    changedLines: [13],
-    removals: [{ anchor: 11, afterLine: 11, oldStart: 3, lines: ['gone'] }],
-    summary: null,
-  } as unknown as ViewUnit;
-  const removedAt = (after: number) =>
-    unit.removals
-      .filter((block) => block.anchor === after)
-      .map((block) => ({ text: block.lines[0], old: block.oldStart }));
-
-  // whole, though 1–5 is far from the change and the removal: the Summary tab doesn't follow hunks only
-  const spans = unitSpans(unit);
-  assert.deepEqual(spans, [
-    { start: 1, end: 5 },
-    { start: 12, end: 15 },
-  ]);
-  assert.deepEqual(show(planCode(spans, file.regions, removedAt)), [
-    ...['L1', 'R2-4[L2,L3,L4]', 'L5', '⋯', '-3', 'L12', 'L13', 'L14', 'L15'],
-  ]);
-});
-
-test("contextSpans: the file above the unit's first line and below its last, whole", () => {
-  const unit = {
-    id: 'src/a.ts#f',
-    ranges: [
-      { start: 8, end: 9 },
-      { start: 11, end: 12 },
-    ],
-    changedLines: [10],
-    removals: [{ anchor: 10, afterLine: 10, oldStart: 12, lines: ['old b'] }],
-    summary: null,
-  } as unknown as ViewUnit;
-  assert.deepEqual(contextSpans(unit, file), {
-    above: { key: 'unit:src/a.ts#f:above', start: 1, end: 7, spans: [{ start: 1, end: 7 }] },
-    below: { key: 'unit:src/a.ts#f:below', start: 13, end: 20, spans: [{ start: 13, end: 20 }] },
-  });
-  const atTop = contextSpans({ ...unit, ranges: [{ start: 1, end: 12 }] }, file)!;
-  assert.deepEqual(atTop.above.spans, [], 'a unit on the first line has nothing above it');
-  assert.equal(contextSpans({ ...unit, ranges: [] }, file), null, 'a deleted unit has no place');
-});
-
-test("declaredIn: a stretch's top-level names, in order, without a class's members", () => {
-  const declared: FileFoldModel = {
-    ...file,
-    declarations: [
-      { name: 'a', line: 2, kind: 'function' },
-      { name: 'Box', line: 5, kind: 'class' },
-      { name: 'open', line: 6, kind: 'method' },
-      { name: 'b', line: 9, kind: 'variable' },
-      { name: 'a', line: 12, kind: 'function' },
-    ],
-  };
-  assert.deepEqual(declaredIn(declared, 1, 10), ['a', 'Box', 'b']);
-  assert.deepEqual(declaredIn(declared, 10, 20), ['a']);
 });
 
 // "[changed]" around each marked range
@@ -421,32 +344,6 @@ test('lineHtml: marks cut across highlighted tokens, and the text stays escaped'
   assert.equal(html, '<span style="color:#f00">a <span class="w-add">&lt;</span></span>b');
 });
 
-test("railEntries: a flow's cards to read on its steps, a done step's node where it falls in the flow", () => {
-  const unit = (id: string) => ({ id });
-  const flow = {
-    title: 'Checkout',
-    path: 'repo → service → route',
-    units: { a: 'repo', b: 'service', c: 'service', d: 'route' },
-  };
-  const entries = (toRead: string[], read: string[]) =>
-    railEntries({ flow, toRead: toRead.map(unit), read: read.map(unit) }).map((entry) =>
-      entry.kind === 'unit' ? entry.unit.id : `[${entry.name}${entry.done ? ' ✓' : ''}]`,
-    );
-  assert.deepEqual(entries(['a', 'b', 'c', 'd'], []), ['[repo]', 'a', '[service]', 'b', 'c', '[route]', 'd']);
-  assert.deepEqual(
-    entries(['a', 'd'], ['b', 'c']),
-    ['[repo]', 'a', '[service ✓]', '[route]', 'd'],
-    'between the steps around it',
-  );
-  assert.deepEqual(entries(['d'], ['a', 'b', 'c']), ['[repo ✓]', '[service ✓]', '[route]', 'd']);
-  assert.deepEqual(
-    entries(['a'], ['b', 'c', 'd']),
-    ['[repo]', 'a', '[service ✓]', '[route ✓]'],
-    'and after the last card',
-  );
-  assert.deepEqual(entries(['b', 'c'], []), ['b', 'c'], 'one step present: no rail');
-});
-
 test('ignoringWhitespace: re-indented lines are unchanged, the rest of the change stays, removed lines keep their place', () => {
   const source = [
     'function retry(op) {',
@@ -483,15 +380,6 @@ test('ignoringWhitespace: re-indented lines are unchanged, the rest of the chang
   assert.equal(ignoringWhitespace(file), shown, 'one object per file: the rows keep their caches');
   const plain = { ...file, removals: [{ afterLine: 1, oldStart: 2, lines: ['  if (op.retry) {'] }] };
   assert.equal(ignoringWhitespace(plain), plain, 'nothing whitespace-only: the file itself');
-
-  const unit = {
-    id: 'retry',
-    changedLines: [2, 3, 4, 5, 6, 7],
-    removals: [{ ...file.removals![0], anchor: 1 }],
-  } as unknown as ViewUnit;
-  const shownUnit = unitIgnoringWhitespace(unit, file);
-  assert.deepEqual(shownUnit.changedLines, [2, 6, 7]);
-  assert.deepEqual(shownUnit.removals, [{ afterLine: 5, oldStart: 5, lines: ['  op.done();'], anchor: 5 }]);
 });
 
 test('revealScroll: a match in sight stays; one in sight from the start goes there; else it lands a third in', () => {

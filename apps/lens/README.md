@@ -11,8 +11,9 @@ questions as you read. lens needs no API key (your agent does the writing) and n
 
 - **Code**: folds what carries no review signal (imports, comments, guards, logging,
   boilerplate) into one-line pills, so you see where the behavior lives.
-- **Summary**: your agent walks you through the change one function at a time: what behaves
-  differently, possible bugs, and callers it may break. lens checks every claim against the code.
+- **Review**: your agent reviews the change: possible bugs, risks, questions and callers it may
+  break, each under its line, with an overview and drawings in a panel under the code. lens checks
+  every claim against the code.
 - **Ask**: ask your agent about the code you're reading; answers cite the lines.
 
 ![The Code view: a file's folds opened one by one, then side by side](docs/media/code.gif)
@@ -30,9 +31,10 @@ Then in the app, **App** (the plug in the tab strip) installs the `lens` command
 ## Use it
 
 1. Open lens and pick a repository and what to review: your changes, a branch, some commits, or a PR.
-2. Read the **Code** tab: the noise is folded, the behavior is left.
-3. For the **Summary**, run `/lens-review` in your agent in the same repository; to answer what you
-   **Ask**, `/lens-ask`. Or pick an agent in Settings → AI, and lens runs it for both.
+2. Read the code: the noise is folded, the behavior is left.
+3. For a **Review**, run `/lens-review` in your agent in the same repository; to answer what you
+   **Ask**, `/lens-ask`. Or pick an agent in Settings → AI, and lens runs it for both (**Review with
+   agent** in the header).
 
 From a terminal: `lens diff` (your uncommitted changes), `lens pr 123` (a GitHub PR), `lens <path>`
 (files or folders, folded). `lens --help` lists the rest.

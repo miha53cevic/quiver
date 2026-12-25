@@ -1,20 +1,20 @@
 import { FolderGit2, GitBranch } from 'lucide-react';
-import type { SummaryView } from '../../../cli-app/summary/view.ts';
+import type { SummaryView } from '../../../../cli-app/summary/view.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
-import { useLens } from '../../store.ts';
-import { isBusy } from '../../model/status.ts';
-import { reviewInWorktree } from '../../actions/summary.ts';
+import { useLens } from '../../../store.ts';
+import { isBusy } from '../../../model/status.ts';
+import { reviewInWorktree } from '../../../actions/summary.ts';
 
 /** A diff that ends at a commit names its whole hash: shown this long, the whole in its tooltip. */
 const SHORT_SHA = 12;
 
 /**
- * What to do instead of running the summary command: this diff ends at a branch that isn't checked
- * out, and a summary is written from the code on disk (`checkoutFirst` on the server). A branch
+ * What to do before the agent can review: this diff ends at a branch that isn't checked
+ * out, and a review is written from the code on disk (`checkoutFirst` on the server). A branch
  * another worktree has can't be checked out here: it is reviewed there (its path is the way). Otherwise lens can make
  * a worktree for it (the desktop app then opens the review in it), or the reader checks it out.
  */
@@ -25,7 +25,7 @@ export function CheckoutFirst({ checkout }: { checkout: NonNullable<SummaryView[
   return (
     <div data-part='checkout-first' className='flex flex-col gap-3'>
       <div>
-        A summary is written from the checked-out code, and this diff ends at{' '}
+        The agent reviews the checked-out code, and this diff ends at{' '}
         <Tag mono icon={<GitBranch size={11} />} className='align-middle' {...tipAttrs(sha && branch)}>
           {sha ? branch.slice(0, SHORT_SHA) : branch}
         </Tag>

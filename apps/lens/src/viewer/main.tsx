@@ -10,12 +10,12 @@ import '@quiver/ui/styles/base.css';
 import '../ui/styles/app.css';
 import { App } from './components/App.tsx';
 import { ErrorBoundary } from '@quiver/ui/ErrorBoundary.tsx';
-import { getState, subscribe, type LensState } from './store.ts';
+import { getState, subscribe, update, type LensState } from './store.ts';
 import { applyTheme } from '@quiver/theme';
 import { CODE_SIZE_DEFAULT } from './codeSize.ts';
 import { cleanCodeFont, codeFontValue } from './codeFont.ts';
 import { applyZoom } from '@quiver/ui/zoom.ts';
-import { setView, stampWatcher } from './actions/views.ts';
+import { stampWatcher } from './actions/views.ts';
 import { openFirstTreeFile } from './actions/tabs.ts';
 import { askWatcher } from './ask/rail.ts';
 import { dropForeignSelection, onSelectionChange } from './ask/selection.ts';
@@ -100,4 +100,5 @@ createRoot(document.getElementById('root')!).render(
 motionReady();
 installTooltips();
 measureLoad();
-if (location.hash === '#summary' && data.summary) setView('summary');
+// opened on the review (`--summary`): the panel open, whatever was left closed
+if (location.hash === '#summary' && data.summary) update({ panelClosed: false });

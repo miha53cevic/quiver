@@ -29,11 +29,12 @@ import { CODE_SIZE_DEFAULT, savedCodeSize } from './codeSize.ts';
 import { savedCodeFont } from './codeFont.ts';
 import { savedZoom, UI_ZOOM_DEFAULT } from '../cli-app/zoom.ts';
 
-export type View = 'code' | 'summary';
 export type { ConcernMark };
 export type SignalId = ConcernKind | 'breaks';
-/** What the list's chips filter by: a signal, any of them, or the concerns the reader dismissed */
-export type SignalFilter = SignalId | 'any' | 'dismissed' | null;
+/** The review panel's tabs */
+export type PanelTab = 'overview' | 'findings' | 'drawings';
+/** Where the review panel sits: under the code, or beside it */
+export type PanelDock = 'bottom' | 'right';
 
 /** An open editor tab. At most one is unpinned: the "preview" tab, reused by the next single-click open. */
 export interface Tab {
@@ -89,7 +90,6 @@ export interface LensState {
   serverGone: boolean;
   /** ⏻ end: the server stopped */
   ended: boolean;
-  view: View;
   /** The open file's index, -1 for none */
   active: number;
   tabs: Tab[];
@@ -101,13 +101,11 @@ export interface LensState {
   openCats: ReadonlySet<string>;
   /** Regions the reader opened or closed one by one (regionKey in model/plans.ts); overrides openCats */
   foldOverrides: ReadonlyMap<string, boolean>;
-  /** Hidden stretches the reader expanded: "path:start" (code view), "unit:<id>:above" / ":below" (summary, full units) */
+  /** Hidden stretches the reader expanded: "path:start" */
   expandedGaps: ReadonlySet<string>;
   showRemoved: boolean;
   hideTests: boolean;
   hunksOnly: boolean;
-  /** The Summary tab shows each unit inside its whole file */
-  fullUnits: boolean;
   /** Mark the words a replaced line changed (wordDiff.ts) */
   wordDiff: boolean;
   /** Lines that changed only in whitespace show as unchanged (whitespace.ts) */
@@ -136,7 +134,6 @@ export interface LensState {
   navQuery: string;
   closedDirs: ReadonlySet<string>;
   viewedFiles: ReadonlySet<string>;
-  viewedUnits: ReadonlySet<string>;
   /**
    * The search palette (⌘P). The <dialog> itself knows whether it's open. `files`: it matches file
    * paths instead of the code (⌘⇧P, or its chip), and stays so until switched back.
@@ -144,11 +141,19 @@ export interface LensState {
   search: { query: string; word: boolean; matchCase: boolean; files: boolean; pinOrigin: boolean; selected: number };
   /** The search palette (⌘P) is open */
   searchOpen: boolean;
-  // Summary tab
-  /** The open unit's id; null: the overview (the tab opens there) */
-  summaryUnit: string | null;
-  /** With no unit open, the flow whose page is shown (its title) over the overview; null: the overview. Opening a unit clears it, so closing one never lands on a page left earlier */
-  summaryFlow: string | null;
+  // The agent's review (model/review.ts)
+  /** The review panel is folded to its tab row */
+  panelClosed: boolean;
+  panelTab: PanelTab;
+  /** The panel fills the editor, the code out of sight */
+  panelMax: boolean;
+  /** The drawing the Drawings tab shows (model/review.ts's ids); null: the first */
+  panelDrawing: string | null;
+  panelDock: PanelDock;
+  /** The panel's height under the code and its width beside it, in CSS px */
+  panelSize: { bottom: number; right: number };
+  /** The finding last opened from the panel: its row is selected, its card ringed, and a dismissed one's card shows */
+  focusedFinding: string | null;
   /** A newer summary waits on the server */
   summaryDot: boolean;
   /** The change on disk isn't the one this page shows anymore, as the last stamp poll found it (a refresh takes it) */
@@ -159,15 +164,6 @@ export interface LensState {
   agentRun: AgentSummaryRun | null;
   /** Every run of the agent going, as the last stamp poll found them: the Running dialog's list */
   agentRuns: AgentRunInfo[];
-  /** Asking the server for a newer summary: the overview holds off on "not written yet" until it knows */
-  summaryChecking: boolean;
-  /** The list filter's text (transient) */
-  sumQuery: string;
-  sumSignal: SignalFilter;
-  /** The inbox's flows (model/inbox.ts keys) the reader or a step opened or folded; any other is open while it has a change to read */
-  inboxFlowOpen: ReadonlyMap<string, boolean>;
-  /** The inbox's flows whose Read area is open */
-  inboxReadOpen: ReadonlySet<string>;
   concernMarks: ReadonlyMap<string, ConcernMark>;
   /** The reader's notes on the review's files, as the server keeps them (.lens/notes/<review>.json) */
   notes: readonly ReaderNote[];
@@ -237,6 +233,11 @@ function loadUiZoom(): number {
 
 /** The sidebar's widths, in CSS px: 0 is its stylesheet's */
 export const NAV_WIDTH = { min: 160, max: 600 };
+/** The review panel's height under the code and width beside it, in CSS px */
+export const PANEL_SIZE = {
+  bottom: { min: 120, max: 720, initial: 300 },
+  right: { min: 320, max: 960, initial: 520 },
+};
 /** The Ask rail's widths, in CSS px */
 export const ASK_WIDTH = { min: 280, max: 720, initial: 360 };
 
@@ -255,7 +256,6 @@ function viewState(
   | 'threshold'
   | 'hideTests'
   | 'hunksOnly'
-  | 'fullUnits'
   | 'wordDiff'
   | 'ignoreWhitespace'
   | 'sideBySide'
@@ -271,7 +271,6 @@ function viewState(
     threshold: view.foldLevel === undefined ? state.threshold : pickedThreshold(view),
     hideTests: view.hideTests ?? state.hideTests,
     hunksOnly: view.hunksOnly ?? state.hunksOnly,
-    fullUnits: view.fullUnits ?? state.fullUnits,
     wordDiff: view.wordDiff ?? state.wordDiff,
     ignoreWhitespace: view.ignoreWhitespace ?? state.ignoreWhitespace,
     sideBySide: view.sideBySide ?? state.sideBySide,
@@ -298,7 +297,6 @@ const defaultState: LensState = {
   handoffCopied: false,
   serverGone: false,
   ended: false,
-  view: 'code', // Code is always the default
   active: -1, // set at start-up (main.tsx)
   tabs: [],
   tabMenu: -1,
@@ -311,7 +309,6 @@ const defaultState: LensState = {
   showRemoved: true,
   hideTests: true,
   hunksOnly: true,
-  fullUnits: false,
   wordDiff: true,
   ignoreWhitespace: false,
   sideBySide: true,
@@ -329,21 +326,20 @@ const defaultState: LensState = {
   closedDirs: new Set(),
   // the review's marks, as the server keeps them (.lens/marks/<review>.json)
   viewedFiles: new Set(INITIAL_DATA.marks.files),
-  viewedUnits: new Set(INITIAL_DATA.marks.units),
   search: { query: '', word: false, matchCase: false, files: false, pinOrigin: false, selected: 0 },
   searchOpen: false,
-  summaryUnit: null,
-  summaryFlow: null,
+  panelClosed: false,
+  panelTab: 'overview',
+  panelMax: false,
+  panelDrawing: null,
+  panelDock: 'bottom',
+  panelSize: { bottom: PANEL_SIZE.bottom.initial, right: PANEL_SIZE.right.initial },
+  focusedFinding: null,
   summaryDot: false,
   changedOnDisk: false,
   summaryBuild: null,
   agentRun: null,
   agentRuns: [],
-  summaryChecking: false,
-  sumQuery: '',
-  sumSignal: null,
-  inboxFlowOpen: new Map(),
-  inboxReadOpen: new Set(),
   concernMarks: new Map(Object.entries(INITIAL_DATA.marks.concerns)),
   notes: INITIAL_DATA.notes,
   noteDraft: null,
@@ -399,9 +395,7 @@ export function useLens<T>(select: (state: LensState) => T): T {
 export const scrollStore = createStore<{
   /** Each file's reading position, by path: it survives a tab switch and a refresh */
   files: Readonly<Record<string, { top: number; left: number }>>;
-  /** The sidebar's scroll per view: the tree and the summary list share one scroller */
-  nav: Readonly<Record<View, number>>;
-}>()(() => ({ files: {}, nav: { code: 0, summary: 0 } }));
+}>()(() => ({ files: {} }));
 
 /** A copy of the set with `key` added or removed. */
 export function toggled<T>(set: ReadonlySet<T>, key: T, on?: boolean): Set<T> {

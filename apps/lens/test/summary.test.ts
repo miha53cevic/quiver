@@ -364,7 +364,7 @@ test('the summary view puts each unit in one flow, and files import-only units u
     const units = await unitsFor(inputFor('src/repo.ts', OLD_REPO, NEW_REPO));
     const key = buildSummaryView({ root, cwd: root, command: 'diff', args: [], units }).key;
     const flows = (stored: { title: string; path: string; units: Record<string, string> }[]) => {
-      writeStored(root, key, { version: 1, updatedAt: '', units: {}, flows: stored });
+      writeStored(root, key, { version: 2, updatedAt: '', units: {}, flows: stored });
       return buildSummaryView({ root, cwd: root, command: 'diff', args: [], units }).flows.map((f) => [
         f.title,
         Object.keys(f.units).map((id) => id.split('#')[1]),
@@ -406,12 +406,15 @@ test('the summary view puts each unit in one flow, and files import-only units u
 test('readStored tolerates a summary.json without flows, or with a malformed overview', () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-store-'));
   try {
-    writeStored(root, 'diff', { version: 1, updatedAt: '', units: {}, flows: [] });
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 1, units: {} }));
+    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
+    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2, units: {} }));
     assert.deepEqual(readStored(root, 'diff')?.flows, []);
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 1, units: {}, overview: { what: 42 } }));
+    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2, units: {}, overview: { what: 42 } }));
     assert.equal(readStored(root, 'diff')?.overview, undefined);
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 1 }));
+    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2 }));
+    assert.equal(readStored(root, 'diff'), null);
+    // version 1 (headlines, gists, When / Before / Now) isn't read: the diff is reviewed again
+    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 1, units: {}, flows: [] }));
     assert.equal(readStored(root, 'diff'), null);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -421,11 +424,11 @@ test('readStored tolerates a summary.json without flows, or with a malformed ove
 test("readStored leaves out a unit stored without its anchor: its labels can't be placed", () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-store-'));
   try {
-    const unit = { headline: 'A', gist: '', needsLook: false, changes: [], breaks: [], concerns: [], hash: 'h' };
-    writeStored(root, 'diff', { version: 1, updatedAt: '', units: {}, flows: [] });
+    const unit = { breaks: [], concerns: [], hash: 'h' };
+    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
     writeFileSync(
       summaryPath(root, 'diff'),
-      JSON.stringify({ version: 1, units: { a: unit, b: { ...unit, anchor: { n: 3, o: 0 } } } }),
+      JSON.stringify({ version: 2, units: { a: unit, b: { ...unit, anchor: { n: 3, o: 0 } } } }),
     );
     assert.deepEqual(Object.keys(readStored(root, 'diff')!.units), ['b']);
   } finally {
@@ -448,13 +451,7 @@ test('submit finds a bundle whose key ends in .json', async () => {
       join(bundle, 'result.json'),
       JSON.stringify({
         units: {
-          'package.json#(file)': {
-            headline: 'Adds an empty package.json',
-            gist: 'new file',
-            needsLook: false,
-            changes: [],
-            breaks: [],
-          },
+          'package.json#(file)': { breaks: [], concerns: [] },
         },
       }),
     );
@@ -479,13 +476,7 @@ test('a submit that asks for fixes keeps the run shown until one that asks for n
     const key = 'diff-staged@main';
     const folder = join(dir, '.lens/summary', key);
     const read = buildProgressReader(dir, key);
-    const unit = {
-      headline: 'Adds an empty package.json',
-      gist: 'new file',
-      needsLook: false,
-      changes: [],
-      breaks: [],
-    };
+    const unit = { breaks: [], concerns: [] };
     const overview = { what: 'Adds a package.json.' };
     // the unit and the overview are in, so nothing on disk is missing, but a flow was rejected
     writeFileSync(
@@ -591,11 +582,8 @@ const BUNDLE: Bundle = {
 };
 
 const ok = (extra: object = {}) => ({
-  headline: 'Does a thing',
-  gist: 'does it',
-  needsLook: false,
-  changes: [],
   breaks: [],
+  concerns: [],
   ...extra,
 });
 
@@ -607,13 +595,7 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
       {
         units: {
           'src/repo.ts#findOrders': ok({
-            needsLook: true,
-            changes: [
-              { when: 'Called without a limit', before: 'all orders', now: 'first 50', line: 'N5' },
-              { when: 'Removed path', before: 'x', now: 'y', line: 'o4' }, // case-insensitive label
-              { when: 'Context line', before: null, now: 'y', line: 'N9' },
-              { when: 'x'.repeat(70), before: null, now: 'y', line: 'N5' },
-            ],
+            concerns: 'a bug',
             breaks: [
               {
                 summary: 'caller gets 50',
@@ -622,7 +604,7 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
               { summary: 'all bad', callers: ['src/jobs.ts:99'] },
             ],
           }),
-          'src/repo.ts#toOrder': ok({ headline: 'h'.repeat(81) }),
+          'src/repo.ts#toOrder': 'reviewed',
           'src/repo.ts#fetchAll': ok({ renamedFrom: 'src/repo.ts#getAll' }),
           'src/other.ts#x': ok(),
         },
@@ -642,10 +624,7 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
     assert.deepEqual(out.accepted, ['src/repo.ts#findOrders', 'src/repo.ts#fetchAll']);
     const find = out.stored.units['src/repo.ts#findOrders'];
     assert.equal(find.hash, 'h1');
-    assert.deepEqual(
-      find.changes.map((c) => c.line),
-      ['N5', 'O4'],
-    );
+    assert.deepEqual(find.concerns, []);
     assert.deepEqual(find.breaks, [{ summary: 'caller gets 50', callers: ['src/jobs.ts:2'] }]);
     assert.equal(out.stored.units['src/repo.ts#fetchAll'].renamedFrom, 'src/repo.ts#getAll');
     assert.deepEqual(
@@ -654,13 +633,12 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
     );
 
     const reasons = out.dropped.join('\n');
-    assert.match(reasons, /changes\[2\]: line "N9" is not a changed or removed line/);
-    assert.match(reasons, /changes\[3\]: when\/now must be 1–60 chars/);
+    assert.match(reasons, /findOrders: concerns must be an array — none kept/);
     assert.match(reasons, /"src\/jobs.ts:3" — that line doesn't mention findOrders/);
     assert.match(reasons, /"src\/nope.ts:1" — file not found/);
     assert.match(reasons, /"\.\.\/etc\/passwd:1" must be a path relative to the repository root/);
     assert.match(reasons, /breaks\[1\]: no valid callers left/);
-    assert.match(reasons, /toOrder: headline 81 chars, max 80 — unit dropped/);
+    assert.match(reasons, /toOrder: entry must be an object/);
     assert.match(reasons, /src\/other.ts#x: unknown unit id/);
     assert.match(
       reasons,
@@ -698,7 +676,7 @@ test('validate: callers are stored trimmed; over-long flow layers are reported',
   }
 });
 
-test('validate: concerns may cite any shown line; needsLook comes from concerns and breaks, not the agent', () => {
+test('validate: concerns may cite any shown line', () => {
   const out = validateResult(
     BUNDLE,
     {
@@ -723,19 +701,6 @@ test('validate: concerns may cite any shown line; needsLook comes from concerns 
     { kind: 'bug', text: 'skips the first page', line: 'N9' },
     { kind: 'question', text: 'intended?', line: 'O4' },
   ]);
-  assert.equal(find.needsLook, true, 'a concern flags the unit');
-  assert.equal(out.stored.units['src/repo.ts#toOrder'].needsLook, true, 'a question too');
-  const bare = validateResult(
-    BUNDLE,
-    { units: { 'src/repo.ts#toOrder': ok({ needsLook: true }) } },
-    '/nonexistent',
-    null,
-  );
-  assert.equal(
-    bare.stored.units['src/repo.ts#toOrder'].needsLook,
-    false,
-    "the agent's own flag, with no reason, is ignored",
-  );
   const reasons = out.dropped.join('\n');
   assert.match(reasons, /concerns\[2\]: line "N12" is not a line of this unit/);
   assert.match(reasons, /concerns\[3\]: kind must be one of bug, risk, question/);
@@ -1046,7 +1011,7 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
   const flows = [
     { title: 'Paging', path: 'a', units: { [findOrders]: 'a', [toOrder]: 'b' }, priority: 1 as const, why: '' },
   ];
-  const previous = { version: 1 as const, updatedAt: '', units: {}, flows };
+  const previous = { version: 2 as const, updatedAt: '', units: {}, flows };
   const row = (depth: number, before: string | null, now: string | null, line: string, unit = findOrders) => ({
     depth,
     before,
@@ -1247,9 +1212,8 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
       {
         units: {
           'src/repo.ts#findOrders': ok({
-            needsLook: true,
-            changes: [
-              { when: 'No limit', before: 'all', now: 'first 50', line: find.labels.find((l) => l.startsWith('N'))! },
+            concerns: [
+              { kind: 'question', text: 'Is 50 the right default?', line: find.labels.find((l) => l.startsWith('N'))! },
             ],
             breaks: [{ summary: 'job gets 50', callers: ['src/jobs.ts:2'] }],
           }),
@@ -1339,7 +1303,6 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     assert.equal((JSON.parse(readFileSync(join(onlyOverview.dir, 'bundle.json'), 'utf8')) as Bundle).wholeDiff, true);
     assert.match(onlyOverview.instructions, /final pass: the flows and\s+the overview/);
     const finalTasks = readFileSync(join(onlyOverview.dir, 'tasks.md'), 'utf8');
-    assert.match(finalTasks, /Does a thing/);
     // the map: units by file with their size, what each names, and lens's own Housekeeping apart
     assert.match(finalTasks, /^### src\/repo.ts$/m);
     assert.match(finalTasks, /`src\/repo.ts#findOrders` \(function, modified, \+\d+ −\d+\)/);
@@ -1403,8 +1366,7 @@ test('prepare summarizes import-only units itself, and lists the lines outside t
     assert.doesNotMatch(tasks, /## src\/util.ts/);
     assert.equal(bundle.units.find((unit) => unit.id === 'src/util.ts#(module)')?.done, true);
     const stored = readStored(diff.root, key)!.units['src/util.ts#(module)'];
-    assert.equal(stored.headline, 'Changes only its imports');
-    assert.deepEqual([stored.changes, stored.breaks, stored.concerns], [[], [], []]);
+    assert.deepEqual([stored.breaks, stored.concerns], [[], []]);
     assert.equal(bundle.wholeDiff, true);
     assert.match(result.instructions, /lens summarizes the 1 import-only or formatting-only one itself/);
     assert.match(result.instructions, /^## Flows$/m);
@@ -1502,8 +1464,10 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
       {
         units: {
           'src/math.ts#second': ok({
-            changes: [{ when: 'Any n', before: 'doubles it', now: 'triples it', line: 'N6' }],
-            concerns: [{ kind: 'question', text: 'is tripling meant?', line: 'N5' }],
+            concerns: [
+              { kind: 'question', text: 'is tripling meant?', line: 'N5' },
+              { kind: 'bug', text: 'triples it', line: 'N6' },
+            ],
             breaks: [{ summary: 'x is 3, not 2', callers: ['src/jobs.ts:2'] }],
           }),
         },
@@ -1519,12 +1483,8 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
     const moved = two.view();
     assert.equal(moved.stale, false);
     assert.deepEqual(
-      moved.summary?.changes.map((change) => change.line),
-      ['N7'],
-    );
-    assert.deepEqual(
       moved.summary?.concerns.map((concern) => concern.line),
-      ['N6'],
+      ['N6', 'N7'],
     );
     assert.equal(
       readFileSync(join(dir, 'src/math.ts'), 'utf8').split('\n')[6],
@@ -1534,7 +1494,7 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
     const again = prepareBundle(two.prep);
     assert.equal(again.done, 1, 'second is skipped');
     assert.equal(again.todo, 1, 'first is asked for');
-    assert.equal(readStored(two.root, key)!.units['src/math.ts#second'].changes[0].line, 'N6', 'stored as written');
+    assert.equal(readStored(two.root, key)!.units['src/math.ts#second'].concerns[1].line, 'N6', 'stored as written');
 
     // lines above the caller: line 2 no longer mentions second, so the summary is written again
     const three = await stage({
@@ -1876,7 +1836,7 @@ test("a preview's bridge dims the units around the named one, not what holds it,
       root,
       'diff-x',
       {
-        version: 1,
+        version: 2,
         updatedAt: '',
         units: {},
         flows: [],
@@ -1908,7 +1868,7 @@ test("writeAssets keeps the previews' files and drops the ones no preview names;
   const root = mkdtempSync(join(tmpdir(), 'lens-assets-'));
   try {
     const stored = {
-      version: 1 as const,
+      version: 2 as const,
       updatedAt: '',
       units: {},
       flows: [],
@@ -2065,8 +2025,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     assert.match(on.instructions, /^## Previews\nThis diff changes UI \(`src\/Orders.tsx#OrdersPage`\)/m);
     assert.match(on.instructions, /^## Sequences$/m);
     assert.match(on.instructions, /fluid from\s+800px to 1600px wide/, 'drawn for the width the overview shows it at');
-    assert.match(on.instructions, /^## Per unit\nKeep it terse/m, 'terse is about the unit fields');
-    assert.doesNotMatch(on.instructions, /Keep everything terse/);
+    assert.match(on.instructions, /^## Per unit\nEvery unit gets an entry, even when you found nothing in it/m);
     assert.match(on.instructions, /A preview is a screen, never a component/);
     assert.ok(existsSync(join(on.dir, 'previews')), "a folder for the agent's files");
 
@@ -2202,27 +2161,23 @@ test("a summary run's progress: units in, then the final pass, then nothing; a s
     };
     assert.deepEqual(where(), { done: 0, total: 3, stage: 'changes' });
 
-    const summary = (headline: string, hash: string) => ({
-      headline,
-      gist: '',
-      changes: [],
+    const summary = (_name: string, hash: string) => ({
       breaks: [],
       concerns: [],
-      needsLook: false,
       hash,
       anchor: { n: 1, o: 0 },
     });
     const units = { a: summary('A', 'h-a'), b: summary('B', 'h-b'), c: summary('C', 'stale') };
-    writeStored(root, key, { version: 1, updatedAt: '', units, flows: [] });
+    writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
     assert.deepEqual(where(), { done: 2, total: 3, stage: 'changes' }, "a summary for other code doesn't count");
 
     units.c = summary('C', 'h-c');
-    writeStored(root, key, { version: 1, updatedAt: '', units, flows: [] });
+    writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
     assert.deepEqual(where(), { done: 3, total: 3, stage: 'story' }, 'every unit in: flows and the overview left');
 
     const flow = { title: 'Orders', path: 'a → b', units: { a: 'repo', b: 'route', c: 'route' } };
     const overview = { what: 'x', hash: unitSetHash(bundle.units) };
-    writeStored(root, key, { version: 1, updatedAt: '1', units, flows: [flow], overview });
+    writeStored(root, key, { version: 2, updatedAt: '1', units, flows: [flow], overview });
     assert.equal(read(), null, 'the final pass is in: done');
 
     // what's left names what the agent is on: drawings once the story is in, and not once they are
@@ -2230,22 +2185,22 @@ test("a summary run's progress: units in, then the final pass, then nothing; a s
     writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(left));
     assert.equal(where()?.stage, 'drawings');
     const drawn = unitSetHash(bundle.units);
-    writeStored(root, key, { version: 1, updatedAt: '1b', units, flows: [flow], overview, drawn });
+    writeStored(root, key, { version: 2, updatedAt: '1b', units, flows: [flow], overview, drawn });
     assert.equal(where()?.stage, 'story', 'only the pseudocode left: still the story pass');
     const pseudocodeLeft = { ...bundle, pseudocode: true };
     writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(pseudocodeLeft));
-    writeStored(root, key, { version: 1, updatedAt: '1c', units, flows: [flow], overview });
+    writeStored(root, key, { version: 2, updatedAt: '1c', units, flows: [flow], overview });
     assert.equal(where()?.stage, 'story', 'pseudocode asked for and not written: the run goes on');
     const pseudocoded = unitSetHash(bundle.units);
-    writeStored(root, key, { version: 1, updatedAt: '1d', units, flows: [flow], overview, pseudocoded });
+    writeStored(root, key, { version: 2, updatedAt: '1d', units, flows: [flow], overview, pseudocoded });
     assert.equal(read(), null, 'written: done');
     writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(left));
-    writeStored(root, key, { version: 1, updatedAt: '1e', units, flows: [flow], overview, drawn });
+    writeStored(root, key, { version: 2, updatedAt: '1e', units, flows: [flow], overview, drawn });
 
     // what lens writes itself isn't the agent's work, and the run says how long the agent has been quiet
     const filed = { ...bundle, units: [...bundle.units, { ...unit('d'), importsOnly: true }], drawings: true };
     writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(filed));
-    writeStored(root, key, { version: 1, updatedAt: '2', units: { d: summary('D', 'h-d') }, flows: [] });
+    writeStored(root, key, { version: 2, updatedAt: '2', units: { d: summary('D', 'h-d') }, flows: [] });
     const quiet = read();
     assert.deepEqual([quiet?.done, quiet?.total, quiet?.drawings], [0, 3, true]);
     assert.ok(quiet!.quietMs >= 0 && quiet!.quietMs < 60_000, 'written just now');

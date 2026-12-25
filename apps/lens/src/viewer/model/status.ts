@@ -4,8 +4,8 @@
 
 import type { LensState } from '../store.ts';
 import { plural } from '../shared.ts';
+import { reviewStale } from './review.ts';
 import type { BuildProgress, BuildStage } from '../../cli-app/summary/progress.ts';
-import { listModel } from './summaryList.ts';
 
 export type StatusKind = 'gone' | 'failed' | 'working' | 'waiting' | 'done' | 'idle';
 /** What the status's click does: where it leads, or what it does to the status (the handlers are in components/StatusBar/const.ts) */
@@ -76,7 +76,7 @@ const agentRunning: StatusSource = (state) => {
   const build = runGoing(state);
   if (build) {
     const detail = [buildProgress(build), runs > 1 && plural(runs, 'run'), ago].filter(Boolean).join(' · ');
-    return { kind: 'working', label: 'Agent writing summary…', detail, action: 'openRuns' };
+    return { kind: 'working', label: 'Agent reviewing…', detail, action: 'openRuns' };
   }
   return { kind: 'working', label: 'Agent running…', detail: plural(runs, 'run') + ' · ' + ago, action: 'openRuns' };
 };
@@ -85,7 +85,7 @@ const agentRunning: StatusSource = (state) => {
 const summaryWriting: StatusSource = (state) => {
   const build = runGoing(state);
   if (!build || state.agentRuns.length > 0) return null;
-  return { kind: 'working', label: 'Agent writing summary…', detail: buildProgress(build), action: null };
+  return { kind: 'working', label: 'Agent reviewing…', detail: buildProgress(build), action: null };
 };
 
 const doneNote: StatusSource = (state) =>
@@ -114,7 +114,7 @@ export function barStatus(state: LensState): Status {
 }
 
 export type NoticeTone = 'warn' | 'accent' | 'live' | 'plain';
-export type NoticeActionId = 'openOverview' | 'openSummary' | 'refresh' | 'openSettings' | 'openCodeSettings';
+export type NoticeActionId = 'openSummary' | 'refresh' | 'openSettings' | 'openCodeSettings';
 /** A notice's own icon in place of its dot (components/StatusBar/const.ts draws it) */
 export type NoticeIconId = 'typescript' | 'typescript-busy';
 
@@ -131,12 +131,16 @@ export interface Notice {
 
 type NoticeSource = (state: LensState) => Notice | null;
 
-const staleSummaries: NoticeSource = (state) => {
-  // hide tests: the count follows the list
-  const stale = listModel(state)?.units.filter((unit) => unit.stale).length ?? 0;
-  if (stale === 0) return null;
-  const text = stale === 1 ? '1 summary out of date' : stale + ' summaries out of date';
-  return { id: 'stale-summaries', text, tone: 'warn', action: 'openOverview', tip: 'Open the overview' };
+/** The review was written for other code: the panel's strip offers to write it again */
+const staleReview: NoticeSource = (state) => {
+  if (!reviewStale(state)) return null;
+  return {
+    id: 'stale-review',
+    text: 'Review out of date',
+    tone: 'warn',
+    action: 'openSummary',
+    tip: 'Open the review',
+  };
 };
 
 const changedOnDisk: NoticeSource = (state) =>
@@ -149,10 +153,10 @@ const newSummary: NoticeSource = (state) =>
   state.summaryDot
     ? {
         id: 'new-summary',
-        text: 'New summary waiting',
+        text: 'Newer review ready',
         tone: 'accent',
         action: 'openSummary',
-        tip: 'Open the Summary tab',
+        tip: 'Open the review',
       }
     : null;
 
@@ -198,8 +202,8 @@ const summaryStalled: NoticeSource = (state) => {
   const build = state.summaryBuild;
   if (!build || !buildStalled(build) || state.serverGone) return null;
   const count = build.done + ' of ' + plural(build.total, 'unit');
-  const text = 'Summary unfinished · ' + count + ' · last write ' + agoText(build.quietMs) + ' ago';
-  return { id: 'summary-build', text, tone: 'warn', action: null };
+  const text = 'Review unfinished · ' + count + ' · last write ' + agoText(build.quietMs) + ' ago';
+  return { id: 'summary-build', text, tone: 'warn', action: 'openSummary', tip: 'What to do' };
 };
 
 const guessedBase: NoticeSource = (state) =>
@@ -267,14 +271,14 @@ const agentFailed: NoticeSource = (state) => {
   if (error === 'Stopped')
     return {
       id: 'agent-failed',
-      text: "The agent's summary run was stopped",
+      text: "The agent's review was stopped",
       tone: 'warn',
       action: 'openSummary',
-      tip: 'Open the Summary tab',
+      tip: 'What to do',
     };
   return {
     id: 'agent-failed',
-    text: "The agent's summary run failed",
+    text: "The agent's review failed",
     tone: 'warn',
     action: 'openSummary',
     tip: error,
@@ -286,7 +290,7 @@ const NOTICE_SOURCES: NoticeSource[] = [
   agentFailed,
   guessedBase,
   changedOnDisk,
-  staleSummaries,
+  staleReview,
   newSummary,
   summaryStalled,
   typescriptServer,

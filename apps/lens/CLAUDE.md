@@ -73,14 +73,13 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 - Names are camelCase and say what they hold (`unit`, not `u`). Icons are `lucide-react` with a `size` (`SignalIcon` for signals). Dialogs are `@quiver/ui`'s `Modal`, open while the store's `dialog` names them (`openDialog`, `closeDialog`); a drawing's is mounted only while open, and the search palette is a Base UI dialog of its own (open while `searchOpen`) on Modal's `DIALOG` and `SCRIM`.
 - **Files**: a one-file component is `Name.tsx`, never `Name/index.tsx` alone (`test/rules.test.ts`). Past ~150 lines, split into a `Name/` folder (`index.tsx`, `const.ts`, `util.ts`, `hooks.ts`, `types.ts`, `Sub.tsx`). Shared components sit directly in `components/`. No React context today; if ever needed, provider and context in separate files.
 
-## The Summary view extends the Code view
+## The code view
 
-The Summary tab shows the same code as the Code view, under the agent's summary. A change to how code is shown (folds, fold chips, fold level, expand/collapse, removed lines, hide tests, their keys) works on the Summary tab's unit code in the same change. The one exception: hunks only (a unit is already the code around its change).
+One view: the open file's code, with the agent's review folded into it. The review's findings sit under their lines (`FindingCard`, beside the reader's notes) and tick the ruler; the rest of it (overview, the findings as a list, drawings) is the review panel under or beside the code (`ReviewPanel`), which exists only for a done review. The header's review button carries where the review stands (`reviewPhase`, `model/review.ts`).
 
-- Both views get rows from `src/viewer/rows.ts` (`fileSpans` / `unitSpans` → `planCode`) and render with `CodeRows`, each with its own row marks. `rows.ts` and `wordDiff.ts` have no DOM; `test/viewer.test.ts` tests them.
-- **Editor layout** (experimental, `editorLayout`): `changeRows` draws the same plan as the file is now, a change's removed lines only while it's open (`openRemoved`). Changes are found before the folds. One with a note on a removed line always shows, and a jump to a removed line opens its change first (`openRemovedRow`). `isEditor` is where the code asks whether it is on; the Settings and keys that offer it read the switch.
-- A new control changes state both views read (`openCats`) or gets a Summary branch (`listModel`). Share constants (`HUNK_CONTEXT`).
-- New keys go in `keys.ts` (`SUMMARY_KEYS` for a unit) and in `KEY_GROUPS` (`KeysDialog/const.ts`); `test/rules.test.ts` fails an unlisted one.
+- Rows come from `src/viewer/rows.ts` (`fileSpans` → `planCode`) and render with `CodeRows`. `rows.ts` and `wordDiff.ts` have no DOM; `test/viewer.test.ts` tests them.
+- **Editor layout** (experimental, `editorLayout`): `changeRows` draws the same plan as the file is now, a change's removed lines only while it's open (`openRemoved`). Changes are found before the folds. One with a note or a finding on a removed line always shows, and a jump to a removed line opens its change first (`openRemovedRow`). `isEditor` is where the code asks whether it is on; the Settings and keys that offer it read the switch.
+- New keys go in `keys.ts` and in `KEY_GROUPS` (`KeysDialog/const.ts`); `test/rules.test.ts` fails an unlisted one.
 
 ## Summary mode (`src/cli-app/summary/`)
 
@@ -92,7 +91,7 @@ An agent writes `result.json` (the user's own, or the runner picked in `agent`),
 - **Invariant**: every changed and removed line belongs to exactly one unit (`checkCoverage`).
 - `validate.ts` drops claims that don't point at real code, with a reason the agent can act on.
 - The agent instructions are generated in `bundle.ts` (the source of truth); `skills/` only point at them.
-- Changing the result's shape touches `RESULT_SCHEMA` and the instructions, `validate.ts`, `store.ts` types, `view.ts`, the viewer, and `test/summary.test.ts`. The stored format is `version: 1`.
+- Changing the result's shape touches `RESULT_SCHEMA` and the instructions, `validate.ts`, `store.ts` types, `view.ts`, the viewer, and `test/summary.test.ts`. The stored format is `version: 2`; another version isn't read (no migration).
 - Summaries are keyed by unit hash (counted from the unit's anchor, so a move keeps it). `fit.ts` (`fitStored`) is the one place that decides whether a stored summary still fits; what cites lines without moving (previews, sequences, Ask questions) is keyed by `placedHash`.
 - A run in progress shows where it got to (`summaryBuild`, `runGoing`); a stalled one says so (`buildStalled`).
 - **Previews are untrusted HTML**: `previews.ts` rejects scripts, handlers and outside loads on submit, serves them under a CSP with only lens's nonce'd script, in a frame without `allow-same-origin`; the page hears only its height (`onPreviewMessage`). Keep all of that.
@@ -103,7 +102,7 @@ An agent writes `result.json` (the user's own, or the runner picked in `agent`),
 
 - The viewer posts a question → `session.ts` holds the chat in memory → `lens ask listen` long-polls and prints it → `lens ask reply` posts the answer → `cites.ts` keeps the cites that resolve.
 - The agent text and read-only rules are generated in `context.ts`; `skills/lens-ask` points at it.
-- Context: the open unit or file, the selection, the unit's open (undismissed) concerns and breaks, and the earlier answered questions on the same unit or file (`EARLIER`). Nothing else from the summary.
+- Context: the open file, the selection, and the earlier answered questions on the same file (`EARLIER`). Nothing from the review.
 - A question stores its unit's (or file's) hash; refresh marks it stale when that changes. `.lens/server.json` (port, pid) lets `lens ask` find the server.
 
 ## Agent runners (`src/cli-app/agents/`)

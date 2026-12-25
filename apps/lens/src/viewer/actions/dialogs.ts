@@ -2,7 +2,7 @@
 // open while `searchOpen`).
 
 import { commit, getState, type DialogId, type LensState, type SettingsPage, update } from '../store.ts';
-import { jumpToLine, setView } from './views.ts';
+import { jumpToLine } from './views.ts';
 import { openFile } from './tabs.ts';
 
 /** Opens a dialog: Modal shows it, and focuses what it marks (the ? help's filter) or the dialog itself. */
@@ -77,14 +77,13 @@ export function moveSearchSelection(delta: number, hitCount: number): void {
   document.querySelector('[data-part="search-hit"][data-selected]')?.scrollIntoView({ block: 'nearest' });
 }
 
-/** A file found by its path: the palette closes and the code view opens it. */
+/** A file found by its path: the palette closes and the file opens. */
 export function openFoundFile(fileIndex: number): void {
   closeSearch();
-  if (getState().view !== 'code') setView('code');
   openFile(fileIndex);
 }
 
-/** A search hit: the palette closes and the code view jumps to it. */
+/** A search hit: the palette closes and the code jumps to it. */
 export function jumpToHit(hit: { fileIndex: number; line: number; column: number; length: number }): void {
   closeSearch();
   jumpToLine(hit.fileIndex, hit.line, getState().search.pinOrigin, hit);

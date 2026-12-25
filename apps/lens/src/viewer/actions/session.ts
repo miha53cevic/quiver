@@ -96,7 +96,6 @@ export function refresh(theme = getState().data.theme): Promise<boolean> {
         notes: data.notes,
         // another branch checked out is another review, with its own marks
         viewedFiles: new Set(data.marks.files),
-        viewedUnits: new Set(data.marks.units),
         concernMarks: new Map(Object.entries(data.marks.concerns)),
         noteDraft: null, // its lines are numbers, which an edit moves
         tabs,
@@ -104,8 +103,6 @@ export function refresh(theme = getState().data.theme): Promise<boolean> {
         expandedGaps: new Set(), // keyed by line numbers, which an edit moves
         openRemoved: new Set(),
         foldOverrides: new Map(),
-        // the summary went away (e.g. a refresh in path mode): back to the code
-        view: data.summary ? state.view : 'code',
         summaryDot: false, // the analysis came with the newest summary: none waits
         changedOnDisk: false, // and with the code as it is now
       };

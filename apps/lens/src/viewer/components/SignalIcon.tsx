@@ -1,7 +1,7 @@
 import { ArrowUpRight, CircleAlert, CircleHelp, TriangleAlert, X, type LucideIcon } from 'lucide-react';
-import type { SignalFilter } from '../store.ts';
+import type { SignalId } from '../store.ts';
 
-const ICONS: Record<Exclude<NonNullable<SignalFilter>, 'any'>, LucideIcon> = {
+const ICONS: Record<SignalId | 'dismissed', LucideIcon> = {
   bug: TriangleAlert,
   risk: CircleAlert,
   question: CircleHelp,

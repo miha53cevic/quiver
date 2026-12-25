@@ -3,8 +3,8 @@
 //   answer   prints FAKE_CLAUDE_ANSWER as its result
 //   fail     answers as Claude Code does when it can't run (not logged in)
 //   hang     never answers
-//   summary  does what the summary prompt asks, through the `lens` on its PATH: prepare, a
-//            headline per unit, submit
+//   summary  does what the summary prompt asks, through the `lens` on its PATH: prepare, an
+//            empty entry per unit (nothing found), submit
 //   child    starts a process of its own (its pid in FAKE_CLAUDE_CHILD) and never answers: a
 //            stop must end both
 // `--version` and `auth status --json` answer as Claude Code does, logged in unless
@@ -60,12 +60,7 @@ if (mode === 'summary') {
   const [key] = readdirSync(summaries).filter((name) => !name.startsWith('.'));
   const dir = join(summaries, key);
   const bundle = JSON.parse(readFileSync(join(dir, 'bundle.json'), 'utf8')) as { units: { id: string }[] };
-  const units = Object.fromEntries(
-    bundle.units.map((unit) => [
-      unit.id,
-      { headline: 'Claude wrote this', gist: 'fake', needsLook: false, changes: [], breaks: [] },
-    ]),
-  );
+  const units = Object.fromEntries(bundle.units.map((unit) => [unit.id, { breaks: [], concerns: [] }]));
   writeFileSync(join(dir, 'result.json'), JSON.stringify({ units }));
   lens(['summary', 'submit', dir]);
   answer('no concerns');

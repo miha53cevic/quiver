@@ -1,30 +1,18 @@
-// ⇧N: to the reader's next note in the open file or unit, and on into the next one that holds a
-// note. A note inside a fold opens it, as a ruler click does (landOn).
+// ⇧N: to the reader's next note in the open file, and on into the next one that holds a note. A note inside a fold opens it, as a ruler click does (landOn).
 
 import { flushSync } from 'react-dom';
 import { getState } from '../store.ts';
 import { activeFile } from '../model/plans.ts';
-import { currentUnit, listModel } from '../model/summaryList.ts';
-import { fileByPath, fileNotes, noteCounts, unitNoteCount } from '../model/notes.ts';
+import { fileByPath, fileNotes, noteCounts } from '../model/notes.ts';
 import { treeModel } from '../model/tree.ts';
 import { landOn } from './views.ts';
 import { openFile } from './tabs.ts';
-import { openSummaryUnit } from './summary.ts';
 
-/**
- * The open code: its rows' container, the path its folds and landing are kept under, and which
- * file or unit it is (two units can be of one file).
- */
+/** The open code: its rows' container, and the path its folds and landing are kept under. */
 function openCode(): { code: HTMLElement; path: string; id: string } | null {
-  const state = getState();
-  if (state.view === 'code') {
-    const file = activeFile(state);
-    const code = document.getElementById('code');
-    return file && code ? { code, path: file.file, id: file.file } : null;
-  }
-  const unit = currentUnit(state);
-  const code = document.querySelector<HTMLElement>('[data-part="unit-code"] .code');
-  return unit && code ? { code, path: unit.displayFile, id: unit.id } : null;
+  const file = activeFile(getState());
+  const code = document.getElementById('code');
+  return file && code ? { code, path: file.file, id: file.file } : null;
 }
 
 /** A row's label for landOn: "N12" a line, "O5" a removed one; null for a row that is neither. */
@@ -41,7 +29,7 @@ function readerAt(rows: HTMLElement[], path: string): number {
     const at = rows.findIndex((row) => rowLabel(row) === landed.label);
     if (at !== -1) return at;
   }
-  const scroller = rows[0]?.closest<HTMLElement>('[data-part="code-body"], [data-part="summary-pane"]');
+  const scroller = rows[0]?.closest<HTMLElement>('[data-part="code-body"]');
   if (!scroller) return -1;
   const top = scroller.getBoundingClientRect().top;
   // rows in a folded stretch aren't laid out (no offsetParent): they are not in sight
@@ -52,7 +40,7 @@ function readerAt(rows: HTMLElement[], path: string): number {
 
 /**
  * Lands on the reader's next (`direction` 1) or previous (-1) note. Past the last one it goes on to
- * the next file or unit that holds one, to its first note (its last, going back).
+ * the next file that holds one, to its first note (its last, going back).
  */
 export function stepNote(direction: 1 | -1): void {
   const open = openCode();
@@ -63,7 +51,7 @@ export function stepNote(direction: 1 | -1): void {
   if (next && next.id !== before) landOnNote(next, direction, direction > 0 ? 'first' : 'last');
 }
 
-/** Opens the next file (tree order) or unit (list order) after the open one that holds a note. */
+/** Opens the next file (tree order) after the open one that holds a note. */
 function openNextWithNotes(direction: 1 | -1): void {
   const state = getState();
   const pick = <T>(order: T[], current: T | undefined, has: (entry: T) => boolean): T | undefined => {
@@ -71,21 +59,10 @@ function openNextWithNotes(direction: 1 | -1): void {
     const after = direction > 0 ? order.slice(at + 1) : order.slice(0, at === -1 ? order.length : at).reverse();
     return after.find(has);
   };
-  if (state.view === 'code') {
-    const counts = noteCounts(state.notes);
-    const files = state.data.files;
-    const target = pick(treeModel(state).order, state.active, (fileIndex) => counts.has(files[fileIndex].file));
-    if (target !== undefined) openFile(target);
-    return;
-  }
-  const list = listModel(state);
-  const units = state.data.summary?.units ?? [];
-  if (!list) return;
-  const target = pick(list.order, list.activeId ?? undefined, (unitId) => {
-    const unit = units.find((candidate) => candidate.id === unitId);
-    return !!unit && unitNoteCount(state.notes, fileByPath(state.data, unit.displayFile), unit) > 0;
-  });
-  if (target !== undefined) openSummaryUnit(target);
+  const counts = noteCounts(state.notes);
+  const files = state.data.files;
+  const target = pick(treeModel(state).order, state.active, (fileIndex) => counts.has(files[fileIndex].file));
+  if (target !== undefined) openFile(target);
 }
 
 /** The rows a note is under. */

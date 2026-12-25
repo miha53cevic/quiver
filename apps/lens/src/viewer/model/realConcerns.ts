@@ -7,6 +7,7 @@ import type { ViewerPayload } from '../../cli-app/render/web/server.ts';
 import { memo, plural } from '../shared.ts';
 import { type Finding, findingMark, findings, type Marks, type Unit, unitViewKey } from './signals.ts';
 import { placeOn } from './notes.ts';
+import { panelShown } from './review.ts';
 
 export interface RealConcerns {
   /** The confirmed findings, in the summary's order */
@@ -130,9 +131,14 @@ export function notesForAgent(notes: readonly ReaderNote[], files: ViewerPayload
   return realConcerns(NO_UNITS, NO_MARKS, notes, files);
 }
 
-/** What a copy for the agent hands over: with a summary, what was confirmed too; memoized, so a selector may return it. */
+/** What a copy for the agent hands over: with a review, what was confirmed too; memoized, so a selector may return it. */
 export function handoff(state: LensState): RealConcerns {
   return state.data.summary
     ? realConcerns(state.data.summary.units, state.concernMarks, state.notes, state.data.files)
     : notesForAgent(state.notes, state.data.files);
+}
+
+/** The review panel offers the copy: a finding is marked Real. Until then the sidebar's copies the notes alone. */
+export function panelCopies(state: LensState): boolean {
+  return panelShown(state) && handoff(state).items.length > 0;
 }

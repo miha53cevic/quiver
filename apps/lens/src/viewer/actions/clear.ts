@@ -30,7 +30,7 @@ export async function clearData(picks: Record<string, ClearScope>): Promise<void
       data: answer.summary ? { ...state.data, summary: answer.summary } : state.data,
       // "this review" or "all": either way the open review's are gone
       ...(answer.cleared.notes && { notes: [], noteDraft: null }),
-      ...(answer.cleared.marks && { viewedFiles: new Set(), viewedUnits: new Set(), concernMarks: new Map() }),
+      ...(answer.cleared.marks && { viewedFiles: new Set(), concernMarks: new Map() }),
     }));
     const said = (getState().clearInfo?.kinds ?? []).flatMap((kind) => {
       const plan = answer.cleared[kind.id];

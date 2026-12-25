@@ -3,7 +3,6 @@
 // The harness is test/fixtures/viewerPage.ts.
 
 import assert from 'node:assert/strict';
-import type { AskQuestion } from '../src/cli-app/ask/session.ts';
 import {
   payload,
   settle,
@@ -123,50 +122,6 @@ pageTest('the Ask selection takes the lines it holds text of, not the rows its e
   const logPill = row('.row[data-old="9"]').nextElementSibling!.querySelector('.pill-text')!.firstChild!;
   await select(removed, 0, logPill, 2);
   assert.equal($('#ask-chips').textContent, 'orders.tssrc/orders.ts:9');
-});
-
-pageTest('a question about a unit takes its open concerns along; a dismissed one stays behind', async (page) => {
-  page.ask = { listening: true, questions: [] };
-  await key('v');
-  await key('j');
-  await key('\\');
-  assert.equal($('#ask-chips').textContent, 'findOrders1 concern');
-  const sentConcerns = () =>
-    (
-      page.requests.filter((request) => request.method === 'POST' && request.path === '/api/ask').at(-1)!
-        .body as AskQuestion
-    ).concerns;
-  await type($('#ask-input'), 'is the risk real?');
-  await click($('#ask-send'));
-  assert.deepEqual(sentConcerns(), [{ kind: 'bug', text: 'deleted is a string column', line: 'N10' }]);
-
-  await click($('[data-part="sum-inner"] [data-part="vbtn"][data-mark="dismissed"]'));
-  assert.equal($('#ask-chips').textContent, 'findOrders');
-  await type($('#ask-input'), 'and now?');
-  await click($('#ask-send'));
-  assert.deepEqual(sentConcerns(), []);
-});
-
-pageTest('a question about a unit takes its open possible breaks along; a dismissed one stays behind', async (page) => {
-  page.ask = { listening: true, questions: [] };
-  await key('v');
-  await key('j');
-  await key('j');
-  await key('\\');
-  assert.equal($('#ask-chips').textContent, 'legacyTotal1 concern1 possible break');
-  const sent = () =>
-    page.requests.filter((request) => request.method === 'POST' && request.path === '/api/ask').at(-1)!.body as {
-      breaks: string[];
-    };
-  await type($('#ask-input'), 'who calls it?');
-  await click($('#ask-send'));
-  assert.deepEqual(sent().breaks, ['callers of legacyTotal no longer compile']);
-
-  await click($('[data-part="brk"] [data-part="vbtn"][data-mark="dismissed"]'));
-  assert.equal($('#ask-chips').textContent, 'legacyTotal1 concern');
-  await type($('#ask-input'), 'and now?');
-  await click($('#ask-send'));
-  assert.deepEqual(sent().breaks, []);
 });
 
 pageTest(

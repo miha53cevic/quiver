@@ -1,20 +1,17 @@
-// The Summary tab: the open unit, the list's filters, the reader's verdicts.
+// The agent's review: running it, the review panel (its tab, dock, size, closed or maximized), the
+// reader's verdicts, and the jumps from a finding or a drawing to its line in the code.
 
-import { commit, type ConcernMark, getState, type SignalFilter, update } from '../store.ts';
-import type { Unit } from '../model/signals.ts';
-import { currentUnit, listModel } from '../model/summaryList.ts';
-import { jumpToLine, landOn, stampWatcher } from './views.ts';
+import { commit, type ConcernMark, getState, type PanelDock, type PanelTab, update } from '../store.ts';
+import { type PlacedFinding, panelShown, reviewPhase } from '../model/review.ts';
+import { unitById } from '../model/signals.ts';
+import { jumpToLine, landOn, loadSummary, stampWatcher } from './views.ts';
 import { openRemovedRow } from './folds.ts';
+import { openFile } from './tabs.ts';
 import { saveMark } from './marks.ts';
-import { openInInbox, revealMatches } from './inbox.ts';
 import { api, tracked } from './status.ts';
 import { check } from '../../ui/poll.ts';
 
-export function openSummaryUnit(unitId: string): void {
-  if (!openInInbox(unitId)) update({ summaryUnit: unitId, summaryFlow: null });
-}
-
-/** The picked agent starts writing the summary; the stamp poll follows the run from there. */
+/** The picked agent starts writing the review; the stamp poll follows the run from there. */
 export function runAgentSummary(): Promise<boolean> {
   return tracked(
     { id: 'agent-summary', label: 'Starting the agent…', failed: "Couldn't start the agent" },
@@ -28,7 +25,7 @@ export function runAgentSummary(): Promise<boolean> {
 
 /**
  * A worktree with the review's end checked out (the summary's `checkout`), made by lens or found: the
- * summary can be written there. The desktop app opens the review in it, in a tab of its own.
+ * review can be written there. The desktop app opens the review in it, in a tab of its own.
  */
 export function reviewInWorktree(): Promise<boolean> {
   return tracked({ id: 'worktree', label: 'Making the worktree…', failed: "Couldn't make the worktree" }, async () => {
@@ -37,48 +34,82 @@ export function reviewInWorktree(): Promise<boolean> {
   });
 }
 
-export function showOverview(): void {
-  update({ summaryUnit: null, summaryFlow: null });
+/** The panel folds to its tab row, or opens again (p, its ✕, the header's Review). */
+export function togglePanel(): void {
+  if (!panelShown(getState())) return;
+  update((state) => ({ panelClosed: !state.panelClosed, panelMax: false }));
 }
 
-/** A flow's page: its algorithm, over the overview (summaryPage shows it only while it has one). */
-export function openSummaryFlow(flow: string): void {
-  update({ summaryUnit: null, summaryFlow: flow });
+export function showPanelTab(panelTab: PanelTab): void {
+  update({ panelTab, panelClosed: false });
 }
 
-/** A step of a flow's algorithm: its unit open, and the cited line landed on as a cite in the unit is. */
-export function openCited(unitId: string, label: string): void {
-  openSummaryUnit(unitId);
-  // the unit's rows must be drawn before the line can be found in them
-  commit({});
-  flashCited(label);
+export function togglePanelMax(): void {
+  update((state) => ({ panelMax: !state.panelMax, panelClosed: false }));
 }
 
-export function stepSummary(direction: number): void {
+export function setPanelDock(panelDock: PanelDock): void {
+  update({ panelDock, panelMax: false });
+}
+
+export function setPanelSize(size: number): void {
+  update((state) => ({ panelSize: { ...state.panelSize, [state.panelDock]: size } }));
+}
+
+export function showDrawing(id: string): void {
+  update({ panelDrawing: id });
+}
+
+/**
+ * What the status bar's review notices open: the review, once there is one (a newer one waiting is
+ * loaded first), else the header's dropdown, which says what to do.
+ */
+export function openReview(): void {
   const state = getState();
-  const list = listModel(state);
-  if (!list || list.order.length === 0) return;
-  // from the overview, j starts at the top of the list and k at the bottom
-  const position = state.summaryUnit === null ? -1 : list.order.indexOf(list.activeId ?? '');
-  // stops at the first and the last change: no wrapping around
-  const target = position === -1 ? (direction > 0 ? 0 : list.order.length - 1) : position + direction;
-  const unitId = list.order[target];
-  if (unitId) openSummaryUnit(unitId);
+  if (reviewPhase(state) === 'done' && panelShown(state)) {
+    update({ panelClosed: false });
+    if (state.summaryDot) void loadSummary();
+    return;
+  }
+  document.getElementById('review-more')?.click();
 }
 
-export function openUnitInCode(unit: Unit | null): void {
+/** The newer review that waits on the server takes the place of the one shown (the panel's strip). */
+export function showNewerReview(): void {
+  void loadSummary();
+}
+
+/**
+ * A line of the code ("N12", "O5") in sight: its file open, a fold or hidden stretch over it open, a
+ * removed line's change open (editor layout), scrolled to and flashed.
+ */
+export function jumpToLabel(path: string, label: string): void {
+  const fileIndex = getState().data.files.findIndex((file) => file.file === path);
+  if (fileIndex < 0) return;
+  // a maximized panel hides the code the jump is for
+  if (getState().panelMax) update({ panelMax: false });
+  if (label.startsWith('N')) return jumpToLine(fileIndex, Number(label.slice(1)));
+  openFile(fileIndex);
+  // the file's rows must be drawn before its removed line can be found in them
+  commit({});
+  openRemovedRow(path, label);
+  const row = document.querySelector<HTMLElement>('#code .row[data-old="' + label.slice(1) + '"]');
+  if (row) landOn(row, path, label);
+}
+
+/** A finding from the panel: its line in the code, its card ringed (and shown, for a dismissed one). */
+export function openFinding(placed: PlacedFinding): void {
+  update({ focusedFinding: placed.finding.key });
+  jumpToLabel(placed.path, placed.label);
+}
+
+/** A drawing's step: the line it cites in its unit, or the unit's first line when it cites none. */
+export function openCite(unitId: string, label: string | null): void {
+  const unit = unitById(getState().data.summary, unitId);
   if (!unit) return;
-  const fileIndex = getState().data.files.findIndex((file) => file.file === unit.displayFile);
-  if (fileIndex < 0 || unit.ranges.length === 0) return;
-  jumpToLine(fileIndex, unit.changedLines[0] ?? unit.ranges[0].start);
-}
-
-export function setSignalFilter(signal: SignalFilter): void {
-  update((state) => {
-    const sumSignal = listModel(state)?.signal === signal ? null : signal;
-    // a match folded away under its flow or in Read is one the filter didn't find for the reader
-    return sumSignal === null ? { sumSignal } : { sumSignal, ...revealMatches({ ...state, sumSignal }) };
-  });
+  const first = unit.changedLines[0] ?? unit.ranges[0]?.start;
+  const line = label ?? (first !== undefined ? 'N' + first : null);
+  if (line) jumpToLabel(unit.displayFile, line);
 }
 
 // The agent's findings are suspicions; the reader decides: "real" or "dismissed", kept for the
@@ -91,22 +122,4 @@ export function setMark(key: string, mark: ConcernMark): void {
   if (!taken) marks.set(key, mark); // re-insert: the oldest marks drop first
   update({ concernMarks: marks });
   void saveMark({ list: 'concerns', key, mark: taken ? null : mark });
-}
-
-/** The row a label ("N31" / "O16") points at, in the open unit's code. */
-function citedRow(label: string): HTMLElement | null {
-  const selector = label.startsWith('O')
-    ? '.row[data-old="' + label.slice(1) + '"]'
-    : '.row[data-line="' + label.slice(1) + '"]';
-  return document.querySelector<HTMLElement>('[data-part="summary-pane"] [data-part="unit-code"] ' + selector);
-}
-
-/** A cite: the line in the unit's code, its fold opened, scrolled to and flashed. */
-export function flashCited(label: string): boolean {
-  const unit = currentUnit(getState());
-  if (unit) openRemovedRow(unit.displayFile, label);
-  const row = citedRow(label);
-  if (!row || !unit) return false;
-  landOn(row, unit.displayFile, label, true);
-  return true;
 }

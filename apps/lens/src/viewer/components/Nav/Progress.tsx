@@ -1,7 +1,7 @@
 import { Copy } from 'lucide-react';
 import { useLens } from '../../store.ts';
-import { diffLines, fileProgress, unitProgress } from '../../model/progress.ts';
-import { handoff } from '../../model/realConcerns.ts';
+import { diffLines, fileProgress } from '../../model/progress.ts';
+import { handoff, panelCopies } from '../../model/realConcerns.ts';
 import { copyForAgent } from '../../actions/notes.ts';
 import { plural } from '../../shared.ts';
 import { Button } from '@quiver/ui/Button.tsx';
@@ -24,11 +24,11 @@ export function FilesProgress() {
 }
 
 /**
- * The reader's notes for the agent, and the copy that hands them over. With a summary the overview
- * does that, with what was confirmed too; without one, this is the only place.
+ * The reader's notes for the agent, and the copy that hands them over. Once a finding is marked Real,
+ * the review panel's copy does that, with the findings too.
  */
 function NotesForAgent() {
-  const notes = useLens((state) => (state.data.summary ? null : handoff(state)));
+  const notes = useLens((state) => (panelCopies(state) ? null : handoff(state)));
   const copied = useLens((state) => state.handoffCopied);
   if (!notes || notes.notes.length === 0) return null;
   return (
@@ -63,10 +63,7 @@ function ChangedLegend({ changed }: { changed: number }) {
   );
 }
 
-/**
- * The diff's lines added and removed: the third line on both tabs, so the ring keeps its place when the
- * reader switches. None when nothing was added or removed (a review of paths, not a diff).
- */
+/** The diff's lines added and removed. None when nothing was added or removed (a review of paths, not a diff). */
 function DiffLinesLine() {
   const { added, removed } = useLens((state) => diffLines(state));
   if (added === 0 && removed === 0) return null;
@@ -76,21 +73,5 @@ function DiffLinesLine() {
       <span className='font-mono text-del'>−{removed.toLocaleString('en-US')}</span>
       <span className='text-faint'>lines</span>
     </span>
-  );
-}
-
-/** The top of the Summary tab's list: how many changes the reader reviewed. Its flagged count is the signal filter's "All". */
-export function ChangesProgress() {
-  const { done, total, changed } = useLens((state) => unitProgress(state)!);
-  return (
-    <ProgressRing
-      done={done}
-      total={total}
-      label={total === 1 ? 'change reviewed' : 'changes reviewed'}
-      className={RING_ROOM}
-    >
-      <DiffLinesLine />
-      <ChangedLegend changed={changed} />
-    </ProgressRing>
   );
 }

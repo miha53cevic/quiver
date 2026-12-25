@@ -15,11 +15,13 @@ import {
 import { askSelLabels, tintsLeftHalf } from '../../ask/selection.ts';
 import { askSelection } from '../../model/askContext.ts';
 import { fileNotes } from '../../model/notes.ts';
-import { codeLines, isTestFile, listedOnlyCount, widestLine, fileStatus } from '../../shared.ts';
+import { codeLines, isTestFile, listedOnlyCount, widestLine } from '../../shared.ts';
 import { CodeRows, holdSelectionSide, SplitRows } from '../CodeRows/index.tsx';
 import { CodeCard, removedCount } from '../CodeCard/index.tsx';
 import { OverviewRuler } from '../OverviewRuler.tsx';
 import { addNoteMarks, OutdatedNotes } from '../Notes/marks.tsx';
+import { addFindingMarks, withFindings } from '../FindingCard.tsx';
+import { drawingCites, fileFindings } from '../../model/review.ts';
 import { restoreFileScroll, saveFileScroll } from './util.ts';
 import { SplitScrollbars, wheelHalves } from '../CodeRows/SplitScroll.tsx';
 import { findUsages, splitWidth } from '../CodeRows/util.ts';
@@ -41,9 +43,17 @@ export function FileCode() {
     split,
     wraps,
     landed,
+    findings,
+    concernMarks,
+    focused,
+    cites,
   } = useLens((state) => {
     const file = shownFile(state, activeFile(state));
     return {
+      findings: fileFindings(state, file?.file ?? null),
+      concernMarks: state.concernMarks,
+      focused: state.focusedFinding,
+      cites: drawingCites(state, file?.file ?? null),
       file,
       plan: file ? filePlan(state, file) : null,
       notes: file ? fileNotes(state.notes, file) : null,
@@ -60,7 +70,8 @@ export function FileCode() {
     };
   });
   // the kept Ask selection's rows are tinted (the browser's own highlight goes once the rail's input
-  // has focus), the row the last jump landed on stays marked, and the reader's notes sit under their lines
+  // has focus), the row the last jump landed on stays marked, the reader's notes and the agent's findings sit
+  // under their lines, and the lines the drawing open in the review panel cites are marked
   const path = file?.file ?? null;
   const marks = useMemo(() => {
     const classes = new Map<string, string>();
@@ -69,9 +80,15 @@ export function FileCode() {
     for (const label of askSelLabels(selection))
       (tintsLeftHalf(selection, label) ? left : classes).set(label, 'ask-sel');
     if (landed && landed.path === path) classes.set(landed.label, clsx(classes.get(landed.label), 'landed'));
+    for (const label of cites) classes.set(label, clsx(classes.get(label), 'cited'));
     if (notes && path) addNoteMarks({ classes, notes: noteNodes }, notes, draft, path);
+    addFindingMarks({ classes, notes: noteNodes }, findings, concernMarks, focused);
     return { classes, left, notes: noteNodes };
-  }, [selection, landed, path, notes, draft]);
+  }, [selection, landed, path, notes, draft, cites, findings, concernMarks, focused]);
+  const flagged = useMemo(
+    () => (notes ? withFindings(notes.flagged, findings, concernMarks) : null),
+    [notes, findings, concernMarks],
+  );
   const changedLines = useMemo(() => new Set(file?.changedLines || []), [file]);
   const { editor, openRemoved } = useLens((state) => ({ editor: isEditor(state), openRemoved: state.openRemoved }));
   const items = useMemo(
@@ -111,16 +128,12 @@ export function FileCode() {
     // keyed by the file: another file mounts afresh, back where the reader left it (scrollStore), even after a refresh
     <CodeCard
       key={file.file}
-      flush
-      status={file.status ? fileStatus(file.status) : undefined}
       path={file.file}
       added={file.changedLines?.length ?? 0}
       removed={removedCount(file.removals || [])}
       tag={file.mode ? 'mode ' + file.mode.from + ' → ' + file.mode.to : undefined}
       notice={file.parseError && 'Folding is off: this file has syntax errors.'}
-      ruler={
-        <OverviewRuler path={file.file} items={items} changedLines={changedLines} flagged={notes!.flagged} thumb />
-      }
+      ruler={<OverviewRuler path={file.file} items={items} changedLines={changedLines} flagged={flagged!} thumb />}
       bodyRef={restoreScroll}
       onBodyScroll={(event) => saveFileScroll(event.currentTarget, file.file)}
     >

@@ -2,9 +2,8 @@
 
 import type { ReactNode } from 'react';
 import type { CodeItem } from '../../rows.ts';
-import { BreakRow, GapRow, LineRow, RemovedLineRow } from './Rows.tsx';
+import { GapRow, LineRow, RemovedLineRow } from './Rows.tsx';
 import { Region } from './Region.tsx';
-import { Context } from './Context.tsx';
 import type { RowContext } from './types.ts';
 import { escapeHtml } from '../../shared.ts';
 import './style.css';
@@ -22,10 +21,10 @@ export function CodeRows({ items, ...context }: CodeRowsProps) {
 
 /** The rows for plan items, each followed by the notes on it. */
 export function planRows(items: CodeItem[], context: RowContext): ReactNode[] {
-  return items.flatMap((item, itemIndex) => itemRows(item, itemIndex, context));
+  return items.flatMap((item) => itemRows(item, context));
 }
 
-function itemRows(item: CodeItem, itemIndex: number, context: RowContext): ReactNode[] {
+function itemRows(item: CodeItem, context: RowContext): ReactNode[] {
   const { path, lines, plainLines, changedLines, removed, replaced, gutter, marks } = context;
   const withNotes = (label: string, row: ReactNode) => [row, ...(marks?.notes?.get(label) ?? [])];
   switch (item.kind) {
@@ -74,8 +73,6 @@ function itemRows(item: CodeItem, itemIndex: number, context: RowContext): React
     }
     case 'gap':
       return [<GapRow key={item.key} lineCount={item.end - item.start + 1} gapKey={item.key} gutter={gutter} />];
-    case 'break':
-      return [<BreakRow key={'break' + itemIndex} gutter={gutter} />];
     case 'region':
       return [
         <Region
@@ -87,12 +84,6 @@ function itemRows(item: CodeItem, itemIndex: number, context: RowContext): React
         >
           {planRows(item.body, context)}
         </Region>,
-      ];
-    case 'context':
-      return [
-        <Context key={item.key} item={item} context={context}>
-          {planRows(item.body, context)}
-        </Context>,
       ];
   }
 }

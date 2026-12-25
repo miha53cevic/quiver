@@ -38,15 +38,13 @@ export function fitStored(
   if (!stored || stored.hash !== unit.hash) return null;
   const { hash: _hash, anchor, ...summary } = stored;
   const move = (label: string) => moveLabel(label, anchor, unit.anchor);
-  const changes = summary.changes.map((change) => ({ ...change, line: move(change.line) }));
   const concerns = summary.concerns.map((concern) => ({ ...concern, line: move(concern.line) }));
   // never fires while the hash covers what it should: if it does, summarize again rather than point elsewhere
-  if (changes.some((change) => !unit.labels.includes(change.line))) return null;
   if (concerns.some((concern) => !isShownLine(unit, concern.line))) return null;
   // a caller is a line of another file, which may have changed since: it must still mention the unit
   if (summary.breaks.some((b) => b.callers.some((caller) => checkCaller(caller, unit, root, fileCache) !== null)))
     return null;
-  return { ...summary, changes, concerns };
+  return { ...summary, concerns };
 }
 
 /** Any line the viewer shows for the unit — changed, removed, or unchanged context. */

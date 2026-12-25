@@ -19,15 +19,6 @@ import { placedHash, type Anchor, type LineRange, type UnitKind, type UnitStatus
 // Everything summary mode writes lives in <repo root>/.lens/, which carries its
 // own `*` .gitignore: nothing to add to the repo's .gitignore, nothing in .git.
 
-export interface ChangeRow {
-  when: string;
-  /** null: behavior that didn't exist before */
-  before: string | null;
-  now: string;
-  /** "N18" (new-side line) or "O16" (removed old-side line) */
-  line: string;
-}
-
 export interface Break {
   summary: string;
   /** "path:line", repo-relative */
@@ -44,12 +35,8 @@ export interface Concern {
   line: string;
 }
 
+/** What the agent found in a unit: nothing at all for most of them */
 export interface UnitSummary {
-  headline: string;
-  gist: string;
-  /** true when the unit has a concern or a break */
-  needsLook: boolean;
-  changes: ChangeRow[];
   breaks: Break[];
   concerns: Concern[];
   /** id of a deleted unit this one replaces (rename / move) */
@@ -141,7 +128,8 @@ export interface StoredPseudocode {
 export type StoredUnit = UnitSummary & { hash: string; anchor: Anchor };
 
 export interface StoredSummary {
-  version: 1;
+  /** 2: units carry only their findings (1 had headlines, gists and When / Before / Now; it isn't read) */
+  version: 2;
   updatedAt: string;
   /** Each summary remembers the unit hash it was written for, and where the unit was: its labels count from there */
   units: Record<string, StoredUnit>;
@@ -342,7 +330,7 @@ export function readStored(root: string, key: string): StoredSummary | null {
   if (!existsSync(path)) return null;
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8'));
-    if (parsed?.version !== 1 || typeof parsed.units !== 'object' || parsed.units === null) return null;
+    if (parsed?.version !== 2 || typeof parsed.units !== 'object' || parsed.units === null) return null;
     const o = parsed.overview;
     // a unit without its anchor can't place its labels
     const units = Object.fromEntries(

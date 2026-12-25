@@ -2,13 +2,12 @@
 
 import { getState } from './store.ts';
 import { activeFile, isEditor, wrapsLines } from './model/plans.ts';
-import { currentUnit } from './model/summaryList.ts';
 import { treeModel } from './model/tree.ts';
 import { isBusy } from './model/status.ts';
 import { closeTab, pinTab, stepFile } from './actions/tabs.ts';
 import { collapseAll, expandAll, toggleAllChanges } from './actions/folds.ts';
 import { openKeys, openSearch, openSettings } from './actions/dialogs.ts';
-import { openUnitInCode, showOverview, stepSummary } from './actions/summary.ts';
+import { togglePanel } from './actions/summary.ts';
 import { refresh } from './actions/session.ts';
 import {
   setHideTests,
@@ -21,18 +20,39 @@ import {
   setWordDiff,
   toggleFileViewed,
   toggleNav,
-  toggleUnitViewed,
 } from './actions/prefs.ts';
-import { setView } from './actions/views.ts';
 import { openInEditor } from './actions/editor.ts';
 import { stepNote } from './actions/noteSteps.ts';
 import { askOpenAndFocus, askToggle } from './ask/rail.ts';
 import { isDiffMode } from './shared.ts';
 
-/** The keys that also work on the Summary tab: the view settings' keys act on the open unit's code. */
-const SUMMARY_KEYS = ['?', ',', 'x', 'd', 'i', 'l', 'z', 'E', 's', 'r', 'e', 'c', 'h', 't', 'a', 'N', '\\'];
-/** Every key a shortcut takes, on either tab. */
-const SHORTCUT_KEYS = [...SUMMARY_KEYS, 'v', 'j', 'k', 'w', 'm', 'o', 'g', '/'];
+/** Every key a shortcut takes. */
+const SHORTCUT_KEYS = [
+  '?',
+  ',',
+  'x',
+  'd',
+  'i',
+  'l',
+  'z',
+  'E',
+  's',
+  'r',
+  'e',
+  'c',
+  'h',
+  't',
+  'a',
+  'N',
+  '\\',
+  'j',
+  'k',
+  'w',
+  'm',
+  'o',
+  'p',
+  '/',
+];
 
 /** Shows the nav (if it's collapsed, and remembers that) and focuses one of its filters. */
 function focusFilter(selector: string) {
@@ -58,31 +78,8 @@ export function onKeyDown(event: KeyboardEvent): void {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 
   const state = getState();
-  if (event.key === 'v' && state.data.summary) {
-    setView(state.view === 'summary' ? 'code' : 'summary');
-    return;
-  }
-  if (state.view === 'summary') {
-    switch (event.key) {
-      case 'j':
-        return stepSummary(1);
-      case 'k':
-        return stepSummary(-1);
-      case 'o':
-        return openUnitInCode(currentUnit(state));
-      case 'm':
-        return toggleUnitViewed(currentUnit(state));
-      case 'g':
-        return showOverview();
-      case '/':
-        focusFilter('#sum-filter input');
-        event.preventDefault();
-        return;
-    }
-    if (!SUMMARY_KEYS.includes(event.key)) return;
-  }
-  // the file tree's keys only when there's a tree (the Summary tab always has its list)
-  const hasNav = state.view !== 'code' || treeModel(state).hasTree;
+  // the file tree's keys only when there's a tree
+  const hasNav = treeModel(state).hasTree;
   const diffMode = isDiffMode(state.data);
   switch (event.key) {
     case '?':
@@ -110,6 +107,9 @@ export function onKeyDown(event: KeyboardEvent): void {
       break;
     case 'o':
       if (activeFile(state)) pinTab(state.active);
+      break;
+    case 'p':
+      togglePanel();
       break;
     case '/':
       if (hasNav) {

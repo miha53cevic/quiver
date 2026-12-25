@@ -43,6 +43,9 @@
   .k-question {
     --k: var(--question);
   }
+  .k-breaks {
+    --k: var(--breaks);
+  }
 
   /* the marker before a unit's name: its most serious signal */
   .sig {

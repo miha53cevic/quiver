@@ -1,4 +1,4 @@
-// The header: the sidebar toggle, the change's name, Code | Summary, and the session's buttons.
+// The header: the sidebar toggle, the change's name, the agent's review, and the session's buttons.
 // Everything else (Settings, the shortcuts, expand / collapse all, end session) is in ⋯.
 
 import { MessageSquare, PanelLeft, RefreshCw, Search } from 'lucide-react';
@@ -12,7 +12,7 @@ import { askToggle } from '../../ask/rail.ts';
 import { hiddenStyle } from '../../shared.ts';
 import { Brand } from '@quiver/ui/Brand.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
-import { ViewSwitch } from './ViewSwitch.tsx';
+import { ReviewButton } from './ReviewButton/index.tsx';
 import { ThemeMenu } from './ThemeMenu.tsx';
 import { MoreMenu } from './MoreMenu.tsx';
 import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
@@ -22,7 +22,7 @@ const prLabel = (label: string, title: string | null) => (title ? `${label} · $
 
 export function Header() {
   const header = useLens((state) => ({
-    navToggleShown: state.view === 'summary' || treeModel(state).hasTree,
+    navToggleShown: treeModel(state).hasTree,
     label: state.data.label,
     prTitle: state.data.prTitle,
     askOpen: state.ask.open,
@@ -53,7 +53,7 @@ export function Header() {
         </span>
       )}
       <span className='flex-1' />
-      <ViewSwitch />
+      <ReviewButton />
       <span className='flex-1' />
       <IconButton id='search-btn' label='Search in files' shortcut='⌘P' onClick={() => openSearch()}>
         <Search size={16} />

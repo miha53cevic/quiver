@@ -3,19 +3,7 @@
 import type { FoldRegion } from '../../cli-app/model.ts';
 import { changeRows, closableChanges, type CodeItem, rowKey } from '../rows.ts';
 import { commit, getState, type LensState, toggled, update } from '../store.ts';
-import {
-  activeFile,
-  filePlan,
-  isEditor,
-  isRegionOpen,
-  planRegions,
-  regionKey,
-  shownFile,
-  unitChanges,
-  unitPlan,
-} from '../model/plans.ts';
-import { currentUnit } from '../model/summaryList.ts';
-import { cssPx } from '@quiver/ui/zoom.ts';
+import { activeFile, filePlan, isEditor, isRegionOpen, regionKey, shownFile } from '../model/plans.ts';
 
 export function toggleRegion(path: string, region: FoldRegion): void {
   update((state) => {
@@ -33,14 +21,10 @@ export function setCategoryOpen(category: string, open: boolean): void {
   }));
 }
 
-/** The folds on screen: the code view's file, or the open unit's code. */
+/** The folds on screen: the open file's. */
 export function foldScope(state: LensState): { path: string; regions: FoldRegion[] } | null {
-  if (state.view === 'code') {
-    const file = activeFile(state);
-    return file ? { path: file.file, regions: file.regions } : null;
-  }
-  const unit = currentUnit(state);
-  return unit ? { path: unit.displayFile, regions: planRegions(unitPlan(state, unit).items) } : null;
+  const file = activeFile(state);
+  return file ? { path: file.file, regions: file.regions } : null;
 }
 
 // expand/collapse all keep the category chips in sync with the regions
@@ -61,9 +45,6 @@ export function collapseAll(): void {
 
 /** The fold around a row on screen opens (a jump or a cite lands inside it). */
 export function openFoldAround(row: HTMLElement, path: string) {
-  // full units: the closed stretch of the file it's in opens first
-  const context = row.closest<HTMLElement>('.context:not(.open)');
-  if (context?.dataset.key) toggleContext(context.dataset.key);
   const fold = row.closest<HTMLElement>('.region');
   const startLine = Number(fold?.querySelector<HTMLElement>('.row[data-line]')?.dataset.line);
   if (!fold || !startLine || fold.classList.contains('open')) return;
@@ -86,9 +67,8 @@ export function toggleChange(path: string, key: string, open: boolean): void {
     return { openRemoved };
   });
   if (!open) return;
-  const scope = getState().view === 'code' ? '#code' : '[data-part="unit-code"]';
   const old = keys[0].slice(keys[0].lastIndexOf('|O') + 2);
-  const row = document.querySelector<HTMLElement>(scope + ' .row[data-old="' + old + '"]');
+  const row = document.querySelector<HTMLElement>('#code .row[data-old="' + old + '"]');
   if (row) openFoldAround(row, path);
 }
 
@@ -115,30 +95,12 @@ export function toggleAllChanges(): void {
   });
 }
 
-/** The code on screen: the Code view's file, or the open unit's. */
+/** The code on screen: the open file's. */
 function shownCode(state: LensState): { items: CodeItem[]; path: string; changed: readonly number[] } | null {
-  if (state.view === 'code') {
-    const file = shownFile(state, activeFile(state));
-    return file && { items: filePlan(state, file).items, path: file.file, changed: file.changedLines || [] };
-  }
-  const unit = currentUnit(state);
-  if (!unit) return null;
-  const plan = unitPlan(state, unit);
-  return { items: plan.items, path: unit.displayFile, changed: unitChanges(plan) };
+  const file = shownFile(state, activeFile(state));
+  return file && { items: filePlan(state, file).items, path: file.file, changed: file.changedLines || [] };
 }
 
 export function expandGap(gapKey: string): void {
   update((state) => ({ expandedGaps: toggled(state.expandedGaps, gapKey, true) }));
-}
-
-/**
- * Full units: the stretch of the file above or below the unit opens, or closes (model/plans.ts).
- * A click on its bar keeps the bar where it was on screen: Above grows over its bar, and the
- * pane scrolls by as much, so the unit stays in sight.
- */
-export function toggleContext(key: string, bar?: HTMLElement): void {
-  const offset = bar?.getBoundingClientRect().top;
-  commit((state) => ({ expandedGaps: toggled(state.expandedGaps, key) }));
-  const pane = document.getElementById('summary-pane');
-  if (bar && pane && offset !== undefined) pane.scrollTop += cssPx(bar.getBoundingClientRect().top - offset);
 }

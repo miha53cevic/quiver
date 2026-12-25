@@ -124,33 +124,17 @@ test('components past the soft ceiling are named (not failed)', () => {
   for (const { file, count } of long) console.warn(`${file}: ${count} lines, past the ~150-line ceiling`);
 });
 
-// "New keys go in src/viewer/keys.ts (and its SUMMARY_KEYS when they act on a unit), and in the ? help."
-test('every shortcut key is in the ? help, and a Summary key is in a group that works on the Summary tab', () => {
-  const source = read('src/viewer/keys.ts');
-  const list = (name: string) => {
-    const found = new RegExp(`^const ${name} = (\\[.*\\]);$`, 'm').exec(source);
-    assert.ok(found, name + ' is in keys.ts');
-    return found[1];
-  };
-  const summaryKeys: string[] = new Function(`return ${list('SUMMARY_KEYS')}`)();
-  const shortcutKeys: string[] = new Function('SUMMARY_KEYS', `return ${list('SHORTCUT_KEYS')}`)(summaryKeys);
-  const helped = (scopes: string[]) =>
-    new Set(
-      KEY_GROUPS.filter((group) => scopes.includes(group.scope)).flatMap((group) =>
-        group.keys.flatMap((row) => row.keys),
-      ),
-    );
-  const anywhere = helped(['global', 'code', 'summary']);
+// "New keys go in src/viewer/keys.ts and in the ? help."
+test('every shortcut key is in the ? help', () => {
+  // the list may span lines, as Prettier wraps it
+  const found = /^const SHORTCUT_KEYS = (\[[^\]]*\]);$/m.exec(read('src/viewer/keys.ts'));
+  assert.ok(found, 'SHORTCUT_KEYS is in keys.ts');
+  const shortcutKeys: string[] = new Function(`return ${found[1]}`)();
+  const helped = new Set(KEY_GROUPS.flatMap((group) => group.keys.flatMap((row) => row.keys)));
   assert.deepEqual(
-    shortcutKeys.filter((key) => !anywhere.has(key)),
+    shortcutKeys.filter((key) => !helped.has(key)),
     [],
     'a key with no row in KEY_GROUPS (components/KeysDialog/const.ts)',
-  );
-  const onSummary = helped(['global', 'summary']);
-  assert.deepEqual(
-    summaryKeys.filter((key) => !onSummary.has(key)),
-    [],
-    "a key that works on the Summary tab isn't in its groups of the help",
   );
 });
 

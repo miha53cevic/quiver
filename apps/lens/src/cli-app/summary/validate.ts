@@ -13,7 +13,6 @@ import {
   type Break,
   type Bundle,
   type BundleUnit,
-  type ChangeRow,
   type Concern,
   type ConcernKind,
   type Flow,
@@ -95,7 +94,7 @@ export function validateResult(
   const accepted: string[] = [];
   const stored: StoredSummary = previous
     ? { ...previous, units: { ...previous.units }, flows: [...previous.flows] }
-    : { version: 1, updatedAt: '', units: {}, flows: [] };
+    : { version: 2, updatedAt: '', units: {}, flows: [] };
   const byId = new Map(bundle.units.map((u) => [u.id, u]));
   const fileCache = new Map<string, string[] | null>();
 
@@ -521,7 +520,8 @@ function coverageOf(bundle: Bundle, stored: StoredSummary): Coverage {
   const current = bundle.units.filter((u) => stored.units[u.id]?.hash === u.hash);
   const covered = (u: BundleUnit) => flowed.has(u.id) || isHousekeeping(u);
   const outside = current.filter((u) => !covered(u));
-  const flagged = (u: BundleUnit) => stored.units[u.id].needsLook;
+  // a unit needs a look exactly when there's a reason on record
+  const flagged = (u: BundleUnit) => stored.units[u.id].concerns.length > 0 || stored.units[u.id].breaks.length > 0;
   return {
     summarized: current.length,
     inFlows: current.length - outside.length,
@@ -599,50 +599,15 @@ function checkUnit(
     return null;
   }
   const e = entry as Record<string, unknown>;
-  const headline = text(e.headline, LIMITS.headline);
-  const gist = text(e.gist, LIMITS.gist);
-  if (!headline) {
-    dropped.push(`${id}: headline ${describe(e.headline, LIMITS.headline)} — unit dropped`);
-    return null;
-  }
-  if (!gist) {
-    dropped.push(`${id}: gist ${describe(e.gist, LIMITS.gist)} — unit dropped`);
-    return null;
-  }
 
   /** A list field: absent is empty; anything but an array is reported, not silently emptied. */
-  const list = (field: 'changes' | 'breaks' | 'concerns'): unknown[] => {
+  const list = (field: 'breaks' | 'concerns'): unknown[] => {
     const v = e[field];
     if (v === undefined || v === null) return [];
     if (Array.isArray(v)) return v;
     dropped.push(`${id}: ${field} must be an array — none kept`);
     return [];
   };
-
-  const labels = new Set(unit.labels);
-  const changes: ChangeRow[] = [];
-  list('changes').forEach((row: unknown, i: number) => {
-    const where = `${id} changes[${i}]`;
-    const r = (row ?? {}) as Record<string, unknown>;
-    const when = text(r.when, LIMITS.cell);
-    const now = text(r.now, LIMITS.cell);
-    const before = r.before === null || r.before === undefined || r.before === '' ? null : text(r.before, LIMITS.cell);
-    if (!when || !now) {
-      dropped.push(`${where}: when/now must be 1–${LIMITS.cell} chars`);
-      return;
-    }
-    if (before === null && r.before !== null && r.before !== undefined && r.before !== '') {
-      dropped.push(`${where}: before ${describe(r.before, LIMITS.cell)}`);
-      return;
-    }
-    const line = typeof r.line === 'string' ? r.line.trim().toUpperCase() : '';
-    if (!labels.has(line)) {
-      const sample = unit.labels.slice(0, 12).join(', ') + (unit.labels.length > 12 ? ', …' : '');
-      dropped.push(`${where}: line "${r.line}" is not a changed or removed line of this unit (citeable: ${sample})`);
-      return;
-    }
-    changes.push({ when, before, now, line });
-  });
 
   const breaks: Break[] = [];
   list('breaks').forEach((b: unknown, i: number) => {
@@ -688,9 +653,7 @@ function checkUnit(
     concerns.push({ kind, text: t, line });
   });
 
-  // not the agent's call: a unit needs a look exactly when there's a reason on record
-  const needsLook = concerns.length > 0 || breaks.length > 0;
-  const out: UnitSummary = { headline, gist, needsLook, changes, breaks, concerns };
+  const out: UnitSummary = { breaks, concerns };
   if (e.renamedFrom !== undefined) {
     const from = typeof e.renamedFrom === 'string' ? byId.get(e.renamedFrom) : undefined;
     if (!from || from.status !== 'deleted') dropped.push(`${id}: renamedFrom must be the id of a deleted unit`);

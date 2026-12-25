@@ -5,9 +5,8 @@
 import type { MouseEvent, ReactNode } from 'react';
 import clsx from 'clsx';
 import type { SplitItem } from '../../rows.ts';
-import { BreakRow, EmptyHalf, LineRow, RemovedLineRow, SplitGapRow } from './Rows.tsx';
+import { EmptyHalf, LineRow, RemovedLineRow, SplitGapRow } from './Rows.tsx';
 import { Region } from './Region.tsx';
-import { Context } from './Context.tsx';
 import type { RowContext } from './types.ts';
 import { escapeHtml } from '../../shared.ts';
 
@@ -26,11 +25,11 @@ export function holdSelectionSide(event: MouseEvent<HTMLElement>): void {
 }
 
 function splitRows(items: SplitItem[], context: RowContext): ReactNode[] {
-  return items.flatMap((item, itemIndex) => itemRows(item, itemIndex, context));
+  return items.flatMap((item) => itemRows(item, context));
 }
 
 /** A split row and the notes on its lines, under it across both sides. */
-function itemRows(item: SplitItem, itemIndex: number, context: RowContext): ReactNode[] {
+function itemRows(item: SplitItem, context: RowContext): ReactNode[] {
   const { lines, changedLines, removed: removedLines, replaced, gutter, marks } = context;
   const notesOn = (labels: string[]) => labels.flatMap((label) => marks?.notes?.get(label) ?? []);
   const lineHalf = (line: number, side: 'left' | 'right', num?: number) => (
@@ -91,8 +90,6 @@ function itemRows(item: SplitItem, itemIndex: number, context: RowContext): Reac
           gutter={gutter}
         />,
       ];
-    case 'break':
-      return [<BreakRow key={'break' + itemIndex} gutter={gutter} />];
     case 'region':
       return [
         <Region
@@ -104,12 +101,6 @@ function itemRows(item: SplitItem, itemIndex: number, context: RowContext): Reac
         >
           {splitRows(item.body, context)}
         </Region>,
-      ];
-    case 'context':
-      return [
-        <Context key={item.key} item={item} context={context}>
-          {splitRows(item.body, context)}
-        </Context>,
       ];
   }
 }

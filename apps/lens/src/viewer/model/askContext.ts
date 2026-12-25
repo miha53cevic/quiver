@@ -1,10 +1,9 @@
-// What an Ask question is about: the open change, and the selection in it.
+// What an Ask question is about: the open file, and the selection in it.
 
 import type { LensState } from '../store.ts';
 import { baseName, fileViewKey } from '../shared.ts';
 import { activeFile } from './plans.ts';
-import { type Finding, openFindings, unitLabel, unitViewKey } from './signals.ts';
-import { currentUnit, summaryPage } from './summaryList.ts';
+import type { Finding } from './signals.ts';
 
 export interface AskContext {
   /** The change and its code: a selection kept in it goes when a refresh brings other code */
@@ -14,29 +13,21 @@ export interface AskContext {
   label: string;
 }
 
-/** The open change: the Summary tab's unit, or the Code tab's file; null on the overview. */
+/** The open file; null with none open. */
 export function askContext(state: LensState): AskContext | null {
-  if (state.view === 'summary') {
-    const unit = summaryPage(state) === 'unit' ? currentUnit(state) : null;
-    return unit
-      ? {
-          // by place: a kept selection is lines, which a unit that moved has elsewhere
-          key: 'u:' + unitViewKey(unit) + '@' + unit.anchor.n + ',' + unit.anchor.o,
-          file: unit.displayFile,
-          unitId: unit.id,
-          label: unitLabel(unit),
-        }
-      : null;
-  }
   const file = activeFile(state);
   // the file's name: the selection chip next to it carries the full path
   return file ? { key: 'f:' + fileViewKey(file), file: file.file, unitId: null, label: baseName(file.file) } : null;
 }
 
-/** The open unit's findings the reader hasn't dismissed: they go along with a question about it. */
-export function askFindings(state: LensState): Finding[] {
-  const unit = state.view === 'summary' && summaryPage(state) === 'unit' ? currentUnit(state) : null;
-  return unit ? openFindings(state.concernMarks, unit) : [];
+const NO_FINDINGS: Finding[] = [];
+
+/**
+ * The findings that go along with a question (AskRequest): only a question about a unit carries its
+ * own, and the page asks about files, so none.
+ */
+export function askFindings(_state: LensState): Finding[] {
+  return NO_FINDINGS;
 }
 
 /** The kept selection, when it belongs to the open change. */

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import type { SequenceView } from '../../../../cli-app/summary/view.ts';
 import type { SequenceStep } from '../../../../cli-app/summary/store.ts';
-import { openSummaryUnit } from '../../../actions/summary.ts';
+import { openCite } from '../../../actions/summary.ts';
 import type { Moment } from './BeforeNow.tsx';
 
 /** A lane's width, the room for its title and the labels between lanes */
@@ -19,8 +19,8 @@ function stepsAt(steps: SequenceStep[], moment: Moment): SequenceStep[] {
     .map((step) => (step.change === 'changed' && step.was ? { ...step, label: step.was } : step));
 }
 
-/** The lanes as columns, the steps as arrows in order; a step with a unit opens it. */
-// a sequence: lanes as columns, steps as arrows; a step that opens its unit is a link
+/** The lanes as columns, the steps as arrows in order; a step with a unit opens its line in the code. */
+// a sequence: lanes as columns, steps as arrows; a step that opens its code is a link
 const STEP =
   '[&_line]:fill-none [&_line]:stroke-(--step) [&_line]:[stroke-width:var(--step-w)] [&_path]:fill-none [&_path]:stroke-(--step) [&_path]:[stroke-width:var(--step-w)] [&_text]:fill-(--step-text) [&_text]:text-xs';
 const STEPS: Record<string, string> = {
@@ -40,16 +40,14 @@ const HEADS: Record<string, string> = {
 export function SequenceDiagram({
   sequence,
   moment,
-  unitId,
   fill = false,
   onOpen,
 }: {
   sequence: SequenceView;
   moment: Moment;
-  unitId: string | null;
   /** Scaled to fill its box (the dialog), its text with it; else at its own size */
   fill?: boolean;
-  /** A step is about to open its unit (the dialog closes first) */
+  /** A step is about to open its code (the dialog closes first) */
   onOpen?: () => void;
 }) {
   const steps = stepsAt(sequence.steps, moment);
@@ -108,18 +106,13 @@ export function SequenceDiagram({
               data-part='seq-step'
               data-kind={kind}
               data-opens={opens || undefined}
-              className={clsx(
-                STEP,
-                STEPS[kind],
-                opens && 'cursor-pointer hover:[&_text]:underline',
-                step.unit === unitId && unitId !== null && '[&_text]:font-bold',
-              )}
+              className={clsx(STEP, STEPS[kind], opens && 'cursor-pointer hover:[&_text]:underline')}
               data-step={stepIndex}
               onClick={
                 opens
                   ? () => {
                       onOpen?.();
-                      openSummaryUnit(step.unit!);
+                      openCite(step.unit!, step.line ?? null);
                     }
                   : undefined
               }

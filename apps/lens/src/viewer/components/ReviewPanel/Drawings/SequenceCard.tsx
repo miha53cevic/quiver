@@ -12,7 +12,7 @@ const STEP_DOT: Record<StepChange, string> = { added: 'var(--add)', changed: 'va
 const KINDS: StepChange[] = ['added', 'changed', 'removed'];
 
 /** What happens at run time, before and now, as lens draws the agent's steps. Expanded, it fills a dialog. */
-export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; unitId: string | null }) {
+export function SequenceCard({ sequence }: { sequence: SequenceView }) {
   const [moment, setMoment] = useState<Moment>('now');
   const [expanded, setExpanded] = useState(false);
   const kinds = KINDS.filter((kind) => sequence.steps.some((step) => step.change === kind));
@@ -44,7 +44,7 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
         {beforeNow}
         <ExpandButton onExpand={() => setExpanded(true)} />
       </header>
-      <SequenceDiagram sequence={sequence} moment={moment} unitId={unitId} />
+      <SequenceDiagram sequence={sequence} moment={moment} />
       <footer className='flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-4 py-2'>{footer}</footer>
       {expanded && (
         <DrawingDialog
@@ -54,7 +54,7 @@ export function SequenceCard({ sequence, unitId }: { sequence: SequenceView; uni
           footer={footer}
           onClose={() => setExpanded(false)}
         >
-          <SequenceDiagram sequence={sequence} moment={moment} unitId={unitId} fill onOpen={() => setExpanded(false)} />
+          <SequenceDiagram sequence={sequence} moment={moment} fill onOpen={() => setExpanded(false)} />
         </DrawingDialog>
       )}
     </Card>

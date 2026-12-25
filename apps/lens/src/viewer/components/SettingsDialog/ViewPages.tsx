@@ -3,7 +3,6 @@ import { useLens, type SettingsPage } from '../../store.ts';
 import { treeModel } from '../../model/tree.ts';
 import {
   setEditorLayout,
-  setFullUnits,
   setHideTests,
   setHunksOnly,
   setIgnoreWhitespace,
@@ -81,7 +80,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
     picks: (state.data.agent && state.data.agentOptions[state.data.agent]) || NO_PICKS,
     prCli: state.data.prCli,
     prClis: state.data.prClis,
-    fullUnits: state.fullUnits,
     editor: state.editor,
   }));
   const shown = (id: SettingsPage, children: ReactNode) => (
@@ -304,12 +302,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
                 hint="the agent also draws a UI diff's screens"
               >
                 <Switch id='build-previews' checked={view.buildPreviews} onChange={setBuildPreviews} />
-              </SettingRow>,
-            )}
-            {group(
-              'Units',
-              <SettingRow label='Full units' htmlFor='full-units' hint="the rest of a unit's file above and below it">
-                <Switch id='full-units' checked={view.fullUnits} onChange={setFullUnits} />
               </SettingRow>,
             )}
           </>,

@@ -26,9 +26,6 @@ import {
 // instructions, schema) plus bundle.json, which `submit` validates against.
 
 export const LIMITS = {
-  headline: 80,
-  gist: 40,
-  cell: 60,
   breakSummary: 160,
   concern: 300,
   flowTitle: 40,
@@ -123,9 +120,9 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
   const housekeeping = bundleUnits.filter(isHousekeeping).length;
   let summaries = stored;
   if (filed.length > 0) {
-    summaries = stored ?? { version: 1, updatedAt: '', units: {}, flows: [] };
+    summaries = stored ?? { version: 2, updatedAt: '', units: {}, flows: [] };
     for (const u of filed) {
-      summaries.units[u.id] = { ...housekeepingSummary(u), hash: u.hash, anchor: u.anchor };
+      summaries.units[u.id] = { ...housekeepingSummary(), hash: u.hash, anchor: u.anchor };
       u.done = true;
     }
     summaries.updatedAt = new Date().toISOString();
@@ -205,16 +202,13 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
   return { dir, taskFiles, todo: todo.length, done: doneCount, instructions };
 }
 
-/** The summary lens writes for a unit it files under Housekeeping. */
-export function housekeepingSummary(unit: { importsOnly?: boolean }): UnitSummary {
-  const [headline, gist] = unit.importsOnly
-    ? ['Changes only its imports', 'imports only']
-    : ['Changes only whitespace', 'formatting only'];
-  return { headline, gist, needsLook: false, changes: [], breaks: [], concerns: [] };
+/** What lens records for a unit it files under Housekeeping: nothing found, so the agent never sees it. */
+export function housekeepingSummary(): UnitSummary {
+  return { breaks: [], concerns: [] };
 }
 
 /**
- * The final pass's map of the diff: the units by file, each with its size, its headline and
+ * The final pass's map of the diff: the units by file, each with its size, its concerns and
  * the other changed units its code names (a plain text match), so the agent sees what goes
  * together. The units lens files under Housekeeping are named once, at the end.
  */
@@ -232,7 +226,7 @@ function renderHeadlines(units: Unit[], stored: StoredSummary, sources: Map<stri
         .filter(Boolean)
         .join(' ');
       const marks = [u.kind, u.status, size, ...(s?.breaks.length ? ['may break callers'] : [])].filter(Boolean);
-      out.push(`- \`${u.id}\` (${marks.join(', ')}): ${s ? `${s.headline} — ${s.gist}` : 'no summary'}`);
+      out.push(`- \`${u.id}\` (${marks.join(', ')})`);
       const names = mentions.get(u.id) ?? [];
       if (names.length > 0) out.push(`  names: ${names.map((id) => `\`${id}\``).join(', ')}`);
       for (const c of s?.concerns ?? []) out.push(`  - ${c.kind}: ${c.text}`);
@@ -379,15 +373,8 @@ ${
     : ''
 }
 ## Per unit
-Keep it terse: the viewer shows these in a small table next to the code.
-- \`headline\` (≤${LIMITS.headline} chars): what the unit does now, in plain words.
-- \`gist\` (≤${LIMITS.gist} chars): the key change, e.g. "returns max 50 by default".
-- \`changes\`: behavior differences as rows {when, before, now, line}, each ≤${LIMITS.cell} chars:
-  "Called without a limit" | "returns all orders" | "returns the first 50" | "N18".
-  \`when\` is a situation (an input, a state, a caller); \`before\` and \`now\` are what
-  observably happens in it. \`line\` must be one of the unit's changed (N…) or removed (O…)
-  labels — the line that causes the difference. \`before\` is null for new behavior. An
-  empty list is fine: don't invent differences.
+Every unit gets an entry, even when you found nothing in it (\`{"concerns": [], "breaks": []}\`):
+an entry is what marks the unit reviewed. The viewer shows each finding under its line in the code.
 - \`concerns\`: bugs that matter, as {kind, text (≤${LIMITS.concern}), line}. \`kind\` is "bug"
   (wrong behavior likely in normal use), "risk" (data loss, a security hole or silent
   corruption, even if rarer) or "question" (the intent is unclear and decides whether it's
@@ -458,7 +445,7 @@ you'd title a PR, "The Summary list becomes an inbox": the viewer's biggest text
 reviewer seeing it for the first time. Size it to what the diff does, not to its
 line count: a sentence or two for one focused change; a short paragraph per distinct
 change when it does several things (blank line between paragraphs). Name behavior,
-not files; don't repeat unit headlines or walk through the diff file by file.`;
+not files; don't walk through the diff file by file.`;
 
 function renderFinalPassInstructions(
   input: PrepareInput,
@@ -479,10 +466,11 @@ function renderFinalPassInstructions(
     : 'the flows and\nthe overview of the whole diff';
   return `# lens summary — instructions for the agent
 
-Every unit of this diff already has a summary. This is the final pass: ${what}. Tasks: \`${rel(tasks)}\` lists each unit with its headline,
-gist, and any concerns, by file.
+Every unit of this diff is already reviewed. This is the final pass: ${what}. Tasks: \`${rel(tasks)}\` lists each unit by file,
+with its size, the other units its code names, and any concerns.
 
-1. Read the task file. Look at the diff itself if the headlines aren't enough.
+1. Read the task file, then the units' code (a unit's id is \`path#name\`) as far as you need
+   to tell the diff's stories.
 2. Write \`${rel(join(dir, 'result.json'))}\` as
    \`{"units": {}, ${asked.join(', ')}}\`, following \`${rel(join(dir, 'schema.json'))}\`.
 3. Run \`lens summary submit ${rel(dir)}\`. It names the units your flows leave out and the
@@ -635,23 +623,8 @@ export const RESULT_SCHEMA = {
       description: 'unit id (from the tasks) → summary',
       additionalProperties: {
         type: 'object',
-        required: ['headline', 'gist', 'changes', 'breaks', 'concerns'],
+        required: ['breaks', 'concerns'],
         properties: {
-          headline: { type: 'string', maxLength: LIMITS.headline },
-          gist: { type: 'string', maxLength: LIMITS.gist },
-          changes: {
-            type: 'array',
-            items: {
-              type: 'object',
-              required: ['when', 'before', 'now', 'line'],
-              properties: {
-                when: { type: 'string', maxLength: LIMITS.cell },
-                before: { type: ['string', 'null'], maxLength: LIMITS.cell },
-                now: { type: 'string', maxLength: LIMITS.cell },
-                line: { type: 'string', pattern: '^[NO][0-9]+$' },
-              },
-            },
-          },
           breaks: {
             type: 'array',
             items: {

@@ -25,11 +25,9 @@ function askSetSelection(selection: KeptSelection | null) {
   setAsk({ selection });
 }
 
-/** The code the selection can come from in the current view. */
-function askCodeRoot(state: LensState): Element | null {
-  return state.view === 'summary'
-    ? document.querySelector('[data-part="summary-pane"] [data-part="unit-code"]')
-    : document.getElementById('code');
+/** The code the selection can come from. */
+function askCodeRoot(): Element | null {
+  return document.getElementById('code');
 }
 
 const rowOf = (node: Node) => (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.row');
@@ -67,7 +65,7 @@ function selectedRows(rows: HTMLElement[], selected: Range): HTMLElement[] {
 export function onSelectionChange(): void {
   const state = getState();
   const selection = document.getSelection();
-  const root = askCodeRoot(state);
+  const root = askCodeRoot();
   const context = askContext(state);
   if (!selection || selection.rangeCount === 0 || !root || !context) return;
   if (!root.contains(selection.anchorNode) || !root.contains(selection.focusNode)) return;
@@ -96,7 +94,7 @@ export function onSelectionChange(): void {
 }
 
 /** Rows that aren't a line of code: a fold's pill, a hidden stretch, the empty half beside a lone line */
-const NOT_CODE = '.pill-row, .gap, .unit-gap, .half.none';
+const NOT_CODE = '.pill-row, .gap, .half.none';
 
 /** A row as a line of the selection. */
 function rowLine(row: HTMLElement): AskSelection['lines'][number] {
@@ -114,7 +112,7 @@ const halfOf = (row: HTMLElement) =>
 
 /** The line of code under the pointer, in the open change's code; null anywhere else. */
 export function codeRowAt(target: EventTarget | null): HTMLElement | null {
-  const root = askCodeRoot(getState());
+  const root = askCodeRoot();
   const row = target instanceof Node ? rowOf(target) : null;
   return row && root?.contains(row) && !row.matches(NOT_CODE) ? row : null;
 }

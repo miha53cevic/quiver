@@ -5,7 +5,6 @@ import { EDITOR_NAMES, type EditorId } from '@quiver/tools/editorIds';
 import { getState, update, type LensState } from '../store.ts';
 import { askSelection } from '../model/askContext.ts';
 import { activeFile } from '../model/plans.ts';
-import { currentUnit } from '../model/summaryList.ts';
 import { api, tracked } from './status.ts';
 import { saveView } from './viewSettings.ts';
 
@@ -15,18 +14,17 @@ export function setEditor(editor: EditorId | null): void {
 }
 
 /**
- * Where the code on screen opens: the first new-side line of the selection in it, else its first
- * change (the open file's, or the open unit's), else its top. Null when there's no code on screen.
+ * Where the open file opens: the first new-side line of the selection in it, else its first change,
+ * else its top. Null with no file open.
  */
 export function editorPlace(state: LensState): { file: string; line: number } | null {
-  const file = state.view === 'code' ? activeFile(state)?.file : currentUnit(state)?.displayFile;
-  if (!file) return null;
+  const open = activeFile(state);
+  if (!open) return null;
+  const file = open.file;
   const selected = askSelection(state);
   const picked = selected?.file === file ? selected.lines.find((line) => line.side === 'new' && line.n !== null) : null;
   if (picked?.n) return { file, line: picked.n };
-  if (state.view === 'code') return { file, line: activeFile(state)?.changedLines?.[0] ?? 1 };
-  const unit = currentUnit(state);
-  return { file, line: unit?.changedLines[0] ?? unit?.ranges[0]?.start ?? 1 };
+  return { file, line: open.changedLines?.[0] ?? 1 };
 }
 
 export function openInEditor(): Promise<boolean> {
