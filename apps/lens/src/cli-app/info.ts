@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { basename } from 'node:path';
 import { loadConfig } from './config.ts';
-import { agentOn, prCliOn } from './summary/settings.ts';
+import { agentOn, prCliOn } from './review/settings.ts';
 import { agentRunner, type AgentId, type AgentStatus } from './agents/index.ts';
 import { agentIntegration, gitIntegration, prCliIntegration, type IntegrationInfo } from './integrations.ts';
 import { prCli, type OpenPr, type PrCliId } from './prcli/index.ts';

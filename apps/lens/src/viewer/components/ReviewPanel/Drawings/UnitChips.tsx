@@ -15,7 +15,7 @@ export function UnitChips({
   picked: string | null;
   onPick: (unitId: string) => void;
 }) {
-  const all = useLens((state) => state.data.summary?.units);
+  const all = useLens((state) => state.data.review?.units);
   return (
     <div className='flex flex-wrap gap-2'>
       {units.map((id) => {

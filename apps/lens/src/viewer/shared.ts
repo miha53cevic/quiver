@@ -136,7 +136,7 @@ export function catColor(cat: string): string {
   return CAT_COLORS[cat] || '#e9b04d';
 }
 
-// Matched like the server matches them (glob.ts), so "hide tests" agrees with the summary's test units.
+// Matched like the server matches them (glob.ts), so "hide tests" agrees with the review's test units.
 const testRegexes = compilePatterns(INITIAL_DATA.config.testFilePatterns);
 export function isTestFile(path: string): boolean {
   return matchesAny(path, testRegexes);

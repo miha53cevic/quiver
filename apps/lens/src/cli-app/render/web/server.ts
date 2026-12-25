@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { FileFoldModel, LensConfig } from '../../model.ts';
 import type { ModeChange, SpecialChange } from '../../git.ts';
 import { findConfigPath, type ConfigProblem } from '../../config.ts';
-import type { SummaryView } from '../../summary/view.ts';
+import type { ReviewView } from '../../review/view.ts';
 import { removeServerInfo, writeServerInfo } from '../../ask/discovery.ts';
 import { createAskRoutes } from '../../ask/routes.ts';
 import {
@@ -23,8 +23,8 @@ import {
   type AgentOptions,
 } from '../../agents/index.ts';
 import { allPrClis, isPrCliId, type PrCliId } from '../../prcli/index.ts';
-import { createSummaryRunner } from '../../summary/agentRun.ts';
-import { reviewWorktree } from '../../summary/store.ts';
+import { createReviewRunner } from '../../review/agentRun.ts';
+import { reviewWorktree } from '../../review/store.ts';
 import { createNoteRoutes } from '../../notes/routes.ts';
 import { notesFor, type ReaderNote } from '../../notes/store.ts';
 import { createMarkRoutes } from '../../marks/routes.ts';
@@ -43,7 +43,7 @@ import type {
 } from '../../api/contract.ts';
 import { createRouter, HttpError, noBody, type RouteContext } from '../../api/router.ts';
 import { changeRepoView, checkRepoView, readRepoView } from '../../repoView.ts';
-import { previewResponse } from '../../summary/previews.ts';
+import { previewResponse } from '../../review/previews.ts';
 import { openInEditor } from '@quiver/tools/editors';
 import { isEditorId } from '@quiver/tools/editorIds';
 import {
@@ -53,8 +53,8 @@ import {
   settingsPath,
   viewSettings,
   writeSettings,
-} from '../../summary/settings.ts';
-import { buildProgressReader, type BuildProgress } from '../../summary/progress.ts';
+} from '../../review/settings.ts';
+import { buildProgressReader, type BuildProgress } from '../../review/progress.ts';
 import type { ClearPlan } from '@quiver/ui/clear.ts';
 import { clearKinds, describeKinds, type ClearContext } from '../../clear.ts';
 import { record, setTimings, sinceStart, timed } from '../../timings.ts';
@@ -90,8 +90,8 @@ export interface ViewerInput {
   root: string;
   /** Where lens runs: file paths are relative to it */
   cwd: string;
-  /** The review's key (reviewKey): the reader's marks and notes are kept under it, and the summary in diff/PR mode */
-  review: string;
+  /** The review's key (reviewKey()): the reader's marks and notes are kept under it, and the agent's review in diff/PR mode */
+  reviewKey: string;
   files: ViewerFile[];
   deleted: string[];
   /** Changed files skipped via exclude patterns — listed, not loaded */
@@ -107,7 +107,7 @@ export interface ViewerInput {
   configSource: string | null;
   /** What in .lens.json was skipped, and why: the status bar says so, Settings lists them */
   configProblems: ConfigProblem[];
-  /** Build previews, as summary mode follows it: the reader's switch (~/.lens/settings.json), else the config's */
+  /** Build previews, as review mode follows it: the reader's switch (~/.lens/settings.json), else the config's */
   buildPreviews: boolean;
   /** Flows as pseudocode and their pages, the same way: an experiment */
   pseudocode: boolean;
@@ -115,11 +115,11 @@ export interface ViewerInput {
   typescriptLsp: boolean;
   /** Timings (src/cli-app/timings.ts), the same way: the viewer measures its steps too while they're on */
   timings: boolean;
-  /** The agent lens runs itself for the summary and Ask (agents/), the same way; null: the user's own, through the skills */
+  /** The agent lens runs itself for the review and Ask (agents/), the same way; null: the user's own, through the skills */
   agent: AgentId | null;
   /** Each runner's model and effort, as picked in Settings */
   agentOptions: AgentOptions;
-  /** What the reader tells the agent in every summary and answer; '' for nothing */
+  /** What the reader tells the agent in every review and answer; '' for nothing */
   instructions: string;
   /** The CLI lens asks about pull requests (prcli/), the same way; null: git alone */
   prCli: PrCliId | null;
@@ -129,10 +129,10 @@ export interface ViewerInput {
   guessedBase: string | null;
   /** PR mode: the PR's title, when the picked CLI (prcli/) said it; null with git alone */
   prTitle: string | null;
-  /** Diff/PR mode: data for the Summary tab */
-  summary: SummaryView | null;
-  /** The summary as stored now: the same object until a submit changes summary.json */
-  latestSummary: ((fresh?: boolean) => SummaryView) | null;
+  /** Diff/PR mode: data for the Review tab */
+  review: ReviewView | null;
+  /** The review as stored now: the same object until a submit changes review.json */
+  latestReview: ((fresh?: boolean) => ReviewView) | null;
   /** Diff mode: the change's fingerprint when this analysis read it (changeFingerprint in git.ts) */
   changeStamp: string | null;
   /** The change's fingerprint as it is on disk now: another one than `changeStamp` means the code moved on */
@@ -144,15 +144,15 @@ export interface ViewerOptions {
   open: boolean;
   /** --stop-with-stdin: stop when stdin closes, so lens ends with the app that started it, however the app went */
   stopWithStdin?: boolean;
-  /** Open the browser on the Summary tab instead of the code view */
-  openSummary?: boolean;
+  /** Open the browser on the Review tab instead of the code view */
+  openReview?: boolean;
   theme: string;
   /** true when --theme was passed explicitly — the viewer then ignores its saved choice */
   themePinned: boolean;
 }
 
 /** What the page gets as DATA (client/shared.ts): ViewerInput made serializable, plus one theme's tokens. */
-export type ViewerPayload = Omit<ViewerInput, 'root' | 'cwd' | 'files' | 'latestSummary' | 'latestChange'> & {
+export type ViewerPayload = Omit<ViewerInput, 'root' | 'cwd' | 'files' | 'latestReview' | 'latestChange'> & {
   theme: string;
   /** The theme menu's themes, each with its colors */
   themes: ThemeSwatch[];
@@ -319,7 +319,7 @@ export function viewerPayload(
     repoView?: RepoView;
   },
 ): ViewerPayload {
-  const { root: _root, cwd: _cwd, latestSummary: _latest, latestChange: _change, ...data } = input;
+  const { root: _root, cwd: _cwd, latestReview: _latest, latestChange: _change, ...data } = input;
   return {
     ...data,
     theme: t.theme,
@@ -381,7 +381,7 @@ export async function serveViewer(
   );
   // the root of the analysis that wrote server.json — a refresh can't move it
   const infoRoot = input.root;
-  const summaryRunner = createSummaryRunner();
+  const reviewRunner = createReviewRunner();
   const stop = () => {
     removeServerInfo(infoRoot);
     lsp.stop();
@@ -460,24 +460,24 @@ export async function serveViewer(
     timed('server', 'bundle', loadTemplate),
   ]);
 
-  // the reader keeps its last read, so it's made again only for another review's summary
+  // the reader keeps its last read, so it's made again only for another review's
   let progress: { at: string; read: ReturnType<typeof buildProgressReader> } | null = null;
   function buildingNow(): BuildProgress | null {
-    const key = current.summary?.key;
+    const key = current.review?.key;
     if (!key) return null;
     const at = current.root + '\n' + key;
     if (progress?.at !== at) progress = { at, read: buildProgressReader(current.root, key) };
     const build = progress.read();
     // a run lens ran that ended (done, failed or stopped) is over, though units it left out are
     // still missing: not under way until something writes again (the user's own agent, a new run)
-    const ended = summaryRunner.endedAt();
+    const ended = reviewRunner.endedAt();
     return build && ended !== null && Date.now() - build.quietMs <= ended ? null : build;
   }
 
-  /** A submit or another branch since the summary was read: take the new one (the units stay those of the last analysis). */
-  function syncSummary(): void {
-    const summary = current.latestSummary?.() ?? null;
-    if (summary !== current.summary) current = { ...current, summary };
+  /** A submit or another branch since the review was read: take the new one (the units stay those of the last analysis). */
+  function syncReview(): void {
+    const review = current.latestReview?.() ?? null;
+    if (review !== current.review) current = { ...current, review };
   }
 
   // Polls that arrive while git answers share its answer. One that fails (the folder is gone)
@@ -493,14 +493,14 @@ export async function serveViewer(
       }));
   }
 
-  /** What Clear saved data clears in: the summary under its key as it is now, the marks and notes the page shows */
+  /** What Clear saved data clears in: the review under its key as it is now, the marks and notes the page shows */
   function clearContext(): ClearContext {
-    return { root: current.root, key: current.summary?.key ?? null, review: current.review };
+    return { root: current.root, key: current.review?.key ?? null, reviewKey: current.reviewKey };
   }
 
   async function htmlFor(theme: string, zoom: number): Promise<string> {
-    // the page opens with the summary as it is now, not as it was when the server started
-    syncSummary();
+    // the page opens with the review as it is now, not as it was when the server started
+    syncReview();
     const input = current;
     // stringifying an MBs payload on every reload is waste
     if (
@@ -557,27 +557,27 @@ export async function serveViewer(
       ask.refresh();
       return payloadFor(input, themeOf(url));
     })
-    .json('GET /api/summary', noBody, () => {
-      // A submit since the page loaded: take the stored summary (↻ refresh recomputes the units).
-      syncSummary();
-      return current.summary;
+    .json('GET /api/review', noBody, () => {
+      // A submit since the page loaded: take the stored review (↻ refresh recomputes the units).
+      syncReview();
+      return current.review;
     })
     .json('GET /api/stamp', noBody, async () => {
-      syncSummary();
+      syncReview();
       const stamp: StampResponse = {
-        summary: current.summary?.stamp ?? null,
-        key: current.summary?.key ?? null,
+        review: current.review?.stamp ?? null,
+        key: current.review?.key ?? null,
         change: await changeNow(),
         building: buildingNow(),
         lsp: lsp.status(),
-        agentRun: current.agent ? summaryRunner.state() : null,
+        agentRun: current.agent ? reviewRunner.state() : null,
         agentRuns: agentRuns(),
       };
       return stamp;
     })
     .raw('GET /api/preview/*', ({ res, params }) => {
-      // a preview the agent drew, alone in its sandboxed frame (summary/previews.ts)
-      const preview = previewResponse(current.root, current.summary?.key ?? null, params['*']);
+      // a preview the agent drew, alone in its sandboxed frame (review/previews.ts)
+      const preview = previewResponse(current.root, current.review?.key ?? null, params['*']);
       res.writeHead(preview.status, preview.headers);
       res.end(preview.body);
     })
@@ -625,51 +625,51 @@ export async function serveViewer(
       return { ok: true };
     })
     .json('GET /api/clear', noBody, () => {
-      // the summary's key as it is now: it names the branch checked out
-      syncSummary();
+      // the review's key as it is now: it names the branch checked out
+      syncReview();
       return { kinds: describeKinds(clearContext()) };
     })
     .json('POST /api/clear', parseClear, ({ picks }) => {
       let cleared: Record<string, ClearPlan>;
-      syncSummary();
+      syncReview();
       try {
         cleared = clearKinds(clearContext(), picks);
       } catch (err) {
         throw new HttpError(400, (err as Error).message);
       }
-      // the stored summary is gone: the view is made again, with no unit summarized
-      syncSummary();
+      // the stored review is gone: the view is made again, with no unit reviewed
+      syncReview();
       if (cleared.notes || cleared.marks) savedVersion++;
-      return { cleared, summary: current.summary };
+      return { cleared, review: current.review };
     })
-    .json('POST /api/agent/summary', noBody, () => {
+    .json('POST /api/agent/review', noBody, () => {
       const runner = agentRunner(current.agent);
       if (!runner) throw new HttpError(404, 'no agent is picked: Settings → AI');
-      syncSummary();
-      const summary = current.summary;
-      if (!summary) throw new HttpError(400, 'only a diff or a PR has a summary');
-      if (summary.checkout) throw new HttpError(400, `check out ${summary.checkout.branch} first`);
-      const started = summaryRunner.start({
+      syncReview();
+      const review = current.review;
+      if (!review) throw new HttpError(400, 'only a diff or a PR has a review');
+      if (review.checkout) throw new HttpError(400, `check out ${review.checkout.branch} first`);
+      const started = reviewRunner.start({
         runner,
         cwd: current.cwd,
         root: current.root,
-        prepare: summary.cli,
-        label: summary.key,
+        prepare: review.cli,
+        label: review.key,
       });
-      if (!started) throw new HttpError(409, 'the agent is writing the summary already');
+      if (!started) throw new HttpError(409, 'the agent is writing the review already');
       return { ok: true };
     })
     .json('POST /api/worktree', noBody, () => {
-      syncSummary();
-      const checkout = current.summary?.checkout;
-      if (!checkout || !current.latestSummary)
+      syncReview();
+      const checkout = current.review?.checkout;
+      if (!checkout || !current.latestReview)
         throw new HttpError(400, 'this review is of the checked-out code already');
       const root = checkout.worktree?.root ?? reviewWorktree(checkout.branch, current.cwd);
       // the desktop app opens it in a tab of its own (WORKTREE_LINE in src/desktop/main/session.ts)
       console.log(`lens worktree ${root}`);
-      const summary = current.latestSummary(true);
-      current = { ...current, summary };
-      return { root, summary };
+      const review = current.latestReview(true);
+      current = { ...current, review };
+      return { root, review };
     })
     // a run that already ended is no error: the Stop raced its end
     .json('POST /api/agent/runs/:id/stop', noBody, (_, { params }) => {
@@ -731,7 +731,7 @@ export async function serveViewer(
       process.stdin.resume();
     }
     if (opts.open) {
-      const target = url + (opts.openSummary ? '#summary' : '');
+      const target = url + (opts.openReview ? '#review' : '');
       // `start` is a cmd builtin, not a program; its first quoted argument is a window title
       const [opener, args] =
         process.platform === 'darwin'

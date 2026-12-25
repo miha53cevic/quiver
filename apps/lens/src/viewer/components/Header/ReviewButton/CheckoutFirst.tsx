@@ -1,5 +1,5 @@
 import { FolderGit2, GitBranch } from 'lucide-react';
-import type { SummaryView } from '../../../../cli-app/summary/view.ts';
+import type { ReviewView } from '../../../../cli-app/review/view.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
@@ -7,7 +7,7 @@ import { TextLink } from '@quiver/ui/TextLink.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { useLens } from '../../../store.ts';
 import { isBusy } from '../../../model/status.ts';
-import { reviewInWorktree } from '../../../actions/summary.ts';
+import { reviewInWorktree } from '../../../actions/agentReview.ts';
 
 /** A diff that ends at a commit names its whole hash: shown this long, the whole in its tooltip. */
 const SHORT_SHA = 12;
@@ -18,7 +18,7 @@ const SHORT_SHA = 12;
  * another worktree has can't be checked out here: it is reviewed there (its path is the way). Otherwise lens can make
  * a worktree for it (the desktop app then opens the review in it), or the reader checks it out.
  */
-export function CheckoutFirst({ checkout }: { checkout: NonNullable<SummaryView['checkout']> }) {
+export function CheckoutFirst({ checkout }: { checkout: NonNullable<ReviewView['checkout']> }) {
   const { branch, worktree } = checkout;
   const making = useLens((state) => isBusy(state, 'worktree'));
   const sha = /^[0-9a-f]{40}$/.test(branch);

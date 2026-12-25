@@ -1,4 +1,4 @@
-// An agent runner: an agent CLI lens starts itself, headless, to write the summary and answer Ask
+// An agent runner: an agent CLI lens starts itself, headless, to write the review and answer Ask
 // questions (behind the `agent` config). lens says what a run may do (AgentAccess) and each runner
 // turns that into its own CLI's flags; starting, timing out and stopping a run is run.ts's, once.
 
@@ -18,8 +18,8 @@ export const INSTRUCTIONS_MAX = 2000;
 export type AgentAccess =
   /** Ask: read the code and git's history; never write */
   | { kind: 'read' }
-  /** The summary: also run `lens summary`, and write only under `writeUnder` (absolute) */
-  | { kind: 'summary'; writeUnder: string };
+  /** The review: also run `lens review`, and write only under `writeUnder` (absolute) */
+  | { kind: 'review'; writeUnder: string };
 
 /** The reader's picks for a runner's runs: values of its `models` and `efforts`. null or left out is the CLI's own default. */
 export interface AgentPicks {
@@ -73,8 +73,8 @@ export interface AgentRunner {
 /** A run going, as the Running dialog lists it */
 export interface AgentRunInfo {
   id: string;
-  kind: 'summary' | 'ask';
-  /** What it's on: the summary's review, or the question */
+  kind: 'review' | 'ask';
+  /** What it's on: the review's key, or the question */
   label: string;
   /** ms since the epoch */
   startedAt: number;

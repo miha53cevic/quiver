@@ -5,12 +5,12 @@ import { isBundledTheme } from './render/highlight.ts';
 import { serveViewer } from './render/web/server.ts';
 import { warmHighlighter } from './render/highlightPool.ts';
 import { analyze } from './analyze.ts';
-import { runSummary } from './summary/command.ts';
+import { runReview } from './review/command.ts';
 import { runAsk } from './ask/command.ts';
 import { runInfo } from './info.ts';
 import { runClear } from './clear.ts';
 import { runTimings, timed } from './timings.ts';
-import { timingsOn } from './summary/settings.ts';
+import { timingsOn } from './review/settings.ts';
 import { gitRoot } from './git.ts';
 import { pickPort } from './port.ts';
 import manifest from '../../package.json' with { type: 'json' };
@@ -28,10 +28,10 @@ usage:
                               --integrations for git, the agent and the PR CLI, and whether each is
                               ready, --prs for the open pull requests from the PR CLI)
 
-summary mode (written by your own coding agent — see skills/lens-review):
-  lens summary prepare [diff-args | pr <url|N>]
-                              write a task bundle for the agent (.lens/summary/<key>/)
-  lens summary submit <bundle-dir | result.json>
+review mode (written by your own coding agent — see skills/lens-review):
+  lens review prepare [diff-args | pr <url|N>]
+                              write a task bundle for the agent (.lens/review/<key>/)
+  lens review submit <bundle-dir | result.json>
                               validate the agent's result.json and store it for the viewer
 
 timings (turn them on in the viewer's Settings, or "timings": true in .lens.json):
@@ -40,8 +40,8 @@ timings (turn them on in the viewer's Settings, or "timings": true in .lens.json
 
 saved data (also the viewer's ⋯ → Clear saved data…):
   lens clear                  list what lens keeps in .lens/, by kind
-  lens clear <kind> --all     clear all of a kind (e.g. lens clear summaries --all)
-  lens clear summaries <key>  clear one review's summary (the folder name lens clear lists)
+  lens clear <kind> --all     clear all of a kind (e.g. lens clear reviews --all)
+  lens clear reviews <key>    clear one agent review (the folder name lens clear lists)
 
 ask mode (the viewer's Ask rail, answered by your own agent — see skills/lens-ask):
   lens ask listen             wait for the next question asked in the viewer and print it
@@ -53,7 +53,7 @@ output (default: local web viewer):
   --port <n>        web viewer port (default: the repository's own, from 5400 up)
   --no-open         don't open the browser
   --stop-with-stdin stop when stdin closes (what the desktop app passes: lens ends with it)
-  --summary         open the browser on the Summary tab (diff/PR mode)
+  --review          open the browser with the agent's review open (diff/PR mode)
   --fold-level <n>  fold regions with score <= n, -1 for none (default 1; from .lens.json)
   --theme <name>    any Shiki theme for the viewer (default andromeda-italic; from .lens.json)
   --version         print lens's version
@@ -63,22 +63,22 @@ interface CliOptions {
   json: boolean;
   open: boolean;
   stopWithStdin: boolean;
-  openSummary: boolean;
+  openReview: boolean;
   port: number;
   portSet: boolean;
   foldLevel: number | null;
   theme: string | null;
 }
 
-type Command = 'paths' | 'diff' | 'pr' | 'config' | 'info' | 'summary' | 'ask' | 'clear' | 'timings';
-const COMMANDS: string[] = ['diff', 'pr', 'config', 'info', 'summary', 'ask', 'clear', 'timings'] satisfies Command[];
+type Command = 'paths' | 'diff' | 'pr' | 'config' | 'info' | 'review' | 'ask' | 'clear' | 'timings';
+const COMMANDS: string[] = ['diff', 'pr', 'config', 'info', 'review', 'ask', 'clear', 'timings'] satisfies Command[];
 
 function parseCli(argv: string[]): { command: Command; rest: string[]; opts: CliOptions } {
   const opts: CliOptions = {
     json: false,
     open: true,
     stopWithStdin: false,
-    openSummary: false,
+    openReview: false,
     port: 0,
     portSet: false,
     foldLevel: null,
@@ -92,7 +92,7 @@ function parseCli(argv: string[]): { command: Command; rest: string[]; opts: Cli
     if (arg === '--json') opts.json = true;
     else if (arg === '--no-open') opts.open = false;
     else if (arg === '--stop-with-stdin') opts.stopWithStdin = true;
-    else if (arg === '--summary') opts.openSummary = true;
+    else if (arg === '--review') opts.openReview = true;
     else if (arg === '--port') {
       opts.port = Number(args.shift());
       opts.portSet = true;
@@ -112,7 +112,7 @@ function parseCli(argv: string[]): { command: Command; rest: string[]; opts: Cli
   return { command, rest, opts };
 }
 
-/** Where .lens/ is: the repository's root, as summary mode writes it, or here outside a repository. */
+/** Where .lens/ is: the repository's root, as review mode writes it, or here outside a repository. */
 function repoRootOr(cwd: string): string {
   try {
     return gitRoot(cwd);
@@ -127,7 +127,7 @@ async function main(): Promise<void> {
 
   if (command === 'config') return runConfig(cwd, opts.json);
   if (command === 'info') return runInfo(rest, cwd, opts.json, opts.theme);
-  if (command === 'summary') return runSummary(rest, cwd);
+  if (command === 'review') return runReview(rest, cwd);
   if (command === 'ask') return runAsk(rest, cwd, opts.portSet ? opts.port : null);
   if (command === 'clear') return runClear(rest, repoRootOr(cwd));
   if (command === 'timings') {
@@ -164,7 +164,7 @@ async function main(): Promise<void> {
 
   // the viewer's tokens are made on threads that warm up while the analysis runs
   if (!opts.json) warmHighlighter();
-  const initial = await timed('cli', 'analyze', () => analyze(command, rest, cwd, config, { withSummary: !opts.json }));
+  const initial = await timed('cli', 'analyze', () => analyze(command, rest, cwd, config, { withReview: !opts.json }));
   const { files, deleted, excluded, renamed, binary } = initial;
   if (
     files.length === 0 &&
@@ -202,7 +202,7 @@ async function main(): Promise<void> {
       port,
       open: opts.open,
       stopWithStdin: opts.stopWithStdin,
-      openSummary: opts.openSummary,
+      openReview: opts.openReview,
       theme: config.theme,
       themePinned: opts.theme !== null,
     },

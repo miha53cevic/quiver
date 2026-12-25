@@ -8,13 +8,13 @@ import { clearKinds, describeKinds } from '../src/cli-app/clear.ts';
 
 const cli = join(import.meta.dir, '..', 'src', 'cli-app', 'cli.ts');
 
-/** A folder with three reviews' summaries in .lens/summary/, and the reader's settings beside them */
+/** A folder with three reviews' reviews in .lens/review/, and the reader's settings beside them */
 function savedData(): string {
   const root = mkdtempSync(join(tmpdir(), 'lens-clear-'));
   for (const key of ['diff@main', 'diff-head-1@main', 'pr-87']) {
-    const dir = join(root, '.lens', 'summary', key);
+    const dir = join(root, '.lens', 'review', key);
     mkdirSync(join(dir, 'assets'), { recursive: true });
-    writeFileSync(join(dir, 'summary.json'), '{}');
+    writeFileSync(join(dir, 'review.json'), '{}');
     writeFileSync(join(dir, 'assets', 'a1.html'), '<p>preview</p>');
   }
   writeFileSync(join(root, '.lens', 'settings.json'), '{"buildPreviews":false}');
@@ -22,39 +22,39 @@ function savedData(): string {
   return root;
 }
 
-test("summaries: this review's folder, or every review's, and what each would remove", () => {
+test("reviews: this review's folder, or every review's, and what each would remove", () => {
   const root = savedData();
   try {
-    const [summaries] = describeKinds({ root, key: 'diff@main', review: 'diff@main' });
-    assert.equal(summaries.id, 'summaries');
-    assert.deepEqual(summaries.plans, {
-      this: { count: 1, paths: ['.lens/summary/diff@main/'] },
+    const [reviews] = describeKinds({ root, key: 'diff@main', reviewKey: 'diff@main' });
+    assert.equal(reviews.id, 'reviews');
+    assert.deepEqual(reviews.plans, {
+      this: { count: 1, paths: ['.lens/review/diff@main/'] },
       all: {
         count: 3,
-        paths: ['.lens/summary/diff-head-1@main/', '.lens/summary/diff@main/', '.lens/summary/pr-87/'],
+        paths: ['.lens/review/diff-head-1@main/', '.lens/review/diff@main/', '.lens/review/pr-87/'],
       },
     });
-    assert.equal(summaries.warning, null);
+    assert.equal(reviews.warning, null);
     // no review open (paths mode): only "all" is offered
-    assert.deepEqual(Object.keys(describeKinds({ root, key: null, review: null })[0].plans), ['all']);
+    assert.deepEqual(Object.keys(describeKinds({ root, key: null, reviewKey: null })[0].plans), ['all']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("clearing this review's summary leaves the others, the settings and the server's file", () => {
+test("clearing this review's agent review leaves the others, the settings and the server's file", () => {
   const root = savedData();
   try {
-    const cleared = clearKinds({ root, key: 'diff@main', review: 'diff@main' }, { summaries: 'this' });
-    assert.deepEqual(cleared, { summaries: { count: 1, paths: ['.lens/summary/diff@main/'] } });
-    assert.ok(!existsSync(join(root, '.lens', 'summary', 'diff@main')));
-    assert.ok(existsSync(join(root, '.lens', 'summary', 'pr-87', 'summary.json')));
+    const cleared = clearKinds({ root, key: 'diff@main', reviewKey: 'diff@main' }, { reviews: 'this' });
+    assert.deepEqual(cleared, { reviews: { count: 1, paths: ['.lens/review/diff@main/'] } });
+    assert.ok(!existsSync(join(root, '.lens', 'review', 'diff@main')));
+    assert.ok(existsSync(join(root, '.lens', 'review', 'pr-87', 'review.json')));
     assert.ok(existsSync(join(root, '.lens', 'settings.json')));
     assert.ok(existsSync(join(root, '.lens', 'server.json')));
 
-    clearKinds({ root, key: 'diff@main', review: 'diff@main' }, { summaries: 'all' });
-    assert.ok(existsSync(join(root, '.lens', 'summary')), 'the folder itself stays');
-    assert.equal(describeKinds({ root, key: 'diff@main', review: 'diff@main' })[0].plans.all!.count, 0);
+    clearKinds({ root, key: 'diff@main', reviewKey: 'diff@main' }, { reviews: 'all' });
+    assert.ok(existsSync(join(root, '.lens', 'review')), 'the folder itself stays');
+    assert.equal(describeKinds({ root, key: 'diff@main', reviewKey: 'diff@main' })[0].plans.all!.count, 0);
     assert.ok(existsSync(join(root, '.lens', 'settings.json')));
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -65,20 +65,20 @@ test("an unknown kind, or a scope the kind doesn't offer, removes nothing", () =
   const root = savedData();
   try {
     assert.throws(
-      () => clearKinds({ root, key: 'diff@main', review: 'diff@main' }, { summaries: 'all', settings: 'all' }),
+      () => clearKinds({ root, key: 'diff@main', reviewKey: 'diff@main' }, { reviews: 'all', settings: 'all' }),
       /nothing called "settings"/,
     );
     assert.throws(
-      () => clearKinds({ root, key: null, review: null }, { summaries: 'this' }),
+      () => clearKinds({ root, key: null, reviewKey: null }, { reviews: 'this' }),
       /can't be cleared for "this"/,
     );
-    assert.equal(describeKinds({ root, key: null, review: null })[0].plans.all!.count, 3);
+    assert.equal(describeKinds({ root, key: null, reviewKey: null })[0].plans.all!.count, 3);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("an agent's run on this review is said beside its summaries, not refused", () => {
+test("an agent's run on this review is said beside its reviews, not refused", () => {
   const root = savedData();
   try {
     const bundle = {
@@ -88,13 +88,13 @@ test("an agent's run on this review is said beside its summaries, not refused", 
         { id: 'a.ts#g', hash: 'h2' },
       ],
     };
-    writeFileSync(join(root, '.lens', 'summary', 'diff@main', 'bundle.json'), JSON.stringify(bundle));
+    writeFileSync(join(root, '.lens', 'review', 'diff@main', 'bundle.json'), JSON.stringify(bundle));
     assert.match(
-      describeKinds({ root, key: 'diff@main', review: 'diff@main' })[0].warning ?? '',
+      describeKinds({ root, key: 'diff@main', reviewKey: 'diff@main' })[0].warning ?? '',
       /under way \(0 of 2 changes\)/,
     );
     assert.equal(
-      describeKinds({ root, key: 'pr-87', review: 'pr-87' })[0].warning,
+      describeKinds({ root, key: 'pr-87', reviewKey: 'pr-87' })[0].warning,
       null,
       "another review's run isn't this one's",
     );
@@ -103,7 +103,7 @@ test("an agent's run on this review is said beside its summaries, not refused", 
   }
 });
 
-test("lens clear lists the kinds, and clears one review's summary or all of them", () => {
+test('lens clear lists the kinds, and clears one agent review or all of them', () => {
   const root = savedData();
   try {
     execFileSync('git', ['init', '-q'], { cwd: root });
@@ -113,14 +113,32 @@ test("lens clear lists the kinds, and clears one review's summary or all of them
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
       });
-    assert.match(lens(), /^summaries {2}3 reviews\n {2}\.lens\/summary\/diff-head-1@main\//);
-    assert.match(lens('summaries', 'pr-87'), /cleared 1 review\n {2}- \.lens\/summary\/pr-87\//);
-    assert.ok(!existsSync(join(root, '.lens', 'summary', 'pr-87')));
-    assert.throws(() => lens('summaries', 'pr-87'), /no summaries saved for "pr-87"/);
-    assert.throws(() => lens('summaries', '../..'), /not a review's key/);
-    assert.throws(() => lens('summaries'), /takes --all, or one review's key/);
-    assert.match(lens('summaries', '--all'), /cleared 2 reviews/);
+    assert.match(lens(), /^reviews {2}3 reviews\n {2}\.lens\/review\/diff-head-1@main\//);
+    assert.match(lens('reviews', 'pr-87'), /cleared 1 review\n {2}- \.lens\/review\/pr-87\//);
+    assert.ok(!existsSync(join(root, '.lens', 'review', 'pr-87')));
+    assert.throws(() => lens('reviews', 'pr-87'), /no agent reviews saved for "pr-87"/);
+    assert.throws(() => lens('reviews', '../..'), /not a review's key/);
+    assert.throws(() => lens('reviews'), /takes --all, or one review's key/);
+    assert.match(lens('reviews', '--all'), /cleared 2 reviews/);
     assert.ok(existsSync(join(root, '.lens', 'settings.json')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the reviews kind takes the folder they were kept in before the rename, with "all" only', () => {
+  const root = savedData();
+  try {
+    const old = join(root, '.lens', 'summary', 'diff@main');
+    mkdirSync(old, { recursive: true });
+    writeFileSync(join(old, 'summary.json'), '{}');
+    const at = { root, key: 'diff@main', reviewKey: 'diff@main' };
+    const [reviews] = describeKinds(at);
+    assert.deepEqual(reviews.plans.this, { count: 1, paths: ['.lens/review/diff@main/'] });
+    assert.equal(reviews.plans.all!.count, 4);
+    assert.equal(reviews.plans.all!.paths.at(-1), '.lens/summary/');
+    clearKinds(at, { reviews: 'all' });
+    assert.ok(!existsSync(join(root, '.lens', 'summary')));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { relPath, toPosix } from '../paths.ts';
 import type { ViewerInput } from '../render/web/server.ts';
-import type { ViewUnit } from '../summary/view.ts';
+import type { ViewUnit } from '../review/view.ts';
 import type { AskQuestion, AskSelection } from './session.ts';
 
 // The text an agent gets for a question — `lens ask listen` prints it, and the
@@ -47,7 +47,7 @@ it, not a retelling.
                            \`\`\`
 - End with one line: "Read: " and the files you opened.
 - As short as the answer allows: about 120 words, up to 300 for a walkthrough. No
-  closing summary, no offers to help. Markdown.`;
+  closing review, no offers to help. Markdown.`;
 
 /** Past this many characters an earlier answer is cut short: the question is what's asked now */
 const EARLIER_ANSWER_CHARS = 2000;
@@ -81,7 +81,7 @@ export function changeContext(input: ViewerInput, q: Pick<AskQuestion, 'file' | 
   const file = relPath(input.root, join(input.cwd, q.file));
   const source = input.files.find((f) => f.file === q.file);
   const blob = source?.blob ?? null;
-  const unit = q.unitId ? input.summary?.units.find((u) => u.id === q.unitId) : undefined;
+  const unit = q.unitId ? input.review?.units.find((u) => u.id === q.unitId) : undefined;
   if (unit)
     return {
       file,
@@ -229,16 +229,16 @@ export function questionText(
     // "N31" is the change's line 31, "O16" its removed line 16
     const where = (line: string) => (line.startsWith('O') ? 'removed line ' : 'line ') + line.slice(1);
     out.push(
-      "CONCERNS  the summary's open notes on this change — claims to check, not facts\n" +
+      "CONCERNS  the review's open notes on this change — claims to check, not facts\n" +
         q.concerns.map((c) => `  ${c.kind} · ${where(c.line)} · ${c.text}`).join('\n'),
     );
   }
 
   if (q.breaks.length > 0) {
     out.push(
-      "CALLERS IT MAY BREAK  the summary's open notes on callers outside the change — claims to check, not facts\n" +
+      "CALLERS IT MAY BREAK  the review's open notes on callers outside the change — claims to check, not facts\n" +
         q.breaks
-          .map((b) => `  ${b.summary}` + (b.callers.length > 0 ? `\n    callers: ${b.callers.join(', ')}` : ''))
+          .map((b) => `  ${b.text}` + (b.callers.length > 0 ? `\n    callers: ${b.callers.join(', ')}` : ''))
           .join('\n'),
     );
   }

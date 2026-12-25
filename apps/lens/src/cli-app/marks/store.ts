@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { lensDir, writeAtomic } from '../summary/store.ts';
+import { lensDir, writeAtomic } from '../review/store.ts';
 import { relPath } from '../paths.ts';
 import type { NotesPlace } from '../notes/store.ts';
 
@@ -91,7 +91,7 @@ function rebase(key: string, move: (path: string) => string): string {
 
 /** The review's marks, files' paths as the viewer shows them. */
 export function marksFor(place: NotesPlace): ReviewMarks {
-  const marks = readStoredMarks(place.root, place.review);
+  const marks = readStoredMarks(place.root, place.reviewKey);
   const fromRoot = (path: string) => relPath(place.cwd, resolve(place.root, path));
   return { ...marks, files: marks.files.map((key) => rebase(key, fromRoot)) };
 }
@@ -105,17 +105,20 @@ function toggledKeys(viewed: string[], key: string, on: boolean): string[] {
 
 /** One mark changed, in the review's file. */
 export function changeMark(place: NotesPlace, change: MarkChange): void {
-  const marks = readStoredMarks(place.root, place.review);
+  const marks = readStoredMarks(place.root, place.reviewKey);
   if (change.list === 'concerns') {
     // taken out and put back: the oldest verdicts drop first
     const { [change.key]: _old, ...rest } = marks.concerns;
     const entries = Object.entries(rest);
     if (change.mark) entries.push([change.key, change.mark]);
-    writeStoredMarks(place.root, place.review, { ...marks, concerns: Object.fromEntries(entries.slice(-MARKS_CAP)) });
+    writeStoredMarks(place.root, place.reviewKey, {
+      ...marks,
+      concerns: Object.fromEntries(entries.slice(-MARKS_CAP)),
+    });
   } else if (change.list === 'files') {
     const key = rebase(change.key, (path) => relPath(place.root, resolve(place.cwd, path)));
-    writeStoredMarks(place.root, place.review, { ...marks, files: toggledKeys(marks.files, key, change.on) });
+    writeStoredMarks(place.root, place.reviewKey, { ...marks, files: toggledKeys(marks.files, key, change.on) });
   } else {
-    writeStoredMarks(place.root, place.review, { ...marks, units: toggledKeys(marks.units, change.key, change.on) });
+    writeStoredMarks(place.root, place.reviewKey, { ...marks, units: toggledKeys(marks.units, change.key, change.on) });
   }
 }

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { lensInfo, runInfo } from '../src/cli-app/info.ts';
 import { parseWorktrees } from '../src/cli-app/git.ts';
 import { toPosix } from '../src/cli-app/paths.ts';
-import { writeSettings } from '../src/cli-app/summary/settings.ts';
+import { writeSettings } from '../src/cli-app/review/settings.ts';
 import manifest from '../package.json' with { type: 'json' };
 
 /** Runs `fn` in a fresh temp git repo (branch "main", one commit), cleaned up afterwards. */

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
-import type { SequenceView } from '../../../../cli-app/summary/view.ts';
-import type { SequenceStep } from '../../../../cli-app/summary/store.ts';
-import { openCite } from '../../../actions/summary.ts';
+import type { SequenceView } from '../../../../cli-app/review/view.ts';
+import type { SequenceStep } from '../../../../cli-app/review/store.ts';
+import { openCite } from '../../../actions/agentReview.ts';
 import type { Moment } from './BeforeNow.tsx';
 
 /** A lane's width, the room for its title and the labels between lanes */

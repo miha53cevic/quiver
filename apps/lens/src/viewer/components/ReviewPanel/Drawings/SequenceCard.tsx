@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { SequenceView } from '../../../../cli-app/summary/view.ts';
-import type { StepChange } from '../../../../cli-app/summary/store.ts';
+import type { SequenceView } from '../../../../cli-app/review/view.ts';
+import type { StepChange } from '../../../../cli-app/review/store.ts';
 import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { SequenceDiagram } from './SequenceDiagram.tsx';

@@ -14,9 +14,9 @@ import type { MarkChange } from '../marks/store.ts';
 import type { ReaderNote } from '../notes/store.ts';
 import type { ThemeTokens, ViewerPayload } from '../render/web/server.ts';
 import type { ViewerToken } from '../render/highlight.ts';
-import type { BuildProgress } from '../summary/progress.ts';
-import type { Concern } from '../summary/store.ts';
-import type { SummaryView } from '../summary/view.ts';
+import type { BuildProgress } from '../review/progress.ts';
+import type { Concern } from '../review/store.ts';
+import type { ReviewView } from '../review/view.ts';
 
 /** One endpoint: its JSON body (null: none) and its JSON answer. */
 interface Endpoint<Body, Answer> {
@@ -30,8 +30,8 @@ export interface ApiRoutes {
   'GET /api/tokens': Endpoint<null, TokensResponse>;
   /** ↻: analyze again, and the page's payload for it (`?theme=`) */
   'GET /api/refresh': Endpoint<null, ViewerPayload>;
-  /** The summary as stored now */
-  'GET /api/summary': Endpoint<null, SummaryView | null>;
+  /** The review as stored now */
+  'GET /api/review': Endpoint<null, ReviewView | null>;
   /** Everything the page watches for, in one request */
   'GET /api/stamp': Endpoint<null, StampResponse>;
   /** The reader's switches (~/.lens/settings.json) */
@@ -69,13 +69,13 @@ export interface ApiRoutes {
   'POST /api/lsp/hover': Endpoint<CodePlace, LspHoverResponse>;
   /** Where TypeScript says the name at a place is declared */
   'POST /api/lsp/definition': Endpoint<CodePlace, LspDefinitionResponse>;
-  /** The picked agent starts writing the summary (behind `agent`; 409 while one runs) */
-  'POST /api/agent/summary': Endpoint<null, Ok>;
+  /** The picked agent starts writing the review (behind `agent`; 409 while one runs) */
+  'POST /api/agent/review': Endpoint<null, Ok>;
   /** Stops one of the agent's runs, and everything it started; ok when it had ended already */
   'POST /api/agent/runs/:id/stop': Endpoint<null, Ok>;
   /** A file of the review opened at a line in the reader's editor (a hand-off: lens never edits) */
   'POST /api/editor': Endpoint<EditorRequest, Ok>;
-  /** A worktree with the review's end checked out, made or found (`summary.checkout`); 400 when nothing needs checking out */
+  /** A worktree with the review's end checked out, made or found (`review.checkout`); 400 when nothing needs checking out */
   'POST /api/worktree': Endpoint<null, WorktreeResponse>;
 }
 
@@ -87,7 +87,7 @@ export type ApiAnswer<R extends ApiRoute> = ApiRoutes[R]['answer'];
 export const API_ROUTES: { readonly [R in ApiRoute]: true } = {
   'GET /api/tokens': true,
   'GET /api/refresh': true,
-  'GET /api/summary': true,
+  'GET /api/review': true,
   'GET /api/stamp': true,
   'POST /api/settings': true,
   'POST /api/view': true,
@@ -107,7 +107,7 @@ export const API_ROUTES: { readonly [R in ApiRoute]: true } = {
   'POST /api/ask/prompt': true,
   'POST /api/lsp/hover': true,
   'POST /api/lsp/definition': true,
-  'POST /api/agent/summary': true,
+  'POST /api/agent/review': true,
   'POST /api/agent/runs/:id/stop': true,
   'POST /api/editor': true,
   'POST /api/worktree': true,
@@ -121,20 +121,20 @@ export interface Ok {
 export type TokensResponse = ThemeTokens & { analysis: string };
 
 /**
- * What /api/stamp answers, everything the page watches for in one request: the stored summary's
+ * What /api/stamp answers, everything the page watches for in one request: the stored review's
  * stamp and the key it's read under (another branch checked out moves it), the change's
- * fingerprint as it is on disk now (null when this review has none), and the agent's summary
+ * fingerprint as it is on disk now (null when this review has none), and the agent's review
  * run while one is going.
  */
 export interface StampResponse {
-  summary: number | null;
+  review: number | null;
   key: string | null;
   change: string | null;
   building: BuildProgress | null;
   /** The TypeScript server, while `typescriptLsp` is on; null while it's off */
   lsp: LspStatus | null;
-  /** The agent's summary run, while an agent is picked; null while none is */
-  agentRun: AgentSummaryRun | null;
+  /** The agent's review run, while an agent is picked; null while none is */
+  agentRun: AgentReviewRun | null;
   /** Every run of the agent going (the Running dialog), oldest first */
   agentRuns: AgentRunInfo[];
 }
@@ -142,12 +142,12 @@ export interface StampResponse {
 export interface WorktreeResponse {
   /** The worktree's root, `/`-separated */
   root: string;
-  /** The summary again: its `checkout` now names the worktree */
-  summary: SummaryView;
+  /** The review again: its `checkout` now names the worktree */
+  review: ReviewView;
 }
 
-/** lens's own agent run of the summary: going, or how the last one ended */
-export interface AgentSummaryRun {
+/** lens's own agent run of the review: going, or how the last one ended */
+export interface AgentReviewRun {
   running: boolean;
   /** Why the last run failed (`Stopped` when the reader stopped it); null when it didn't, or none ran */
   error: string | null;
@@ -226,10 +226,10 @@ export interface ClearRequest {
   picks: Record<string, ClearScope>;
 }
 
-/** What POST /api/clear answers: what it removed, and the summary as it is now */
+/** What POST /api/clear answers: what it removed, and the review as it is now */
 export interface ClearResponse {
   cleared: Record<string, ClearPlan>;
-  summary: SummaryView | null;
+  review: ReviewView | null;
 }
 
 /** What the notes' endpoints answer: every note on the review's files */
@@ -250,7 +250,7 @@ export interface AskRequest {
   unitId: string | null;
   label: string;
   selection: AskSelection | null;
-  /** The unit's open concerns, as the summary has them */
+  /** The unit's open concerns, as the review has them */
   concerns: Concern[];
   /** Its open possible breaks, named by what they say */
   breaks: string[];

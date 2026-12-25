@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { readTimings, record, setTimings, timed, timingStats, timingsPath } from '../src/cli-app/timings.ts';
 import { clearKinds, describeKinds } from '../src/cli-app/clear.ts';
 import { DEFAULT_CONFIG } from '../src/cli-app/config.ts';
-import { timingsOn, writeSettings } from '../src/cli-app/summary/settings.ts';
+import { timingsOn, writeSettings } from '../src/cli-app/review/settings.ts';
 
 const cli = join(import.meta.dir, '..', 'src', 'cli-app', 'cli.ts');
 const tempRoot = () => mkdtempSync(join(tmpdir(), 'lens-timings-'));
@@ -139,7 +139,7 @@ test('Clear saved data lists the timings and clears them, and lens timings reads
       [['other', 300]],
     );
 
-    const at = { root, key: null, review: null };
+    const at = { root, key: null, reviewKey: null };
     const path = timingsPath().replaceAll('\\', '/');
     const kind = describeKinds(at).find((info) => info.id === 'timings')!;
     assert.deepEqual(kind.plans, { all: { count: 3, paths: [path] } });

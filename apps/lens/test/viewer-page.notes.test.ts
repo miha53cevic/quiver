@@ -69,7 +69,7 @@ pageTest(
   undefined,
   undefined,
   // no review: the agent's bug on line 10 would take the ruler's tick
-  () => ({ ...payload, summary: null }),
+  () => ({ ...payload, review: null }),
 );
 
 pageTest('n no longer writes a note; the code menu notes the selected lines; Esc leaves the composer', async () => {
@@ -192,7 +192,7 @@ test('your notes are marked in the tree, and ⇧N steps through them', async () 
 });
 
 test('once every file is viewed, the review pill hands the notes for the agent over', async () => {
-  await openWithNotes([storedNote()], { summary: null });
+  await openWithNotes([storedNote()], { review: null });
   try {
     await key('m');
     assert.equal($('#review-next').textContent!.trim(), 'All 1 viewed');
@@ -204,7 +204,7 @@ test('once every file is viewed, the review pill hands the notes for the agent o
     await close();
   }
   // nothing for the agent: the pill only says it's done
-  await openWithNotes([], { summary: null });
+  await openWithNotes([], { review: null });
   try {
     await key('m');
     assert.equal($('#review-next').textContent!.trim(), 'All 1 file viewed');
@@ -214,8 +214,8 @@ test('once every file is viewed, the review pill hands the notes for the agent o
   }
 });
 
-test('without a summary, the sidebar counts the notes for the agent and copies them', async () => {
-  await openWithNotes([storedNote()], { summary: null });
+test('without a review, the sidebar counts the notes for the agent and copies them', async () => {
+  await openWithNotes([storedNote()], { review: null });
   try {
     assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '1 note for your agent Copy');
     await click($('#notes-copy'));

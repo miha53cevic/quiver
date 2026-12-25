@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lensDir, writeAtomic } from './summary/store.ts';
+import { lensDir, writeAtomic } from './review/store.ts';
 import type { PanelDock, RepoView } from './api/contract.ts';
 
 // How the reader last left the review panel in this repository: where it was docked, how big each

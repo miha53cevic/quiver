@@ -1,5 +1,5 @@
 // Review worktrees: a review that ends at a commit not checked out gets one under .lens/worktrees/,
-// where its summary can be written (reviewWorktree, CheckoutFirst's button), and Clear removes them.
+// where its review can be written (reviewWorktree, CheckoutFirst's button), and Clear removes them.
 
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { checkoutFirst, reviewWorktree } from '../src/cli-app/summary/store.ts';
+import { checkoutFirst, reviewWorktree } from '../src/cli-app/review/store.ts';
 import { clearKinds, describeKinds } from '../src/cli-app/clear.ts';
 import { toPosix } from '../src/cli-app/paths.ts';
 
@@ -85,7 +85,7 @@ test('a worktree folder deleted by hand is made again; a revision that is no com
 
 test("Clear's review worktrees: lists lens's and removes only those, never one the reader made", async () => {
   await withRepo((dir, git) => {
-    const at = { root: toPosix(dir), key: null, review: null };
+    const at = { root: toPosix(dir), key: null, reviewKey: null };
     const kind = () => describeKinds(at).find((info) => info.id === 'worktrees')!;
     assert.deepEqual(kind().plans.all, { count: 0, paths: [] });
     assert.equal(kind().warning, null);
@@ -96,7 +96,7 @@ test("Clear's review worktrees: lists lens's and removes only those, never one t
     git('worktree', 'add', '-q', '--detach', own, 'HEAD~2');
     try {
       assert.deepEqual(kind().plans.all, { count: 1, paths: [`.lens/worktrees/${commit.slice(0, 12)}/`] });
-      assert.match(kind().warning ?? '', /summary written in one of them goes with it/);
+      assert.match(kind().warning ?? '', /review written in one of them goes with it/);
       assert.deepEqual(clearKinds(at, { worktrees: 'all' }).worktrees.count, 1);
       assert.deepEqual(
         listed(git).map((root) => root.split('/').at(-1)),

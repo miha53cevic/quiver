@@ -17,7 +17,7 @@ import type { ViewSettings } from '../api/contract.ts';
 import { writeAtomic } from './store.ts';
 
 // The reader's own switches, set from the viewer: ~/.lens/settings.json, the same in every
-// repository (what is a repository's own stays in its .lens/: summaries, marks, notes; timings are the machine's, timings.ts).
+// repository (what is a repository's own stays in its .lens/: reviews, marks, notes; timings are the machine's, timings.ts).
 // A switch here never edits a checked-in .lens.json; it wins over it. `view` is how the reader
 // left the viewer (its view settings, its panels): the browser keeps none of it.
 
@@ -32,7 +32,7 @@ export interface LocalSettings {
   prCli?: PrCliId | null;
   /** Each runner's model and effort (agents/) */
   agentOptions?: AgentOptions;
-  /** What the reader tells the agent in every summary and answer, whoever runs it */
+  /** What the reader tells the agent in every review and answer, whoever runs it */
   instructions?: string;
   view?: ViewSettings;
 }
@@ -169,12 +169,12 @@ export function writeSettings(patch: LocalSettings): LocalSettings {
   return next;
 }
 
-/** Whether summary mode asks for previews and sequences: the reader's switch, else the config's. */
+/** Whether review mode asks for previews and sequences: the reader's switch, else the config's. */
 export function buildPreviewsOn(config: LensConfig): boolean {
   return readSettings().buildPreviews ?? config.buildPreviews;
 }
 
-/** Whether summary mode asks for each flow as pseudocode (and the viewer shows flow pages): off unless they turn it on. */
+/** Whether review mode asks for each flow as pseudocode (and the viewer shows flow pages): off unless they turn it on. */
 export function pseudocodeOn(config: LensConfig): boolean {
   return readSettings().pseudocode ?? config.pseudocode;
 }
@@ -189,7 +189,7 @@ export function timingsOn(config: LensConfig): boolean {
   return readSettings().timings ?? config.timings;
 }
 
-/** The agent lens runs itself for the summary and Ask (agents/): the reader's pick, else the config's (none). */
+/** The agent lens runs itself for the review and Ask (agents/): the reader's pick, else the config's (none). */
 export function agentOn(config: LensConfig): AgentId | null {
   const settings = readSettings();
   return 'agent' in settings ? (settings.agent ?? null) : config.agent;
@@ -205,7 +205,7 @@ export function agentPicks(id: AgentId): AgentPicks {
   return agentOptions()[id] ?? {};
 }
 
-/** What the reader tells the agent in every summary and answer; '' for nothing */
+/** What the reader tells the agent in every review and answer; '' for nothing */
 export function readerInstructions(): string {
   return (readSettings().instructions ?? '').trim();
 }

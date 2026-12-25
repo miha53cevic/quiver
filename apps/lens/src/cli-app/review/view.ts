@@ -9,21 +9,21 @@ import {
   isHousekeeping,
   readStored,
   reviewKey,
-  summaryArgs,
-  summaryStamp,
+  reviewArgs,
+  reviewStamp,
   unitSetHash,
   type Concern,
   type Flow,
   type PseudocodeRow,
   type SequenceStep,
-  type StoredSummary,
+  type StoredReview,
 } from './store.ts';
 import { citeableLabels, placedHash, removalAnchors, type Unit } from './units.ts';
 import { fitStored, isShownLine, moveLabel } from './fit.ts';
 import type { RemovedBlock } from '../model.ts';
 
-// What the viewer's Summary tab renders: the diff's current units, each with
-// its stored summary when one exists for its current hash.
+// What the viewer's Review tab renders: the diff's current units, each with
+// its stored review when one exists for its current hash.
 
 const PEEK_CONTEXT = 5;
 
@@ -41,17 +41,17 @@ export interface ViewUnit extends Omit<Unit, 'removals'> {
   removals: AnchoredRemoval[];
   /** Path as the viewer's file list shows it (relative to where lens runs) */
   displayFile: string;
-  /** The code changed since the summary was written — it no longer applies */
+  /** The code changed since the review was written — it no longer applies */
   stale: boolean;
-  /** A stale unit's: the hash its summary was written for, which the reader's marks on it are keyed by */
+  /** A stale unit's: the hash its review was written for, which the reader's marks on it are keyed by */
   staleHash: string | null;
   /**
    * A stale unit's concerns, moved with it, that still land on one of its lines: the viewer shows them dimmed,
    * as written for code that changed since. Empty for any other unit.
    */
   staleConcerns: Concern[];
-  summary: {
-    breaks: { summary: string; callers: CallerPeek[] }[];
+  review: {
+    breaks: { text: string; callers: CallerPeek[] }[];
     concerns: Concern[];
   } | null;
   /** A deleted unit this one was renamed/moved from: its removed code */
@@ -79,15 +79,15 @@ export interface SequenceView {
   stale: boolean;
 }
 
-export interface SummaryView {
+export interface ReviewView {
   key: string;
   /** What to run in the agent, e.g. "/lens-review --staged" */
   command: string;
   /** The same without the skill, for any agent with a shell */
   cli: string;
-  /** The branch to check out before a summary can be written (`checkoutFirst`); null: it can be now */
+  /** The branch to check out before a review can be written (`checkoutFirst`); null: it can be now */
   checkout: CheckoutFirst | null;
-  /** summary.json mtime; null when nothing was submitted yet */
+  /** review.json mtime; null when nothing was submitted yet */
   stamp: number | null;
   units: ViewUnit[];
   flows: Flow[];
@@ -107,29 +107,29 @@ export interface PseudocodeView {
 }
 
 /** A stale unit's concerns, moved by as much as the unit did, leaving out those whose line it no longer shows. */
-function movedConcerns(stored: StoredSummary['units'][string], unit: Unit): Concern[] {
+function movedConcerns(stored: StoredReview['units'][string], unit: Unit): Concern[] {
   const fit = { ...unit, labels: [...citeableLabels(unit)] };
   return stored.concerns
     .map((concern) => ({ ...concern, line: moveLabel(concern.line, stored.anchor, unit.anchor) }))
     .filter((concern) => isShownLine(fit, concern.line));
 }
 
-export function buildSummaryView(opts: {
+export function buildReviewView(opts: {
   root: string;
   cwd: string;
   command: 'diff' | 'pr';
   args: string[];
   units: Unit[];
-}): SummaryView {
+}): ReviewView {
   const key = reviewKey(opts.root, opts.command, opts.args);
-  // the arguments as the user passes them to /lens-review or `lens summary prepare`
-  const hint = summaryArgs(opts.command, opts.args);
+  // the arguments as the user passes them to /lens-review or `lens review prepare`
+  const hint = reviewArgs(opts.command, opts.args);
   const stored = readStored(opts.root, key);
   const byId = new Map(opts.units.map((u) => [u.id, u]));
   const hiddenDeleted = new Set<string>();
   const fileCache = new Map<string, string[] | null>();
   const units: ViewUnit[] = opts.units.map((u) => {
-    // the stored summary, its labels moved with the unit; stale when it was written for other code
+    // the stored review, its labels moved with the unit; stale when it was written for other code
     const s = fitStored(stored?.units[u.id], { ...u, labels: [...citeableLabels(u)] }, opts.root, fileCache);
     const stale = !s && !!stored?.units[u.id];
     // only while the old one is still a deletion: if it's back in the code, it's a unit of its own
@@ -145,16 +145,16 @@ export function buildSummaryView(opts: {
       stale,
       staleHash: stale ? stored!.units[u.id].hash : null,
       staleConcerns: stale ? movedConcerns(stored!.units[u.id], u) : [],
-      summary: s
+      review: s
         ? {
-            breaks: s.breaks.map((b) => ({ summary: b.summary, callers: b.callers.map((c) => peek(opts.root, c)) })),
+            breaks: s.breaks.map((b) => ({ text: b.text, callers: b.callers.map((c) => peek(opts.root, c)) })),
             concerns: s.concerns,
           }
         : null,
       renamedFrom: renamed ? { id: renamed.id, removals: renamed.removals } : null,
     };
   });
-  // a deleted file adds nothing to read: the Summary leaves it out (the Code view's tree still lists it)
+  // a deleted file adds nothing to read: the Review leaves it out (the Code view's tree still lists it)
   const visible = units.filter((u) => !hiddenDeleted.has(u.id) && !(u.kind === 'file' && u.status === 'deleted'));
   const flows = shownFlows(stored?.flows ?? [], visible);
   return {
@@ -162,7 +162,7 @@ export function buildSummaryView(opts: {
     command: `/lens-review${hint ? ' ' + hint : ''}`,
     cli: prepareCommand(opts),
     checkout: checkoutFirst(opts.cwd, opts.command, opts.args),
-    stamp: summaryStamp(opts.root, key),
+    stamp: reviewStamp(opts.root, key),
     units: visible,
     flows,
     overview: stored?.overview
@@ -181,7 +181,7 @@ export function buildSummaryView(opts: {
  * The stored algorithms whose flow is still there, as drawings are kept: one whose cited units have all
  * changed since is gone, one with some changed is stale.
  */
-function pseudocodeViews(stored: StoredSummary | null, units: Unit[], flows: Flow[]): PseudocodeView[] {
+function pseudocodeViews(stored: StoredReview | null, units: Unit[], flows: Flow[]): PseudocodeView[] {
   // by place too: a row cites lines, which a unit that moved has elsewhere
   const hashes = new Map(units.map((unit) => [unit.id, placedHash(unit)]));
   const order = new Map(flows.map((flow, flowIndex) => [flow.title, flowIndex]));
@@ -205,7 +205,7 @@ export function previewUrl(asset: string): string {
  * The stored previews and sequences over the diff as it is now: one whose units have all changed
  * since it was drawn is gone, one with some changed is stale.
  */
-function drawings(stored: StoredSummary | null, units: Unit[]): Pick<SummaryView, 'previews' | 'sequences'> {
+function drawings(stored: StoredReview | null, units: Unit[]): Pick<ReviewView, 'previews' | 'sequences'> {
   // by place too: a drawing cites lines, which a unit that moved has elsewhere
   const hashes = new Map(units.map((u) => [u.id, placedHash(u)]));
   const fit = (drawn: Record<string, string>) => {

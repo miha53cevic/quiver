@@ -4,7 +4,7 @@ import { parseSource, languageForFile, type ParseCache } from '../parse/parser.t
 import type { LanguageId, RemovedBlock } from '../model.ts';
 import { truncate } from '../text.ts';
 
-// A "unit" is the thing summary mode summarizes: one changed declaration
+// A "unit" is the thing review mode reviews: one changed declaration
 // (function, component, hook, method, class, type, constant, top-level call),
 // or a per-file leftover for changes outside any declaration. Every changed
 // and removed line of the diff belongs to exactly one unit.
@@ -51,14 +51,14 @@ export interface Unit {
   importsOnly?: boolean;
   /**
    * Content hash, with every line number taken from the unit's anchor: a unit that only moved
-   * keeps it. A summary written for another hash is stale.
+   * keeps it. A review written for another hash is stale.
    */
   hash: string;
   /** Where the unit starts: its first shown new-side line, its first removed old-side line */
   anchor: Anchor;
 }
 
-/** A unit's first lines, which its hash counts from: a stored summary's labels move by as much as these did */
+/** A unit's first lines, which its hash counts from: a stored review's labels move by as much as these did */
 export interface Anchor {
   /** The first shown new-side line (for a deleted unit, the line its removal sits after) */
   n: number;
@@ -80,7 +80,7 @@ export interface UnitFileInput {
   oldSource: string | null;
   changedLines: number[];
   removals: RemovedBlock[];
-  /** Test files are summarized as a whole */
+  /** Test files are reviewed as a whole */
   isTest: boolean;
 }
 
@@ -544,7 +544,7 @@ export function checkCoverage(input: UnitFileInput, units: Unit[]): string[] {
   return problems;
 }
 
-/** The line labels a summary may cite for this unit: N<line> changed, O<line> removed. */
+/** The line labels a review may cite for this unit: N<line> changed, O<line> removed. */
 export function citeableLabels(unit: Unit): Set<string> {
   const labels = new Set(unit.changedLines.map((l) => `N${l}`));
   for (const b of unit.removals) b.lines.forEach((_, i) => labels.add(`O${b.oldStart + i}`));

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { changeRepoView, checkRepoView, readRepoView, REPO_VIEW_FILE } from '../src/cli-app/repoView.ts';
 import { clearKinds, describeKinds } from '../src/cli-app/clear.ts';
-import { checkView } from '../src/cli-app/summary/settings.ts';
+import { checkView } from '../src/cli-app/review/settings.ts';
 
 const repo = () => mkdtempSync(join(tmpdir(), 'lens-repo-view-'));
 
@@ -49,7 +49,7 @@ test('only a dock lens has, a whole size in range, and a boolean check', () => {
 test("Clear's view kind removes the repository's panel layout, and nothing else", () => {
   const root = repo();
   try {
-    const at = { root, key: null, review: null };
+    const at = { root, key: null, reviewKey: null };
     const kind = () => describeKinds(at).find((info) => info.id === 'view')!;
     assert.deepEqual(kind().plans, { all: { count: 0, paths: [] } });
     changeRepoView(root, { panelDock: 'right' });

@@ -1,4 +1,4 @@
-import type { PseudocodeRow } from '../../../../cli-app/summary/store.ts';
+import type { PseudocodeRow } from '../../../../cli-app/review/store.ts';
 import { algorithmBlocks } from '../../../model/pseudocode.ts';
 import type { Moment } from '../Drawings/BeforeNow.tsx';
 import { Step } from './Step.tsx';

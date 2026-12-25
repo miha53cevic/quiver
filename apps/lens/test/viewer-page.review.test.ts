@@ -69,17 +69,17 @@ pageTest("the Overview: the agent's account, and how many it flagged of each kin
 });
 
 test("the agent's title heads the overview; its backticks read as code, and its findings' text stays text", async () => {
-  const summary = payload.summary!;
-  const units = summary.units.map((unit) =>
-    unit.summary?.concerns.length && unit.name === 'findOrders'
+  const review = payload.review!;
+  const units = review.units.map((unit) =>
+    unit.review?.concerns.length && unit.name === 'findOrders'
       ? {
           ...unit,
-          summary: { ...unit.summary, concerns: [{ ...unit.summary.concerns[0], text: 'Empty `ids` <b>throws</b>' }] },
+          review: { ...unit.review, concerns: [{ ...unit.review.concerns[0], text: 'Empty `ids` <b>throws</b>' }] },
         }
       : unit,
   );
   const overview = { what: 'Adds `limit`.\n\nAnd pages.', title: 'Orders page by default', stale: false };
-  await open({}, '', '', { ...payload, summary: { ...summary, units, overview } });
+  await open({}, '', '', { ...payload, review: { ...review, units, overview } });
   try {
     assert.equal($('[data-part="review-title"]').textContent, 'Orders page by default');
     assert.deepEqual(
@@ -177,18 +177,18 @@ pageTest('a caller it may break marked real: the panel copies it for the agent, 
 });
 
 test('findings on code that changed since: dimmed, marked, and the panel says the review is out of date', async () => {
-  const summary = payload.summary!;
-  const unit = summary.units.find((candidate) => candidate.name === 'findOrders')!;
+  const review = payload.review!;
+  const unit = review.units.find((candidate) => candidate.name === 'findOrders')!;
   const stale = {
     ...unit,
     stale: true,
     staleHash: 'oldhash',
-    summary: null,
-    staleConcerns: unit.summary!.concerns,
+    review: null,
+    staleConcerns: unit.review!.concerns,
   };
   await open({}, '', '', {
     ...payload,
-    summary: { ...summary, units: summary.units.map((candidate) => (candidate === unit ? stale : candidate)) },
+    review: { ...review, units: review.units.map((candidate) => (candidate === unit ? stale : candidate)) },
   });
   try {
     const card = $('#code [data-part="line-note"][data-kind="bug"]');
@@ -210,7 +210,7 @@ pageTest('a newer review ready: the strip shows it in place of this one', async 
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async (input: string | URL, init?: RequestInit) =>
       String(input).includes('/api/stamp')
-        ? new Response(JSON.stringify({ summary: payload.summary!.stamp! + 1, change: payload.changeStamp }))
+        ? new Response(JSON.stringify({ review: payload.review!.stamp! + 1, change: payload.changeStamp }))
         : realFetch(input, init)) as typeof fetch;
     return () => (globalThis.fetch = realFetch);
   })();
@@ -293,7 +293,7 @@ pageTest(
   async (page) => {
     assert.equal($('#review-panel').dataset.dock, 'right');
     await key(',');
-    await click($('#settings-tab-summary'));
+    await click($('#settings-tab-review'));
     assert.equal($('#panel-dock [aria-pressed="true"]').dataset.value, 'right');
     await click($('#panel-dock [data-value="bottom"]'));
     assert.deepEqual(postedView(page).at(-1), { panelDock: 'bottom' });
@@ -312,25 +312,25 @@ pageTest(
   },
   {},
   '',
-  () => ({ ...payload, summary: { ...payload.summary!, units: [], flows: [] } }),
+  () => ({ ...payload, review: { ...payload.review!, units: [], flows: [] } }),
 );
 
 pageTest(
-  'opened on the review (`--summary`): the panel is open',
+  'opened on the review (`--review`): the panel is open',
   async () => {
     assert.ok(!$('#review-panel').hasAttribute('data-closed'));
   },
   {},
-  '#summary',
+  '#review',
 );
 
 test('a diff that ends at a branch another worktree has: the dropdown says to review it there', async () => {
-  const fresh = payload.summary!;
+  const fresh = payload.review!;
   const worktree = { root: '/repos/shop-feature', command: 'cd /repos/shop-feature && lens diff main...feature' };
-  payload.summary = {
+  payload.review = {
     ...fresh,
     checkout: { branch: 'feature', worktree },
-    units: fresh.units.map((unit) => ({ ...unit, summary: null })),
+    units: fresh.units.map((unit) => ({ ...unit, review: null })),
   };
   try {
     const page = await open();
@@ -354,17 +354,17 @@ test('a diff that ends at a branch another worktree has: the dropdown says to re
       ['POST'],
     );
   } finally {
-    payload.summary = fresh;
+    payload.review = fresh;
     await close();
   }
 });
 
 test('a diff that ends at a branch not checked out: a worktree or a checkout, and once checked out, what to run', async () => {
-  const fresh = payload.summary!;
-  payload.summary = {
+  const fresh = payload.review!;
+  payload.review = {
     ...fresh,
     checkout: { branch: 'feature', worktree: null },
-    units: fresh.units.map((unit) => ({ ...unit, summary: null })),
+    units: fresh.units.map((unit) => ({ ...unit, review: null })),
   };
   try {
     await open();
@@ -380,8 +380,8 @@ test('a diff that ends at a branch not checked out: a worktree or a checkout, an
     );
 
     // the reader checks it out: the server reads the review under that branch's key, and the page follows
-    const unreviewed = payload.summary;
-    payload.summary = { ...unreviewed, key: unreviewed.key + '-feature', checkout: null };
+    const unreviewed = payload.review;
+    payload.review = { ...unreviewed, key: unreviewed.key + '-feature', checkout: null };
     window.dispatchEvent(new Event('focus'));
     await settle();
     assert.equal($('#review-more').dataset.phase, 'unwritten');
@@ -396,17 +396,17 @@ test('a diff that ends at a branch not checked out: a worktree or a checkout, an
       [fresh.command, fresh.cli],
     );
   } finally {
-    payload.summary = fresh;
+    payload.review = fresh;
     await close();
   }
 });
 
 test('Review in a worktree: lens makes it, and the dropdown turns into reviewing it there', async () => {
-  const fresh = payload.summary!;
-  payload.summary = {
+  const fresh = payload.review!;
+  payload.review = {
     ...fresh,
     checkout: { branch: 'feature', worktree: null },
-    units: fresh.units.map((unit) => ({ ...unit, summary: null })),
+    units: fresh.units.map((unit) => ({ ...unit, review: null })),
   };
   const page = await open();
   try {
@@ -428,21 +428,21 @@ test('Review in a worktree: lens makes it, and the dropdown turns into reviewing
     );
     assert.equal($$('[data-part="review-worktree"]').length, 0, 'made: nothing more to make');
   } finally {
-    payload.summary = fresh;
+    payload.review = fresh;
     await close();
   }
 });
 
 /** The fixture's review with a preview and a sequence drawn */
 function withDrawings(before: string | null = null): ViewerPayload {
-  const summary = payload.summary!;
-  const id = (name: string) => summary.units.find((unit) => unit.name === name)!.id;
+  const review = payload.review!;
+  const id = (name: string) => review.units.find((unit) => unit.name === name)!.id;
   const find = id('findOrders'),
     legacy = id('legacyTotal');
   return {
     ...payload,
-    summary: {
-      ...summary,
+    review: {
+      ...review,
       previews: [
         {
           title: 'Orders page',
@@ -481,7 +481,7 @@ function withDrawings(before: string | null = null): ViewerPayload {
 pageTest(
   "the Drawings tab: one drawing at the panel's width, the others as buttons; a step lands on its line",
   async (page) => {
-    const legacy = payload.summary!.units.find((unit) => unit.name === 'legacyTotal')!.id;
+    const legacy = payload.review!.units.find((unit) => unit.name === 'legacyTotal')!.id;
     assert.deepEqual(tabs(), ['Overview*', 'Findings 3', 'Drawings 2']);
     await click($('#review-tab-drawings'));
     assert.deepEqual(
@@ -587,7 +587,7 @@ pageTest(
 );
 
 function withPseudocode(on = true): ViewerPayload {
-  const summary = payload.summary!;
+  const review = payload.review!;
   const unit = findOrdersId();
   const step = (depth: number, before: string | null, now: string | null) => ({
     depth,
@@ -599,8 +599,8 @@ function withPseudocode(on = true): ViewerPayload {
   return {
     ...payload,
     pseudocode: on,
-    summary: {
-      ...summary,
+    review: {
+      ...review,
       flows: [
         {
           title: 'Orders',

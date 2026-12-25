@@ -21,7 +21,7 @@ export interface FoldRegion {
   /** 0-3; a region folds when score <= foldLevel. 4 = never folds (keep markers/directive). */
   score: number;
   /** Honest one-line pill text shown in place of the folded lines */
-  summary: string;
+  review: string;
 }
 
 export interface FileFoldModel {
@@ -96,15 +96,15 @@ export interface LensConfig {
   testFilePatterns: string[];
   /** Glob-ish path patterns never read or tokenized in diff mode (lockfiles, minified) */
   exclude: string[];
-  /** Summary mode asks the agent for previews of changed screens and sequence diagrams */
+  /** Review mode asks the agent for previews of changed screens and sequence diagrams */
   buildPreviews: boolean;
-  /** Summary mode asks for each flow as pseudocode, before and now, shown on its flow's page: an experiment, off until it's turned on */
+  /** Review mode asks for each flow as pseudocode, before and now, shown on its flow's page: an experiment, off until it's turned on */
   pseudocode: boolean;
   /** The viewer asks TypeScript's language server about the code under the pointer (lsp/): off until it's turned on */
   typescriptLsp: boolean;
   /** lens records how long its steps take, for `lens timings` (timings.ts): off until it's turned on */
   timings: boolean;
-  /** The agent lens runs itself to write the summary and answer Ask questions (agents/); null: the user's own, through the skills */
+  /** The agent lens runs itself to write the review and answer Ask questions (agents/); null: the user's own, through the skills */
   agent: AgentId | null;
   /** The CLI lens asks about a pull request's base, title and the open ones (prcli/); null: git alone */
   prCli: PrCliId | null;

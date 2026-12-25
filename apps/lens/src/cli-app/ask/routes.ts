@@ -3,9 +3,9 @@ import type { AskRequest } from '../api/contract.ts';
 import { createRouter, HttpError, noBody, type Router } from '../api/router.ts';
 import { readBody, sendJson as send } from '../render/web/http.ts';
 import type { ViewerInput } from '../render/web/server.ts';
-import { placedHash } from '../summary/units.ts';
+import { placedHash } from '../review/units.ts';
 import { agentRunner, runAgent, STOPPED } from '../agents/index.ts';
-import { agentPicks, readerInstructions } from '../summary/settings.ts';
+import { agentPicks, readerInstructions } from '../review/settings.ts';
 import { findCites } from './cites.ts';
 import { changeContext, questionText, type AskExchange } from './context.ts';
 import {
@@ -50,7 +50,7 @@ export function createAskRoutes(current: () => ViewerInput, port: number): AskRo
   };
   const hashOf = (input: ViewerInput, q: Pick<AskQuestion, 'file' | 'unitId'>): string | null => {
     // by place: an answer cites lines, which a unit that moved has elsewhere
-    const unit = q.unitId ? input.summary?.units.find((u) => u.id === q.unitId) : undefined;
+    const unit = q.unitId ? input.review?.units.find((u) => u.id === q.unitId) : undefined;
     return q.unitId ? (unit ? placedHash(unit) : null) : fileHash(input, q.file);
   };
 
@@ -64,13 +64,13 @@ export function createAskRoutes(current: () => ViewerInput, port: number): AskRo
     if (!hash) return { error: "that change isn't in the viewer anymore — refresh" };
     // the unit's own concerns, those the viewer names: which ones are dismissed only the reader's browser knows
     const named = new Set(question.concerns.map(concernId));
-    const unit = unitId ? input.summary?.units.find((u) => u.id === unitId) : undefined;
-    const concerns = (unit?.summary?.concerns ?? []).filter((c) => named.has(concernId(c)));
+    const unit = unitId ? input.review?.units.find((u) => u.id === unitId) : undefined;
+    const concerns = (unit?.review?.concerns ?? []).filter((c) => named.has(concernId(c)));
     // its possible breaks likewise, named by what they say
     const namedBreaks = new Set(question.breaks);
-    const breaks = (unit?.summary?.breaks ?? [])
-      .filter((b) => namedBreaks.has(b.summary))
-      .map((b) => ({ summary: b.summary, callers: b.callers.map((c) => `${c.file}:${c.line}`) }));
+    const breaks = (unit?.review?.breaks ?? [])
+      .filter((b) => namedBreaks.has(b.text))
+      .map((b) => ({ text: b.text, callers: b.callers.map((c) => `${c.file}:${c.line}`) }));
     return { text, file, unitId, label, hash, selection: question.selection, concerns, breaks };
   };
 

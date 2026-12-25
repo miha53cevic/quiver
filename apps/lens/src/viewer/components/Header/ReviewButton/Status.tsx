@@ -1,7 +1,7 @@
 // What the header's review dropdown says for each state, and its one action.
 
 import { Check } from 'lucide-react';
-import type { BuildProgress } from '../../../../cli-app/summary/progress.ts';
+import type { BuildProgress } from '../../../../cli-app/review/progress.ts';
 import { useLens } from '../../../store.ts';
 import { agoText } from '../../../model/status.ts';
 import { stopAgentRun } from '../../../actions/agentRuns.ts';
@@ -14,8 +14,8 @@ import { Tag } from '@quiver/ui/Tag.tsx';
 /** No review yet, and the reader's own agent writes it: what to run in it */
 export function OwnAgent() {
   const { command, cli } = useLens((state) => ({
-    command: state.data.summary?.command ?? '',
-    cli: state.data.summary?.cli ?? '',
+    command: state.data.review?.command ?? '',
+    cli: state.data.review?.cli ?? '',
   }));
   return (
     <>
@@ -29,7 +29,7 @@ export function OwnAgent() {
 }
 
 export function Checkout() {
-  const checkout = useLens((state) => state.data.summary?.checkout ?? null);
+  const checkout = useLens((state) => state.data.review?.checkout ?? null);
   return checkout && <CheckoutFirst checkout={checkout} />;
 }
 
@@ -44,7 +44,7 @@ function steps(build: BuildProgress): { stage: BuildProgress['stage']; label: st
 
 /** A run going on: when it last wrote, its steps, and Stop (lens's own) or how to start it again (the reader's) */
 export function Running({ build }: { build: BuildProgress }) {
-  const ownRun = useLens((state) => state.agentRuns.find((run) => run.kind === 'summary')?.id ?? null);
+  const ownRun = useLens((state) => state.agentRuns.find((run) => run.kind === 'review')?.id ?? null);
   // the fixes come after the last step: every step is behind them
   const current =
     build.stage === 'fixes' ? steps(build).length : steps(build).findIndex((step) => step.stage === build.stage);

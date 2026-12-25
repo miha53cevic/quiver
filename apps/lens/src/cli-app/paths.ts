@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, normalize, relative, sep } from 'node:path';
 
-// Paths lens shows, matches config patterns against, and keys summary units by
+// Paths lens shows, matches config patterns against, and keys review units by
 // always use "/", whatever the OS: patterns are written with "/" ("**/*.test.*"),
 // and a unit id must not depend on where lens runs.
 

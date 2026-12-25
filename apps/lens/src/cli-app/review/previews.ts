@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASSETS_DIR, bundleDir, type StoredSummary } from './store.ts';
+import { ASSETS_DIR, bundleDir, type StoredReview } from './store.ts';
 
 // A preview is HTML the agent wrote: a sketch of a screen the change affects, in the reviewed
 // project's own design system. lens checks it on submit, keeps it by content hash, and serves it
@@ -68,7 +68,7 @@ export function assetName(html: string): string {
 }
 
 /** Keeps the accepted previews' files, and drops the ones no stored preview names any more. */
-export function writeAssets(root: string, key: string, stored: StoredSummary, assets: Map<string, string>): void {
+export function writeAssets(root: string, key: string, stored: StoredReview, assets: Map<string, string>): void {
   const dir = join(bundleDir(root, key), ASSETS_DIR);
   mkdirSync(dir, { recursive: true });
   for (const [name, html] of assets) writeFileSync(join(dir, name), html);
@@ -126,7 +126,7 @@ export interface PreviewResponse {
 
 /** GET /api/preview/<asset>: the preview, with lens's marks and script, under a CSP that lets nothing else in. */
 export function previewResponse(root: string, key: string | null, asset: string): PreviewResponse {
-  const path = key && ASSET_NAME.test(asset) ? join(root, '.lens', 'summary', key, ASSETS_DIR, asset) : null;
+  const path = key && ASSET_NAME.test(asset) ? join(root, '.lens', 'review', key, ASSETS_DIR, asset) : null;
   if (!path || !existsSync(path)) {
     return { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'no such preview' };
   }

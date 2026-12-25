@@ -47,7 +47,7 @@ export function editRule(dir: string): string {
 /** The permission rules for a task's access: what it may use without asking, and what it never gets */
 export function claudeTools(access: AgentTask['access']): { allowed: string[]; denied: string[] } {
   if (access.kind === 'read') return { allowed: READ_TOOLS, denied: WRITE_TOOLS };
-  return { allowed: [...READ_TOOLS, 'Bash(lens summary:*)', editRule(access.writeUnder)], denied: [] };
+  return { allowed: [...READ_TOOLS, 'Bash(lens review:*)', editRule(access.writeUnder)], denied: [] };
 }
 
 /** The final message in `claude -p --output-format json`'s answer, or why there is none. */

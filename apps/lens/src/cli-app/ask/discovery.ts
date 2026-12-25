@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { lensDir } from '../summary/store.ts';
+import { lensDir } from '../review/store.ts';
 
 // How `lens ask` finds the running viewer: the server writes its port to
 // <root>/.lens/server.json and removes it when it stops.

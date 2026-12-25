@@ -5,7 +5,7 @@ import type { BarStatus } from '@quiver/ui/StatusBar.tsx';
 import { openSettings } from '../../actions/dialogs.ts';
 import { refresh } from '../../actions/session.ts';
 import { dismissNotice, retryServer } from '../../actions/status.ts';
-import { openReview } from '../../actions/summary.ts';
+import { openReview } from '../../actions/agentReview.ts';
 import { askSetOpen } from '../../ask/rail.ts';
 import { openRuns } from '../../actions/agentRuns.ts';
 
@@ -21,7 +21,7 @@ export const STATUS_ACTIONS: Record<StatusActionId, StatusAction> = {
 
 export const NOTICE_ACTIONS: Record<NoticeActionId, () => void> = {
   // the review, a newer one loaded; or before there's one, the header's dropdown, which says what to do
-  openSummary: openReview,
+  openReview: openReview,
   // the code moved on: take it as it is now
   refresh: () => void refresh(),
   // Settings lists each problem, with the field and why

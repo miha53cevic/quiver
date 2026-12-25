@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Image, ListTree, Workflow } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { type Drawing, openDrawing, reviewDrawings } from '../../model/review.ts';
-import { showDrawing } from '../../actions/summary.ts';
+import { showDrawing } from '../../actions/agentReview.ts';
 import { PreviewCard } from './Drawings/PreviewCard.tsx';
 import { SequenceCard } from './Drawings/SequenceCard.tsx';
 import { Algorithm } from './Algorithm/index.tsx';

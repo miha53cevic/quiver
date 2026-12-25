@@ -22,16 +22,16 @@ import {
   type StoredPreview,
   type StoredPseudocode,
   type StoredSequence,
-  type StoredSummary,
-  type UnitSummary,
+  type StoredReview,
+  type UnitReview,
 } from './store.ts';
 
-// `lens summary submit`: every claim in the agent's result must point at real
+// `lens review submit`: every claim in the agent's result must point at real
 // code — a changed/removed line of the unit, or a caller line that exists and
 // mentions the unit. What doesn't is dropped with a reason the agent can act on.
 
 export interface SubmitOutcome {
-  stored: StoredSummary;
+  stored: StoredReview;
   accepted: string[];
   acceptedFlows: number;
   acceptedOverview: boolean;
@@ -50,11 +50,11 @@ export interface SubmitOutcome {
 
 /** How well the stored flows tell the diff — reported, never enforced. */
 export interface Coverage {
-  /** units of this bundle with a current summary */
-  summarized: number;
+  /** units of this bundle with a current review */
+  reviewed: number;
   /** of those, how many sit in a flow (the ones lens files under Housekeeping count) */
   inFlows: number;
-  /** summarized units in no flow, the flagged ones (a concern or a break) first */
+  /** reviewed units in no flow, the flagged ones (a concern or a break) first */
   outside: string[];
   /** flows that look like part of a bigger story, as advice the agent can act on */
   advice: string[];
@@ -88,11 +88,11 @@ export function validateResult(
   bundle: Bundle,
   result: unknown,
   root: string,
-  previous: StoredSummary | null,
+  previous: StoredReview | null,
 ): SubmitOutcome {
   const dropped: string[] = [];
   const accepted: string[] = [];
-  const stored: StoredSummary = previous
+  const stored: StoredReview = previous
     ? { ...previous, units: { ...previous.units }, flows: [...previous.flows] }
     : { version: 2, updatedAt: '', units: {}, flows: [] };
   const byId = new Map(bundle.units.map((u) => [u.id, u]));
@@ -122,9 +122,9 @@ export function validateResult(
       dropped.push(`${id}: unknown unit id (copy ids from the tasks file)`);
       continue;
     }
-    const summary = checkUnit(id, unit, entry, byId, root, fileCache, dropped);
-    if (!summary) continue;
-    stored.units[id] = { ...summary, hash: unit.hash, anchor: unit.anchor };
+    const review = checkUnit(id, unit, entry, byId, root, fileCache, dropped);
+    if (!review) continue;
+    stored.units[id] = { ...review, hash: unit.hash, anchor: unit.anchor };
     accepted.push(id);
   }
 
@@ -174,7 +174,7 @@ export function validateResult(
   // previews and sequences: like flows, a whole-diff pass's first valid ones replace the stored ones,
   // and later submits replace by title
   const assets = new Map<string, string>();
-  const dir = join(root, '.lens', 'summary', bundle.key);
+  const dir = join(root, '.lens', 'review', bundle.key);
   const previews = listOf(raw.previews, 'previews', dropped)
     .map((p, i) => checkPreview(p, i, byId, dir, assets, dropped))
     .filter((p): p is StoredPreview => p !== null);
@@ -224,7 +224,7 @@ export function validateResult(
  */
 function keepPseudocode(
   raw: unknown[],
-  stored: StoredSummary,
+  stored: StoredReview,
   byId: Map<string, BundleUnit>,
   dropped: string[],
   advice: string[],
@@ -320,7 +320,7 @@ function checkPseudocodeRow(
  * Previews of one component each, whose components tell the same story (flow): most likely one
  * screen drawn piece by piece. Advice only: two components can sit on two screens.
  */
-function previewAdvice(stored: StoredSummary): string[] {
+function previewAdvice(stored: StoredReview): string[] {
   const flowOf = new Map(
     stored.flows.flatMap((flow) => Object.keys(flow.units).map((id) => [id, flow.title] as const)),
   );
@@ -515,7 +515,7 @@ function checkSequence(q: unknown, i: number, byId: Map<string, BundleUnit>, dro
   return { title, lanes: lanes as string[], steps, units };
 }
 
-function coverageOf(bundle: Bundle, stored: StoredSummary): Coverage {
+function coverageOf(bundle: Bundle, stored: StoredReview): Coverage {
   const flowed = new Set(stored.flows.flatMap((f) => Object.keys(f.units)));
   const current = bundle.units.filter((u) => stored.units[u.id]?.hash === u.hash);
   const covered = (u: BundleUnit) => flowed.has(u.id) || isHousekeeping(u);
@@ -523,7 +523,7 @@ function coverageOf(bundle: Bundle, stored: StoredSummary): Coverage {
   // a unit needs a look exactly when there's a reason on record
   const flagged = (u: BundleUnit) => stored.units[u.id].concerns.length > 0 || stored.units[u.id].breaks.length > 0;
   return {
-    summarized: current.length,
+    reviewed: current.length,
     inFlows: current.length - outside.length,
     outside: [...outside.filter(flagged), ...outside.filter((u) => !flagged(u))].map((u) => u.id),
     advice: flowAdvice(bundle, stored.flows),
@@ -593,7 +593,7 @@ function checkUnit(
   root: string,
   fileCache: Map<string, string[] | null>,
   dropped: string[],
-): UnitSummary | null {
+): UnitReview | null {
   if (typeof entry !== 'object' || entry === null) {
     dropped.push(`${id}: entry must be an object`);
     return null;
@@ -613,9 +613,9 @@ function checkUnit(
   list('breaks').forEach((b: unknown, i: number) => {
     const where = `${id} breaks[${i}]`;
     const br = (b ?? {}) as Record<string, unknown>;
-    const summary = text(br.summary, LIMITS.breakSummary);
-    if (!summary) {
-      dropped.push(`${where}: summary ${describe(br.summary, LIMITS.breakSummary)}`);
+    const said = text(br.text, LIMITS.breakText);
+    if (!said) {
+      dropped.push(`${where}: text ${describe(br.text, LIMITS.breakText)}`);
       return;
     }
     const callers: string[] = [];
@@ -628,7 +628,7 @@ function checkUnit(
       dropped.push(`${where}: no valid callers left — break dropped`);
       return;
     }
-    breaks.push({ summary, callers });
+    breaks.push({ text: said, callers });
   });
 
   const concerns: Concern[] = [];
@@ -653,7 +653,7 @@ function checkUnit(
     concerns.push({ kind, text: t, line });
   });
 
-  const out: UnitSummary = { breaks, concerns };
+  const out: UnitReview = { breaks, concerns };
   if (e.renamedFrom !== undefined) {
     const from = typeof e.renamedFrom === 'string' ? byId.get(e.renamedFrom) : undefined;
     if (!from || from.status !== 'deleted') dropped.push(`${id}: renamedFrom must be the id of a deleted unit`);

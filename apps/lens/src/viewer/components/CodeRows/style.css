@@ -227,7 +227,7 @@
     display: block;
     opacity: 1;
   }
-  /* a summary concern's note lives in this fold: it stays open whatever the fold controls say */
+  /* a review concern's note lives in this fold: it stays open whatever the fold controls say */
   .region.has-note > .pill-row {
     display: none;
   }

@@ -9,9 +9,9 @@ import type { ViewerInput } from './render/web/server.ts';
 import { compilePatterns, matchesAny } from './glob.ts';
 import { relPath } from './paths.ts';
 import type { FileFoldModel, LensConfig } from './model.ts';
-import { loadDiff, collectUnits, type FileUnits, type LoadedDiff } from './summary/collect.ts';
-import { reviewKey, summaryStamp } from './summary/store.ts';
-import { buildSummaryView, type SummaryView } from './summary/view.ts';
+import { loadDiff, collectUnits, type FileUnits, type LoadedDiff } from './review/collect.ts';
+import { reviewKey, reviewStamp } from './review/store.ts';
+import { buildReviewView, type ReviewView } from './review/view.ts';
 import {
   buildPreviewsOn,
   agentOn,
@@ -21,7 +21,7 @@ import {
   pseudocodeOn,
   timingsOn,
   typescriptLspOn,
-} from './summary/settings.ts';
+} from './review/settings.ts';
 import { record, timed } from './timings.ts';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage']);
@@ -42,8 +42,8 @@ interface Made {
 const madeBy = new WeakMap<ViewerInput['files'], Made>();
 
 export interface AnalyzeOptions {
-  /** Only the viewer needs summary units (--json skips the work); on by default */
-  withSummary?: boolean;
+  /** Only the viewer needs review units (--json skips the work); on by default */
+  withReview?: boolean;
   /** The last analysis of the same review: what it made of a file that didn't change is kept */
   previous?: ViewerInput;
 }
@@ -58,16 +58,16 @@ export async function analyze(
   args: string[],
   cwd: string,
   config: LensConfig,
-  { withSummary = true, previous }: AnalyzeOptions = {},
+  { withReview = true, previous }: AnalyzeOptions = {},
 ): Promise<ViewerInput> {
   const configKey = JSON.stringify(config);
   const before = previous && madeBy.get(previous.files);
   const made: Made = { config: configKey, folds: new Map(), units: new Map() };
-  // the summary's units parse the same new sides the folds do: each is parsed once
+  // the review's units parse the same new sides the folds do: each is parsed once
   const parses: ParseCache = new Map();
   try {
     const input = await analyzeWith(parses, command, args, cwd, config, {
-      withSummary,
+      withReview,
       before: before?.config === configKey ? before : undefined,
       made,
     });
@@ -84,7 +84,7 @@ async function analyzeWith(
   args: string[],
   cwd: string,
   config: LensConfig,
-  { withSummary, before, made }: { withSummary: boolean; before: Made | undefined; made: Made },
+  { withReview, before, made }: { withReview: boolean; before: Made | undefined; made: Made },
 ): Promise<ViewerInput> {
   const shown = (abs: string) => relPath(cwd, abs);
   // Path mode carries only `file`; diff mode fills in the rest.
@@ -176,26 +176,26 @@ async function analyzeWith(
     }
   }
 
-  let summary: SummaryView | null = null;
-  let latestSummary: ((fresh?: boolean) => SummaryView) | null = null;
-  if (diff && withSummary && command !== 'paths') {
+  let review: ReviewView | null = null;
+  let latestReview: ((fresh?: boolean) => ReviewView) | null = null;
+  if (diff && withReview && command !== 'paths') {
     try {
       const units = await timed('cli', 'units', () =>
         collectUnits(diff!, config, cwd, { parses, previous: before?.units, made: made.units }),
       );
       const { root } = diff;
-      const build = () => buildSummaryView({ root, cwd, command, args, units });
-      let view = timed('cli', 'summary view', build);
-      // rebuilt only after a submit (summary.json's mtime), or on another branch: a diff's key names
+      const build = () => buildReviewView({ root, cwd, command, args, units });
+      let view = timed('cli', 'review view', build);
+      // rebuilt only after a submit (review.json's mtime), or on another branch: a diff's key names
       // the branch, and what must be checked out first is measured from HEAD (checkoutFirst). `fresh`:
       // something the view is built from changed that neither says (a worktree was made for it)
-      latestSummary = (fresh = false) => {
+      latestReview = (fresh = false) => {
         const key = reviewKey(root, command, args);
-        return !fresh && key === view.key && summaryStamp(root, key) === view.stamp ? view : (view = build());
+        return !fresh && key === view.key && reviewStamp(root, key) === view.stamp ? view : (view = build());
       };
-      summary = view;
+      review = view;
     } catch (err) {
-      console.error(`lens: summary mode unavailable: ${(err as Error).message}`);
+      console.error(`lens: review mode unavailable: ${(err as Error).message}`);
     }
   }
 
@@ -203,7 +203,7 @@ async function analyzeWith(
   return {
     root,
     cwd,
-    review: reviewKey(root, command, args),
+    reviewKey: reviewKey(root, command, args),
     files,
     deleted: diff ? diff.deleted.map(shown).filter((path) => !openedDeleted.has(path)) : [],
     excluded: diff ? diff.excluded : [],
@@ -225,8 +225,8 @@ async function analyzeWith(
     label: diff ? diff.label : null,
     guessedBase: diff ? diff.guessedBase : null,
     prTitle: diff ? diff.prTitle : null,
-    summary,
-    latestSummary,
+    review,
+    latestReview,
     changeStamp,
     latestChange,
   };

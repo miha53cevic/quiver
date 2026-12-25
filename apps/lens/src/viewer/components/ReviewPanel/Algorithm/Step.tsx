@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { stepCite, type AlgorithmStep, type StepPart } from '../../../model/pseudocode.ts';
-import { openCite } from '../../../actions/summary.ts';
+import { openCite } from '../../../actions/agentReview.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
 

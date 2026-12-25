@@ -1,5 +1,5 @@
 // Ignore whitespace: a removed line and the added line in its place that differ only in whitespace
-// (`git diff -w`) are one unchanged line. Only what's drawn changes: the analysis, the summary and
+// (`git diff -w`) are one unchanged line. Only what's drawn changes: the analysis, the review and
 // the marks keep the diff as git gives it, so turning this on or off never makes anything stale.
 
 // No DOM here: the tests run it in node (test/viewer.test.ts).

@@ -8,7 +8,7 @@ import { ChevronDown, Sparkles } from 'lucide-react';
 import { useLens } from '../../../store.ts';
 import { hasReview, reviewPhase } from '../../../model/review.ts';
 import { isBusy, runGoing } from '../../../model/status.ts';
-import { runAgentSummary, togglePanel } from '../../../actions/summary.ts';
+import { runAgentReview, togglePanel } from '../../../actions/agentReview.ts';
 import { Checkout, Failed, OwnAgent, Running, Stalled } from './Status.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Menu } from '@quiver/ui/Menu.tsx';
@@ -22,14 +22,14 @@ const dot = (color: string) => <span className='dot' style={{ '--dot': color } a
 export function ReviewButton() {
   const state = useLens((state) => ({
     phase: reviewPhase(state),
-    written: hasReview(state.data.summary),
+    written: hasReview(state.data.review),
     own: state.data.agent === null,
-    build: state.summaryBuild,
+    build: state.reviewBuild,
     going: runGoing(state),
     error: state.agentRun?.error ?? null,
     open: !state.panelClosed,
     // lens's own run asked for, before the agent's first write shows where it got to
-    starting: isBusy(state, 'agent-summary') || !!state.agentRun?.running,
+    starting: isBusy(state, 'agent-review') || !!state.agentRun?.running,
   }));
   const { phase, written } = state;
   if (phase === 'none') return null;
@@ -46,7 +46,7 @@ export function ReviewButton() {
         shortcut={done ? 'p' : undefined}
         tip={done ? (state.open ? 'Close the review' : 'Open the review') : undefined}
         disabled={!done && state.starting}
-        onClick={done ? togglePanel : () => void runAgentSummary()}
+        onClick={done ? togglePanel : () => void runAgentReview()}
       >
         {done ? (
           'Review'

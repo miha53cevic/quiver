@@ -9,7 +9,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { createStore } from 'zustand/vanilla';
 import type {
   AgentRunInfo,
-  AgentSummaryRun,
+  AgentReviewRun,
   ClearInfoResponse,
   HoverInfo,
   LspStatus,
@@ -22,8 +22,8 @@ import type { HoverAnchor } from '@quiver/ui/HoverCard.tsx';
 import type { ViewerPayload } from '../cli-app/render/web/server.ts';
 import type { EditorId } from '@quiver/tools/editorIds';
 import type { AskSelection, AskState } from '../cli-app/ask/session.ts';
-import type { BuildProgress } from '../cli-app/summary/progress.ts';
-import type { ConcernKind } from '../cli-app/summary/store.ts';
+import type { BuildProgress } from '../cli-app/review/progress.ts';
+import type { ConcernKind } from '../cli-app/review/store.ts';
 import type { ReaderNote } from '../cli-app/notes/store.ts';
 import type { ConcernMark } from '../cli-app/marks/store.ts';
 import { INITIAL_DATA } from './shared.ts';
@@ -74,7 +74,7 @@ export interface StatusNotice {
 }
 
 /** A page of the Settings dialog: the view settings' sections, then the config in effect */
-export type SettingsPage = 'general' | 'code' | 'summary' | 'ai' | 'experimental' | 'debug' | 'config';
+export type SettingsPage = 'general' | 'code' | 'review' | 'ai' | 'experimental' | 'debug' | 'config';
 /** The dialogs the store opens: their elements' ids */
 export type DialogId = 'settings-modal' | 'keys-modal' | 'clear-modal' | 'runs-modal';
 
@@ -155,14 +155,14 @@ export interface LensState {
   panelSize: { bottom: number; right: number };
   /** The finding last opened from the panel: its row is selected, its card ringed, and a dismissed one's card shows */
   focusedFinding: string | null;
-  /** A newer summary waits on the server */
-  summaryDot: boolean;
+  /** A newer review waits on the server */
+  reviewDot: boolean;
   /** The change on disk isn't the one this page shows anymore, as the last stamp poll found it (a refresh takes it) */
   changedOnDisk: boolean;
-  /** The agent's summary run, as the last stamp poll found it; null: none is going */
-  summaryBuild: BuildProgress | null;
-  /** lens's own agent run of the summary (`agent`), as the last stamp poll found it; null: no agent is picked */
-  agentRun: AgentSummaryRun | null;
+  /** The agent's review run, as the last stamp poll found it; null: none is going */
+  reviewBuild: BuildProgress | null;
+  /** lens's own agent run of the review (`agent`), as the last stamp poll found it; null: no agent is picked */
+  agentRun: AgentReviewRun | null;
   /** Every run of the agent going, as the last stamp poll found them: the Running dialog's list */
   agentRuns: AgentRunInfo[];
   concernMarks: ReadonlyMap<string, ConcernMark>;
@@ -351,9 +351,9 @@ const defaultState: LensState = {
   panelDrawing: null,
   ...panelState(INITIAL_DATA.view, INITIAL_DATA.repoView),
   focusedFinding: null,
-  summaryDot: false,
+  reviewDot: false,
   changedOnDisk: false,
-  summaryBuild: null,
+  reviewBuild: null,
   agentRun: null,
   agentRuns: [],
   concernMarks: new Map(Object.entries(INITIAL_DATA.marks.concerns)),

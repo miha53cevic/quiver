@@ -1,10 +1,10 @@
 import { resolveLineRef } from '../paths.ts';
-import type { StoredUnit, UnitSummary } from './store.ts';
+import type { StoredUnit, UnitReview } from './store.ts';
 import type { Anchor, LineRange } from './units.ts';
 
-// Whether a stored unit summary still fits the unit as it is now, and with which labels. A unit's
+// Whether a stored unit review still fits the unit as it is now, and with which labels. A unit's
 // hash counts lines from its anchor, so one that only moved (lines added or removed above it)
-// keeps its hash, and its summary: every N…/O… label moves by as much as the unit did, and the
+// keeps its hash, and its review: every N…/O… label moves by as much as the unit did, and the
 // same text sits under it, since the hash covers each shown and removed line.
 
 /** What fitting needs of a unit: a BundleUnit, or a Unit with its citeable labels */
@@ -13,7 +13,7 @@ export interface FitUnit {
   name: string;
   hash: string;
   anchor: Anchor;
-  /** Lines a summary may cite: N<line> changed, O<line> removed */
+  /** Lines a review may cite: N<line> changed, O<line> removed */
   labels: readonly string[];
   /** New-side lines shown for the unit */
   ranges: LineRange[];
@@ -26,25 +26,25 @@ export function moveLabel(label: string, from: Anchor, to: Anchor): string {
 }
 
 /**
- * The stored summary over the unit as it is now, its labels moved with the unit; null when it was
- * written for other code, or anything in it no longer checks out (then the unit is summarized again).
+ * The stored review over the unit as it is now, its labels moved with the unit; null when it was
+ * written for other code, or anything in it no longer checks out (then the unit is reviewed again).
  */
 export function fitStored(
   stored: StoredUnit | undefined,
   unit: FitUnit,
   root: string,
   fileCache: Map<string, string[] | null>,
-): UnitSummary | null {
+): UnitReview | null {
   if (!stored || stored.hash !== unit.hash) return null;
-  const { hash: _hash, anchor, ...summary } = stored;
+  const { hash: _hash, anchor, ...review } = stored;
   const move = (label: string) => moveLabel(label, anchor, unit.anchor);
-  const concerns = summary.concerns.map((concern) => ({ ...concern, line: move(concern.line) }));
-  // never fires while the hash covers what it should: if it does, summarize again rather than point elsewhere
+  const concerns = review.concerns.map((concern) => ({ ...concern, line: move(concern.line) }));
+  // never fires while the hash covers what it should: if it does, review again rather than point elsewhere
   if (concerns.some((concern) => !isShownLine(unit, concern.line))) return null;
   // a caller is a line of another file, which may have changed since: it must still mention the unit
-  if (summary.breaks.some((b) => b.callers.some((caller) => checkCaller(caller, unit, root, fileCache) !== null)))
+  if (review.breaks.some((b) => b.callers.some((caller) => checkCaller(caller, unit, root, fileCache) !== null)))
     return null;
-  return { ...summary, concerns };
+  return { ...review, concerns };
 }
 
 /** Any line the viewer shows for the unit — changed, removed, or unchanged context. */

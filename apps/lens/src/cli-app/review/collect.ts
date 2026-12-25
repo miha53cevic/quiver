@@ -98,7 +98,7 @@ export async function loadDiff(
   });
   const deletedShown = result.deleted.filter((abs) => !matchesAny(relPath(cwd, abs), excludeRegexes));
   // Every blob in one read, a git process or two however many files: the new side (from git for ref
-  // diffs, from disk for the working tree), and the old side the summary's units are cut from.
+  // diffs, from disk for the working tree), and the old side the review's units are cut from.
   const blobs = readBlobs(
     [
       ...targets.flatMap((t) => (t.newBlob !== undefined ? [t.newBlob] : [])),
@@ -203,7 +203,7 @@ export async function collectUnits(
     const fileUnits = kept && sameUnitInput(kept.input, input) ? kept.units : await extractUnits(input, parses);
     made?.set(input.file, { input, units: fileUnits });
     const problems = checkCoverage(input, fileUnits);
-    if (problems.length > 0) throw new Error(`summary units are inconsistent (a lens bug): ${problems[0]}`);
+    if (problems.length > 0) throw new Error(`review units are inconsistent (a lens bug): ${problems[0]}`);
     units.push(...fileUnits);
   }
   return units;

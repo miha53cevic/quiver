@@ -30,7 +30,7 @@ import {
   stepCite,
   stepParts,
 } from '../src/viewer/model/pseudocode.ts';
-import { opensBlock } from '../src/cli-app/summary/pseudocode.ts';
+import { opensBlock } from '../src/cli-app/review/pseudocode.ts';
 
 test("the viewer's browser code bundles into one script and one stylesheet, both safe to inline", async () => {
   const { script, css } = await bundleViewer();
@@ -69,7 +69,7 @@ const file: FileFoldModel = {
   file: 'src/a.ts',
   language: 'typescript',
   lineCount: 20,
-  regions: [{ startLine: 2, endLine: 4, category: 'import', score: 0, summary: '3 imports' }],
+  regions: [{ startLine: 2, endLine: 4, category: 'import', score: 0, review: '3 imports' }],
   changedLines: [10],
   removals: [
     { afterLine: 3, oldStart: 5, lines: ['old a'] },
@@ -141,7 +141,7 @@ test('pairRows: a removed run sits beside the changed lines after it, the longer
 });
 
 test("pairRows: a fold's body is paired on its own; a run doesn't pair across the fold's edge", () => {
-  const region = { startLine: 1, endLine: 3, category: 'import', score: 0, summary: '3 imports' };
+  const region = { startLine: 1, endLine: 3, category: 'import', score: 0, review: '3 imports' };
   const items = planCode(fileSpans(replaced, false, new Set()), [region], removedAfter(replaced.removals!));
   const split = pairRows(items, new Set(replaced.changedLines), oldLineNumbers(replaced));
   assert.deepEqual(showSplit(split).slice(0, 2), ['R1-3[1=1,2=2,-3|3,-4|·,-5|·]', '·|4']);
@@ -208,7 +208,7 @@ test('changeRows: any of its removed lines opens a change whole, and a noted one
 });
 
 test("changeRows: a change a fold's edge cuts through is still one", () => {
-  const region = { startLine: 3, endLine: 3, category: 'logging', score: 0, summary: 'log' };
+  const region = { startLine: 3, endLine: 3, category: 'logging', score: 0, review: 'log' };
   const items = editorPlan(replaced, [region]);
   assert.deepEqual(showEditor(editorRows(items, replaced)).slice(0, 4), ['L1', 'L2', 'R[L3~]', 'L4~']);
 });
@@ -225,7 +225,7 @@ test('changeRows: a removal at the start, the end, beside folds, and with no lin
   };
   assert.deepEqual(showEditor(editorRows(editorPlan(edges), edges)), ['L1^', 'L2_']);
   // after a fold: on the line below it, in sight, not inside the fold
-  const region = { startLine: 1, endLine: 1, category: 'import', score: 0, summary: 'import' };
+  const region = { startLine: 1, endLine: 1, category: 'import', score: 0, review: 'import' };
   const past = { ...edges, removals: [{ afterLine: 1, oldStart: 2, lines: ['gone'] }] };
   assert.deepEqual(showEditor(editorRows(editorPlan(past, [region]), past)), ['R[L1]', 'L2^']);
   const deleted = planCode([], [], () => [{ text: 'x', old: 1 }]);

@@ -3,7 +3,7 @@
 //   answer   prints FAKE_CLAUDE_ANSWER as its result
 //   fail     answers as Claude Code does when it can't run (not logged in)
 //   hang     never answers
-//   summary  does what the summary prompt asks, through the `lens` on its PATH: prepare, an
+//   review  does what the review prompt asks, through the `lens` on its PATH: prepare, an
 //            empty entry per unit (nothing found), submit
 //   child    starts a process of its own (its pid in FAKE_CLAUDE_CHILD) and never answers: a
 //            stop must end both
@@ -51,17 +51,17 @@ if (mode === 'child') {
   writeFileSync(process.env.FAKE_CLAUDE_CHILD!, String(child.pid));
   setInterval(() => {}, 1000);
 }
-if (mode === 'summary') {
-  const prepare = /Run `lens (summary prepare[^`]*)`/.exec(prompt);
+if (mode === 'review') {
+  const prepare = /Run `lens (review prepare[^`]*)`/.exec(prompt);
   if (!prepare) answer('no prepare command in the prompt', true);
   lens(prepare![1].split(' '));
   const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim();
-  const summaries = join(root, '.lens', 'summary');
-  const [key] = readdirSync(summaries).filter((name) => !name.startsWith('.'));
-  const dir = join(summaries, key);
+  const reviews = join(root, '.lens', 'review');
+  const [key] = readdirSync(reviews).filter((name) => !name.startsWith('.'));
+  const dir = join(reviews, key);
   const bundle = JSON.parse(readFileSync(join(dir, 'bundle.json'), 'utf8')) as { units: { id: string }[] };
   const units = Object.fromEntries(bundle.units.map((unit) => [unit.id, { breaks: [], concerns: [] }]));
   writeFileSync(join(dir, 'result.json'), JSON.stringify({ units }));
-  lens(['summary', 'submit', dir]);
+  lens(['review', 'submit', dir]);
   answer('no concerns');
 }

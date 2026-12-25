@@ -12,14 +12,14 @@ import { SettingsFile } from './SettingsFile.tsx';
  * effect apart at its foot. A view setting applies as it changes; the config is read-only.
  */
 export function SettingsDialog() {
-  const { open, picked, summaryPage } = useLens((state) => ({
+  const { open, picked, reviewPage } = useLens((state) => ({
     open: state.dialog === 'settings-modal',
     picked: state.settingsPage,
-    // without a summary its page would be empty: it leaves the rail
-    summaryPage: state.data.summary !== null,
+    // without a review its page would be empty: it leaves the rail
+    reviewPage: state.data.review !== null,
   }));
   const pages: SettingsPage[] = [
-    ...VIEW_PAGES.filter(({ id }) => id !== 'summary' || summaryPage).map(({ id }) => id),
+    ...VIEW_PAGES.filter(({ id }) => id !== 'review' || reviewPage).map(({ id }) => id),
     'config',
   ];
   const page = pages.includes(picked) ? picked : pages[0];

@@ -4,7 +4,7 @@
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { reviewStale } from '../../model/review.ts';
-import { showNewerReview } from '../../actions/summary.ts';
+import { showNewerReview } from '../../actions/agentReview.ts';
 import { WriteReview } from '../WriteReview.tsx';
 import { Banner } from '@quiver/ui/Banner.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
@@ -12,9 +12,9 @@ import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
 
 export function Fresh() {
   const { newer, stale, branch } = useLens((state) => ({
-    newer: state.summaryDot,
+    newer: state.reviewDot,
     stale: reviewStale(state),
-    branch: state.data.summary?.checkout?.branch ?? null,
+    branch: state.data.review?.checkout?.branch ?? null,
   }));
   if (newer) {
     return (

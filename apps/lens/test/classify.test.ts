@@ -24,20 +24,20 @@ test('loadConfig fixture: the canonical AI-padded file', async () => {
   // 5 imports on lines 1-5
   assert.equal(byCategory['import']?.length, 1);
   assert.deepEqual([byCategory['import']![0].startLine, byCategory['import']![0].endLine], [1, 5]);
-  assert.match(byCategory['import']![0].summary, /5 imports — fs, path, zod/);
+  assert.match(byCategory['import']![0].review, /5 imports — fs, path, zod/);
 
   // JSDoc block on lines 9-16
   assert.equal(byCategory['comment']?.length, 1);
   assert.deepEqual([byCategory['comment']![0].startLine, byCategory['comment']![0].endLine], [9, 16]);
-  assert.match(byCategory['comment']![0].summary, /^doc "Loads the user's configuration/);
+  assert.match(byCategory['comment']![0].review, /^doc "Loads the user's configuration/);
 
   // Guards: "// Validate input" comment + two throw-only ifs (18-24), plus the
   // ENOENT early-return inside the catch (33-36) — log + return is still a guard.
   assert.equal(byCategory['guard']?.length, 2);
   assert.deepEqual([byCategory['guard']![0].startLine, byCategory['guard']![0].endLine], [18, 24]);
-  assert.match(byCategory['guard']![0].summary, /2 guards → throw TypeError/);
+  assert.match(byCategory['guard']![0].review, /2 guards → throw TypeError/);
   assert.deepEqual([byCategory['guard']![1].startLine, byCategory['guard']![1].endLine], [33, 36]);
-  assert.match(byCategory['guard']![1].summary, /1 guard → return DEFAULTS \+ log/);
+  assert.match(byCategory['guard']![1].review, /1 guard → return DEFAULTS \+ log/);
 
   // logger.debug (34) is inside the guard region; only logger.error (37) folds
   // on its own. The catch itself has real logic, so no error-boilerplate.
@@ -70,7 +70,7 @@ function f(x: number) {
   );
   const guards = regions.filter((r) => r.category === 'guard');
   assert.equal(guards.length, 1); // consecutive guards merge into one run
-  assert.match(guards[0].summary, /2 guards → return computeFallback\(x\), return null/);
+  assert.match(guards[0].review, /2 guards → return computeFallback\(x\), return null/);
 });
 
 test('mid-function guards fold too', async () => {
@@ -123,7 +123,7 @@ for (const item of items) {
   );
   const guards = regions.filter((r) => r.category === 'guard');
   assert.equal(guards.length, 1);
-  assert.match(guards[0].summary, /2 guards → continue, break/);
+  assert.match(guards[0].review, /2 guards → continue, break/);
 });
 
 test('guard with else branch does not fold', async () => {
@@ -157,7 +157,7 @@ function f() {
   );
   const catches = regions.filter((r) => r.category === 'error-boilerplate');
   assert.equal(catches.length, 1);
-  assert.match(catches[0].summary, /catch \(err\): log \+ rethrow/);
+  assert.match(catches[0].review, /catch \(err\): log \+ rethrow/);
   // the logging inside must not double-fold
   assert.equal(regions.filter((r) => r.category === 'logging').length, 0);
 });
@@ -205,9 +205,9 @@ const y = 2;
   );
   const comments = regions.filter((r) => r.category === 'comment');
   assert.equal(comments.length, 2);
-  const todo = comments.find((c) => c.summary.includes('TODO'));
+  const todo = comments.find((c) => c.review.includes('TODO'));
   assert.ok(todo && todo.score > DEFAULT_CONFIG.foldLevel, 'TODO must score above threshold');
-  const noise = comments.find((c) => !c.summary.includes('TODO'));
+  const noise = comments.find((c) => !c.review.includes('TODO'));
   assert.ok(noise && noise.score <= DEFAULT_CONFIG.foldLevel, 'narration must fold');
 });
 
@@ -216,7 +216,7 @@ test('inline trailing comments are not folded', async () => {
   assert.equal(regions.filter((r) => r.category === 'comment').length, 0);
 });
 
-test('imports grouped across blank lines, summary names modules', async () => {
+test('imports grouped across blank lines, review names modules', async () => {
   const regions = await regionsOf(
     `
 import a from "pkg-a";
@@ -229,7 +229,7 @@ const x = 1;
   const imports = regions.filter((r) => r.category === 'import');
   assert.equal(imports.length, 1);
   assert.deepEqual([imports[0].startLine, imports[0].endLine], [1, 4]);
-  assert.match(imports[0].summary, /3 imports — pkg-a, pkg-b, thing/);
+  assert.match(imports[0].review, /3 imports — pkg-a, pkg-b, thing/);
 });
 
 test('disabled category emits no regions', async () => {
@@ -421,7 +421,7 @@ class A {
     'sample.js',
   );
   assert.deepEqual(
-    regions.map((r) => [r.category, r.startLine, r.endLine, r.summary]),
+    regions.map((r) => [r.category, r.startLine, r.endLine, r.review]),
     [['accessor', 2, 4, '3 accessors — set name, send(), log() (3 lines)']],
   );
 });
@@ -490,7 +490,7 @@ async function handle(user: User, rows: Row[][]) {
     guards.map((g) => g.startLine),
     [4, 7],
   );
-  assert.match(guards[1].summary, /^1 guard → continue outer/);
+  assert.match(guards[1].review, /^1 guard → continue outer/);
 });
 
 test("callbacks run now count as work; defaults aren't forwarding; rest pass-through is", async () => {
@@ -510,7 +510,7 @@ class A {
   assert.equal(regions.filter((r) => r.category === 'guard').length, 0);
   const accessors = regions.filter((r) => r.category === 'accessor');
   assert.deepEqual(
-    accessors.map((r) => [r.startLine, r.summary.replace(/ \(\d+ lines?\)$/, '')]),
+    accessors.map((r) => [r.startLine, r.review.replace(/ \(\d+ lines?\)$/, '')]),
     [[8, '1 accessor — log()']],
   );
 
@@ -550,7 +550,7 @@ class Temp {
   const accessors = regions.filter((r) => r.category === 'accessor');
   assert.equal(accessors.length, 1);
   assert.deepEqual([accessors[0].startLine, accessors[0].endLine], [4, 5]);
-  assert.match(accessors[0].summary, /2 accessors — get raw, set raw/);
+  assert.match(accessors[0].review, /2 accessors — get raw, set raw/);
 });
 
 test('data: one statement with several constants names them all', async () => {
@@ -563,7 +563,7 @@ export const A = 1,
   );
   const data = regions.filter((r) => r.category === 'data');
   assert.equal(data.length, 1);
-  assert.match(data[0].summary, /^3 constants — A, B, C \(3 lines\)/);
+  assert.match(data[0].review, /^3 constants — A, B, C \(3 lines\)/);
 });
 
 test('trivial accessors fold; real methods do not', async () => {
@@ -589,7 +589,7 @@ class Store {
   );
   const accessors = regions.filter((r) => r.category === 'accessor');
   assert.equal(accessors.length, 1); // consecutive run merges
-  assert.match(accessors[0].summary, /3 accessors — get items, set items, size\(\)/);
+  assert.match(accessors[0].review, /3 accessors — get items, set items, size\(\)/);
   // constructor and addAll stay visible
   const folded = new Set<number>();
   for (const r of regions) for (let l = r.startLine; l <= r.endLine; l++) folded.add(l);
@@ -622,7 +622,7 @@ class Resource {
   const accessors = regions.filter((r) => r.category === 'accessor');
   assert.equal(accessors.length, 1);
   // only the forwarding pair folds: same-named callee, verbatim param pass-through
-  assert.match(accessors[0].summary, /2 accessors — close\(\), send\(\)/);
+  assert.match(accessors[0].review, /2 accessors — close\(\), send\(\)/);
 });
 
 test('files with syntax errors are never folded', async () => {
@@ -660,7 +660,7 @@ import "./side-effect";
   assert.equal(barrel.regions.length, 1);
   assert.equal(barrel.regions[0].category, 'barrel');
   assert.match(
-    barrel.regions[0].summary,
+    barrel.regions[0].review,
     /barrel file — re-exports 3 modules: api, UserCard, config; runs side-effect$/,
   );
 
@@ -724,9 +724,9 @@ enum Level {
   );
   const data = regions.filter((r) => r.category === 'data');
   assert.equal(data.length, 3);
-  assert.match(data[0].summary, /const ERROR_MESSAGES — object, 3 keys \(6 lines\)/);
-  assert.match(data[1].summary, /const DIRECTIONS — array, 2 items/);
-  assert.match(data[2].summary, /enum Level — 2 members/);
+  assert.match(data[0].review, /const ERROR_MESSAGES — object, 3 keys \(6 lines\)/);
+  assert.match(data[1].review, /const DIRECTIONS — array, 2 items/);
+  assert.match(data[2].review, /enum Level — 2 members/);
 });
 
 test('data: runs of one-liner constants merge; short groups stay visible', async () => {
@@ -743,7 +743,7 @@ doWork();
   const data = regions.filter((r) => r.category === 'data');
   assert.equal(data.length, 1); // ONLY_ONE spans 1 line — stays visible
   assert.deepEqual([data[0].startLine, data[0].endLine], [1, 3]);
-  assert.match(data[0].summary, /3 constants — MAX_RETRIES, TIMEOUT_MS, BASE_URL/);
+  assert.match(data[0].review, /3 constants — MAX_RETRIES, TIMEOUT_MS, BASE_URL/);
 });
 
 test('data: anything computed does not fold', async () => {
@@ -804,7 +804,7 @@ const logic = a + c;
   const imports = regions.filter((r) => r.category === 'import');
   assert.equal(imports.length, 1);
   assert.deepEqual([imports[0].startLine, imports[0].endLine], [1, 3]);
-  assert.match(imports[0].summary, /2 imports \+ 1 re-export — a, b, c/);
+  assert.match(imports[0].review, /2 imports \+ 1 re-export — a, b, c/);
 });
 
 test('regions never overlap and are sorted', async () => {

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { analyze } from '../../src/cli-app/analyze.ts';
 import { loadConfig } from '../../src/cli-app/config.ts';
 import type { ViewerInput } from '../../src/cli-app/render/web/server.ts';
-import { writeStored, type StoredSummary } from '../../src/cli-app/summary/store.ts';
+import { writeStored, type StoredReview } from '../../src/cli-app/review/store.ts';
 
 export const OLD_ORDERS = `import { db } from "./db";
 import { log } from "./log";
@@ -89,13 +89,13 @@ export function makeViewerRepo(): string {
   return dir;
 }
 
-/** `lens diff` on the repo, with a summary of two of its units stored: what the viewer is opened on. */
+/** `lens diff` on the repo, with a review of two of its units stored: what the viewer is opened on. */
 export async function analyzeViewerRepo(repo: string): Promise<ViewerInput> {
   const input = await analyze('diff', [], repo, loadConfig(repo));
-  const unit = (name: string) => input.summary!.units.find((candidate) => candidate.name === name)!;
+  const unit = (name: string) => input.review!.units.find((candidate) => candidate.name === name)!;
   const findOrders = unit('findOrders'),
     legacy = unit('legacyTotal');
-  const stored: StoredSummary = {
+  const stored: StoredReview = {
     version: 2,
     updatedAt: '',
     flows: [],
@@ -109,12 +109,12 @@ export async function analyzeViewerRepo(repo: string): Promise<ViewerInput> {
       [legacy.id]: {
         hash: legacy.hash,
         anchor: legacy.anchor,
-        breaks: [{ summary: 'callers of legacyTotal no longer compile', callers: ['src/report.ts:3'] }],
+        breaks: [{ text: 'callers of legacyTotal no longer compile', callers: ['src/report.ts:3'] }],
         concerns: [{ kind: 'question', text: 'did anything still call it?', line: 'O17' }],
       },
     },
   };
   writeStored(repo, 'diff@main', stored);
-  input.summary = input.latestSummary!();
+  input.review = input.latestReview!();
   return input;
 }

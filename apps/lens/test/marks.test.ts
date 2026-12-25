@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { changeMark, marksFor, MARKS_CAP, readStoredMarks } from '../src/cli-app/marks/store.ts';
 import { createMarkRoutes, parseMarkChange } from '../src/cli-app/marks/routes.ts';
 import { clearKinds, describeKinds } from '../src/cli-app/clear.ts';
-import { reviewKey, summaryKey } from '../src/cli-app/summary/store.ts';
+import { reviewKey, reviewKeyFor } from '../src/cli-app/review/store.ts';
 import type { ViewerInput } from '../src/cli-app/render/web/server.ts';
 
 function tempRoot(): string {
@@ -21,7 +21,7 @@ function tempRoot(): string {
 test("a review's marks come back for it, and another review's are its own", () => {
   const root = tempRoot();
   try {
-    const place = { root, cwd: root, review: 'diff@feature-a' };
+    const place = { root, cwd: root, reviewKey: 'diff@feature-a' };
     changeMark(place, { list: 'files', key: 'src/a.ts@h1', on: true });
     changeMark(place, { list: 'units', key: 'src/a.ts#total@u1', on: true });
     changeMark(place, { list: 'concerns', key: 'src/a.ts#total@u1#risk:N3:empty?', mark: 'real' });
@@ -31,7 +31,7 @@ test("a review's marks come back for it, and another review's are its own", () =
       concerns: { 'src/a.ts#total@u1#risk:N3:empty?': 'real' },
     });
     assert.ok(existsSync(join(root, '.lens', 'marks', 'diff@feature-a.json')));
-    assert.deepEqual(marksFor({ ...place, review: 'diff@feature-b' }), { files: [], units: [], concerns: {} });
+    assert.deepEqual(marksFor({ ...place, reviewKey: 'diff@feature-b' }), { files: [], units: [], concerns: {} });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -42,10 +42,10 @@ test("a file's mark is kept from the root, and shown from where lens runs", () =
   try {
     const cwd = join(root, 'app');
     mkdirSync(cwd);
-    changeMark({ root, cwd, review: 'diff@main' }, { list: 'files', key: 'src/a@b.ts@h1', on: true });
+    changeMark({ root, cwd, reviewKey: 'diff@main' }, { list: 'files', key: 'src/a@b.ts@h1', on: true });
     assert.deepEqual(readStoredMarks(root, 'diff@main').files, ['app/src/a@b.ts@h1'], 'a path may hold an @');
-    assert.deepEqual(marksFor({ root, cwd, review: 'diff@main' }).files, ['src/a@b.ts@h1']);
-    assert.deepEqual(marksFor({ root, cwd: root, review: 'diff@main' }).files, ['app/src/a@b.ts@h1']);
+    assert.deepEqual(marksFor({ root, cwd, reviewKey: 'diff@main' }).files, ['src/a@b.ts@h1']);
+    assert.deepEqual(marksFor({ root, cwd: root, reviewKey: 'diff@main' }).files, ['app/src/a@b.ts@h1']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -54,7 +54,7 @@ test("a file's mark is kept from the root, and shown from where lens runs", () =
 test('ticking a new version drops the old one, unticking only takes its own; a verdict again is taken back', () => {
   const root = tempRoot();
   try {
-    const place = { root, cwd: root, review: 'diff@main' };
+    const place = { root, cwd: root, reviewKey: 'diff@main' };
     changeMark(place, { list: 'files', key: 'a.ts@old', on: true });
     changeMark(place, { list: 'files', key: 'b.ts@1', on: true });
     changeMark(place, { list: 'files', key: 'a.ts@new', on: true });
@@ -83,7 +83,7 @@ test('ticking a new version drops the old one, unticking only takes its own; a v
 test('each list keeps its newest marks; another version, or a broken file, is none', () => {
   const root = tempRoot();
   try {
-    const place = { root, cwd: root, review: 'diff@main' };
+    const place = { root, cwd: root, reviewKey: 'diff@main' };
     const file = join(root, '.lens', 'marks', 'diff@main.json');
     mkdirSync(join(root, '.lens', 'marks'), { recursive: true });
     const units = Array.from({ length: MARKS_CAP }, (_, index) => `u${index}.ts#f@h`);
@@ -108,8 +108,8 @@ test('each list keeps its newest marks; another version, or a broken file, is no
 // ---- which review ----
 
 test("a review's key names its branch in diff and paths mode, and not for a PR", () => {
-  assert.equal(summaryKey('paths', ['src'], 'feature-a'), 'paths-src@feature-a');
-  assert.equal(summaryKey('paths', ['src']), 'paths-src', 'outside a repository, no branch');
+  assert.equal(reviewKeyFor('paths', ['src'], 'feature-a'), 'paths-src@feature-a');
+  assert.equal(reviewKeyFor('paths', ['src']), 'paths-src', 'outside a repository, no branch');
   const root = tempRoot();
   try {
     // not a repository: no branch to name
@@ -144,7 +144,7 @@ test("a mark's change is checked before it's kept", () => {
 test('/api/marks keeps a change under the review the server shows now', async () => {
   const root = tempRoot();
   let changes = 0;
-  let input = { root, cwd: root, review: 'diff@feature-a', files: [] } as unknown as ViewerInput;
+  let input = { root, cwd: root, reviewKey: 'diff@feature-a', files: [] } as unknown as ViewerInput;
   const routes = createMarkRoutes(
     () => input,
     () => changes++,
@@ -167,7 +167,7 @@ test('/api/marks keeps a change under the review the server shows now', async ()
     assert.equal(changes, 0, 'nothing kept');
 
     assert.equal((await post({ list: 'files', key: 'a.ts@1', on: true })).status, 200);
-    input = { ...input, review: 'diff@feature-b' } as ViewerInput; // ↻ on another branch
+    input = { ...input, reviewKey: 'diff@feature-b' } as ViewerInput; // ↻ on another branch
     assert.equal((await post({ list: 'files', key: 'b.ts@1', on: true })).status, 200);
     assert.equal(changes, 2);
     assert.deepEqual(readStoredMarks(root, 'diff@feature-a').files, ['a.ts@1']);
@@ -183,24 +183,24 @@ test('/api/marks keeps a change under the review the server shows now', async ()
 test("Clear saved data: this review's marks, or every review's", () => {
   const root = tempRoot();
   try {
-    const at = { root, key: 'diff@main', review: 'diff@main' };
-    changeMark({ root, cwd: root, review: 'diff@main' }, { list: 'files', key: 'a.ts@1', on: true });
-    changeMark({ root, cwd: root, review: 'diff@main' }, { list: 'concerns', key: 'k', mark: 'real' });
-    changeMark({ root, cwd: root, review: 'pr-87' }, { list: 'units', key: 'a.ts#f@1', on: true });
+    const at = { root, key: 'diff@main', reviewKey: 'diff@main' };
+    changeMark({ root, cwd: root, reviewKey: 'diff@main' }, { list: 'files', key: 'a.ts@1', on: true });
+    changeMark({ root, cwd: root, reviewKey: 'diff@main' }, { list: 'concerns', key: 'k', mark: 'real' });
+    changeMark({ root, cwd: root, reviewKey: 'pr-87' }, { list: 'units', key: 'a.ts#f@1', on: true });
     assert.deepEqual(describeKinds(at).find((kind) => kind.id === 'marks')!.plans, {
       this: { count: 2, paths: ['.lens/marks/diff@main.json'] },
       all: { count: 3, paths: ['.lens/marks/diff@main.json', '.lens/marks/pr-87.json'] },
     });
-    // paths mode in a folder lens never kept a summary for still has a review: "this" is offered
+    // paths mode in a folder lens never kept a review for still has a review: "this" is offered
     assert.deepEqual(
       Object.keys(
-        describeKinds({ root, key: null, review: 'paths-.@main' }).find((kind) => kind.id === 'marks')!.plans,
+        describeKinds({ root, key: null, reviewKey: 'paths-.@main' }).find((kind) => kind.id === 'marks')!.plans,
       ),
       ['this', 'all'],
     );
     clearKinds(at, { marks: 'this' });
-    assert.deepEqual(marksFor({ root, cwd: root, review: 'diff@main' }), { files: [], units: [], concerns: {} });
-    assert.deepEqual(marksFor({ root, cwd: root, review: 'pr-87' }).units, ['a.ts#f@1']);
+    assert.deepEqual(marksFor({ root, cwd: root, reviewKey: 'diff@main' }), { files: [], units: [], concerns: {} });
+    assert.deepEqual(marksFor({ root, cwd: root, reviewKey: 'pr-87' }).units, ['a.ts#f@1']);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

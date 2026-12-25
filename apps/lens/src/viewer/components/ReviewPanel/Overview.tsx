@@ -23,7 +23,7 @@ export function Overview() {
   const { overview, label, counts, flagged } = useLens((state) => {
     const { open, dismissed } = findingLists(state);
     return {
-      overview: state.data.summary?.overview ?? null,
+      overview: state.data.review?.overview ?? null,
       label: state.data.label,
       counts: kindCounts(open),
       flagged: open.length + dismissed.length > 0,

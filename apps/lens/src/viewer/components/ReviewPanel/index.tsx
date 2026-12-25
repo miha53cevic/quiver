@@ -10,7 +10,7 @@ import { activeFile } from '../../model/plans.ts';
 import { findingLists, panelFills, panelShown, reviewDrawings } from '../../model/review.ts';
 import { handoff, panelCopies } from '../../model/realConcerns.ts';
 import { copyForAgent } from '../../actions/notes.ts';
-import { setPanelDock, setPanelSize, showPanelTab, togglePanel, togglePanelMax } from '../../actions/summary.ts';
+import { setPanelDock, setPanelSize, showPanelTab, togglePanel, togglePanelMax } from '../../actions/agentReview.ts';
 import { Overview } from './Overview.tsx';
 import { Findings } from './Findings.tsx';
 import { Drawings } from './Drawings.tsx';

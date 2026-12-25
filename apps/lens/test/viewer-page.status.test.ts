@@ -113,7 +113,7 @@ pageTest('a standing notice shows only while it has something to say, and leads 
   // the agent submitted a review while the reader was away
   const undo = answering((path) =>
     path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: payload.summary!.stamp! + 1, change: payload.changeStamp }))
+      ? new Response(JSON.stringify({ review: payload.review!.stamp! + 1, change: payload.changeStamp }))
       : undefined,
   );
   window.dispatchEvent(new Event('focus'));
@@ -128,10 +128,10 @@ pageTest('a standing notice shows only while it has something to say, and leads 
 });
 
 /** The stamp poll answering with a run going: `building` as the run left it */
-function building(build: () => unknown, summary = () => payload.summary!.stamp) {
+function building(build: () => unknown, review = () => payload.review!.stamp) {
   return answering((path) =>
     path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: summary(), change: payload.changeStamp, building: build() }))
+      ? new Response(JSON.stringify({ review: review(), change: payload.changeStamp, building: build() }))
       : undefined,
   );
 }
@@ -168,10 +168,10 @@ pageTest(
 pageTest("a run's writes along the way aren't a newer review ready: its end is", async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
   let build: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
-  // a submit merged into summary.json while the run goes on
+  // a submit merged into review.json while the run goes on
   const undo = building(
     () => build,
-    () => payload.summary!.stamp! + 1,
+    () => payload.review!.stamp! + 1,
   );
   await poll();
   assert.deepEqual(notices(), []);
@@ -185,10 +185,10 @@ pageTest("a run's writes along the way aren't a newer review ready: its end is",
 });
 
 test('a run over a review written before: the header says where it is, and a stalled one offers it again', async () => {
-  const summary = payload.summary!;
+  const review = payload.review!;
   const data: ViewerPayload = {
     ...payload,
-    summary: { ...summary, overview: { what: 'x', title: null, stale: true } },
+    review: { ...review, overview: { what: 'x', title: null, stale: true } },
   };
   await open({}, '', '', data);
   try {
@@ -209,7 +209,7 @@ test('a run over a review written before: the header says where it is, and a sta
     assert.match($('[data-part="review-menu"]').textContent!, /3 of 61 changes written, the last 1 h ago/);
     assert.deepEqual(
       $$('[data-part="review-menu"] [data-part="copy-cmd-text"]').map((command) => command.textContent),
-      [summary.command],
+      [review.command],
     );
   } finally {
     await close();
@@ -226,16 +226,16 @@ pageTest("a run with no write for a long time says that, and doesn't say an agen
 });
 
 test("a first run: the page opened before any review, and shows the agent's run and then its review", async () => {
-  const summary = payload.summary!;
+  const review = payload.review!;
   const fresh: ViewerPayload = {
     ...payload,
-    summary: { ...summary, stamp: null, units: summary.units.map((unit) => ({ ...unit, summary: null })) },
+    review: { ...review, stamp: null, units: review.units.map((unit) => ({ ...unit, review: null })) },
   };
   await open({}, '', '', fresh);
   try {
     const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
     let stamp: unknown = {
-      summary: null,
+      review: null,
       change: payload.changeStamp,
       building: { done: 0, total: 2, stage: 'changes', drawings: true, quietMs: 5000 },
     };
@@ -261,8 +261,8 @@ test("a first run: the page opened before any review, and shows the agent's run 
     );
     assert.match(menu.textContent!, /Agent stopped\? Run it again/);
     assert.equal($$('[data-part="review-menu"] [data-part="run-stop"]').length, 0, 'not its run to stop');
-    // the first submit: summary.json is there now, where there was none, and nothing was shown: it loads
-    stamp = { summary: summary.stamp, change: payload.changeStamp, building: null };
+    // the first submit: review.json is there now, where there was none, and nothing was shown: it loads
+    stamp = { review: review.stamp, change: payload.changeStamp, building: null };
     await poll();
     undo();
     assert.deepEqual(notices(), []);
@@ -367,7 +367,7 @@ pageTest(
     assert.ok(payload.changeStamp, 'a diff has a fingerprint');
     let change = 'the fingerprint after an edit';
     const undo = answering((path) =>
-      path === '/api/stamp' ? new Response(JSON.stringify({ summary: payload.summary!.stamp, change })) : undefined,
+      path === '/api/stamp' ? new Response(JSON.stringify({ review: payload.review!.stamp, change })) : undefined,
     );
     // the page asks when its window gets the focus, as it does every few seconds while in sight
     window.dispatchEvent(new Event('focus'));
@@ -392,7 +392,7 @@ pageTest('a refresh brings the newest review: none is left waiting', async () =>
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
   const undo = answering((path) =>
     path === '/api/stamp'
-      ? new Response(JSON.stringify({ summary: payload.summary!.stamp! + 1, change: payload.changeStamp }))
+      ? new Response(JSON.stringify({ review: payload.review!.stamp! + 1, change: payload.changeStamp }))
       : undefined,
   );
   window.dispatchEvent(new Event('focus'));
@@ -651,28 +651,28 @@ pageTest(
     assert.ok($('#clear-modal').hasAttribute('data-open'));
     assert.ok(($('#clear-confirm') as HTMLButtonElement).disabled, 'nothing ticked: nothing to clear');
     assert.equal(
-      $('#clear-scope-summaries [aria-pressed="true"]').dataset.value,
+      $('#clear-scope-reviews [aria-pressed="true"]').dataset.value,
       'this',
       'the scope is in sight from the start, both counts with it',
     );
     assert.equal($('[data-part="choice"][data-kind="marks"] [data-part="choice-sub"]').textContent, '1 mark');
-    assert.ok(!$('[data-part="choice"][data-kind="summaries"]').hasAttribute('data-checked'));
+    assert.ok(!$('[data-part="choice"][data-kind="reviews"]').hasAttribute('data-checked'));
 
-    await click($('[data-part="choice"][data-kind="summaries"]'));
-    assert.ok($('[data-part="choice"][data-kind="summaries"]').hasAttribute('data-checked'), 'the whole row ticks it');
+    await click($('[data-part="choice"][data-kind="reviews"]'));
+    assert.ok($('[data-part="choice"][data-kind="reviews"]').hasAttribute('data-checked'), 'the whole row ticks it');
     assert.deepEqual(
       $$('[data-part="clear-gone"] li').map((item) => item.textContent),
-      ['.lens/summary/diff@main/'],
+      ['.lens/review/diff@main/'],
     );
-    await click($('#clear-scope-summaries [data-value="all"]'));
+    await click($('#clear-scope-reviews [data-value="all"]'));
     assert.ok(
-      $('[data-part="choice"][data-kind="summaries"]').hasAttribute('data-checked'),
+      $('[data-part="choice"][data-kind="reviews"]').hasAttribute('data-checked'),
       'picking the scope leaves the tick as it was',
     );
     await click($('#clear-marks'));
     assert.deepEqual(
       $$('[data-part="clear-gone"] li').map((item) => item.textContent),
-      ['.lens/summary/diff@main/', '.lens/summary/pr-87/', '.lens/marks/diff@main.json'],
+      ['.lens/review/diff@main/', '.lens/review/pr-87/', '.lens/marks/diff@main.json'],
     );
 
     await click($('#clear-confirm'));
@@ -681,13 +681,13 @@ pageTest(
       page.requests
         .filter((request) => request.path === '/api/clear')
         .map((request) => request.method + ' ' + JSON.stringify(request.body)),
-      ['GET null', 'POST {"picks":{"summaries":"all","marks":"this"}}'],
+      ['GET null', 'POST {"picks":{"reviews":"all","marks":"this"}}'],
       "the marks are this review's, kept by the server",
     );
     assert.equal($$('#clear-modal[data-open]').length, 0);
     assert.equal(
       $('#status [data-part="status-label"]').textContent,
-      'Cleared summaries (2 reviews) and viewed and concern marks (1 mark)',
+      'Cleared agent reviews (2 reviews) and viewed and concern marks (1 mark)',
     );
     assert.equal($$('#review-panel').length, 0, 'no review is shown any more');
     assert.equal($$('#code [data-part="line-note"][data-note="finding"]').length, 0, 'nor its findings in the code');
@@ -700,16 +700,16 @@ pageTest(
 );
 
 test('a review cleared from elsewhere (another viewer, `lens clear`) leaves this page too, once it looks', async () => {
-  const fresh = payload.summary!;
+  const fresh = payload.review!;
   try {
     await open();
-    payload.summary = { ...fresh, stamp: null, units: fresh.units.map((unit) => ({ ...unit, summary: null })) };
+    payload.review = { ...fresh, stamp: null, units: fresh.units.map((unit) => ({ ...unit, review: null })) };
     await poll();
     assert.equal($$('#review-panel').length, 0);
     assert.equal($('#review-more').dataset.phase, 'unwritten', 'the header says what to run');
     assert.equal($('#status [data-part="status-label"]').textContent, 'The review was cleared');
   } finally {
-    payload.summary = fresh;
+    payload.review = fresh;
     await close();
   }
 });

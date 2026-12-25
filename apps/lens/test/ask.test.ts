@@ -219,7 +219,7 @@ test('selectionLabel names the new-side lines, or the removed ones', () => {
 test("questionText: rules, the question, the selection and the unit's code, then how to reply", async () => {
   await withRepo(async (dir, git) => {
     const input = await changedRepo(dir, git);
-    const unit = input.summary!.units.find((u) => u.id === 'calc.ts#total')!;
+    const unit = input.review!.units.find((u) => u.id === 'calc.ts#total')!;
     assert.ok(unit, 'the changed function is a unit');
     const q = {
       id: 'q1',
@@ -238,12 +238,12 @@ test("questionText: rules, the question, the selection and the unit's code, then
         { kind: 'risk' as const, text: 'an empty list has no first item', line: 'N2' },
         { kind: 'question' as const, text: 'why drop the loop?', line: 'O3' },
       ],
-      breaks: [{ summary: 'callers expecting a loop count', callers: ['main.ts:4', 'cli.ts:9'] }],
+      breaks: [{ text: 'callers expecting a loop count', callers: ['main.ts:4', 'cli.ts:9'] }],
     };
     const text = questionText(q, changeContext(input, q), { root: dir, cwd: dir, port: 5326 });
     assert.ok(
       text.includes(
-        "CONCERNS  the summary's open notes on this change — claims to check, not facts\n" +
+        "CONCERNS  the review's open notes on this change — claims to check, not facts\n" +
           '  risk · line 2 · an empty list has no first item\n  question · removed line 3 · why drop the loop?\n',
       ),
     );
@@ -255,7 +255,7 @@ test("questionText: rules, the question, the selection and the unit's code, then
     );
     assert.ok(
       text.includes(
-        "CALLERS IT MAY BREAK  the summary's open notes on callers outside the change — claims to check, not facts\n" +
+        "CALLERS IT MAY BREAK  the review's open notes on callers outside the change — claims to check, not facts\n" +
           '  callers expecting a loop count\n    callers: main.ts:4, cli.ts:9\n',
       ),
     );
@@ -381,10 +381,10 @@ test('ask routes: ask, listen, answer, and stale after the code changes', async 
       assert.equal((await post('/api/ask', { text: 'hi', file: 'nope.ts' })).status, 400);
       assert.equal((await post('/api/ask', null)).status, 400);
 
-      // the unit's summary has one concern; the viewer names it (not dismissed) and one the unit doesn't have
+      // the unit's review has one concern; the viewer names it (not dismissed) and one the unit doesn't have
       const real = { kind: 'risk' as const, text: 'an empty list has no first item', line: 'N2' };
-      input.summary!.units.find((u) => u.id === 'calc.ts#total')!.summary = {
-        breaks: [{ summary: 'a caller sums strings', callers: [{ file: 'main.ts', line: 1, lines: [] }] }],
+      input.review!.units.find((u) => u.id === 'calc.ts#total')!.review = {
+        breaks: [{ text: 'a caller sums strings', callers: [{ file: 'main.ts', line: 1, lines: [] }] }],
         concerns: [real],
       };
       const asked = await post('/api/ask', {

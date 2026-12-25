@@ -7,7 +7,7 @@ import { agoText } from '../model/status.ts';
 import { stopAgentRun } from '../actions/agentRuns.ts';
 import { closeDialog } from '../actions/dialogs.ts';
 
-const KIND_LABEL = { summary: 'Summary', ask: 'Ask' };
+const KIND_LABEL = { review: 'Review', ask: 'Ask' };
 
 /** The agent's runs going, each with its Stop: what lens started and the reader can end. */
 export function RunningDialog() {

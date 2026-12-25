@@ -1,4 +1,4 @@
-// What the Code view and the Summary tab show of a file's code: which lines, in which
+// What the Code view and the Review tab show of a file's code: which lines, in which
 // folds, with which removed lines and hidden stretches. One plan for both views, so a
 // change to how code is shown reaches both.
 
@@ -6,7 +6,7 @@
 
 import type { FileFoldModel, FoldRegion } from '../cli-app/model.ts';
 
-/** Lines of context around each change in hunks-only mode (the code view; the summary shows its units whole) */
+/** Lines of context around each change in hunks-only mode (the code view; the review shows its units whole) */
 export const HUNK_CONTEXT = 3;
 
 /** A stretch of new-side lines: shown, or (with `gap`, its expand key) hidden behind a ⋯ row. */

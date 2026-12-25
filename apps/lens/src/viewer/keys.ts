@@ -7,7 +7,7 @@ import { isBusy } from './model/status.ts';
 import { closeTab, pinTab, stepFile } from './actions/tabs.ts';
 import { collapseAll, expandAll, toggleAllChanges } from './actions/folds.ts';
 import { openKeys, openSearch, openSettings } from './actions/dialogs.ts';
-import { togglePanel } from './actions/summary.ts';
+import { togglePanel } from './actions/agentReview.ts';
 import { refresh } from './actions/session.ts';
 import {
   setHideTests,

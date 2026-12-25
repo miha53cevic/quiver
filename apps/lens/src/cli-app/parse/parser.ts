@@ -35,7 +35,7 @@ export function languageForFile(file: string): LanguageId | null {
 }
 
 /**
- * Trees parsed during one analysis, by language and text: the fold rules and the summary's units
+ * Trees parsed during one analysis, by language and text: the fold rules and the review's units
  * read the same new side of each file. Each hit is a copy (cheap: copies share their nodes), which
  * the caller deletes as it would a tree of its own; `dropParses` deletes the kept ones.
  */

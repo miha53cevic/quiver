@@ -25,15 +25,15 @@ import {
 import { lensShim, selfCommand } from '../src/cli-app/agents/run.ts';
 import { claude, claudeResult, claudeTools, editRule, findClaude, READ_TOOLS } from '../src/cli-app/agents/claude.ts';
 import type { AgentRunner } from '../src/cli-app/agents/types.ts';
-import { createSummaryRunner, summaryPrompt } from '../src/cli-app/summary/agentRun.ts';
+import { createReviewRunner, reviewPrompt } from '../src/cli-app/review/agentRun.ts';
 import {
   agentPicks,
   readerInstructions,
   readSettings,
   settingsPath,
   writeSettings,
-} from '../src/cli-app/summary/settings.ts';
-import { readStored } from '../src/cli-app/summary/store.ts';
+} from '../src/cli-app/review/settings.ts';
+import { readStored } from '../src/cli-app/review/store.ts';
 import pkg from '../package.json' with { type: 'json' };
 
 const FAKE = join(import.meta.dirname, 'fixtures', 'fakeClaude.ts');
@@ -125,16 +125,16 @@ test('the shim on PATH runs this lens', () => {
   assert.ok(out.includes(pkg.version), out);
 });
 
-test("Claude's rules per access: read never writes; the summary writes only under its folder", () => {
-  const folder = join(dir, 'a b', '.lens', 'summary');
+test("Claude's rules per access: read never writes; the review writes only under its folder", () => {
+  const folder = join(dir, 'a b', '.lens', 'review');
   assert.equal(editRule(folder), `Edit(//${folder.replace(/^\//, '')}/**)`, 'absolute, the folder made first');
   const reading = claudeTools(read);
   assert.deepEqual(reading, { allowed: READ_TOOLS, denied: ['Edit', 'Write', 'NotebookEdit'] });
   assert.ok(!READ_TOOLS.some((tool) => /^(Edit|Write|Bash)$|Bash\((?!git (grep|log|show|diff|blame):)/.test(tool)));
-  const summary = claudeTools({ kind: 'summary', writeUnder: folder });
-  assert.ok(summary.allowed.includes('Bash(lens summary:*)'));
-  assert.ok(summary.allowed.includes(editRule(folder)));
-  for (const tool of ['Edit', 'Write', 'Bash']) assert.ok(!summary.allowed.includes(tool), `no ${tool} anywhere`);
+  const review = claudeTools({ kind: 'review', writeUnder: folder });
+  assert.ok(review.allowed.includes('Bash(lens review:*)'));
+  assert.ok(review.allowed.includes(editRule(folder)));
+  for (const tool of ['Edit', 'Write', 'Bash']) assert.ok(!review.allowed.includes(tool), `no ${tool} anywhere`);
 });
 
 test("claudeResult: the final message, or Claude Code's reason", () => {
@@ -294,13 +294,13 @@ setInterval(() => {
   assert.ok(run, 'the run had started');
 }, 30_000);
 
-test('the summary: the prepare command as /lens-review runs it, writing only in .lens/summary/', () => {
-  const prompt = summaryPrompt('lens summary prepare pr 87');
-  assert.ok(prompt.startsWith('Run `lens summary prepare pr 87` and follow the instructions it prints exactly'));
+test('the review: the prepare command as /lens-review runs it, writing only in .lens/review/', () => {
+  const prompt = reviewPrompt('lens review prepare pr 87');
+  assert.ok(prompt.startsWith('Run `lens review prepare pr 87` and follow the instructions it prints exactly'));
   assert.ok(prompt.includes("Don't spawn subagents"));
 });
 
-test('the summary runner: the agent prepares, writes and submits through this lens, and the summary is stored', async () => {
+test('the review runner: the agent prepares, writes and submits through this lens, and the review is stored', async () => {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   git('init', '-q', '-b', 'main');
   git('config', 'user.email', 't@t');
@@ -311,26 +311,26 @@ test('the summary runner: the agent prepares, writes and submits through this le
   writeFileSync(join(dir, 'calc.ts'), 'export const one = () => 2 - 1;\n');
 
   writeSettings({ agentOptions: { claude: { model: 'sonnet' } }, instructions: 'Look closely at migrations.' });
-  process.env.FAKE_CLAUDE_MODE = 'summary';
-  const runner = createSummaryRunner();
-  const start = { runner: claude, cwd: dir, root: dir, prepare: 'lens summary prepare', label: 'diff@main' };
+  process.env.FAKE_CLAUDE_MODE = 'review';
+  const runner = createReviewRunner();
+  const start = { runner: claude, cwd: dir, root: dir, prepare: 'lens review prepare', label: 'diff@main' };
   assert.deepEqual(runner.state(), { running: false, error: null });
   assert.equal(runner.start(start), true);
   assert.equal(runner.start(start), false, 'one run at a time');
   assert.equal(runner.state().running, true);
-  assert.equal(agentRuns()[0]?.kind, 'summary');
+  assert.equal(agentRuns()[0]?.kind, 'review');
   await until(() => !runner.state().running, 30_000);
   assert.deepEqual(runner.state(), { running: false, error: null });
   assert.ok(runner.endedAt() !== null, 'a run that ended is over, whatever it left out');
   const stored = readStored(dir, 'diff@main');
   assert.deepEqual(stored?.units['calc.ts#one']?.concerns, [], 'reviewed, with nothing found');
   const [run] = runs();
-  assert.ok(run.args.includes('Bash(lens summary:*)'));
+  assert.ok(run.args.includes('Bash(lens review:*)'));
   assert.equal(run.args[run.args.indexOf('--model') + 1], 'sonnet');
-  const instructions = readFileSync(join(dir, '.lens', 'summary', 'diff@main', 'instructions.md'), 'utf8');
+  const instructions = readFileSync(join(dir, '.lens', 'review', 'diff@main', 'instructions.md'), 'utf8');
   assert.match(instructions, /## The reader's instructions\n[^]*Look closely at migrations\./);
   rmSync(settingsPath(), { force: true });
-  assert.ok(run.args.includes(`Edit(//${dir.replace(/^\//, '')}/.lens/summary/**)`));
+  assert.ok(run.args.includes(`Edit(//${dir.replace(/^\//, '')}/.lens/review/**)`));
 
   process.env.FAKE_CLAUDE_MODE = 'fail';
   runner.start(start);

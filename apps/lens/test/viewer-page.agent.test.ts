@@ -23,11 +23,11 @@ import {
 
 usePage();
 
-/** The payload with nothing summarized yet, an agent picked or not */
-const unsummarized = (agent: 'claude' | null): ViewerPayload => ({
+/** The payload with nothing reviewed yet, an agent picked or not */
+const unreviewed = (agent: 'claude' | null): ViewerPayload => ({
   ...payload,
   agent,
-  summary: { ...payload.summary!, units: payload.summary!.units.map((unit) => ({ ...unit, summary: null })) },
+  review: { ...payload.review!, units: payload.review!.units.map((unit) => ({ ...unit, review: null })) },
 });
 
 const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
@@ -37,7 +37,7 @@ const poll = async () => {
 };
 
 test('an agent picked: the header has a button that starts the review, and says while it starts', async () => {
-  const page = await open({}, '', '', unsummarized('claude'));
+  const page = await open({}, '', '', unreviewed('claude'));
   try {
     const button = () => $('#review-btn') as HTMLButtonElement;
     assert.equal(button().dataset.phase, 'unwritten');
@@ -47,7 +47,7 @@ test('an agent picked: the header has a button that starts the review, and says 
     await click(button());
     await settle();
     assert.deepEqual(
-      page.requests.filter((request) => request.path === '/api/agent/summary').map((request) => request.method),
+      page.requests.filter((request) => request.path === '/api/agent/review').map((request) => request.method),
       ['POST'],
     );
     assert.equal(button().textContent!.trim(), 'Starting the review…');
@@ -76,14 +76,14 @@ test('an agent picked: the header has a button that starts the review, and says 
 });
 
 test("no agent picked: the header's dropdown says what to run in your agent", async () => {
-  await open({}, '', '', unsummarized(null));
+  await open({}, '', '', unreviewed(null));
   try {
     assert.equal($$('#review-btn').length, 0);
     await click($('#review-more'));
     assert.equal($$('[data-part="agent-run"]').length, 0);
     assert.deepEqual(
       $$('[data-part="review-menu"] [data-part="copy-cmd-text"]').map((command) => command.textContent),
-      [payload.summary!.command, payload.summary!.cli],
+      [payload.review!.command, payload.review!.cli],
     );
   } finally {
     await close();
@@ -92,7 +92,7 @@ test("no agent picked: the header's dropdown says what to run in your agent", as
 
 pageTest("the agent's runs: the bar says so, its dialog lists them, and Stop ends one", async (page) => {
   page.agentRuns = [
-    { id: '1', kind: 'summary', label: 'diff@main', startedAt: Date.now() - 3 * 60_000 },
+    { id: '1', kind: 'review', label: 'diff@main', startedAt: Date.now() - 3 * 60_000 },
     { id: '2', kind: 'ask', label: 'Can total() return a negative number now?', startedAt: Date.now() - 12_000 },
   ];
   await poll();
@@ -104,14 +104,14 @@ pageTest("the agent's runs: the bar says so, its dialog lists them, and Stop end
   const dialog = $('#runs-modal');
   assert.ok(dialog.hasAttribute('data-open'));
   const rows = () => [...dialog.querySelectorAll('[data-run]')].map((row) => row.textContent);
-  assert.deepEqual(rows(), ['Summarydiff@main3 minStop', 'AskCan total() return a negative number now?12 sStop']);
+  assert.deepEqual(rows(), ['Reviewdiff@main3 minStop', 'AskCan total() return a negative number now?12 sStop']);
   await click(dialog.querySelector('[data-run="2"] [data-part="run-stop"]')!);
   await settle();
   assert.deepEqual(
     page.requests.filter((request) => request.path.startsWith('/api/agent/runs/')).map((request) => request.path),
     ['/api/agent/runs/2/stop'],
   );
-  assert.deepEqual(rows(), ['Summarydiff@main3 minStop'], 'the stamp poll takes it off');
+  assert.deepEqual(rows(), ['Reviewdiff@main3 minStop'], 'the stamp poll takes it off');
   page.agentRuns = [];
   await poll();
   assert.equal(dialog.querySelector('[data-part="empty"]')?.textContent, 'Nothing is running.');
@@ -140,7 +140,7 @@ pageTest("Settings' Agent menu picks lens's own agent, or yours: the review foll
   );
   await settle();
   assert.equal(
-    $$('[data-part="copy-cmd-text"]').filter((command) => command.textContent === payload.summary!.command).length,
+    $$('[data-part="copy-cmd-text"]').filter((command) => command.textContent === payload.review!.command).length,
     0,
     'no /lens-review to copy anywhere',
   );

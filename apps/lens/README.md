@@ -7,7 +7,7 @@ Agents write code faster than anyone can read it. lens makes reading it fast: it
 noise, has your own coding agent brief you on each changed function, and lets you ask it
 questions as you read. lens needs no API key (your agent does the writing) and never edits your code.
 
-![The Summary tab: the overview and its sequence diagram, then one change, its possible bug marked real](docs/media/summary.gif)
+![The agent's review: the overview and its sequence diagram, then one change, its possible bug marked real](docs/media/summary.gif)
 
 - **Code**: folds what carries no review signal (imports, comments, guards, logging,
   boilerplate) into one-line pills, so you see where the behavior lives.
@@ -62,7 +62,7 @@ Add a `.lens.json` to your repository; it merges over [lens's defaults](lens.def
 | `testFilePatterns` | what counts as a test, for *hide tests* |
 | `exclude` | files listed but never read |
 | `theme` | the starting code theme: `"andromeda-italic"` (the default, [Andromeda](https://github.com/EliverLara/Andromeda) Italic, MIT) or any [Shiki theme](https://shiki.style/themes) |
-| `buildPreviews` | the summary includes UI previews and run-time diagrams (default `true`) |
+| `buildPreviews` | the review includes UI previews and run-time diagrams (default `true`) |
 | `typescriptLsp` | hovering a name shows its type, ⌘-click or Ctrl-click goes to its definition (default `false`) |
 | `agent` | the agent lens runs itself: `"claude"`, or `null` for your own through the skills (default `null`) |
 | `timings` | record how long lens's steps take (default `true`) |

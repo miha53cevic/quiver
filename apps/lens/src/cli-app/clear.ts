@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { buildProgressReader } from './summary/progress.ts';
-import { WORKTREES_DIR } from './summary/store.ts';
+import { buildProgressReader } from './review/progress.ts';
+import { WORKTREES_DIR } from './review/store.ts';
 import { NOTES_DIR, readStoredNotes } from './notes/store.ts';
 import { countMarks, MARKS_DIR, readStoredMarks } from './marks/store.ts';
 import { countText } from './text.ts';
@@ -25,23 +25,25 @@ import {
 export interface ClearContext {
   /** The repository: .lens/ is here */
   root: string;
-  /** The open review's summary key, null when there is none (paths mode) */
+  /** The open review's key, which the agent's review is kept under; null when there is none (paths mode) */
   key: string | null;
   /** The open review's key, which its notes and marks are kept under; null when none is open (`lens clear` alone) */
-  review: string | null;
+  reviewKey: string | null;
 }
 
 type ClearKind = SharedKind<ClearContext>;
 
-const SUMMARY_DIR = join('.lens', 'summary');
+const REVIEW_DIR = join('.lens', 'review');
+/** Where lens kept the agent's reviews before they were called reviews: nothing reads it, only Clear's "all" removes it */
+const OLD_REVIEW_DIR = join('.lens', 'summary');
 
-/** A folder name readdir gave, or a key lens made: never a path that leaves .lens/summary */
+/** A folder name readdir gave, or a key lens made: never a path that leaves .lens/review */
 function isFolderName(name: string): boolean {
   return name !== '' && name !== '.' && name !== '..' && basename(name) === name && !name.includes('\\');
 }
 
-function summaryFolders(at: ClearContext, scope: ClearScope): string[] {
-  const dir = join(at.root, SUMMARY_DIR);
+function reviewFolders(at: ClearContext, scope: ClearScope): string[] {
+  const dir = join(at.root, REVIEW_DIR);
   if (!existsSync(dir)) return [];
   const folders = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && isFolderName(entry.name))
@@ -50,29 +52,43 @@ function summaryFolders(at: ClearContext, scope: ClearScope): string[] {
   return scope === 'all' ? folders : folders.filter((name) => name === at.key);
 }
 
-function planOf(folders: string[]): ClearPlan {
-  return { count: folders.length, paths: folders.map((name) => '.lens/summary/' + name + '/') };
+/** The old folder's reviews, for "all" only */
+function oldReviews(at: ClearContext, scope: ClearScope): string[] {
+  const dir = join(at.root, OLD_REVIEW_DIR);
+  if (scope !== 'all' || !existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && isFolderName(entry.name))
+    .map((entry) => entry.name);
 }
 
-/** Each review's summary, its previews and the agent's task bundle: all of .lens/summary/<key>/. */
-const summaries: ClearKind = {
-  id: 'summaries',
-  label: 'Summaries',
+function planOf(folders: string[], old: string[]): ClearPlan {
+  return {
+    count: folders.length + old.length,
+    paths: [...folders.map((name) => '.lens/review/' + name + '/'), ...(old.length > 0 ? ['.lens/summary/'] : [])],
+  };
+}
+
+/** Each agent review, its previews and the agent's task bundle: all of .lens/review/<key>/. */
+const reviews: ClearKind = {
+  id: 'reviews',
+  label: 'Agent reviews',
   unit: ['review', 'reviews'],
   scopes: (at) => (at.key ? ['this', 'all'] : ['all']),
-  describe: (at, scope) => planOf(summaryFolders(at, scope)),
+  describe: (at, scope) => planOf(reviewFolders(at, scope), oldReviews(at, scope)),
   clear(at, scope) {
-    const folders = summaryFolders(at, scope);
+    const folders = reviewFolders(at, scope);
+    const old = oldReviews(at, scope);
     // a preview being served can hold its file open for a moment on Windows
     for (const name of folders)
-      rmSync(join(at.root, SUMMARY_DIR, name), { recursive: true, force: true, maxRetries: 3 });
-    return planOf(folders);
+      rmSync(join(at.root, REVIEW_DIR, name), { recursive: true, force: true, maxRetries: 3 });
+    if (old.length > 0) rmSync(join(at.root, OLD_REVIEW_DIR), { recursive: true, force: true, maxRetries: 3 });
+    return planOf(folders, old);
   },
   // an agent that left its run unfinished still shows as running: clearing is how to drop it, so it's said, not refused
   warning(at) {
     const progress = at.key ? buildProgressReader(at.root, at.key)() : null;
     if (!progress) return null;
-    return `An agent's summary of this review is under way (${progress.done} of ${progress.total} changes): clearing removes its task bundle.`;
+    return `The agent's review of this diff is under way (${progress.done} of ${progress.total} changes): clearing removes its task bundle.`;
   },
 };
 
@@ -85,7 +101,7 @@ function reviewFiles(at: ClearContext, scope: ClearScope, dir: string): string[]
     .map((entry) => entry.name.slice(0, -'.json'.length))
     .filter(isFolderName)
     .sort();
-  return scope === 'all' ? reviews : reviews.filter((review) => review === at.review);
+  return scope === 'all' ? reviews : reviews.filter((review) => review === at.reviewKey);
 }
 
 /** A kind kept in one file per review: "this" is the open review's, "all" every review's. */
@@ -103,7 +119,7 @@ function perReview(
   }
   return {
     ...base,
-    scopes: (at) => (at.review ? ['this', 'all'] : ['all']),
+    scopes: (at) => (at.reviewKey ? ['this', 'all'] : ['all']),
     describe: plan,
     clear(at, scope) {
       const cleared = plan(at, scope);
@@ -189,7 +205,7 @@ const worktrees: ClearKind = {
     return worktreePlan(folders);
   },
   warning: (at) =>
-    worktreeFolders(at).length > 0 ? 'A summary written in one of them goes with it, as do its notes and marks.' : null,
+    worktreeFolders(at).length > 0 ? 'A review written in one of them goes with it, as do its notes and marks.' : null,
 };
 
 /** How the review panel was left in the repository (repoView.ts): Settings' default dock holds again. */
@@ -209,7 +225,7 @@ const view: ClearKind = {
   },
 };
 
-export const CLEAR_KINDS: ClearKind[] = [summaries, notes, marks, view, worktrees, timings];
+export const CLEAR_KINDS: ClearKind[] = [reviews, notes, marks, view, worktrees, timings];
 
 export function clearKind(id: string): ClearKind | undefined {
   return CLEAR_KINDS.find((kind) => kind.id === id);
@@ -233,7 +249,7 @@ export function runClear(rest: string[], root: string): void {
   const [id, key, ...extra] = rest.filter((arg) => arg !== '--all');
   if (!id) {
     for (const kind of CLEAR_KINDS) {
-      const plan = kind.describe({ root, key: null, review: null }, 'all');
+      const plan = kind.describe({ root, key: null, reviewKey: null }, 'all');
       console.log(`${kind.id}  ${countText(kind.unit, plan.count)}`);
       for (const path of plan.paths) console.log(`  ${path}`);
     }
@@ -247,7 +263,7 @@ export function runClear(rest: string[], root: string): void {
     throw new Error(`lens clear ${id} takes --all, or one review's key`);
   }
   if (key && !isFolderName(key)) throw new Error(`"${key}" is not a review's key`);
-  const at: ClearContext = { root, key: key ?? null, review: key ?? null };
+  const at: ClearContext = { root, key: key ?? null, reviewKey: key ?? null };
   if (key && kind.describe(at, 'this').paths.length === 0)
     throw new Error(`no ${kind.label.toLowerCase()} saved for "${key}"`);
   const plan = clearKinds(at, { [kind.id]: all ? 'all' : 'this' })[kind.id];

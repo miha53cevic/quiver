@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PseudocodeView } from '../../../../cli-app/summary/view.ts';
+import type { PseudocodeView } from '../../../../cli-app/review/view.ts';
 import { algorithmCounts, oneSide } from '../../../model/pseudocode.ts';
 import { BeforeNow, type Moment } from '../Drawings/BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from '../Drawings/DrawingDialog.tsx';

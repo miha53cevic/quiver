@@ -4,21 +4,21 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { relPath, resolveLineRef, toPosix } from '../src/cli-app/paths.ts';
-import { summaryArgs } from '../src/cli-app/summary/store.ts';
+import { reviewArgs } from '../src/cli-app/review/store.ts';
 
 test('relPath is /-separated on every OS, and falls back to the path itself', () => {
   const root = resolve('repo');
-  assert.equal(relPath(root, join(root, 'src', 'summary', 'units.ts')), 'src/summary/units.ts');
+  assert.equal(relPath(root, join(root, 'src', 'review', 'units.ts')), 'src/review/units.ts');
   assert.equal(relPath(root, root), toPosix(root));
   assert.ok(!toPosix(join('a', 'b')).includes('\\'));
 });
 
-test("summaryArgs prints the diff's arguments as a shell takes them", () => {
-  assert.equal(summaryArgs('diff', ['--staged']), '--staged');
-  assert.equal(summaryArgs('diff', []), '');
-  assert.equal(summaryArgs('pr', ['87']), 'pr 87');
-  assert.equal(summaryArgs('diff', ['main...feature', '--', 'my dir/a.ts']), 'main...feature -- "my dir/a.ts"');
-  assert.equal(summaryArgs('diff', ['say "hi"']), '"say \\"hi\\""');
+test("reviewArgs prints the diff's arguments as a shell takes them", () => {
+  assert.equal(reviewArgs('diff', ['--staged']), '--staged');
+  assert.equal(reviewArgs('diff', []), '');
+  assert.equal(reviewArgs('pr', ['87']), 'pr 87');
+  assert.equal(reviewArgs('diff', ['main...feature', '--', 'my dir/a.ts']), 'main...feature -- "my dir/a.ts"');
+  assert.equal(reviewArgs('diff', ['say "hi"']), '"say \\"hi\\""');
 });
 
 test('resolveLineRef points at a real line under the root, or says why not', () => {

@@ -61,7 +61,7 @@ function citeSources(used: AskCite[]): string {
       '<li><button data-part="cite" class="cite" ' + citeData(cite) + '>' + escapeHtml(cite.ref) + '</button></li>',
   );
   return (
-    '<details data-part="ask-sources" class="mb-2 [&_summary]:-ml-2 [&_summary]:text-xs [&_summary]:text-faint [&_ol]:mx-0 [&_ol]:mt-1 [&_ol]:mb-0 [&_ol]:grid [&_ol]:gap-1 [&_ol]:text-xs">' +
+    '<details data-part="ask-sources" class="mb-2 [&_review]:-ml-2 [&_review]:text-xs [&_review]:text-faint [&_ol]:mx-0 [&_ol]:mt-1 [&_ol]:mb-0 [&_ol]:grid [&_ol]:gap-1 [&_ol]:text-xs">' +
     disclosureSummaryHtml(plural(used.length, 'source')) +
     '<ol>' +
     items.join('') +

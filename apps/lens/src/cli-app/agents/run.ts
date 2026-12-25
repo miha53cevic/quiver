@@ -26,7 +26,7 @@ let shimDir: string | null = null;
 
 /**
  * A folder with a `lens` that runs this lens, put first on the agent's PATH: the instructions it
- * follows run `lens summary …`, which must be this version even when another `lens` is
+ * follows run `lens review …`, which must be this version even when another `lens` is
  * installed, or none is.
  */
 export function lensShim(): string {

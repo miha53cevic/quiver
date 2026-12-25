@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { lensDir, writeAtomic } from '../summary/store.ts';
+import { lensDir, writeAtomic } from '../review/store.ts';
 import { relPath } from '../paths.ts';
 
 // The reader's own notes on lines of code, written in the viewer: .lens/notes/<review>.json, in
@@ -83,7 +83,7 @@ export function writeStoredNotes(root: string, review: string, notes: ReaderNote
 export interface NotesPlace {
   root: string;
   cwd: string;
-  review: string;
+  reviewKey: string;
 }
 
 const fromRoot = (place: NotesPlace, file: string) => relPath(place.cwd, resolve(place.root, file));
@@ -92,20 +92,20 @@ const toRoot = (place: NotesPlace, file: string) => relPath(place.root, resolve(
 /** The notes on the review's files, with their paths as the viewer shows them. */
 export function notesFor(place: NotesPlace, files: readonly string[]): ReaderNote[] {
   const shown = new Set(files);
-  return readStoredNotes(place.root, place.review)
+  return readStoredNotes(place.root, place.reviewKey)
     .map((note) => ({ ...note, file: fromRoot(place, note.file) }))
     .filter((note) => shown.has(note.file));
 }
 
 /** Changes the stored notes: `change` gets them with the viewer's paths, and gives back the new list. */
 export function changeNotes(place: NotesPlace, change: (notes: ReaderNote[]) => ReaderNote[]): void {
-  const notes = readStoredNotes(place.root, place.review).map((note) => ({
+  const notes = readStoredNotes(place.root, place.reviewKey).map((note) => ({
     ...note,
     file: fromRoot(place, note.file),
   }));
   writeStoredNotes(
     place.root,
-    place.review,
+    place.reviewKey,
     change(notes).map((note) => ({ ...note, file: toRoot(place, note.file) })),
   );
 }

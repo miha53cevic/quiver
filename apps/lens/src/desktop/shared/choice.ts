@@ -34,7 +34,7 @@ export function shortSha(sha: string): string {
 const LENS_FLAGS = [
   '--json',
   '--no-open',
-  '--summary',
+  '--review',
   '--port',
   '--fold-level',
   '--threshold',

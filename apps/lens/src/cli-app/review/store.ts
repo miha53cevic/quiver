@@ -16,11 +16,11 @@ import { toPosix } from '../paths.ts';
 import { HOUSEKEEPING, isHousekeeping } from './housekeeping.ts';
 import { placedHash, type Anchor, type LineRange, type UnitKind, type UnitStatus } from './units.ts';
 
-// Everything summary mode writes lives in <repo root>/.lens/, which carries its
+// Everything review mode writes lives in <repo root>/.lens/, which carries its
 // own `*` .gitignore: nothing to add to the repo's .gitignore, nothing in .git.
 
 export interface Break {
-  summary: string;
+  text: string;
   /** "path:line", repo-relative */
   callers: string[];
 }
@@ -36,7 +36,7 @@ export interface Concern {
 }
 
 /** What the agent found in a unit: nothing at all for most of them */
-export interface UnitSummary {
+export interface UnitReview {
   breaks: Break[];
   concerns: Concern[];
   /** id of a deleted unit this one replaces (rename / move) */
@@ -85,7 +85,7 @@ export interface StoredSequence {
   units: Record<string, string>;
 }
 
-/** A screen the change affects, as the agent drew it: HTML files kept in the summary's assets folder. */
+/** A screen the change affects, as the agent drew it: HTML files kept in the review's assets folder. */
 export interface StoredPreview {
   title: string;
   /** unit id → the hash it was drawn for */
@@ -125,13 +125,13 @@ export interface StoredPseudocode {
   units: Record<string, string>;
 }
 
-export type StoredUnit = UnitSummary & { hash: string; anchor: Anchor };
+export type StoredUnit = UnitReview & { hash: string; anchor: Anchor };
 
-export interface StoredSummary {
+export interface StoredReview {
   /** 2: units carry only their findings (1 had headlines, gists and When / Before / Now; it isn't read) */
   version: 2;
   updatedAt: string;
-  /** Each summary remembers the unit hash it was written for, and where the unit was: its labels count from there */
+  /** Each review remembers the unit hash it was written for, and where the unit was: its labels count from there */
   units: Record<string, StoredUnit>;
   flows: Flow[];
   /** createdAt of the whole-diff bundle whose submit last replaced the flows; its later submits merge */
@@ -169,13 +169,13 @@ export interface BundleUnit {
   status: UnitStatus;
   hash: string;
   anchor: Anchor;
-  /** Lines a summary may cite: N<line> changed, O<line> removed */
+  /** Lines a review may cite: N<line> changed, O<line> removed */
   labels: string[];
   /** New-side lines shown for the unit; a concern may cite any of them */
   ranges: LineRange[];
   formattingOnly?: boolean;
   importsOnly?: boolean;
-  /** Already summarized for this hash by an earlier submit, and that summary still fits (fit.ts) */
+  /** Already reviewed for this hash by an earlier submit, and that review still fits (fit.ts) */
   done: boolean;
 }
 
@@ -200,7 +200,7 @@ export function needsFlows(units: { formattingOnly?: boolean; importsOnly?: bool
 }
 
 /** Every unit of the bundle is in, but its whole-diff work isn't: the overview, the flows, or the drawings or pseudocode it asked for. */
-export function wholeDiffLeft(bundle: Bundle, stored: StoredSummary): boolean {
+export function wholeDiffLeft(bundle: Bundle, stored: StoredReview): boolean {
   const hash = unitSetHash(bundle.units);
   const flowsMissing = stored.flows.length === 0 && needsFlows(bundle.units);
   const undrawn = !!bundle.drawings && stored.drawn !== hash;
@@ -218,12 +218,12 @@ export function lensDir(root: string): string {
 
 /**
  * Readable, filesystem-safe key for a diff: "diff-staged@main", "pr-87", "diff@feature-x"
- * (worktree). A diff's key names the branch it was made on, so another branch's summary
+ * (worktree). A diff's key names the branch it was made on, so another branch's review
  * of the same arguments isn't read as this one gone stale; new commits on the branch keep
  * the key, and mark only what they changed. PR keys use the number, so a URL and a bare
  * number share one.
  */
-export function summaryKey(command: 'diff' | 'pr' | 'paths', args: string[], branch: string | null = null): string {
+export function reviewKeyFor(command: 'diff' | 'pr' | 'paths', args: string[], branch: string | null = null): string {
   const ref = command === 'pr' ? parsePrRef(args[0] ?? '') : null;
   const on = command !== 'pr' && branch ? '@' + branch : '';
   const raw = ([command, ...(ref ? [String(ref.number)] : args)].join(' ') + on).toLowerCase();
@@ -235,28 +235,28 @@ export function summaryKey(command: 'diff' | 'pr' | 'paths', args: string[], bra
 }
 
 /**
- * The key of a review in the repository at `root`, on the branch it's on now. Its summary, the
+ * The key of a review in the repository at `root`, on the branch it's on now. Its review, the
  * reader's marks and notes are kept under it. Paths mode has one too, with the branch as a diff
- * has, though it has no summary.
+ * has, though it has no review.
  */
 export function reviewKey(root: string, command: 'diff' | 'pr' | 'paths', args: string[]): string {
-  return summaryKey(command, args, command !== 'pr' ? currentBranch(root) : null);
+  return reviewKeyFor(command, args, command !== 'pr' ? currentBranch(root) : null);
 }
 
 /**
- * What to check out before a summary of this review can be written; null when it can be now. A
- * summary is written from the code on disk (the agent reads it, `submit` checks callers in it), so
- * a diff that ends at a branch not checked out isn't summarized. A PR is: its callers are close
+ * What to check out before a review of this review can be written; null when it can be now. A
+ * review is written from the code on disk (the agent reads it, `submit` checks callers in it), so
+ * a diff that ends at a branch not checked out isn't reviewed. A PR is: its callers are close
  * enough from the base branch, and checking out every PR to review it would be a chore.
  */
 export function checkoutFirst(cwd: string, command: 'diff' | 'pr', args: string[]): CheckoutFirst | null {
   const branch = command === 'diff' ? uncheckedOutRevision(args, cwd) : null;
   if (!branch) return null;
-  // git won't check out a branch another worktree has: the summary is written there instead
+  // git won't check out a branch another worktree has: the review is written there instead
   const root = worktreeWith(branch, cwd);
   return {
     branch,
-    worktree: root ? { root, command: `cd ${shellWord(root)} && lens diff ${summaryArgs(command, args)}` } : null,
+    worktree: root ? { root, command: `cd ${shellWord(root)} && lens diff ${reviewArgs(command, args)}` } : null,
   };
 }
 
@@ -304,14 +304,14 @@ function shellWord(word: string): string {
 
 /**
  * The diff's arguments as the user types them after `/lens-review` or
- * `lens summary prepare`: "--staged", "pr 87", quoted where a shell needs it.
+ * `lens review prepare`: "--staged", "pr 87", quoted where a shell needs it.
  */
-export function summaryArgs(command: 'diff' | 'pr', args: string[]): string {
+export function reviewArgs(command: 'diff' | 'pr', args: string[]): string {
   return [...(command === 'pr' ? ['pr'] : []), ...args].map(shellWord).join(' ');
 }
 
 export function bundleDir(root: string, key: string): string {
-  const dir = join(lensDir(root), 'summary', key);
+  const dir = join(lensDir(root), 'review', key);
   mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -321,12 +321,12 @@ export const PREVIEWS_DIR = 'previews';
 /** Where accepted preview files are kept, by content hash */
 export const ASSETS_DIR = 'assets';
 
-export function summaryPath(root: string, key: string): string {
-  return join(root, '.lens', 'summary', key, 'summary.json');
+export function reviewPath(root: string, key: string): string {
+  return join(root, '.lens', 'review', key, 'review.json');
 }
 
-export function readStored(root: string, key: string): StoredSummary | null {
-  const path = summaryPath(root, key);
+export function readStored(root: string, key: string): StoredReview | null {
+  const path = reviewPath(root, key);
   if (!existsSync(path)) return null;
   try {
     const parsed = JSON.parse(readFileSync(path, 'utf8'));
@@ -343,7 +343,7 @@ export function readStored(root: string, key: string): StoredSummary | null {
       units,
       flows: Array.isArray(parsed.flows) ? parsed.flows : [],
       overview: typeof o?.what === 'string' && typeof o?.hash === 'string' ? o : undefined,
-    } as StoredSummary;
+    } as StoredReview;
   } catch {
     return null;
   }
@@ -359,13 +359,13 @@ export function writeAtomic(path: string, text: string): void {
   renameSync(temp, path);
 }
 
-export function writeStored(root: string, key: string, stored: StoredSummary): void {
+export function writeStored(root: string, key: string, stored: StoredReview): void {
   bundleDir(root, key);
-  writeAtomic(summaryPath(root, key), JSON.stringify(stored, null, 2) + '\n');
+  writeAtomic(reviewPath(root, key), JSON.stringify(stored, null, 2) + '\n');
 }
 
-/** mtime of summary.json, so the viewer can notice a new submit. */
-export function summaryStamp(root: string, key: string): number | null {
-  const path = summaryPath(root, key);
+/** mtime of review.json, so the viewer can notice a new submit. */
+export function reviewStamp(root: string, key: string): number | null {
+  const path = reviewPath(root, key);
   return existsSync(path) ? statSync(path).mtimeMs : null;
 }

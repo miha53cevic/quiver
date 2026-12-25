@@ -4,21 +4,21 @@ import {
   isHousekeeping,
   needsFlows,
   readStored,
-  summaryPath,
+  reviewPath,
   unitSetHash,
   wholeDiffLeft,
   type Bundle,
 } from './store.ts';
 
-// How far the agent's summary run has got, from what it leaves on disk: the bundle `prepare`
-// wrote, the summary its submits merged into, and whether the last submit asked for another.
+// How far the agent's review run has got, from what it leaves on disk: the bundle `prepare`
+// wrote, the review its submits merged into, and whether the last submit asked for another.
 // lens never sees the agent itself.
 
 /** Where a run is: the units, then the story (flows, overview), then the drawings, or the last submit's fixes */
 export type BuildStage = 'changes' | 'story' | 'drawings' | 'fixes';
 
 export interface BuildProgress {
-  /** The agent's own units with a summary for their code: what lens files itself isn't its work */
+  /** The agent's own units with a review for their code: what lens files itself isn't its work */
   done: number;
   total: number;
   stage: BuildStage;
@@ -38,7 +38,7 @@ const SUBMIT_FILE = 'submit.json';
 
 /**
  * A submit that asked for fixes, and no write since for this long: the agent has moved on and left
- * them, so the run is over. A fix and its submit take an agent a minute at most; the summary is in.
+ * them, so the run is over. A fix and its submit take an agent a minute at most; the review is in.
  */
 const FIXES_QUIET_MS = 3 * 60 * 1000;
 
@@ -49,19 +49,19 @@ export function recordSubmit(dir: string, bundle: { createdAt: string }, again: 
 }
 
 /**
- * Reads a review's run, again only when the bundle or the summary changed on disk: the page asks
+ * Reads a review's run, again only when the bundle or the review changed on disk: the page asks
  * every few seconds, and a bundle can be big. Null when no run is going. A run the agent left
  * unfinished stays shown: the reader checks the agent, rather than lens guessing it stopped. The one
- * exception is the fixes a submit asked for: the summary is in by then, so their wait is short.
+ * exception is the fixes a submit asked for: the review is in by then, so their wait is short.
  */
 export function buildProgressReader(root: string, key: string): () => BuildProgress | null {
-  const dir = dirname(summaryPath(root, key));
+  const dir = dirname(reviewPath(root, key));
   const bundlePath = join(dir, 'bundle.json');
   const submitPath = join(dir, SUBMIT_FILE);
   let held: { stamps: string; progress: Omit<BuildProgress, 'quietMs'> | null; wrote: number } | null = null;
   return () => {
     if (!existsSync(bundlePath)) return null;
-    const paths = [bundlePath, summaryPath(root, key), submitPath];
+    const paths = [bundlePath, reviewPath(root, key), submitPath];
     const stamps = paths.map(fileStamp).join('|');
     if (held?.stamps !== stamps) {
       const wrote = Math.max(...paths.map((path) => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0));

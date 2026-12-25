@@ -1,8 +1,8 @@
 // A flow's algorithm as the reader sees it: what each row did to the step, its entry points as
 // blocks, and each step's control words and names.
 
-import type { PseudocodeRow } from '../../cli-app/summary/store.ts';
-import { PSEUDO_CONTROL, PSEUDO_ENTRIES } from '../../cli-app/summary/pseudocode.ts';
+import type { PseudocodeRow } from '../../cli-app/review/store.ts';
+import { PSEUDO_CONTROL, PSEUDO_ENTRIES } from '../../cli-app/review/pseudocode.ts';
 
 /** What happened to a step; the agent never writes it, the row's sides say it. */
 export type RowMark = 'added' | 'removed' | 'changed' | 'same';

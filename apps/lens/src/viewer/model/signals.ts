@@ -1,7 +1,7 @@
 // A unit's signals: the agent's open concerns, the callers it may break, the reader's marks.
 
-import type { Concern } from '../../cli-app/summary/store.ts';
-import type { SummaryView, ViewUnit } from '../../cli-app/summary/view.ts';
+import type { Concern } from '../../cli-app/review/store.ts';
+import type { ReviewView, ViewUnit } from '../../cli-app/review/view.ts';
 import type { ConcernMark, LensState, SignalId } from '../store.ts';
 import { baseName } from '../shared.ts';
 
@@ -16,7 +16,7 @@ export const SIGNALS: Record<SignalId, { one: string; many: string }> = {
 };
 
 export type Marks = LensState['concernMarks'];
-export type PossibleBreak = NonNullable<Unit['summary']>['breaks'][number];
+export type PossibleBreak = NonNullable<Unit['review']>['breaks'][number];
 
 /** Something the agent suspects, which the reader rules on: a concern on a line, or callers it may break. */
 export type Finding = { key: string; text: string } & (
@@ -38,7 +38,7 @@ function anchoredLabel(unit: Unit, label: string): string {
 
 /**
  * The unit's findings: its concerns, then the callers it may break. Each is keyed by the unit's
- * hash and what it says, so a re-summarized unit starts fresh, and a reordered list or a unit that
+ * hash and what it says, so a re-reviewed unit starts fresh, and a reordered list or a unit that
  * only moved keeps its marks.
  */
 export function findings(unit: Unit): Finding[] {
@@ -46,10 +46,10 @@ export function findings(unit: Unit): Finding[] {
   if (!list) {
     const prefix = unitViewKey(unit) + '#';
     list = [
-      ...(unit.summary?.concerns ?? []).map((concern) => concernFinding(prefix, unit, concern)),
-      ...(unit.summary?.breaks ?? []).map((possibleBreak): Finding => ({
-        key: prefix + 'breaks::' + possibleBreak.summary,
-        text: possibleBreak.summary,
+      ...(unit.review?.concerns ?? []).map((concern) => concernFinding(prefix, unit, concern)),
+      ...(unit.review?.breaks ?? []).map((possibleBreak): Finding => ({
+        key: prefix + 'breaks::' + possibleBreak.text,
+        text: possibleBreak.text,
         kind: 'breaks',
         possibleBreak,
       })),
@@ -104,6 +104,6 @@ export function unitViewKey(unit: Unit): string {
   return unit.id + '@' + unit.hash;
 }
 
-export function unitById(summary: SummaryView | null, unitId: string | null | undefined): Unit | null {
-  return (summary?.units || []).find((unit) => unit.id === unitId) || null;
+export function unitById(review: ReviewView | null, unitId: string | null | undefined): Unit | null {
+  return (review?.units || []).find((unit) => unit.id === unitId) || null;
 }

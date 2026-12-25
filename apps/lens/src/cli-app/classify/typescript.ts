@@ -227,7 +227,7 @@ function importRegions(root: Node, ctx: RuleContext): FoldRegion[] {
       endLine: endLine(group[group.length - 1]),
       category: 'import' as const,
       score: ctx.score('import'),
-      summary: `${label} — ${listNames(names, 5)}`,
+      review: `${label} — ${listNames(names, 5)}`,
     };
   });
 }
@@ -267,12 +267,12 @@ function commentRegions(ctx: RuleContext): FoldRegion[] {
       category: 'comment' as const,
       // keep-marker comments carry review signal — score 4 never folds at any threshold
       score: isMarker ? 4 : ctx.score('comment'),
-      summary: commentSummary(text, startLine(first), endLine(last)),
+      review: commentReview(text, startLine(first), endLine(last)),
     };
   });
 }
 
-function commentSummary(text: string, startL: number, endL: number): string {
+function commentReview(text: string, startL: number, endL: number): string {
   const isDoc = text.startsWith('/**');
   const content = text
     .split('\n')
@@ -312,7 +312,7 @@ function guardRegions(ctx: RuleContext): FoldRegion[] {
           endLine: endLine(run.last),
           category: 'guard',
           score: ctx.score('guard'),
-          summary: `${plural(run.count, 'guard')} \u2192 ${unique.join(', ')}${logNote}${lineSpan(startLine(run.first), endLine(run.last))}`,
+          review: `${plural(run.count, 'guard')} \u2192 ${unique.join(', ')}${logNote}${lineSpan(startLine(run.first), endLine(run.last))}`,
         });
       }
       run = null;
@@ -448,20 +448,20 @@ function callStatementRegions(
   return runs.map((run) => {
     const first = run[0];
     const last = run[run.length - 1];
-    let summary: string;
+    let review: string;
     if (run.length === 1) {
       const { receiver, method, firstStringArg } = first.call;
       const preview = firstStringArg ? ` — "${truncate(firstStringArg, 44)}"` : '';
-      summary = `${receiver}.${method}${preview}`;
+      review = `${receiver}.${method}${preview}`;
     } else {
-      summary = `${plural(run.length, noun)}`;
+      review = `${plural(run.length, noun)}`;
     }
     return {
       startLine: startLine(first.node),
       endLine: endLine(last.node),
       category,
       score,
-      summary,
+      review,
     };
   });
 }
@@ -544,7 +544,7 @@ function catchRegions(ctx: RuleContext): FoldRegion[] {
       endLine: endLine(last),
       category: 'error-boilerplate',
       score: ctx.score('error-boilerplate'),
-      summary: `catch${param ? ` (${param})` : ''}: ${parts.join(' + ')}${lineSpan(startLine(first), endLine(last))}`,
+      review: `catch${param ? ` (${param})` : ''}: ${parts.join(' + ')}${lineSpan(startLine(first), endLine(last))}`,
     });
   });
   return regions;
@@ -664,7 +664,7 @@ function dataRegions(ctx: RuleContext): FoldRegion[] {
         const span = endLine(run.last) - startLine(run.first) + 1;
         if (span >= 3) {
           const names = run.entries.flatMap((e) => e.names);
-          const summary =
+          const review =
             (names.length === 1
               ? run.entries[0].singleDesc
               : `${plural(names.length, 'constant')} — ${listNames(names, 4)}`) +
@@ -674,7 +674,7 @@ function dataRegions(ctx: RuleContext): FoldRegion[] {
             endLine: endLine(run.last),
             category: 'data',
             score: ctx.score('data'),
-            summary,
+            review,
           });
         }
       }
@@ -712,7 +712,7 @@ function accessorRegions(ctx: RuleContext): FoldRegion[] {
           endLine: endLine(run.last),
           category: 'accessor',
           score: ctx.score('accessor'),
-          summary: `${plural(run.names.length, 'accessor')} — ${listNames(run.names, 4)}${lineSpan(startLine(run.first), endLine(run.last))}`,
+          review: `${plural(run.names.length, 'accessor')} — ${listNames(run.names, 4)}${lineSpan(startLine(run.first), endLine(run.last))}`,
         });
       }
       run = null;
@@ -852,7 +852,7 @@ function barrelRegions(root: Node, ctx: RuleContext): FoldRegion[] {
       endLine: endLine(all[all.length - 1]),
       category: 'barrel',
       score: ctx.score('barrel'),
-      summary:
+      review:
         `barrel file — re-exports ${plural(reexports, 'module')}: ${listNames(names, 5)}` +
         (sideEffects.length > 0 ? `; runs ${listNames(sideEffects, 3)}` : ''),
     },

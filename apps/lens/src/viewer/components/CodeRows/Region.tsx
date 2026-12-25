@@ -47,7 +47,7 @@ export function Region({ region, labels, context, hidesRemoval, split, children 
     <span className='pill' style={{ '--cat': catColor(region.category) } as CSSProperties}>
       <ChevronRight className='caret' size={12} strokeWidth={2.5} />
       <span className='cat eyebrow'>{region.category}</span>
-      <span className='pill-text'>{region.summary}</span>
+      <span className='pill-text'>{region.review}</span>
     </span>
   );
 

@@ -5,7 +5,7 @@
 import type { LensState } from '../store.ts';
 import { plural } from '../shared.ts';
 import { reviewStale } from './review.ts';
-import type { BuildProgress, BuildStage } from '../../cli-app/summary/progress.ts';
+import type { BuildProgress, BuildStage } from '../../cli-app/review/progress.ts';
 
 export type StatusKind = 'gone' | 'failed' | 'working' | 'waiting' | 'done' | 'idle';
 /** What the status's click does: where it leads, or what it does to the status (the handlers are in components/StatusBar/const.ts) */
@@ -67,7 +67,7 @@ const waitingForAgent: StatusSource = (state) => {
   };
 };
 
-/** lens's own agent is on something: the summary it writes, or how many runs; and how long the oldest has gone */
+/** lens's own agent is on something: the review it writes, or how many runs; and how long the oldest has gone */
 const agentRunning: StatusSource = (state) => {
   const [oldest] = state.agentRuns;
   if (!oldest || state.serverGone) return null;
@@ -81,8 +81,8 @@ const agentRunning: StatusSource = (state) => {
   return { kind: 'working', label: 'Agent running…', detail: plural(runs, 'run') + ' · ' + ago, action: 'openRuns' };
 };
 
-/** The reader's own agent writes the summary: lens sees only its writes, and has no run to show */
-const summaryWriting: StatusSource = (state) => {
+/** The reader's own agent writes the review: lens sees only its writes, and has no run to show */
+const reviewWriting: StatusSource = (state) => {
   const build = runGoing(state);
   if (!build || state.agentRuns.length > 0) return null;
   return { kind: 'working', label: 'Agent reviewing…', detail: buildProgress(build), action: null };
@@ -101,7 +101,7 @@ const STATUS_SOURCES: StatusSource[] = [
   agentRunning,
   waitingForAgent,
   doneNote,
-  summaryWriting,
+  reviewWriting,
 ];
 
 /** The bar's status. Its fields are plain values, so a selector can return it as it is. */
@@ -114,7 +114,7 @@ export function barStatus(state: LensState): Status {
 }
 
 export type NoticeTone = 'warn' | 'accent' | 'live' | 'plain';
-export type NoticeActionId = 'openSummary' | 'refresh' | 'openSettings' | 'openCodeSettings';
+export type NoticeActionId = 'openReview' | 'refresh' | 'openSettings' | 'openCodeSettings';
 /** A notice's own icon in place of its dot (components/StatusBar/const.ts draws it) */
 export type NoticeIconId = 'typescript' | 'typescript-busy';
 
@@ -138,7 +138,7 @@ const staleReview: NoticeSource = (state) => {
     id: 'stale-review',
     text: 'Review out of date',
     tone: 'warn',
-    action: 'openSummary',
+    action: 'openReview',
     tip: 'Open the review',
   };
 };
@@ -149,13 +149,13 @@ const changedOnDisk: NoticeSource = (state) =>
     ? { id: 'changed-on-disk', text: 'Code changed on disk', tone: 'warn', action: 'refresh', tip: 'Refresh' }
     : null;
 
-const newSummary: NoticeSource = (state) =>
-  state.summaryDot
+const newReview: NoticeSource = (state) =>
+  state.reviewDot
     ? {
-        id: 'new-summary',
+        id: 'new-review',
         text: 'Newer review ready',
         tone: 'accent',
-        action: 'openSummary',
+        action: 'openReview',
         tip: 'Open the review',
       }
     : null;
@@ -181,7 +181,7 @@ export function agoText(ms: number): string {
 
 /** The run under way: not one left unfinished. */
 export function runGoing(state: LensState): BuildProgress | null {
-  const build = state.summaryBuild;
+  const build = state.reviewBuild;
   return build && !buildStalled(build) && !state.serverGone ? build : null;
 }
 
@@ -196,14 +196,14 @@ function buildProgress(build: BuildProgress): string {
   return build.stage === 'changes' ? build.done + ' of ' + plural(build.total, 'unit') : STAGE_TEXT[build.stage];
 }
 
-/** A run left unfinished lasts: a notice. One under way is the status (agentRunning, summaryWriting). */
-const summaryStalled: NoticeSource = (state) => {
+/** A run left unfinished lasts: a notice. One under way is the status (agentRunning, reviewWriting). */
+const reviewStalled: NoticeSource = (state) => {
   // known only from the stamp poll, which sets it and takes it back once the run is done
-  const build = state.summaryBuild;
+  const build = state.reviewBuild;
   if (!build || !buildStalled(build) || state.serverGone) return null;
   const count = build.done + ' of ' + plural(build.total, 'unit');
   const text = 'Review unfinished · ' + count + ' · last write ' + agoText(build.quietMs) + ' ago';
-  return { id: 'summary-build', text, tone: 'warn', action: 'openSummary', tip: 'What to do' };
+  return { id: 'review-build', text, tone: 'warn', action: 'openReview', tip: 'What to do' };
 };
 
 const guessedBase: NoticeSource = (state) =>
@@ -264,7 +264,7 @@ const typescriptServer: NoticeSource = (state) => {
   }
 };
 
-/** lens's own agent didn't finish the summary (it failed, or the reader stopped it): true until the next run starts */
+/** lens's own agent didn't finish the review (it failed, or the reader stopped it): true until the next run starts */
 const agentFailed: NoticeSource = (state) => {
   const error = state.agentRun?.error;
   if (!error || state.serverGone) return null;
@@ -273,14 +273,14 @@ const agentFailed: NoticeSource = (state) => {
       id: 'agent-failed',
       text: "The agent's review was stopped",
       tone: 'warn',
-      action: 'openSummary',
+      action: 'openReview',
       tip: 'What to do',
     };
   return {
     id: 'agent-failed',
     text: "The agent's review failed",
     tone: 'warn',
-    action: 'openSummary',
+    action: 'openReview',
     tip: error,
   };
 };
@@ -291,8 +291,8 @@ const NOTICE_SOURCES: NoticeSource[] = [
   guessedBase,
   changedOnDisk,
   staleReview,
-  newSummary,
-  summaryStalled,
+  newReview,
+  reviewStalled,
   typescriptServer,
 ];
 

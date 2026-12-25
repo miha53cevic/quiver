@@ -2,7 +2,7 @@
 // questions, `lens ask listen` takes them one at a time, `lens ask reply`
 // answers them. Lens never answers anything itself.
 
-import type { Break, Concern } from '../summary/store.ts';
+import type { Break, Concern } from '../review/store.ts';
 
 /** One selected row: new-side rows carry their line number, removed rows their old-side one when known. */
 export interface AskLine {
@@ -30,7 +30,7 @@ export interface AskQuestion {
   text: string;
   /** Display path of the open file or unit */
   file: string;
-  /** The open unit on the Summary tab; null on the Code tab */
+  /** The open unit on the Review tab; null on the Code tab */
   unitId: string | null;
   /** What the rail shows for the change: the unit's name, or the file */
   label: string;

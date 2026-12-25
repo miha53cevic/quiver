@@ -12,7 +12,7 @@ import { bundleViewer } from '../../src/cli-app/render/web/bundle.ts';
 import { highlightFiles, viewerPayload, type ViewerPayload } from '../../src/cli-app/render/web/server.ts';
 import type {
   AgentRunInfo,
-  AgentSummaryRun,
+  AgentReviewRun,
   ClearInfoResponse,
   ClearResponse,
   LspDefinitionResponse,
@@ -43,8 +43,8 @@ export interface Page {
   notes: ReaderNote[];
   /** What TypeScript's routes answer */
   lsp: { hover: LspHoverResponse; definition: LspDefinitionResponse; status: LspStatus | null };
-  /** lens's own agent run of the summary, as /api/stamp says it (null: no agent picked); POST /api/agent/summary starts it */
-  agentRun: AgentSummaryRun | null;
+  /** lens's own agent run of the review, as /api/stamp says it (null: no agent picked); POST /api/agent/review starts it */
+  agentRun: AgentReviewRun | null;
   /** The agent's runs going, as /api/stamp lists them; a stop takes one off */
   agentRuns: AgentRunInfo[];
 }
@@ -59,7 +59,7 @@ export function postedView(page: Page): unknown[] {
   return page.requests.filter((request) => request.path === '/api/view').map((request) => request.body);
 }
 
-export const findOrdersId = () => payload.summary!.units.find((unit) => unit.name === 'findOrders')!.id;
+export const findOrdersId = () => payload.review!.units.find((unit) => unit.name === 'findOrders')!.id;
 
 /** The mark changes the page posted, in order */
 export function postedMarks(page: Page): unknown[] {
@@ -82,12 +82,12 @@ export async function open(view: ViewSettings = {}, hash = '', cookie = '', data
     clearInfo: {
       kinds: [
         {
-          id: 'summaries',
-          label: 'Summaries',
+          id: 'reviews',
+          label: 'Agent reviews',
           unit: ['review', 'reviews'],
           plans: {
-            this: { count: 1, paths: ['.lens/summary/diff@main/'] },
-            all: { count: 2, paths: ['.lens/summary/diff@main/', '.lens/summary/pr-87/'] },
+            this: { count: 1, paths: ['.lens/review/diff@main/'] },
+            all: { count: 2, paths: ['.lens/review/diff@main/', '.lens/review/pr-87/'] },
           },
           warning: null,
         },
@@ -136,31 +136,31 @@ export async function open(view: ViewSettings = {}, hash = '', cookie = '', data
         return reply({ text: 'the prompt' });
       case 'GET /api/stamp':
         return reply({
-          summary: payload.summary!.stamp,
-          key: payload.summary!.key,
+          review: payload.review!.stamp,
+          key: payload.review!.key,
           change: payload.changeStamp,
           lsp: page.lsp.status,
           agentRun: page.agentRun,
           agentRuns: page.agentRuns,
         });
-      // as the server does: the worktree is made, and the summary's checkout names it
+      // as the server does: the worktree is made, and the review's checkout names it
       case 'POST /api/worktree': {
         const root = '/repos/shop/.lens/worktrees/6de10a6437ab';
         const checkout = {
-          branch: payload.summary!.checkout!.branch,
+          branch: payload.review!.checkout!.branch,
           worktree: { root, command: `cd ${root} && lens diff` },
         };
-        return reply({ root, summary: { ...payload.summary!, checkout } });
+        return reply({ root, review: { ...payload.review!, checkout } });
       }
-      case 'POST /api/agent/summary':
+      case 'POST /api/agent/review':
         page.agentRun = { running: true, error: null };
         return reply({ ok: true });
       case 'POST /api/lsp/hover':
         return reply(page.lsp.hover);
       case 'POST /api/lsp/definition':
         return reply(page.lsp.definition);
-      case 'GET /api/summary':
-        return reply(payload.summary);
+      case 'GET /api/review':
+        return reply(payload.review);
       case 'GET /api/refresh':
         return reply(payload);
       case 'GET /api/tokens':
@@ -179,13 +179,13 @@ export async function open(view: ViewSettings = {}, hash = '', cookie = '', data
             page.clearInfo.kinds.find((kind) => kind.id === id)!.plans[scope]!,
           ]),
         );
-        // the summary as the server makes it again once summary.json is gone: no unit summarized
-        const summary = payload.summary!;
+        // the review as the server makes it again once review.json is gone: no unit reviewed
+        const review = payload.review!;
         const answer: ClearResponse = {
           cleared,
-          summary: picks.summaries
-            ? { ...summary, stamp: null, units: summary.units.map((unit) => ({ ...unit, summary: null })) }
-            : summary,
+          review: picks.reviews
+            ? { ...review, stamp: null, units: review.units.map((unit) => ({ ...unit, review: null })) }
+            : review,
         };
         return reply(answer);
       }
@@ -400,7 +400,7 @@ export function storedNote(patch: Partial<ReaderNote> = {}): ReaderNote {
   };
 }
 
-/** Opens the page with the server keeping these notes (and maybe no summary). */
+/** Opens the page with the server keeping these notes (and maybe no review). */
 export async function openWithNotes(notes: ReaderNote[], data: Partial<ViewerPayload> = {}): Promise<Page> {
   const page = await open({}, '', '', { ...payload, ...data, notes });
   page.notes = notes;

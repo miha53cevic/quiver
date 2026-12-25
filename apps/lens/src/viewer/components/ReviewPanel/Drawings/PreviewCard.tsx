@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import type { PreviewView } from '../../../../cli-app/summary/view.ts';
+import type { PreviewView } from '../../../../cli-app/review/view.ts';
 import { BeforeNow, type Moment } from './BeforeNow.tsx';
 import { DrawingDialog, ExpandButton } from './DrawingDialog.tsx';
 import { UnitChips } from './UnitChips.tsx';

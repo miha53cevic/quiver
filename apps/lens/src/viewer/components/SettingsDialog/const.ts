@@ -13,7 +13,7 @@ export const LEVELS = [
 export const VIEW_PAGES: { id: Exclude<SettingsPage, 'config'>; label: string }[] = [
   { id: 'general', label: 'General' },
   { id: 'code', label: 'Code' },
-  { id: 'summary', label: 'Summary' },
+  { id: 'review', label: 'Agent review' },
   { id: 'ai', label: 'AI' },
   { id: 'experimental', label: 'Experimental' },
   { id: 'debug', label: 'Debug' },
@@ -42,4 +42,4 @@ export const LIST_SHOWN = 5;
 export const NO_PICKS: AgentPicks = {};
 
 export const INSTRUCTIONS_PLACEHOLDER =
-  'What the agent should know in every summary and answer, e.g. "Look closely at migrations. Our API clients can\'t be updated. Write plainly."';
+  'What the agent should know in every review and answer, e.g. "Look closely at migrations. Our API clients can\'t be updated. Write plainly."';

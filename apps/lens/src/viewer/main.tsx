@@ -87,7 +87,7 @@ openFirstTreeFile();
 syncDocument(getState(), null);
 const { data } = getState();
 // what the page watches by asking again (poll.ts): the chat, while it is open or a question waits,
-// and whether the summary or the code moved on
+// and whether the review or the code moved on
 watch(askWatcher);
 watch(stampWatcher);
 if (getState().ask.open) void check(askWatcher.id);
@@ -100,5 +100,5 @@ createRoot(document.getElementById('root')!).render(
 motionReady();
 installTooltips();
 measureLoad();
-// opened on the review (`--summary`): the panel open, whatever was left closed
-if (location.hash === '#summary' && data.summary) update({ panelClosed: false });
+// opened on the review (`--review`): the panel open, whatever was left closed
+if (location.hash === '#review' && data.review) update({ panelClosed: false });

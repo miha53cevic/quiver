@@ -236,8 +236,8 @@ test('a worktree the viewer makes for a commit not checked out reaches the app a
     try {
       const answer = await fetch(session.url + 'api/worktree', { method: 'POST' });
       assert.equal(answer.status, 200);
-      const { root, summary } = await answer.json();
-      assert.equal(summary.checkout.worktree.root, root);
+      const { root, review } = await answer.json();
+      assert.equal(review.checkout.worktree.root, root);
       for (let wait = 0; made.length === 0 && wait < 50; wait++) await new Promise((done) => setTimeout(done, 20));
       assert.deepEqual(made, [root]);
       assert.equal(root.split('/').slice(-3).join('/'), '.lens/worktrees/' + commit.slice(0, 12));

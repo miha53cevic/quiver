@@ -8,7 +8,7 @@
     "url": "git+https://github.com/miha53cevic/quiver.git",
     "directory": "apps/lens"
   },
-  "description": "The code review tool for the agentic era: folds the code that carries no review signal, and has your own agent summarize a change and answer questions about it",
+  "description": "The code review tool for the agentic era: folds the code that carries no review signal, and has your own agent review a change and answer questions about it",
   "type": "module",
   "bin": {
     "lens": "src/cli-app/cli.ts"

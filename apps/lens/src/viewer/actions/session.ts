@@ -103,7 +103,7 @@ export function refresh(theme = getState().data.theme): Promise<boolean> {
         expandedGaps: new Set(), // keyed by line numbers, which an edit moves
         openRemoved: new Set(),
         foldOverrides: new Map(),
-        summaryDot: false, // the analysis came with the newest summary: none waits
+        reviewDot: false, // the analysis came with the newest review: none waits
         changedOnDisk: false, // and with the code as it is now
       };
     });

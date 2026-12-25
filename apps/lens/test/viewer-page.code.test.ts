@@ -601,7 +601,7 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
   assert.ok($('#settings-modal').hasAttribute('data-open'));
   assert.deepEqual(
     $$('#settings-modal [role="tab"]').map((tab) => tab.textContent),
-    ['General', 'Code', 'Summary', 'AI', 'Experimental', 'Debug', 'Config'],
+    ['General', 'Code', 'Agent review', 'AI', 'Experimental', 'Debug', 'Config'],
   );
   assert.deepEqual(shownPages(), ['general']);
   await click($('#settings-tab-code'));
@@ -627,12 +627,12 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
   assert.deepEqual(replacedRows(), [], 'no pairs without word diff: every change is whole');
   fireEvent.keyDown($('#settings-tab-code'), { key: 'ArrowDown' });
   await settle();
-  assert.deepEqual(shownPages(), ['summary'], '↓ moves down the rail');
+  assert.deepEqual(shownPages(), ['review'], '↓ moves down the rail');
   // as Esc closes it
   $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
   await key(',');
-  assert.deepEqual(shownPages(), ['summary'], 'it opens again where it was left');
+  assert.deepEqual(shownPages(), ['review'], 'it opens again where it was left');
   // as Esc closes it
   $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
@@ -1072,7 +1072,7 @@ pageTest(
   { editorLayout: true, inEditor: true },
   '',
   // no review: a finding on a removed line would show its change from the start
-  () => ({ ...payload, summary: null }),
+  () => ({ ...payload, review: null }),
 );
 
 pageTest(

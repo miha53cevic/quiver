@@ -2,7 +2,7 @@ import { basename, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import manifest from '../../package.json' with { type: 'json' };
 import { roundMs, timingsLog, timingStats, type Timing as SharedTiming, type TimingHost } from '@quiver/timings';
-import { lensHome } from './summary/settings.ts';
+import { lensHome } from './review/settings.ts';
 
 // Timings, for debugging slowness (@quiver/timings keeps the file): with the `timings` switch on (the
 // config, or the viewer's ⋯), the CLI, the server and the viewer each record how long their steps took in

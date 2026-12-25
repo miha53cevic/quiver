@@ -9,7 +9,7 @@ import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
 import { toggled, useLens } from '../../store.ts';
 import { findingLists, type PlacedFinding } from '../../model/review.ts';
 import { findingMark } from '../../model/signals.ts';
-import { openFinding } from '../../actions/summary.ts';
+import { openFinding } from '../../actions/agentReview.ts';
 import { baseName, fileStatus } from '../../shared.ts';
 import { SignalIcon } from '../SignalIcon.tsx';
 import { AgentText } from '../AgentText.tsx';

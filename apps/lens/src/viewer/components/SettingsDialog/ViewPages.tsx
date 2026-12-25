@@ -70,7 +70,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
     codeSize: state.codeSize,
     codeFont: state.codeFont,
     uiZoom: state.uiZoom,
-    hasSummary: state.data.summary !== null,
+    hasReview: state.data.review !== null,
     buildPreviews: state.data.buildPreviews,
     panelDock: state.data.view.panelDock ?? 'bottom',
     pseudocode: state.data.pseudocode,
@@ -292,9 +292,9 @@ export function ViewPages({ page }: { page: SettingsPage }) {
           )}
         </>,
       )}
-      {view.hasSummary &&
+      {view.hasReview &&
         shown(
-          'summary',
+          'review',
           <>
             {group(
               'What the agent writes',
@@ -333,7 +333,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
           {group(
             'Agent',
             <>
-              <SettingRow label='Agent' htmlFor='agent' hint='writes the summary and answers Ask'>
+              <SettingRow label='Agent' htmlFor='agent' hint='writes the review and answers Ask'>
                 <Select
                   id='agent'
                   label='Agent'
@@ -380,7 +380,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
             <SettingRow
               label='Algorithms'
               htmlFor='pseudocode'
-              hint="the summary writes each flow as pseudocode, before and now, on the flow's own page"
+              hint="the review writes each flow as pseudocode, before and now, on the flow's own page"
             >
               <Switch id='pseudocode' checked={view.pseudocode} onChange={setPseudocode} />
             </SettingRow>

@@ -31,7 +31,7 @@ export function setTypescriptLsp(on: boolean): Promise<boolean> {
   );
 }
 
-/** The switch: summary mode asks the agent for previews and sequences (the CLI reads ~/.lens/settings.json). */
+/** The switch: review mode asks the agent for previews and sequences (the CLI reads ~/.lens/settings.json). */
 export function setBuildPreviews(on: boolean): Promise<boolean> {
   return tracked(
     { id: 'build-previews', label: 'Saving Build previews…', failed: "Couldn't save Build previews" },
@@ -40,18 +40,18 @@ export function setBuildPreviews(on: boolean): Promise<boolean> {
       update((state) => ({ data: { ...state.data, buildPreviews: on } }));
       noteDone(
         on ? 'Build previews on' : 'Build previews off',
-        on ? 'your agent draws them on its next summary' : undefined,
+        on ? 'your agent draws them on its next review' : undefined,
       );
     },
   );
 }
 
-/** The agent lens runs itself to write the summary and answer Ask questions; null: the reader's own, through the skills. */
+/** The agent lens runs itself to write the review and answer Ask questions; null: the reader's own, through the skills. */
 export function setAgent(agent: AgentId | null): Promise<boolean> {
   return tracked({ id: 'agent', label: 'Saving the agent…', failed: "Couldn't save the agent" }, async () => {
     await api('POST /api/settings', { body: { agent } });
     update((state) => ({ data: { ...state.data, agent } }));
-    // the summary's run and the rail's agent follow the pick: the bar and the rail say so now
+    // the review's run and the rail's agent follow the pick: the bar and the rail say so now
     void check(stampWatcher.id);
     void check(askWatcher.id);
     noteDone('Agent saved');
@@ -76,14 +76,14 @@ export function setAgentPick(agent: AgentId, picks: AgentPicks): Promise<boolean
   );
 }
 
-/** What the reader tells the agent in every summary and answer, whoever runs it. */
+/** What the reader tells the agent in every review and answer, whoever runs it. */
 export function setInstructions(instructions: string): Promise<boolean> {
   return tracked(
     { id: 'instructions', label: 'Saving the instructions…', failed: "Couldn't save the instructions" },
     async () => {
       await api('POST /api/settings', { body: { instructions } });
       update((state) => ({ data: { ...state.data, instructions } }));
-      noteDone('Instructions saved', 'your agent follows them on its next summary or answer');
+      noteDone('Instructions saved', 'your agent follows them on its next review or answer');
     },
   );
 }
@@ -97,17 +97,17 @@ export function setPrCli(prCli: PrCliId | null): Promise<boolean> {
   });
 }
 
-/** The switch: summary mode asks the agent for each flow as pseudocode, and flows with one get a page. */
+/** The switch: review mode asks the agent for each flow as pseudocode, and flows with one get a page. */
 export function setPseudocode(on: boolean): Promise<boolean> {
   return tracked({ id: 'pseudocode', label: 'Saving Algorithms…', failed: "Couldn't save Algorithms" }, async () => {
     await api('POST /api/settings', { body: { pseudocode: on } });
     update((state) => ({ data: { ...state.data, pseudocode: on } }));
-    noteDone(on ? 'Algorithms on' : 'Algorithms off', on ? 'your agent writes them on its next summary' : undefined);
+    noteDone(on ? 'Algorithms on' : 'Algorithms off', on ? 'your agent writes them on its next review' : undefined);
   });
 }
 
 /**
- * A message from a preview's frame (its script is lens's, summary/previews.ts): its height. Only a
+ * A message from a preview's frame (its script is lens's, review/previews.ts): its height. Only a
  * preview frame of this page is heard.
  */
 export function onPreviewMessage(event: MessageEvent): void {

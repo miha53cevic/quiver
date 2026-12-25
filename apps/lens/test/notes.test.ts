@@ -86,20 +86,20 @@ test("notes are kept per review, with paths from the repository's root, shown wi
     const cwd = join(root, 'app');
     mkdirSync(cwd);
     const review = 'diff@feature-a';
-    changeNotes({ root, cwd, review }, (notes) => [...notes, { ...NOTE, file: 'src/a.ts' }]);
+    changeNotes({ root, cwd, reviewKey: review }, (notes) => [...notes, { ...NOTE, file: 'src/a.ts' }]);
     assert.equal(readStoredNotes(root, review)[0].file, 'app/src/a.ts', 'stored from the root');
     assert.ok(existsSync(join(root, '.lens', 'notes', 'diff@feature-a.json')), "in the review's own file");
     assert.deepEqual(
-      notesFor({ root, cwd, review }, ['src/a.ts']).map((shown) => shown.file),
+      notesFor({ root, cwd, reviewKey: review }, ['src/a.ts']).map((shown) => shown.file),
       ['src/a.ts'],
     );
     assert.deepEqual(
-      notesFor({ root, cwd: root, review }, ['app/src/a.ts']).map((shown) => shown.file),
+      notesFor({ root, cwd: root, reviewKey: review }, ['app/src/a.ts']).map((shown) => shown.file),
       ['app/src/a.ts'],
     );
-    assert.deepEqual(notesFor({ root, cwd, review }, ['src/b.ts']), [], "only the review's files' notes");
+    assert.deepEqual(notesFor({ root, cwd, reviewKey: review }, ['src/b.ts']), [], "only the review's files' notes");
     assert.deepEqual(
-      notesFor({ root, cwd, review: 'diff@feature-b' }, ['src/a.ts']),
+      notesFor({ root, cwd, reviewKey: 'diff@feature-b' }, ['src/a.ts']),
       [],
       "another branch's review has none",
     );
@@ -133,15 +133,15 @@ test("notes are kept per review, with paths from the repository's root, shown wi
 test("Clear saved data: this review's notes, or every review's", () => {
   const root = tempRoot();
   try {
-    assert.deepEqual(describeKinds({ root, key: null, review: null }).find((kind) => kind.id === 'notes')!.plans, {
+    assert.deepEqual(describeKinds({ root, key: null, reviewKey: null }).find((kind) => kind.id === 'notes')!.plans, {
       all: { count: 0, paths: [] },
     });
-    changeNotes({ root, cwd: root, review: 'diff@main' }, () => [
+    changeNotes({ root, cwd: root, reviewKey: 'diff@main' }, () => [
       { ...NOTE, file: 'a.ts' },
       { ...NOTE, id: 'n2', file: 'b.ts' },
     ]);
-    changeNotes({ root, cwd: root, review: 'pr-87' }, () => [{ ...NOTE, file: 'a.ts' }]);
-    const at = { root, key: 'diff@main', review: 'diff@main' };
+    changeNotes({ root, cwd: root, reviewKey: 'pr-87' }, () => [{ ...NOTE, file: 'a.ts' }]);
+    const at = { root, key: 'diff@main', reviewKey: 'diff@main' };
     assert.deepEqual(describeKinds(at).find((kind) => kind.id === 'notes')!.plans, {
       this: { count: 2, paths: ['.lens/notes/diff@main.json'] },
       all: { count: 3, paths: ['.lens/notes/diff@main.json', '.lens/notes/pr-87.json'] },
@@ -160,7 +160,7 @@ test("Clear saved data: this review's notes, or every review's", () => {
 test("/api/notes: a note is checked, kept, edited and resolved, and each answer is the review's notes", async () => {
   const root = tempRoot();
   let changes = 0;
-  const input = { root, cwd: root, review: 'diff@main', files: [{ file: 'src/a.ts' }] } as unknown as ViewerInput;
+  const input = { root, cwd: root, reviewKey: 'diff@main', files: [{ file: 'src/a.ts' }] } as unknown as ViewerInput;
   const routes = createNoteRoutes(
     () => input,
     () => changes++,

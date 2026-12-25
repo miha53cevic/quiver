@@ -16,7 +16,7 @@ function noteState(placed: PlacedNote | null): string {
 }
 
 /**
- * A note under its line, like a review comment: the reader's and the agent's concerns on the Summary tab are
+ * A note under its line, like a review comment: the reader's and the agent's concerns on the Review tab are
  * the same card, in the kind's signal color (--k). Past the gutter, to where the code
  * starts. A concern marked real has its color under it too; one whose lines aren't there as they were is
  * likely dealt with.

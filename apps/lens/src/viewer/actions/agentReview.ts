@@ -4,7 +4,7 @@
 import { commit, type ConcernMark, getState, type PanelDock, type PanelTab, update } from '../store.ts';
 import { type PlacedFinding, panelFills, panelShown, reviewPhase } from '../model/review.ts';
 import { unitById } from '../model/signals.ts';
-import { jumpToLine, landOn, loadSummary, stampWatcher } from './views.ts';
+import { jumpToLine, landOn, loadReview, stampWatcher } from './views.ts';
 import { openRemovedRow } from './folds.ts';
 import { openFile } from './tabs.ts';
 import { saveMark } from './marks.ts';
@@ -13,25 +13,22 @@ import { api, tracked } from './status.ts';
 import { check } from '../../ui/poll.ts';
 
 /** The picked agent starts writing the review; the stamp poll follows the run from there. */
-export function runAgentSummary(): Promise<boolean> {
-  return tracked(
-    { id: 'agent-summary', label: 'Starting the agent…', failed: "Couldn't start the agent" },
-    async () => {
-      await api('POST /api/agent/summary');
-      update({ agentRun: { running: true, error: null } });
-      void check(stampWatcher.id);
-    },
-  );
+export function runAgentReview(): Promise<boolean> {
+  return tracked({ id: 'agent-review', label: 'Starting the agent…', failed: "Couldn't start the agent" }, async () => {
+    await api('POST /api/agent/review');
+    update({ agentRun: { running: true, error: null } });
+    void check(stampWatcher.id);
+  });
 }
 
 /**
- * A worktree with the review's end checked out (the summary's `checkout`), made by lens or found: the
+ * A worktree with the review's end checked out (the review's `checkout`), made by lens or found: the
  * review can be written there. The desktop app opens the review in it, in a tab of its own.
  */
 export function reviewInWorktree(): Promise<boolean> {
   return tracked({ id: 'worktree', label: 'Making the worktree…', failed: "Couldn't make the worktree" }, async () => {
-    const { summary } = await api('POST /api/worktree');
-    update((state) => ({ data: { ...state.data, summary } }));
+    const { review } = await api('POST /api/worktree');
+    update((state) => ({ data: { ...state.data, review } }));
   });
 }
 
@@ -92,7 +89,7 @@ export function openReview(): void {
   const state = getState();
   if (reviewPhase(state) === 'done' && panelShown(state)) {
     setPanelClosed(false);
-    if (state.summaryDot) void loadSummary();
+    if (state.reviewDot) void loadReview();
     return;
   }
   document.getElementById('review-more')?.click();
@@ -100,7 +97,7 @@ export function openReview(): void {
 
 /** The newer review that waits on the server takes the place of the one shown (the panel's strip). */
 export function showNewerReview(): void {
-  void loadSummary();
+  void loadReview();
 }
 
 /**
@@ -129,7 +126,7 @@ export function openFinding(placed: PlacedFinding): void {
 
 /** A drawing's step: the line it cites in its unit, or the unit's first line when it cites none. */
 export function openCite(unitId: string, label: string | null): void {
-  const unit = unitById(getState().data.summary, unitId);
+  const unit = unitById(getState().data.review, unitId);
   if (!unit) return;
   const first = unit.changedLines[0] ?? unit.ranges[0]?.start;
   const line = label ?? (first !== undefined ? 'N' + first : null);

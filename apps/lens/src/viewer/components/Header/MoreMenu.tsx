@@ -6,7 +6,7 @@ import { Menu, MenuItem, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { openClearData } from '../../actions/clear.ts';
 
 /**
- * ⋯: actions only. The settings (the code's size, folding, what the code shows, the summary's and the
+ * ⋯: actions only. The settings (the code's size, folding, what the code shows, the review's and the
  * tabs' switches) are in Settings; then the folds' two, then the two that remove something.
  */
 export function MoreMenu() {

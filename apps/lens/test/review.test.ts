@@ -23,33 +23,33 @@ import {
   placedHash,
   removalAnchors,
   type UnitFileInput,
-} from '../src/cli-app/summary/units.ts';
+} from '../src/cli-app/review/units.ts';
 import { analyze } from '../src/cli-app/analyze.ts';
 import type { ViewerInput } from '../src/cli-app/render/web/server.ts';
 import {
   checkoutFirst,
-  summaryKey,
-  summaryPath,
+  reviewKeyFor,
+  reviewPath,
   readStored,
   writeStored,
   unitSetHash,
   type Bundle,
-} from '../src/cli-app/summary/store.ts';
-import { runSummary } from '../src/cli-app/summary/command.ts';
-import { validateResult } from '../src/cli-app/summary/validate.ts';
-import { LIMITS, prepareBundle, renderUnit } from '../src/cli-app/summary/bundle.ts';
-import { MAX_USAGES } from '../src/cli-app/summary/usages.ts';
-import { loadDiff, collectUnits, commitLog } from '../src/cli-app/summary/collect.ts';
-import { buildSummaryView } from '../src/cli-app/summary/view.ts';
-import { previewProblems, previewResponse, writeAssets } from '../src/cli-app/summary/previews.ts';
+} from '../src/cli-app/review/store.ts';
+import { runReview } from '../src/cli-app/review/command.ts';
+import { validateResult } from '../src/cli-app/review/validate.ts';
+import { LIMITS, prepareBundle, renderUnit } from '../src/cli-app/review/bundle.ts';
+import { MAX_USAGES } from '../src/cli-app/review/usages.ts';
+import { loadDiff, collectUnits, commitLog } from '../src/cli-app/review/collect.ts';
+import { buildReviewView } from '../src/cli-app/review/view.ts';
+import { previewProblems, previewResponse, writeAssets } from '../src/cli-app/review/previews.ts';
 import {
   buildPreviewsOn,
   checkView,
   readSettings,
   viewSettings,
   writeSettings,
-} from '../src/cli-app/summary/settings.ts';
-import { buildProgressReader } from '../src/cli-app/summary/progress.ts';
+} from '../src/cli-app/review/settings.ts';
+import { buildProgressReader } from '../src/cli-app/review/progress.ts';
 import { DEFAULT_CONFIG } from '../src/cli-app/config.ts';
 
 /** Builds a unit input from two versions of a file, via a real unified=0 diff. */
@@ -304,7 +304,7 @@ test("units: a method's decorator belongs to the method", async () => {
   );
 });
 
-test('the summary view leaves out deleted files, but keeps a function deleted from a file', async () => {
+test('the review view leaves out deleted files, but keeps a function deleted from a file', async () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-view-'));
   try {
     const units = [
@@ -314,7 +314,7 @@ test('the summary view leaves out deleted files, but keeps a function deleted fr
         inputFor('src/left.ts', 'export function a() {}\n\nexport function b() {}\n', 'export function a() {}\n'),
       )),
     ];
-    const view = buildSummaryView({ root, cwd: root, command: 'diff', args: [], units });
+    const view = buildReviewView({ root, cwd: root, command: 'diff', args: [], units });
     const ids = view.units.map((unit) => unit.id);
     assert.ok(!ids.some((id) => id.startsWith('src/gone.ts')), 'the deleted file');
     assert.ok(ids.includes('src/left.ts#b'), 'a deleted function is still a change to read');
@@ -342,7 +342,7 @@ test('a deleted file opens in the Code view: no lines of its own, its old text o
       ['HEAD'],
       dir,
       { ...DEFAULT_CONFIG, exclude: ['*.lock'] },
-      { withSummary: false },
+      { withReview: false },
     );
     const gone = input.files.find((file) => file.file === 'src/gone.ts')!;
     assert.equal(gone.status, 'deleted');
@@ -358,19 +358,19 @@ test('a deleted file opens in the Code view: no lines of its own, its old text o
   }
 });
 
-test('the summary view puts each unit in one flow, and files import-only units under Housekeeping', async () => {
+test('the review view puts each unit in one flow, and files import-only units under Housekeeping', async () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-view-'));
   try {
     const units = await unitsFor(inputFor('src/repo.ts', OLD_REPO, NEW_REPO));
-    const key = buildSummaryView({ root, cwd: root, command: 'diff', args: [], units }).key;
+    const key = buildReviewView({ root, cwd: root, command: 'diff', args: [], units }).key;
     const flows = (stored: { title: string; path: string; units: Record<string, string> }[]) => {
       writeStored(root, key, { version: 2, updatedAt: '', units: {}, flows: stored });
-      return buildSummaryView({ root, cwd: root, command: 'diff', args: [], units }).flows.map((f) => [
+      return buildReviewView({ root, cwd: root, command: 'diff', args: [], units }).flows.map((f) => [
         f.title,
         Object.keys(f.units).map((id) => id.split('#')[1]),
       ]);
     };
-    // an older summary listing findOrders twice: the first flow keeps it
+    // an older review listing findOrders twice: the first flow keeps it
     assert.deepEqual(
       flows([
         { title: 'Paging', path: 'a', units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b' } },
@@ -403,18 +403,18 @@ test('the summary view puts each unit in one flow, and files import-only units u
   }
 });
 
-test('readStored tolerates a summary.json without flows, or with a malformed overview', () => {
+test('readStored tolerates a review.json without flows, or with a malformed overview', () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-store-'));
   try {
     writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2, units: {} }));
+    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2, units: {} }));
     assert.deepEqual(readStored(root, 'diff')?.flows, []);
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2, units: {}, overview: { what: 42 } }));
+    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2, units: {}, overview: { what: 42 } }));
     assert.equal(readStored(root, 'diff')?.overview, undefined);
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 2 }));
+    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2 }));
     assert.equal(readStored(root, 'diff'), null);
     // version 1 (headlines, gists, When / Before / Now) isn't read: the diff is reviewed again
-    writeFileSync(summaryPath(root, 'diff'), JSON.stringify({ version: 1, units: {}, flows: [] }));
+    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 1, units: {}, flows: [] }));
     assert.equal(readStored(root, 'diff'), null);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -427,7 +427,7 @@ test("readStored leaves out a unit stored without its anchor: its labels can't b
     const unit = { breaks: [], concerns: [], hash: 'h' };
     writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
     writeFileSync(
-      summaryPath(root, 'diff'),
+      reviewPath(root, 'diff'),
       JSON.stringify({ version: 2, units: { a: unit, b: { ...unit, anchor: { n: 3, o: 0 } } } }),
     );
     assert.deepEqual(Object.keys(readStored(root, 'diff')!.units), ['b']);
@@ -445,8 +445,8 @@ test('submit finds a bundle whose key ends in .json', async () => {
     git('init', '-q', '-b', 'notes.json'); // the key ends in its branch
     writeFileSync(join(dir, 'package.json'), '{}\n');
     git('add', '-A');
-    await runSummary(['prepare', '--staged'], dir);
-    const bundle = join(dir, '.lens/summary/diff-staged@notes.json');
+    await runReview(['prepare', '--staged'], dir);
+    const bundle = join(dir, '.lens/review/diff-staged@notes.json');
     writeFileSync(
       join(bundle, 'result.json'),
       JSON.stringify({
@@ -455,7 +455,7 @@ test('submit finds a bundle whose key ends in .json', async () => {
         },
       }),
     );
-    await runSummary(['submit', '.lens/summary/diff-staged@notes.json'], dir);
+    await runReview(['submit', '.lens/review/diff-staged@notes.json'], dir);
     assert.ok(readStored(dir, 'diff-staged@notes.json')?.units['package.json#(file)']);
   } finally {
     console.log = log;
@@ -472,9 +472,9 @@ test('a submit that asks for fixes keeps the run shown until one that asks for n
     git('init', '-q', '-b', 'main');
     writeFileSync(join(dir, 'package.json'), '{}\n');
     git('add', '-A');
-    await runSummary(['prepare', '--staged'], dir);
+    await runReview(['prepare', '--staged'], dir);
     const key = 'diff-staged@main';
-    const folder = join(dir, '.lens/summary', key);
+    const folder = join(dir, '.lens/review', key);
     const read = buildProgressReader(dir, key);
     const unit = { breaks: [], concerns: [] };
     const overview = { what: 'Adds a package.json.' };
@@ -483,16 +483,16 @@ test('a submit that asks for fixes keeps the run shown until one that asks for n
       join(folder, 'result.json'),
       JSON.stringify({ units: { 'package.json#(file)': unit }, overview, flows: [{ title: 'x' }] }),
     );
-    await runSummary(['submit', folder], dir);
+    await runReview(['submit', folder], dir);
     assert.equal(read()?.stage, 'fixes', 'the agent was told to fix and submit again');
 
     // no write for minutes after it: the agent left the fixes, and the run is over
     const before = (Date.now() - 4 * 60 * 1000) / 1000;
-    for (const name of ['bundle.json', 'summary.json', 'submit.json']) utimesSync(join(folder, name), before, before);
+    for (const name of ['bundle.json', 'review.json', 'submit.json']) utimesSync(join(folder, name), before, before);
     assert.equal(buildProgressReader(dir, key)(), null, 'fixes left: done');
 
     writeFileSync(join(folder, 'result.json'), JSON.stringify({ units: {}, overview }));
-    await runSummary(['submit', folder], dir);
+    await runReview(['submit', folder], dir);
     assert.equal(read(), null, 'a clean submit: done');
   } finally {
     console.log = log;
@@ -500,17 +500,17 @@ test('a submit that asks for fixes keeps the run shown until one that asks for n
   }
 });
 
-test('summaryKey is readable and filesystem-safe', () => {
-  assert.equal(summaryKey('diff', []), 'diff');
-  assert.equal(summaryKey('diff', ['--staged']), 'diff-staged');
-  assert.equal(summaryKey('pr', ['87']), 'pr-87');
-  assert.equal(summaryKey('pr', ['https://github.com/o/r/pull/87/files']), 'pr-87', 'URL and number share a key');
-  assert.equal(summaryKey('diff', ['main...feature/x']), 'diff-main...feature-x');
-  assert.ok(summaryKey('diff', ['a'.repeat(100)]).length <= 60);
-  assert.equal(summaryKey('diff', ['main'], 'features/x'), 'diff-main@features-x', 'a diff names its branch');
-  assert.equal(summaryKey('diff', [], 'main'), 'diff@main');
-  assert.equal(summaryKey('pr', ['87'], 'main'), 'pr-87', 'a PR is the same on any branch');
-  assert.notEqual(summaryKey('diff', ['a'.repeat(100)], 'x'), summaryKey('diff', ['a'.repeat(100)], 'y'));
+test('reviewKeyFor is readable and filesystem-safe', () => {
+  assert.equal(reviewKeyFor('diff', []), 'diff');
+  assert.equal(reviewKeyFor('diff', ['--staged']), 'diff-staged');
+  assert.equal(reviewKeyFor('pr', ['87']), 'pr-87');
+  assert.equal(reviewKeyFor('pr', ['https://github.com/o/r/pull/87/files']), 'pr-87', 'URL and number share a key');
+  assert.equal(reviewKeyFor('diff', ['main...feature/x']), 'diff-main...feature-x');
+  assert.ok(reviewKeyFor('diff', ['a'.repeat(100)]).length <= 60);
+  assert.equal(reviewKeyFor('diff', ['main'], 'features/x'), 'diff-main@features-x', 'a diff names its branch');
+  assert.equal(reviewKeyFor('diff', [], 'main'), 'diff@main');
+  assert.equal(reviewKeyFor('pr', ['87'], 'main'), 'pr-87', 'a PR is the same on any branch');
+  assert.notEqual(reviewKeyFor('diff', ['a'.repeat(100)], 'x'), reviewKeyFor('diff', ['a'.repeat(100)], 'y'));
 });
 
 function fixtureRoot(): string {
@@ -598,10 +598,10 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
             concerns: 'a bug',
             breaks: [
               {
-                summary: 'caller gets 50',
+                text: 'caller gets 50',
                 callers: ['src/jobs.ts:2', 'src/jobs.ts:3', 'src/nope.ts:1', '../etc/passwd:1'],
               },
-              { summary: 'all bad', callers: ['src/jobs.ts:99'] },
+              { text: 'all bad', callers: ['src/jobs.ts:99'] },
             ],
           }),
           'src/repo.ts#toOrder': 'reviewed',
@@ -625,7 +625,7 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
     const find = out.stored.units['src/repo.ts#findOrders'];
     assert.equal(find.hash, 'h1');
     assert.deepEqual(find.concerns, []);
-    assert.deepEqual(find.breaks, [{ summary: 'caller gets 50', callers: ['src/jobs.ts:2'] }]);
+    assert.deepEqual(find.breaks, [{ text: 'caller gets 50', callers: ['src/jobs.ts:2'] }]);
     assert.equal(out.stored.units['src/repo.ts#fetchAll'].renamedFrom, 'src/repo.ts#getAll');
     assert.deepEqual(
       out.stored.flows.map((f) => f.title),
@@ -656,7 +656,7 @@ test('validate: callers are stored trimmed; over-long flow layers are reported',
     const out = validateResult(
       BUNDLE,
       {
-        units: { 'src/repo.ts#findOrders': ok({ breaks: [{ summary: 's', callers: ['  src/jobs.ts:2 '] }] }) },
+        units: { 'src/repo.ts#findOrders': ok({ breaks: [{ text: 's', callers: ['  src/jobs.ts:2 '] }] }) },
         flows: [
           {
             title: 'F',
@@ -746,7 +746,7 @@ test('validate: flows keep priority and why; bad ones are reported; coverage cou
   const reasons = out.dropped.join('\n');
   assert.match(reasons, /"Odd": priority must be 1, 2 or 3/);
   assert.match(reasons, /"Odd": why 101 chars, max 100/);
-  assert.deepEqual(out.coverage, { summarized: 3, inFlows: 3, outside: [], advice: [] });
+  assert.deepEqual(out.coverage, { reviewed: 3, inFlows: 3, outside: [], advice: [] });
   // a flow without a usable title or path: each bad field, by how much, and what it took with it
   const long = 'Prepare lists callers and files housekeeping';
   const bad = validateResult(
@@ -856,7 +856,7 @@ test("validate: Housekeeping may hold one unit; lens's own housekeeping units co
     out.stored.flows.map((f) => f.title),
     ['Paging', 'Housekeeping'],
   );
-  assert.deepEqual(out.coverage, { summarized: 5, inFlows: 5, outside: [], advice: [] });
+  assert.deepEqual(out.coverage, { reviewed: 5, inFlows: 5, outside: [], advice: [] });
 });
 
 test('validate: advice for flows that look split up — inside one file, or too small', () => {
@@ -1159,7 +1159,7 @@ test("validate: the overview is stored with the diff's hash; an over-long one is
 });
 
 test('prepare → submit → view round trip, with re-prepare skipping done units and stale marks', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lens-summary-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
     git('init', '-q', '-b', 'main');
@@ -1190,7 +1190,7 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
       sources,
     };
     const first = prepareBundle(prep);
-    // the import-only module unit is lens's to summarize, not the agent's
+    // the import-only module unit is lens's to review, not the agent's
     assert.equal(first.todo, units.length - 1);
     assert.equal(first.done, 1);
     assert.equal(readFileSync(join(diff.root, '.lens/.gitignore'), 'utf8').trim().split('\n').pop(), '*');
@@ -1215,7 +1215,7 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
             concerns: [
               { kind: 'question', text: 'Is 50 the right default?', line: find.labels.find((l) => l.startsWith('N'))! },
             ],
-            breaks: [{ summary: 'job gets 50', callers: ['src/jobs.ts:2'] }],
+            breaks: [{ text: 'job gets 50', callers: ['src/jobs.ts:2'] }],
           }),
         },
         overview: { what: 'Pages orders by default.' },
@@ -1239,12 +1239,12 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     assert.doesNotMatch(leftover.instructions, /final pass/);
     writeStored(diff.root, 'diff-staged@main', outcome.stored);
 
-    const view = buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
+    const view = buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
     const v = view.units.find((u) => u.id === 'src/repo.ts#findOrders')!;
     assert.equal(view.command, '/lens-review --staged');
     assert.deepEqual(view.overview, { what: 'Pages orders by default.', title: null, stale: false });
     assert.equal(v.stale, false);
-    assert.equal(v.summary?.breaks[0].callers[0].lines.find((l) => l.n === 2)?.text, 'const o = await findOrders(u);');
+    assert.equal(v.review?.breaks[0].callers[0].lines.find((l) => l.n === 2)?.text, 'const o = await findOrders(u);');
     // removed blocks arrive with the shown line they display after (removalAnchors)
     const source = units.find((u) => u.id === v.id)!;
     assert.ok(v.removals.length > 0);
@@ -1253,11 +1253,11 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
       [...removalAnchors(source)].flatMap(([anchor, blocks]) => blocks.map((b) => [anchor, b.oldStart])),
     );
 
-    // the code changes after the summary: the unit goes stale
+    // the code changes after the review: the unit goes stale
     writeFileSync(join(dir, 'src/repo.ts'), NEW_REPO.replace('50', '25'));
     git('add', '-A');
     const later = await collectUnits(await loadDiff('diff', ['--staged'], dir, DEFAULT_CONFIG), DEFAULT_CONFIG, dir);
-    const staleView = buildSummaryView({
+    const staleView = buildReviewView({
       root: diff.root,
       cwd: dir,
       command: 'diff',
@@ -1266,13 +1266,13 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     });
     const s = staleView.units.find((u) => u.id === 'src/repo.ts#findOrders')!;
     assert.equal(s.stale, true);
-    assert.equal(s.summary, null);
+    assert.equal(s.review, null);
     assert.equal(staleView.overview?.stale, true);
     assert.ok(readStored(diff.root, 'diff-staged@main'));
 
     // on another branch the same arguments are another review: nothing of main's is stale there
     git('checkout', '-q', '-b', 'other');
-    const elsewhere = buildSummaryView({
+    const elsewhere = buildReviewView({
       root: diff.root,
       cwd: dir,
       command: 'diff',
@@ -1281,13 +1281,13 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     });
     assert.equal(elsewhere.key, 'diff-staged@other');
     assert.deepEqual(
-      elsewhere.units.filter((u) => u.stale || u.summary),
+      elsewhere.units.filter((u) => u.stale || u.review),
       [],
     );
     assert.equal(elsewhere.overview, null);
     git('checkout', '-q', 'main');
 
-    // every unit summarized, only the overview out of date: prepare asks for it alone
+    // every unit reviewed, only the overview out of date: prepare asks for it alone
     const laterPrep = { ...prep, units: later, sources: new Map([['src/repo.ts', NEW_REPO.replace('50', '25')]]) };
     const laterBundle = JSON.parse(readFileSync(join(prepareBundle(laterPrep).dir, 'bundle.json'), 'utf8')) as Bundle;
     const all = validateResult(
@@ -1314,8 +1314,8 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
   }
 });
 
-test('prepare summarizes import-only units itself, and lists the lines outside the diff that name each unit', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lens-summary-'));
+test('prepare reviews import-only units itself, and lists the lines outside the diff that name each unit', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
     git('init', '-q', '-b', 'main');
@@ -1357,7 +1357,7 @@ test('prepare summarizes import-only units itself, and lists the lines outside t
     const tasks = readFileSync(join(result.dir, 'tasks.md'), 'utf8');
     const bundle = JSON.parse(readFileSync(join(result.dir, 'bundle.json'), 'utf8')) as Bundle;
 
-    // the import-only unit: summarized and done, out of the tasks, and the pass still sees the whole diff
+    // the import-only unit: reviewed and done, out of the tasks, and the pass still sees the whole diff
     assert.deepEqual(
       units.filter((unit) => unit.importsOnly).map((unit) => unit.id),
       ['src/util.ts#(module)'],
@@ -1368,7 +1368,7 @@ test('prepare summarizes import-only units itself, and lists the lines outside t
     const stored = readStored(diff.root, key)!.units['src/util.ts#(module)'];
     assert.deepEqual([stored.breaks, stored.concerns], [[], []]);
     assert.equal(bundle.wholeDiff, true);
-    assert.match(result.instructions, /lens summarizes the 1 import-only or formatting-only one itself/);
+    assert.match(result.instructions, /lens reviews the 1 import-only or formatting-only one itself/);
     assert.match(result.instructions, /^## Flows$/m);
 
     // second's callers, capped, without the README; third has none
@@ -1389,7 +1389,7 @@ test('prepare summarizes import-only units itself, and lists the lines outside t
     // prepared again, the filed unit stays done, and the pass still sees the whole diff
     const again = prepareBundle(prep);
     assert.equal(again.todo, units.length - 1);
-    assert.doesNotMatch(again.instructions, /already summarized/);
+    assert.doesNotMatch(again.instructions, /already reviewed/);
     assert.match(again.instructions, /^## Flows$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -1421,8 +1421,8 @@ test('units: a unit that only moved keeps its hash, and its anchor moves with it
   assert.notEqual(changed.hash, alone.hash, 'other code: another hash');
 });
 
-test("a summary moves with its unit: another unit's edit above it keeps it, its labels shifted; a moved caller doesn't", async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lens-summary-'));
+test("a review moves with its unit: another unit's edit above it keeps it, its labels shifted; a moved caller doesn't", async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   const key = 'diff-staged@main';
   try {
@@ -1451,7 +1451,7 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
         sources: new Map(Object.entries(files)),
       };
       const view = () =>
-        buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units }).units.find(
+        buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units }).units.find(
           (unit) => unit.name === 'second',
         )!;
       return { root: diff.root, units, prep, view };
@@ -1468,7 +1468,7 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
               { kind: 'question', text: 'is tripling meant?', line: 'N5' },
               { kind: 'bug', text: 'triples it', line: 'N6' },
             ],
-            breaks: [{ summary: 'x is 3, not 2', callers: ['src/jobs.ts:2'] }],
+            breaks: [{ text: 'x is 3, not 2', callers: ['src/jobs.ts:2'] }],
           }),
         },
       },
@@ -1483,7 +1483,7 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
     const moved = two.view();
     assert.equal(moved.stale, false);
     assert.deepEqual(
-      moved.summary?.concerns.map((concern) => concern.line),
+      moved.review?.concerns.map((concern) => concern.line),
       ['N6', 'N7'],
     );
     assert.equal(
@@ -1496,27 +1496,23 @@ test("a summary moves with its unit: another unit's edit above it keeps it, its 
     assert.equal(again.todo, 1, 'first is asked for');
     assert.equal(readStored(two.root, key)!.units['src/math.ts#second'].concerns[1].line, 'N6', 'stored as written');
 
-    // lines above the caller: line 2 no longer mentions second, so the summary is written again
+    // lines above the caller: line 2 no longer mentions second, so the review is written again
     const three = await stage({
       'src/math.ts': MATH_BOTH,
       'src/jobs.ts': "// jobs\n// run nightly\nimport { second } from './math';\nexport const x = second(1);\n",
     });
     assert.equal(three.view().stale, true);
-    assert.equal(three.view().summary, null);
+    assert.equal(three.view().review, null);
     const redo = prepareBundle(three.prep);
     assert.equal(redo.done, 0);
-    assert.equal(
-      readStored(three.root, key)!.units['src/math.ts#second'],
-      undefined,
-      'no longer counted as summarized',
-    );
+    assert.equal(readStored(three.root, key)!.units['src/math.ts#second'], undefined, 'no longer counted as reviewed');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test('pseudocode: asked for while on, shown with its flow, stale once a unit it cites changes, gone once all have', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lens-summary-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
     git('init', '-q', '-b', 'main');
@@ -1543,7 +1539,7 @@ test('pseudocode: asked for while on, shown with its flow, stale once a unit it 
         units,
         sources: new Map([['src/math.ts', text]]),
       };
-      const view = () => buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
+      const view = () => buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
       return { root: diff.root, prep, view };
     };
 
@@ -1601,7 +1597,7 @@ test('pseudocode: asked for while on, shown with its flow, stale once a unit it 
 /** A validate fixture with the agent's preview files in the bundle's previews/ folder. */
 function previewRoot(files: Record<string, string>): string {
   const root = fixtureRoot();
-  const dir = join(root, '.lens/summary/diff-staged/previews');
+  const dir = join(root, '.lens/review/diff-staged/previews');
   mkdirSync(dir, { recursive: true });
   for (const [name, html] of Object.entries(files)) writeFileSync(join(dir, name), html);
   return root;
@@ -1637,7 +1633,7 @@ test("validate: a preview is checked and kept by its content's hash; a bad one s
           entry({ title: 'Remote', now: 'previews/remote.html' }),
           entry({ title: 'Stranger', now: 'previews/stranger.html' }),
           entry({ title: 'Handler', now: 'previews/handler.html' }),
-          entry({ title: 'Outside', now: '../summary.json' }),
+          entry({ title: 'Outside', now: '../review.json' }),
           entry({ title: 'Missing', now: 'previews/nope.html' }),
           entry({ title: 'Unknown', units: ['src/other.ts#x'] }),
         ],
@@ -1883,7 +1879,7 @@ test("writeAssets keeps the previews' files and drops the ones no preview names;
         ['fedcba9876543210.html', 'old'],
       ]),
     );
-    const assets = join(root, '.lens/summary/diff-x/assets');
+    const assets = join(root, '.lens/review/diff-x/assets');
     assert.ok(existsSync(join(assets, '0123456789abcdef.html')));
     assert.ok(!existsSync(join(assets, 'fedcba9876543210.html')), 'a file no stored preview names is dropped');
 
@@ -1933,7 +1929,7 @@ test("Build previews: the reader's switch in ~/.lens/settings.json wins over the
 });
 
 test("Settings' reveal: the file made when nothing was set yet, and shown in Finder or Explorer", async () => {
-  const { revealCommand, revealSettings, settingsPath } = await import('../src/cli-app/summary/settings.ts');
+  const { revealCommand, revealSettings, settingsPath } = await import('../src/cli-app/review/settings.ts');
   const root = mkdtempSync(join(tmpdir(), 'lens-reveal-'));
   process.env.LENS_HOME = join(root, 'home');
   try {
@@ -2029,7 +2025,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     assert.match(on.instructions, /A preview is a screen, never a component/);
     assert.ok(existsSync(join(on.dir, 'previews')), "a folder for the agent's files");
 
-    // the agent summarizes every unit, writes the flows and the overview, and draws the page
+    // the agent reviews every unit, writes the flows and the overview, and draws the page
     const page = units.find((u) => u.name === 'OrdersPage')!;
     writeFileSync(
       join(on.dir, 'previews/orders.html'),
@@ -2053,7 +2049,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     writeAssets(diff.root, 'diff-staged@main', outcome.stored, outcome.assets);
     assert.match(prepareBundle({ ...prep, drawings: true }).instructions, /Nothing to do/, 'drawn: no final pass');
 
-    const view = buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
+    const view = buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
     assert.deepEqual(view.previews, [
       {
         title: 'Orders page',
@@ -2065,7 +2061,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     ]);
     assert.equal(previewResponse(diff.root, view.key, outcome.stored.previews![0].now).status, 200);
 
-    // a summary written with Build previews off, then switched on: the final pass asks for the drawings alone
+    // a review written with Build previews off, then switched on: the final pass asks for the drawings alone
     const undrawn = { ...outcome.stored, drawn: undefined };
     writeStored(diff.root, 'diff-staged@main', undrawn);
     const drawOnly = prepareBundle({ ...prep, drawings: true });
@@ -2089,7 +2085,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     git('add', '-A');
     const later = await collectUnits(await loadDiff('diff', ['--staged'], dir, DEFAULT_CONFIG), DEFAULT_CONFIG, dir);
     assert.deepEqual(
-      buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units: later }).previews,
+      buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units: later }).previews,
       [],
     );
   } finally {
@@ -2098,7 +2094,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
 });
 
 test('an untracked file of a working-tree diff gets units like any added file', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lens-summary-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
     git('init', '-q');
@@ -2128,7 +2124,7 @@ test('an untracked file of a working-tree diff gets units like any added file', 
   }
 });
 
-test("a summary run's progress: units in, then the final pass, then nothing; a stopped run stays shown", () => {
+test("a review run's progress: units in, then the final pass, then nothing; a stopped run stays shown", () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-progress-'));
   try {
     const key = 'diff';
@@ -2153,25 +2149,25 @@ test("a summary run's progress: units in, then the final pass, then nothing; a s
       createdAt: '',
       units: [unit('a'), unit('b'), unit('c')],
     };
-    mkdirSync(join(root, '.lens', 'summary', key), { recursive: true });
-    writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(bundle));
+    mkdirSync(join(root, '.lens', 'review', key), { recursive: true });
+    writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(bundle));
     const where = () => {
       const build = read();
       return build && { done: build.done, total: build.total, stage: build.stage };
     };
     assert.deepEqual(where(), { done: 0, total: 3, stage: 'changes' });
 
-    const summary = (_name: string, hash: string) => ({
+    const review = (_name: string, hash: string) => ({
       breaks: [],
       concerns: [],
       hash,
       anchor: { n: 1, o: 0 },
     });
-    const units = { a: summary('A', 'h-a'), b: summary('B', 'h-b'), c: summary('C', 'stale') };
+    const units = { a: review('A', 'h-a'), b: review('B', 'h-b'), c: review('C', 'stale') };
     writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
-    assert.deepEqual(where(), { done: 2, total: 3, stage: 'changes' }, "a summary for other code doesn't count");
+    assert.deepEqual(where(), { done: 2, total: 3, stage: 'changes' }, "a review for other code doesn't count");
 
-    units.c = summary('C', 'h-c');
+    units.c = review('C', 'h-c');
     writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
     assert.deepEqual(where(), { done: 3, total: 3, stage: 'story' }, 'every unit in: flows and the overview left');
 
@@ -2182,25 +2178,25 @@ test("a summary run's progress: units in, then the final pass, then nothing; a s
 
     // what's left names what the agent is on: drawings once the story is in, and not once they are
     const left = { ...bundle, drawings: true, pseudocode: true };
-    writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(left));
+    writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(left));
     assert.equal(where()?.stage, 'drawings');
     const drawn = unitSetHash(bundle.units);
     writeStored(root, key, { version: 2, updatedAt: '1b', units, flows: [flow], overview, drawn });
     assert.equal(where()?.stage, 'story', 'only the pseudocode left: still the story pass');
     const pseudocodeLeft = { ...bundle, pseudocode: true };
-    writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(pseudocodeLeft));
+    writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(pseudocodeLeft));
     writeStored(root, key, { version: 2, updatedAt: '1c', units, flows: [flow], overview });
     assert.equal(where()?.stage, 'story', 'pseudocode asked for and not written: the run goes on');
     const pseudocoded = unitSetHash(bundle.units);
     writeStored(root, key, { version: 2, updatedAt: '1d', units, flows: [flow], overview, pseudocoded });
     assert.equal(read(), null, 'written: done');
-    writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(left));
+    writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(left));
     writeStored(root, key, { version: 2, updatedAt: '1e', units, flows: [flow], overview, drawn });
 
     // what lens writes itself isn't the agent's work, and the run says how long the agent has been quiet
     const filed = { ...bundle, units: [...bundle.units, { ...unit('d'), importsOnly: true }], drawings: true };
-    writeFileSync(join(root, '.lens', 'summary', key, 'bundle.json'), JSON.stringify(filed));
-    writeStored(root, key, { version: 2, updatedAt: '2', units: { d: summary('D', 'h-d') }, flows: [] });
+    writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(filed));
+    writeStored(root, key, { version: 2, updatedAt: '2', units: { d: review('D', 'h-d') }, flows: [] });
     const quiet = read();
     assert.deepEqual([quiet?.done, quiet?.total, quiet?.drawings], [0, 3, true]);
     assert.ok(quiet!.quietMs >= 0 && quiet!.quietMs < 60_000, 'written just now');
@@ -2227,7 +2223,7 @@ test('a refresh keeps what it made of a file that is the same, and makes again w
 
     const fileOf = (input: ViewerInput, path: string) => input.files.find((file) => file.file === path)!;
     const unitsOf = (input: ViewerInput, path: string) =>
-      input.summary!.units.filter((unit) => unit.file === path).map((unit) => unit.hash);
+      input.review!.units.filter((unit) => unit.file === path).map((unit) => unit.hash);
     const first = await analyze('diff', [], dir, DEFAULT_CONFIG);
     writeFileSync(join(dir, 'src/other.ts'), '// a guard\nexport function other() {\n  return 3;\n}\n');
     const second = await analyze('diff', [], dir, DEFAULT_CONFIG, { previous: first });
@@ -2241,7 +2237,7 @@ test('a refresh keeps what it made of a file that is the same, and makes again w
       second.files.map(({ source: _, ...file }) => file),
       fresh.files.map(({ source: _, ...file }) => file),
     );
-    assert.deepEqual(second.summary!.units, fresh.summary!.units);
+    assert.deepEqual(second.review!.units, fresh.review!.units);
 
     // another config: nothing is kept
     const folded = await analyze('diff', [], dir, { ...DEFAULT_CONFIG, foldLevel: 2 }, { previous: second });
@@ -2251,7 +2247,7 @@ test('a refresh keeps what it made of a file that is the same, and makes again w
   }
 });
 
-test("a branch diff isn't summarized until that branch is checked out; a PR, the working tree and the index are", async () => {
+test("a branch diff isn't reviewed until that branch is checked out; a PR, the working tree and the index are", async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lens-checkout-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
@@ -2276,25 +2272,22 @@ test("a branch diff isn't summarized until that branch is checked out; a PR, the
     assert.equal(uncheckedOutRevision(['feature'], dir), null, 'one revision: the working tree');
     assert.equal(uncheckedOutRevision([], dir), null);
     assert.equal(uncheckedOutRevision(['--staged'], dir), null, 'the index');
-    assert.equal(checkoutFirst(dir, 'pr', ['87']), null, 'a PR is summarized from anywhere');
+    assert.equal(checkoutFirst(dir, 'pr', ['87']), null, 'a PR is reviewed from anywhere');
 
     // prepare refuses, saying what to run; nothing is written
-    await assert.rejects(
-      runSummary(['prepare', 'main...feature'], dir),
-      /isn't checked out[\s\S]*git checkout feature/,
-    );
-    assert.equal(existsSync(join(dir, '.lens', 'summary')), false);
+    await assert.rejects(runReview(['prepare', 'main...feature'], dir), /isn't checked out[\s\S]*git checkout feature/);
+    assert.equal(existsSync(join(dir, '.lens', 'review')), false);
     const diff = await loadDiff('diff', ['main...feature'], dir, DEFAULT_CONFIG);
     const units = await collectUnits(diff, DEFAULT_CONFIG, dir);
-    const view = (args: string[]) => buildSummaryView({ root: diff.root, cwd: dir, command: 'diff', args, units });
+    const view = (args: string[]) => buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args, units });
     assert.deepEqual(
       view(['main...feature']).checkout,
       { branch: 'feature', worktree: null },
-      'the Summary tab says the same',
+      'the Review tab says the same',
     );
-    // the viewer's own summary, which the page polls
+    // the viewer's own review, which the page polls
     const open = await analyze('diff', ['main...feature'], dir, DEFAULT_CONFIG);
-    assert.equal(open.summary?.checkout?.branch, 'feature');
+    assert.equal(open.review?.checkout?.branch, 'feature');
 
     // the branch is checked out in another worktree: git won't check it out here, so lens says where it is
     const there = realpathSync.native(dir) + '-feature';
@@ -2305,27 +2298,27 @@ test("a branch diff isn't summarized until that branch is checked out; a PR, the
         worktree: { root: toPosix(there), command: `cd ${toPosix(there)} && lens diff main...feature` },
       });
       await assert.rejects(
-        runSummary(['prepare', 'main...feature'], dir),
-        /checked out in [^\n]*-feature: a summary is written from the code on disk there/,
+        runReview(['prepare', 'main...feature'], dir),
+        /checked out in [^\n]*-feature: a review is written from the code on disk there/,
       );
     } finally {
       git('worktree', 'remove', '--force', there);
     }
 
-    // checked out, the same diff is summarized as any other
+    // checked out, the same diff is reviewed as any other
     git('checkout', '-q', 'feature');
     assert.equal(view(['main...feature']).checkout, null);
     // and the open viewer follows, though the diff is the same: read under the branch's key now
-    const followed = open.latestSummary!();
+    const followed = open.latestReview!();
     assert.equal(followed.checkout, null);
-    assert.equal(followed.key, summaryKey('diff', ['main...feature'], 'feature'));
-    assert.notEqual(followed.key, open.summary?.key);
+    assert.equal(followed.key, reviewKeyFor('diff', ['main...feature'], 'feature'));
+    assert.notEqual(followed.key, open.review?.key);
     assert.equal(uncheckedOutRevision(['main', 'HEAD~1'], dir), null, 'counted from HEAD: no checkout puts it on disk');
     const lines: string[] = [];
     const log = console.log;
     console.log = (line: string) => lines.push(line);
     try {
-      await runSummary(['prepare', 'main...feature'], dir);
+      await runReview(['prepare', 'main...feature'], dir);
     } finally {
       console.log = log;
     }

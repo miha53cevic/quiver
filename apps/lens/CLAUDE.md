@@ -22,7 +22,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 ## Layout
 
 ```
-src/cli-app/   the `lens` command: analysis, git, summary/ask modes, the viewer's server
+src/cli-app/   the `lens` command: analysis, git, review/ask modes, the viewer's server
 src/ui/        shared by every page: its stylesheets, ReviewSkeleton, the polling loop
 src/viewer/    the React page the server bundles and serves
 src/desktop/   the Electron app: runs the command and shows its viewer
@@ -47,7 +47,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 - **The API is a contract** (`src/cli-app/api/contract.ts`): each route (`'POST /api/notes/:id'`) with its body and answer. The server registers it with `router.json(route, parse, run)`, the page calls `api(route, …)`. A new endpoint starts there; wire types live there. `test/api.test.ts` checks both sides; `test/payload.test.ts` snapshots the payload's shape (`--update-snapshots` to rewrite). Only non-JSON is `router.raw`.
 - **Never stale code**: each analysis has an id and the viewer applies tokens only for its own (the code is drawn from the tokens' text). A refresh reuses tokens, folds and units only when path, text (and diff, and config) are unchanged, compared whole, never by hash or time. Blobs are read fresh every analysis; one that doesn't come back whole is an error.
 - **The status bar** says whether something runs or failed, so everything that talks to the server goes through `actions/status.ts`: `api` / `request` / `reach`, never bare `fetch` (except shutdown; `test/rules.test.ts`). Wrap slow work in `tracked({ id, label, failed }, work)`; wait on it with `isBusy`; report with `noteDone`; don't catch an error only to log it. What the bar shows comes from `STATUS_SOURCES` and `NOTICE_SOURCES` in `model/status.ts`; a new kind is a new source there. A notice must be true while shown.
-- **Storage**: the browser keeps nothing (no `localStorage`/`sessionStorage`/IndexedDB; `test/rules.test.ts`). Per review (key `reviewKey`, as summaries): viewed marks and verdicts in `.lens/marks/`, notes in `.lens/notes/`, served in the payload; a change updates state, then posts the one change. Per repository: the review panel's dock, sizes and whether it's closed in `.lens/view.json` (`repoView.ts`, posted to `/api/repo-view`, served as `repoView`), over the view setting `panelDock`. Per machine: view settings in `~/.lens/settings.json` (`view`, posted as diffs to `/api/view`; `LENS_HOME` moves the folder, and `test/fixtures/home.ts` points tests at a temp one). Cookies, read by the server so the page arrives right: `lens-theme` (also painted on `<html>` by `renderPage`), `lens-code-size` (`--text-code`), `lens-code-font` (`--font-code`), `lens-ui-zoom` (CSS `zoom` + `--ui-zoom`).
+- **Storage**: the browser keeps nothing (no `localStorage`/`sessionStorage`/IndexedDB; `test/rules.test.ts`). Per review (key `reviewKey`, as the agent's reviews): viewed marks and verdicts in `.lens/marks/`, notes in `.lens/notes/`, served in the payload; a change updates state, then posts the one change. Per repository: the review panel's dock, sizes and whether it's closed in `.lens/view.json` (`repoView.ts`, posted to `/api/repo-view`, served as `repoView`), over the view setting `panelDock`. Per machine: view settings in `~/.lens/settings.json` (`view`, posted as diffs to `/api/view`; `LENS_HOME` moves the folder, and `test/fixtures/home.ts` points tests at a temp one). Cookies, read by the server so the page arrives right: `lens-theme` (also painted on `<html>` by `renderPage`), `lens-code-size` (`--text-code`), `lens-code-font` (`--font-code`), `lens-ui-zoom` (CSS `zoom` + `--ui-zoom`).
 
 ### Design system (`@quiver/ui`)
 
@@ -81,22 +81,22 @@ One view: the open file's code, with the agent's review folded into it. The revi
 - **Editor layout** (experimental, `editorLayout`): `changeRows` draws the same plan as the file is now, a change's removed lines only while it's open (`openRemoved`). Changes are found before the folds. One with a note or a finding on a removed line always shows, and a jump to a removed line opens its change first (`openRemovedRow`). `isEditor` is where the code asks whether it is on; the Settings and keys that offer it read the switch.
 - New keys go in `keys.ts` and in `KEY_GROUPS` (`KeysDialog/const.ts`); `test/rules.test.ts` fails an unlisted one.
 
-## Summary mode (`src/cli-app/summary/`)
+## Review mode (`src/cli-app/review/`)
 
-An agent writes `result.json` (the user's own, or the runner picked in `agent`), lens checks it. lens writes no summary text itself.
+An agent writes `result.json` (the user's own, or the runner picked in `agent`), lens checks it. lens writes no review text itself.
 
-- Pipeline: `collect.ts` → `units.ts` → `bundle.ts` (`prepare` writes `.lens/summary/<key>/`) → agent → `validate.ts` (`submit`) → `store.ts` → `view.ts` → the viewer.
-- `prepare` does what lens can: housekeeping units' summaries (import- and formatting-only), and each unit's likely callers (`usages.ts`, one `git grep -w`).
-- Summaries are written from the code on disk, so a branch diff needs that branch checked out (`checkoutFirst`); a PR is exempt. Don't read the code from git instead (tried, not worth it). **Review in a worktree** (`reviewWorktree`, `POST /api/worktree`) makes a detached one under the main worktree's `.lens/worktrees/<sha>` (ignored by git); only Clear removes them (`worktrees` kind).
+- Pipeline: `collect.ts` → `units.ts` → `bundle.ts` (`prepare` writes `.lens/review/<key>/`) → agent → `validate.ts` (`submit`) → `store.ts` → `view.ts` → the viewer. A `.lens/summary/` from before the rename is never read; Clear's `reviews` kind removes it with "all".
+- `prepare` does what lens can: housekeeping units' reviews (import- and formatting-only), and each unit's likely callers (`usages.ts`, one `git grep -w`).
+- Reviews are written from the code on disk, so a branch diff needs that branch checked out (`checkoutFirst`); a PR is exempt. Don't read the code from git instead (tried, not worth it). **Review in a worktree** (`reviewWorktree`, `POST /api/worktree`) makes a detached one under the main worktree's `.lens/worktrees/<sha>` (ignored by git); only Clear removes them (`worktrees` kind).
 - **Invariant**: every changed and removed line belongs to exactly one unit (`checkCoverage`).
 - `validate.ts` drops claims that don't point at real code, with a reason the agent can act on.
 - The agent instructions are generated in `bundle.ts` (the source of truth); `skills/` only point at them.
-- Changing the result's shape touches `RESULT_SCHEMA` and the instructions, `validate.ts`, `store.ts` types, `view.ts`, the viewer, and `test/summary.test.ts`. The stored format is `version: 2`; another version isn't read (no migration).
-- Summaries are keyed by unit hash (counted from the unit's anchor, so a move keeps it). `fit.ts` (`fitStored`) is the one place that decides whether a stored summary still fits; what cites lines without moving (previews, sequences, Ask questions) is keyed by `placedHash`.
-- A run in progress shows where it got to (`summaryBuild`, `runGoing`); a stalled one says so (`buildStalled`).
+- Changing the result's shape touches `RESULT_SCHEMA` and the instructions, `validate.ts`, `store.ts` types, `view.ts`, the viewer, and `test/review.test.ts`. The stored format is `version: 2`; another version isn't read (no migration).
+- Reviews are keyed by unit hash (counted from the unit's anchor, so a move keeps it). `fit.ts` (`fitStored`) is the one place that decides whether a stored review still fits; what cites lines without moving (previews, sequences, Ask questions) is keyed by `placedHash`.
+- A run in progress shows where it got to (`reviewBuild`, `runGoing`); a stalled one says so (`buildStalled`).
 - **Previews are untrusted HTML**: `previews.ts` rejects scripts, handlers and outside loads on submit, serves them under a CSP with only lens's nonce'd script, in a frame without `allow-same-origin`; the page hears only its height (`onPreviewMessage`). Keep all of that.
 - Clear saved data lists kinds: a new kind on disk is an entry in `CLEAR_KINDS` (`clear.ts`), naming its own paths under `.lens/` (timings: `~/.lens/timings.jsonl`). Settings aren't data.
-- Tests build real diffs with `git diff --no-index` and temp repos (helpers atop `test/summary.test.ts`), never hand-written diff text.
+- Tests build real diffs with `git diff --no-index` and temp repos (helpers atop `test/review.test.ts`), never hand-written diff text.
 
 ## Ask mode (`src/cli-app/ask/`)
 
@@ -110,8 +110,8 @@ An agent writes `result.json` (the user's own, or the runner picked in `agent`),
 With `agent` picked (`null` by default: the user's own agent, through the skills), lens runs that agent CLI itself instead of waiting. It reuses the agent paths, not a second pipeline:
 
 - **Only `agents/` knows any runner.** A runner is a plain `AgentRunner` (`types.ts`): `status()`, `command(task)`, `result(...)`; `index.ts` maps the config's ids to them. Everything else goes through it and sees a runner's `id` and `name` as data; viewer labels say "agent", the name only where it's picked or checked. `test/layers.test.ts` fails an import of a runner's file, or its name, outside `agents/`. A second runner is a file there and an entry in `AGENT_IDS` and `RUNNERS`.
-- **Access is lens's** (`AgentAccess`): `read` for Ask (never writes), `summary` (also `lens summary`, writes only under `.lens/summary/`). The runner turns it into its CLI's flags (Claude: `dontAsk`, `--allowedTools`); one that can't hold a run to it throws instead of allowing more. Keep both that narrow.
-- Summary (`summary/agentRun.ts`): the agent gets `summaryPrompt`'s task (/lens-review's, headless) and runs `lens summary prepare` / `submit` itself, so progress, validation and storage are unchanged. A `lens` shim first on its PATH (`lensShim`) makes that this lens. 15 min at most.
+- **Access is lens's** (`AgentAccess`): `read` for Ask (never writes), `review` (also `lens review`, writes only under `.lens/review/`). The runner turns it into its CLI's flags (Claude: `dontAsk`, `--allowedTools`); one that can't hold a run to it throws instead of allowing more. Keep both that narrow.
+- Review (`review/agentRun.ts`): the agent gets `reviewPrompt`'s task (/lens-review's, headless) and runs `lens review prepare` / `submit` itself, so progress, validation and storage are unchanged. A `lens` shim first on its PATH (`lensShim`) makes that this lens. 15 min at most.
 - Ask (`ask/routes.ts`): each question's text (`questionText`, `headless: true`) goes on stdin, its final message is the answer. A failure, or a Stop ("Stopped."), is the answer, so the rail says it.
 - **Processes are `run.ts`'s, once**: each run is its own process group (Windows: its tree), killed whole by a Stop (`POST /api/agent/runs/:id/stop`, the Running dialog), its timeout, or `stopAll()`, which runs on SIGINT/SIGTERM/SIGHUP and `exit`. The app starts lens with `--stop-with-stdin` (it stops when the app is gone) and SIGKILLs one that doesn't exit. Only a SIGKILL of lens leaves a run going, until it finishes.
 - `lens info` carries the picked agent's status (`agent`, null when none: then nothing is checked); with `--integrations` it lists it beside git (and the PR CLI) for the App page's Integrations, and the strip's dot lights when it's missing or logged out.

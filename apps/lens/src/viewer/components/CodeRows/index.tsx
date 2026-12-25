@@ -1,4 +1,4 @@
-// The rows of a code plan (rows.ts): the Code view's file and a summary unit's code alike.
+// The rows of a code plan (rows.ts): the Code view's file and a review unit's code alike.
 
 import type { ReactNode } from 'react';
 import type { CodeItem } from '../../rows.ts';

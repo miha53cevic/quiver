@@ -10,7 +10,7 @@ import { placeOn } from './notes.ts';
 import { panelShown } from './review.ts';
 
 export interface RealConcerns {
-  /** The confirmed findings, in the summary's order */
+  /** The confirmed findings, in the review's order */
   items: { unit: Unit; finding: Finding }[];
   /** How many of them are concerns, and how many callers it may break */
   concernCount: number;
@@ -76,8 +76,8 @@ function intro(confirmed: number, notes: number): string {
 }
 
 /**
- * The marks a stale unit's findings got: its summary is gone from the view, but its marks are still
- * keyed by the hash that summary was written for.
+ * The marks a stale unit's findings got: its review is gone from the view, but its marks are still
+ * keyed by the hash that review was written for.
  */
 function staleRealMarks(marks: Marks, unit: Unit): number {
   if (!unit.staleHash) return 0;
@@ -108,7 +108,7 @@ export const realConcerns = memo(
     ];
     if (stale > 0) {
       lines.push(
-        `\nLeft out: ${plural(stale, 'confirmed finding')} on code that changed since the summary was written.`,
+        `\nLeft out: ${plural(stale, 'confirmed finding')} on code that changed since the review was written.`,
       );
     }
     const breakCount = items.filter(({ finding }) => finding.kind === 'breaks').length;
@@ -124,7 +124,7 @@ export const realConcerns = memo(
   },
 );
 
-/** The Code view's copy, with no summary to confirm anything in: the reader's notes alone. */
+/** The Code view's copy, with no review to confirm anything in: the reader's notes alone. */
 const NO_UNITS: readonly Unit[] = [];
 const NO_MARKS: Marks = new Map();
 export function notesForAgent(notes: readonly ReaderNote[], files: ViewerPayload['files']): RealConcerns {
@@ -133,8 +133,8 @@ export function notesForAgent(notes: readonly ReaderNote[], files: ViewerPayload
 
 /** What a copy for the agent hands over: with a review, what was confirmed too; memoized, so a selector may return it. */
 export function handoff(state: LensState): RealConcerns {
-  return state.data.summary
-    ? realConcerns(state.data.summary.units, state.concernMarks, state.notes, state.data.files)
+  return state.data.review
+    ? realConcerns(state.data.review.units, state.concernMarks, state.notes, state.data.files)
     : notesForAgent(state.notes, state.data.files);
 }
 

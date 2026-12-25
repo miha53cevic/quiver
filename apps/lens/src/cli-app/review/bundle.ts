@@ -13,20 +13,20 @@ import {
   needsFlows,
   PREVIEWS_DIR,
   readStored,
-  summaryArgs,
+  reviewArgs,
   unitSetHash,
   writeStored,
   type Bundle,
   type BundleUnit,
-  type StoredSummary,
-  type UnitSummary,
+  type StoredReview,
+  type UnitReview,
 } from './store.ts';
 
-// `lens summary prepare` output: a folder the user's agent reads (tasks,
+// `lens review prepare` output: a folder the user's agent reads (tasks,
 // instructions, schema) plus bundle.json, which `submit` validates against.
 
 export const LIMITS = {
-  breakSummary: 160,
+  breakText: 160,
   concern: 300,
   flowTitle: 40,
   flowPath: 60,
@@ -66,7 +66,7 @@ export interface PrepareInput {
   drawings?: boolean;
   /** Pseudocode is on: the whole-diff pass asks for flows as pseudocode */
   pseudocode?: boolean;
-  /** What the reader tells the agent in every summary (Settings) */
+  /** What the reader tells the agent in every review (Settings) */
   instructions?: string;
 }
 
@@ -106,8 +106,8 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
     };
     return { ...unit, done: fitStored(stored?.units[u.id], unit, input.root, fileCache) !== null };
   });
-  // a summary for this very code that no longer checks out (a caller moved) goes: then every
-  // "is it summarized" check agrees with this pass, which asks for it again
+  // a review for this very code that no longer checks out (a caller moved) goes: then every
+  // "is it reviewed" check agrees with this pass, which asks for it again
   const unfit = bundleUnits.filter((u) => !u.done && stored?.units[u.id]?.hash === u.hash);
   if (stored && unfit.length > 0) {
     for (const u of unfit) delete stored.units[u.id];
@@ -115,18 +115,18 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
   }
   // import-only and formatting-only units say nothing an agent would add to: lens writes them itself
   const filed = bundleUnits.filter((u) => !u.done && isHousekeeping(u));
-  // what the agent summarized before: lens's own units don't make this pass a partial one
+  // what the agent reviewed before: lens's own units don't make this pass a partial one
   const prior = bundleUnits.filter((u) => u.done && !isHousekeeping(u)).length;
   const housekeeping = bundleUnits.filter(isHousekeeping).length;
-  let summaries = stored;
+  let reviews = stored;
   if (filed.length > 0) {
-    summaries = stored ?? { version: 2, updatedAt: '', units: {}, flows: [] };
+    reviews = stored ?? { version: 2, updatedAt: '', units: {}, flows: [] };
     for (const u of filed) {
-      summaries.units[u.id] = { ...housekeepingSummary(), hash: u.hash, anchor: u.anchor };
+      reviews.units[u.id] = { ...housekeepingReview(), hash: u.hash, anchor: u.anchor };
       u.done = true;
     }
-    summaries.updatedAt = new Date().toISOString();
-    writeStored(input.root, input.key, summaries);
+    reviews.updatedAt = new Date().toISOString();
+    writeStored(input.root, input.key, reviews);
   }
   const bundle: Bundle = {
     version: 1,
@@ -163,21 +163,21 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
   }
   const taskFiles: string[] = [];
   // every unit is done but the overview is missing or was written for other code:
-  // the final pass — flows and the overview, from every unit's stored summary.
+  // the final pass — flows and the overview, from every unit's stored review.
   // A diff split into parts gets its flows here, where one context sees all units.
   // the whole-diff work is done once the overview fits this diff and flows exist (a flow needs 2+ units)
   const storyDone =
-    summaries?.overview?.hash === unitSetHash(bundleUnits) && (summaries.flows.length > 0 || !needsFlows(bundleUnits));
+    reviews?.overview?.hash === unitSetHash(bundleUnits) && (reviews.flows.length > 0 || !needsFlows(bundleUnits));
   // with Build previews on, the whole-diff pass also draws: done once a pass that asked was submitted for this diff
-  const drawingsDone = !input.drawings || summaries?.drawn === unitSetHash(bundleUnits);
-  const pseudocodeDone = !input.pseudocode || summaries?.pseudocoded === unitSetHash(bundleUnits);
+  const drawingsDone = !input.drawings || reviews?.drawn === unitSetHash(bundleUnits);
+  const pseudocodeDone = !input.pseudocode || reviews?.pseudocoded === unitSetHash(bundleUnits);
   const wholeDone = storyDone && drawingsDone && pseudocodeDone;
-  const finalPass = todo.length === 0 && summaries !== null && !wholeDone;
-  if (finalPass && summaries) {
+  const finalPass = todo.length === 0 && reviews !== null && !wholeDone;
+  if (finalPass && reviews) {
     const name = join(dir, 'tasks.md');
     writeFileSync(
       name,
-      `# lens summary tasks (final pass: flows and overview)\n\n${header}\n${renderHeadlines(input.units, summaries, input.sources)}`,
+      `# lens review tasks (final pass: flows and overview)\n\n${header}\n${renderUnitMap(input.units, reviews, input.sources)}`,
     );
     taskFiles.push(name);
   }
@@ -185,7 +185,7 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
     chunks.forEach((chunk, i) => {
       const name = chunks.length === 1 ? 'tasks.md' : `tasks-${i + 1}.md`;
       const part = chunks.length === 1 ? '' : ` (part ${i + 1} of ${chunks.length})`;
-      writeFileSync(join(dir, name), `# lens summary tasks${part}\n\n${header}\n${chunk.join('\n')}`);
+      writeFileSync(join(dir, name), `# lens review tasks${part}\n\n${header}\n${chunk.join('\n')}`);
       taskFiles.push(join(dir, name));
     });
   }
@@ -203,7 +203,7 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
 }
 
 /** What lens records for a unit it files under Housekeeping: nothing found, so the agent never sees it. */
-export function housekeepingSummary(): UnitSummary {
+export function housekeepingReview(): UnitReview {
   return { breaks: [], concerns: [] };
 }
 
@@ -212,7 +212,7 @@ export function housekeepingSummary(): UnitSummary {
  * the other changed units its code names (a plain text match), so the agent sees what goes
  * together. The units lens files under Housekeeping are named once, at the end.
  */
-function renderHeadlines(units: Unit[], stored: StoredSummary, sources: Map<string, string>): string {
+function renderUnitMap(units: Unit[], stored: StoredReview, sources: Map<string, string>): string {
   const mentions = mentionsOf(units, sources);
   const byFile = new Map<string, Unit[]>();
   for (const u of units.filter((u) => !isHousekeeping(u))) byFile.set(u.file, [...(byFile.get(u.file) ?? []), u]);
@@ -335,17 +335,17 @@ function renderInstructions(
   const files = taskFiles.map((f) => `\`${rel(f)}\``).join(', ');
   if (todo === 0) {
     return (
-      `# lens summary\n\nNothing to do: all ${done + filed} units already have a summary for their current code.\n` +
-      `Tell the user to open the Summary tab in the lens viewer (refresh with ↻).\n`
+      `# lens review\n\nNothing to do: all ${done + filed} units already have a review for their current code.\n` +
+      `Tell the user to open the Review tab in the lens viewer (refresh with ↻).\n`
     );
   }
   // flows need every unit in view: split or partial runs leave them to the final pass —
   // unless this diff's flows and overview are already written (units left over from a rejected submit)
   const deferred = !wholeDone && (taskFiles.length > 1 || done > 0);
-  return `# lens summary — instructions for the agent
+  return `# lens review — instructions for the agent
 
-You are writing a review summary of a code diff for the lens viewer. Lens split the
-diff into ${todo} units (functions, components, hooks, methods, types, …)${done > 0 ? `; ${done} more are already summarized and skipped` : ''}${filed > 0 ? `; lens summarizes the ${filed} import-only or formatting-only ${filed === 1 ? 'one' : 'ones'} itself` : ''}.
+You are writing a review of a code diff for the lens viewer. Lens split the
+diff into ${todo} units (functions, components, hooks, methods, types, …)${done > 0 ? `; ${done} more are already reviewed and skipped` : ''}${filed > 0 ? `; lens reviews the ${filed} import-only or formatting-only ${filed === 1 ? 'one' : 'ones'} itself` : ''}.
 Tasks: ${files}
 
 If you can, do this in a fresh context or a subagent, not in the session that wrote
@@ -362,7 +362,7 @@ spawn a subagent per part, per unit or per search.
    them rather than searching again. Search yourself only when the list is cut off, or the
    unit is reached another way (an alias, a re-export under another name, a string key).
 3. Write \`${resultPath}\` following \`${rel(join(dir, 'schema.json'))}\`.
-4. Run \`lens summary submit ${rel(dir)}\`. It prints what it rejected and why: fix those
+4. Run \`lens review submit ${rel(dir)}\`. It prints what it rejected and why: fix those
    entries and submit once more. Submits merge, so for multi-part tasks you may submit
    after each part.
 ${
@@ -389,7 +389,7 @@ an entry is what marks the unit reviewed. The viewer shows each finding under it
   - End your chat reply with the findings you dropped as unlikely, one line each.
   Concerns and breaks are the only way to mark a unit for a close look. Routine changes
   (renames, types, formatting) get neither.
-- \`breaks\`: callers outside the diff that this change breaks: {summary (≤${LIMITS.breakSummary}),
+- \`breaks\`: callers outside the diff that this change breaks: {text (≤${LIMITS.breakText}),
   callers: ["path/from/repo/root.ts:31", …]}. Each caller line must exist and contain
   the unit's name. Hold a break to the same bar as a concern:
   - Read each caller first. List it only if you can say what wrong thing happens there:
@@ -408,7 +408,7 @@ Already written for this diff — leave them out.
 `
     : deferred
       ? `## Flows and overview
-Not in this pass — the final pass (step 5) asks for them, once every unit is summarized.
+Not in this pass — the final pass (step 5) asks for them, once every unit is reviewed.
 `
       : `## Flows
 ${FLOWS_RULE}
@@ -441,7 +441,7 @@ const FLOWS_RULE = `Flows are how the reviewer reads the diff: they open a flow 
 - \`why\`: why a reviewer should care, e.g. "default page size changes every caller".`;
 
 const OVERVIEW_RULE = `\`overview\`: {title (≤${LIMITS.overviewTitle} chars), what (≤${LIMITS.overview} chars)}. \`title\` names the change the way
-you'd title a PR, "The Summary list becomes an inbox": the viewer's biggest text. \`what\`: what the whole diff does and why, for a
+you'd title a PR, "The Review list becomes an inbox": the viewer's biggest text. \`what\`: what the whole diff does and why, for a
 reviewer seeing it for the first time. Size it to what the diff does, not to its
 line count: a sentence or two for one focused change; a short paragraph per distinct
 change when it does several things (blank line between paragraphs). Name behavior,
@@ -464,7 +464,7 @@ function renderFinalPassInstructions(
   const what = storyDone
     ? `${[...(drawingsDone ? [] : ['the drawings']), ...(pseudocodeDone ? [] : ['the pseudocode'])].join(' and ')} of the whole diff (its flows and overview are written)`
     : 'the flows and\nthe overview of the whole diff';
-  return `# lens summary — instructions for the agent
+  return `# lens review — instructions for the agent
 
 Every unit of this diff is already reviewed. This is the final pass: ${what}. Tasks: \`${rel(tasks)}\` lists each unit by file,
 with its size, the other units its code names, and any concerns.
@@ -473,7 +473,7 @@ with its size, the other units its code names, and any concerns.
    to tell the diff's stories.
 2. Write \`${rel(join(dir, 'result.json'))}\` as
    \`{"units": {}, ${asked.join(', ')}}\`, following \`${rel(join(dir, 'schema.json'))}\`.
-3. Run \`lens summary submit ${rel(dir)}\`. It names the units your flows leave out and the
+3. Run \`lens review submit ${rel(dir)}\`. It names the units your flows leave out and the
    flows that look split up: fix those and submit again.
 ${
   storyDone
@@ -488,7 +488,7 @@ ${OVERVIEW_RULE}
 }${drawingsDone ? '' : drawingRules(input, dir)}${pseudocodeDone ? '' : pseudocodeRules(input)}${readerRules(input)}`;
 }
 
-/** What the reader wants of every summary, after lens's own rules, which win. */
+/** What the reader wants of every review, after lens's own rules, which win. */
 function readerRules(input: PrepareInput): string {
   if (!input.instructions) return '';
   return `
@@ -608,19 +608,19 @@ event walking through the code.
 
 /** The prepare command for this diff, as the agent runs it. */
 export function prepareCommand(input: { command: 'diff' | 'pr'; args: string[] }): string {
-  const args = summaryArgs(input.command, input.args);
-  return 'lens summary prepare' + (args ? ' ' + args : '');
+  const args = reviewArgs(input.command, input.args);
+  return 'lens review prepare' + (args ? ' ' + args : '');
 }
 
 export const RESULT_SCHEMA = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  title: 'lens summary result',
+  title: 'lens review result',
   type: 'object',
   required: ['units'],
   properties: {
     units: {
       type: 'object',
-      description: 'unit id (from the tasks) → summary',
+      description: 'unit id (from the tasks) → review',
       additionalProperties: {
         type: 'object',
         required: ['breaks', 'concerns'],
@@ -629,9 +629,9 @@ export const RESULT_SCHEMA = {
             type: 'array',
             items: {
               type: 'object',
-              required: ['summary', 'callers'],
+              required: ['text', 'callers'],
               properties: {
-                summary: { type: 'string', maxLength: LIMITS.breakSummary },
+                text: { type: 'string', maxLength: LIMITS.breakText },
                 callers: { type: 'array', items: { type: 'string', pattern: '^.+:[0-9]+$' }, minItems: 1 },
               },
             },
