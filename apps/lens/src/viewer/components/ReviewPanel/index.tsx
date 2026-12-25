@@ -1,7 +1,7 @@
 // The agent's review, docked under the code or beside it (an editor's panel): its Overview, Findings and
 // Drawings tabs, a strip while it isn't the newest, and at the row's end the copy for the agent and the
 // dock, maximize and close buttons. Its edge resizes it; closed, it folds to its tab row. With no file
-// open it is the whole editor. It exists only for a done review (panelShown).
+// open it is the whole editor. It exists once there's a review (panelShown), and stays while a run writes a new one.
 
 import { ChevronUp, Copy, Maximize2, Minimize2, PanelBottom, PanelRight, X } from 'lucide-react';
 import clsx from 'clsx';

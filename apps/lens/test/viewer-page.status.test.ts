@@ -152,7 +152,10 @@ pageTest(
     assert.deepEqual(notices(), [], 'said once: not a notice as well');
     assert.equal($$('#status [data-part="status-item"]')[0].tagName, 'SPAN', "the reader's own agent: no run to show");
     assert.equal($('#review-more').textContent!.trim(), 'Reviewing · 12 of 30');
-    assert.equal($$('#review-panel').length, 0, 'no panel while a new review is written');
+    assert.ok(
+      $('#review-panel [data-part="review-fresh"][data-fresh="running"]'),
+      'the review stays, and says one is written',
+    );
     build = { done: 30, total: 30, stage: 'story', drawings: false, quietMs: 1000 };
     await poll();
     assert.deepEqual(status(), reviewing('writing the story'));
@@ -162,6 +165,7 @@ pageTest(
     undo();
     assert.notEqual(status().label, 'Agent reviewing…', 'the run is done');
     assert.ok($('#review-panel'));
+    assert.equal($$('#review-panel [data-fresh="running"]').length, 0, 'its strip goes with the run');
   },
 );
 
@@ -196,8 +200,8 @@ test('a run over a review written before: the header says where it is, and a sta
     const undo = building(() => ({ done: 3, total: 61, stage: 'changes', drawings: false, quietMs }));
     await poll();
     assert.match($('#status-bar').textContent!, /Agent reviewing…3 of 61 units/);
-    assert.equal($$('#review-btn').length, 0, "the run is the header's: no review to open while it writes");
-    assert.equal($$('#review-panel').length, 0);
+    assert.equal($$('#review-btn').length, 0, "the run is the header's button while it writes");
+    assert.ok($('#review-panel [data-part="review-fresh"][data-fresh="running"]'), 'the review written before stays');
     quietMs = 60 * 60 * 1000;
     await poll();
     undo();

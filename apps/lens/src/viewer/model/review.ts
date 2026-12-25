@@ -114,9 +114,9 @@ export function reviewPhase(state: LensState): ReviewPhase {
   return review.checkout ? 'checkout' : 'unwritten';
 }
 
-/** The review panel is there: a review to show, and no run writing a new one. */
+/** The review panel is there: a review to show. It stays while a run writes a new one (its strip says so). */
 export function panelShown(state: LensState): boolean {
-  return hasReview(state.data.review) && reviewPhase(state) !== 'running';
+  return hasReview(state.data.review);
 }
 
 /** The panel fills the editor: no file is open, or the reader maximized it. */
