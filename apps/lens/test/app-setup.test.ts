@@ -187,6 +187,27 @@ test(
   }),
 );
 
+test(
+  "an update changed a skill: the app's copy is out of date until installing again copies it; someone else's isn't asked about",
+  withHome(async (env, home) => {
+    const skills = join(home, '.claude', 'skills');
+    await install(env, 'skills');
+    // the copy from before `lens summary` became `lens review`
+    writeFileSync(join(skills, 'lens-review', 'SKILL.md'), 'Run `lens summary prepare`.');
+    assert.deepEqual(setupState(env).skills, {
+      state: 'stale',
+      where: '~/.claude/skills · ~/.agents/skills',
+      note: 'The skills changed in this version of lens. Install again to update them.',
+    });
+    await install(env, 'skills');
+    assert.equal(setupState(env).skills.state, 'installed');
+    assert.match(readFileSync(join(skills, 'lens-review', 'SKILL.md'), 'utf8'), /lens review prepare/);
+    // a file of the skill gone from the copy is a change too
+    rmSync(join(skills, 'lens-review', 'SKILL.md'));
+    assert.equal(setupState(env).skills.state, 'stale');
+  }),
+);
+
 test('terminalPath: the PATH as a list, each folder once', async () => {
   // "win32": no shell is asked, the variable is read whatever its spelling
   assert.deepEqual(await terminalPath({ Path: ['/a', '/b', '/a'].join(delimiter) }, 'win32'), ['/a', '/b']);

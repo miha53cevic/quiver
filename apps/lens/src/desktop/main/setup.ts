@@ -194,6 +194,30 @@ function skillState(target: string): SkillState {
   return existsSync(join(target, SKILL_MARKER)) ? 'ours' : 'external';
 }
 
+/** Every file under a folder, as paths inside it */
+function filesIn(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1));
+}
+
+/** The app's copies whose text isn't this lens's any more: an update changed the skill since it was copied. */
+function outdatedCopies(env: SetupEnv): string[] {
+  return skillTargets(env)
+    .filter(({ name, target }) => {
+      if (skillState(target) !== 'ours') return false;
+      const source = join(skillsSource(env), name);
+      return filesIn(source).some((file) => {
+        try {
+          return !readFileSync(join(target, file)).equals(readFileSync(join(source, file)));
+        } catch {
+          return true;
+        }
+      });
+    })
+    .map(({ name }) => name);
+}
+
 function skillsItem(env: SetupEnv): SetupItem {
   const where = skillsTargets(env)
     .map((target) => tildePath(target, env.home))
@@ -214,6 +238,9 @@ function skillsItem(env: SetupEnv): SetupItem {
       where,
       note: `${retired.join(', ')} ${retired.length === 1 ? 'is' : 'are'} no longer part of lens. Reinstall to remove ${retired.length === 1 ? 'it' : 'them'}.`,
     };
+  }
+  if (outdatedCopies(env).length > 0) {
+    return { state: 'stale', where, note: 'The skills changed in this version of lens. Install again to update them.' };
   }
   return { state: 'installed', where, note: null };
 }
