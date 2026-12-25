@@ -152,9 +152,9 @@ const buildDrawings = memo((review: ReviewView | null, previewsOn: boolean, pseu
       sequence,
     })),
     ...(pseudocodeOn ? review.pseudocode : []).map((algorithm): Drawing => ({
-      id: 'algorithm:' + algorithm.flow,
+      id: 'algorithm:' + algorithm.title,
       kind: 'algorithm',
-      title: algorithm.flow,
+      title: algorithm.title,
       algorithm,
     })),
   ];

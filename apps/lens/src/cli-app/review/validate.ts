@@ -6,8 +6,6 @@ import { checkCaller, isShownLine } from './fit.ts';
 import { placedHash } from './units.ts';
 import { assetName, CHANGE_MARKS, PREVIEW_MAX_BYTES, previewProblems } from './previews.ts';
 import {
-  HOUSEKEEPING,
-  isHousekeeping,
   PREVIEWS_DIR,
   unitSetHash,
   type Break,
@@ -15,7 +13,6 @@ import {
   type BundleUnit,
   type Concern,
   type ConcernKind,
-  type Flow,
   type PseudocodeRow,
   type SequenceStep,
   type StepChange,
@@ -33,37 +30,16 @@ import {
 export interface SubmitOutcome {
   stored: StoredReview;
   accepted: string[];
-  acceptedFlows: number;
   acceptedOverview: boolean;
   acceptedPreviews: number;
   acceptedSequences: number;
-  /** Previews that look like parts of one screen, as advice the agent can act on (never enforced) */
-  previewAdvice: string[];
   acceptedPseudocode: number;
-  /** What the accepted pseudocode leaves out or splits, as advice the agent can act on (never enforced) */
+  /** How the accepted pseudocode reads wrong, as advice the agent can act on (never enforced) */
   pseudocodeAdvice: string[];
   /** The accepted previews' files, by the asset name the stored previews give them: for writeAssets */
   assets: Map<string, string>;
   dropped: string[];
-  coverage: Coverage;
 }
-
-/** How well the stored flows tell the diff — reported, never enforced. */
-export interface Coverage {
-  /** units of this bundle with a current review */
-  reviewed: number;
-  /** of those, how many sit in a flow (the ones lens files under Housekeeping count) */
-  inFlows: number;
-  /** reviewed units in no flow, the flagged ones (a concern or a break) first */
-  outside: string[];
-  /** flows that look like part of a bigger story, as advice the agent can act on */
-  advice: string[];
-}
-
-/** More stories than this, and some of them are probably one */
-const MAX_STORIES = 6;
-/** Fewer changes per story on average than this, and the stories are probably split up */
-const MIN_STORY_SIZE = 3;
 
 const CONCERN_KINDS: ConcernKind[] = ['bug', 'risk', 'question'];
 
@@ -73,7 +49,6 @@ const PREVIEW_FILE = new RegExp(`^${PREVIEWS_DIR}/[\\w.-]+\\.html$`);
 /** The one shape check every submit needs: an object with a "units" object. */
 export function hasUnits(result: unknown): result is {
   units: Record<string, unknown>;
-  flows?: unknown;
   overview?: unknown;
   previews?: unknown;
   sequences?: unknown;
@@ -93,8 +68,8 @@ export function validateResult(
   const dropped: string[] = [];
   const accepted: string[] = [];
   const stored: StoredReview = previous
-    ? { ...previous, units: { ...previous.units }, flows: [...previous.flows] }
-    : { version: 2, updatedAt: '', units: {}, flows: [] };
+    ? { ...previous, units: { ...previous.units } }
+    : { version: 2, updatedAt: '', units: {} };
   const byId = new Map(bundle.units.map((u) => [u.id, u]));
   const fileCache = new Map<string, string[] | null>();
 
@@ -102,16 +77,13 @@ export function validateResult(
     return {
       stored,
       accepted,
-      acceptedFlows: 0,
       acceptedOverview: false,
       acceptedPreviews: 0,
       acceptedSequences: 0,
       acceptedPseudocode: 0,
       pseudocodeAdvice: [],
-      previewAdvice: [],
       assets: new Map(),
       dropped: ['result must be an object with a "units" object'],
-      coverage: coverageOf(bundle, stored),
     };
   }
   const raw = result;
@@ -128,35 +100,6 @@ export function validateResult(
     accepted.push(id);
   }
 
-  let acceptedFlows = 0;
-  if (raw.flows !== undefined) {
-    if (!Array.isArray(raw.flows)) dropped.push('flows: must be an array');
-    else {
-      // a unit goes in one flow: the first that lists it keeps it
-      const claimed = new Map<string, string>();
-      const valid = raw.flows
-        .map((f, i) => checkFlow(f, i, byId, claimed, dropped))
-        .filter((f): f is Flow => f !== null);
-      // written with every unit in view: the earlier flows (other code, other parts) go —
-      // once per pass, so resubmitting a fix or an added flow keeps the rest, and only
-      // for valid replacements, so a fully rejected submit can't leave none
-      if (bundle.wholeDiff && stored.flowsPass !== bundle.createdAt && valid.length > 0) {
-        stored.flows = [];
-        stored.flowsPass = bundle.createdAt;
-      }
-      // the new flows take their units from the stored ones, which go once they hold too few
-      const replaced = new Set(valid.map((f) => f.title));
-      stored.flows = stored.flows
-        .filter((existing) => !replaced.has(existing.title))
-        .map((existing) => ({
-          ...existing,
-          units: Object.fromEntries(Object.entries(existing.units).filter(([id]) => !claimed.has(id))),
-        }))
-        .filter((existing) => Object.keys(existing.units).length >= minUnits(existing.title));
-      stored.flows.push(...new Map(valid.map((f) => [f.title, f])).values()); // a title twice: the last one
-      acceptedFlows = new Set(valid.map((f) => f.title)).size;
-    }
-  }
   let acceptedOverview = false;
   if (raw.overview !== undefined) {
     const entry = (raw.overview ?? {}) as { what?: unknown; title?: unknown };
@@ -171,7 +114,7 @@ export function validateResult(
       acceptedOverview = true;
     }
   }
-  // previews and sequences: like flows, a whole-diff pass's first valid ones replace the stored ones,
+  // previews, sequences and algorithms: a whole-diff pass's first valid ones replace the stored ones,
   // and later submits replace by title
   const assets = new Map<string, string>();
   const dir = join(root, '.lens', 'review', bundle.key);
@@ -193,54 +136,48 @@ export function validateResult(
   const pseudocodeAdvice: string[] = [];
   const acceptedPseudocode = keepPseudocode(
     listOf(raw.pseudocode, 'pseudocode', dropped),
+    bundle,
     stored,
     byId,
     dropped,
     pseudocodeAdvice,
   );
-  // asked and answered: none (every flow mechanical) is an answer too
+  // asked and answered: none (nothing a reviewer must follow) is an answer too
   if (bundle.wholeDiff && bundle.pseudocode) stored.pseudocoded = unitSetHash(bundle.units);
   stored.updatedAt = new Date().toISOString();
   return {
     stored,
     accepted,
-    acceptedFlows,
     acceptedOverview,
     acceptedPreviews: new Set(previews.map((p) => p.title)).size,
     acceptedSequences: new Set(sequences.map((q) => q.title)).size,
     acceptedPseudocode,
     pseudocodeAdvice,
-    previewAdvice: previewAdvice(stored),
     assets,
     dropped,
-    coverage: coverageOf(bundle, stored),
   };
 }
 
 /**
- * The flows as pseudocode of this submit, each in place of its flow's stored one; one whose flow is
- * gone goes. A bad row drops its whole algorithm: rows only make sense in sequence. Returns how many
- * were kept; what one leaves out or splits goes to `advice`.
+ * The algorithms of this submit: as drawings are, a whole-diff pass's first valid ones replace the
+ * stored ones, later ones replace by title. A bad row drops its whole algorithm: rows only make sense
+ * in sequence. Returns how many were kept; how one reads wrong goes to `advice`.
  */
 function keepPseudocode(
   raw: unknown[],
+  bundle: Bundle,
   stored: StoredReview,
   byId: Map<string, BundleUnit>,
   dropped: string[],
   advice: string[],
 ): number {
-  const flows = new Map(stored.flows.map((flow) => [flow.title, flow]));
   const kept = new Map<string, StoredPseudocode>();
   raw.forEach((entry, i) => {
     const algorithm = (entry ?? {}) as Record<string, unknown>;
-    const title = typeof algorithm.flow === 'string' ? algorithm.flow.trim() : '';
+    const title = text(algorithm.title, LIMITS.pseudoTitle);
     const where = `pseudocode[${i}]${title ? ` "${title}"` : ''}`;
-    const flow = flows.get(title);
-    if (!flow || title === HOUSEKEEPING)
-      return void dropped.push(
-        `${where}: flow ${JSON.stringify(algorithm.flow)} isn't one of the flows (nor ${HOUSEKEEPING})`,
-      );
-    if (kept.has(title)) return void dropped.push(`${where}: "${title}" has one already: one algorithm per flow`);
+    if (!title) return void dropped.push(`${where}: title ${describe(algorithm.title, LIMITS.pseudoTitle)}`);
+    if (kept.has(title)) return void dropped.push(`${where}: "${title}" is there already: one algorithm per title`);
     const rawRows = Array.isArray(algorithm.rows) ? algorithm.rows : [];
     if (rawRows.length === 0 || rawRows.length > LIMITS.pseudoRows)
       return void dropped.push(`${where}: rows must hold 1–${LIMITS.pseudoRows} rows`);
@@ -253,17 +190,7 @@ function keepPseudocode(
       rows.push(problem);
       units[problem.unit] = placedHash(byId.get(problem.unit)!);
     }
-    kept.set(title, { flow: title, rows, units });
-    // a change the algorithm doesn't show is what a reader of it would miss
-    const shown = new Set(rows.filter((row) => row.before !== row.now).map((row) => row.unit));
-    const left = Object.keys(flow.units).filter((id) => {
-      const unit = byId.get(id);
-      return unit !== undefined && !isHousekeeping(unit) && unit.labels.length > 0 && !shown.has(id);
-    });
-    if (left.length > 0)
-      advice.push(
-        `"${title}" shows no change of ${left.map((id) => `\`${id}\``).join(', ')}: give each changed unit a new, changed or removed row`,
-      );
+    kept.set(title, { title, rows, units });
     rows.forEach((row, rowIndex) => {
       const above = rows[rowIndex - 1];
       if (above && row.depth > above.depth && ![above.before, above.now].some((step) => step && opensBlock(step)))
@@ -277,10 +204,12 @@ function keepPseudocode(
         );
     });
   });
-  stored.pseudocode = [
-    ...(stored.pseudocode ?? []).filter((one) => flows.has(one.flow) && !kept.has(one.flow)),
-    ...kept.values(),
-  ];
+  if (kept.size === 0) return 0;
+  if (bundle.wholeDiff && stored.pseudocodePass !== bundle.createdAt) {
+    stored.pseudocode = [];
+    stored.pseudocodePass = bundle.createdAt;
+  }
+  stored.pseudocode = byTitle(stored.pseudocode ?? [], [...kept.values()]);
   return kept.size;
 }
 
@@ -314,29 +243,6 @@ function checkPseudocodeRow(
       : 'a step with now cites a line of the new code (N…)';
   if (!isShownLine(unit, line)) return `line "${row.line}" is not a line of ${unit.id}`;
   return { depth, before, now, unit: unit.id, line };
-}
-
-/**
- * Previews of one component each, whose components tell the same story (flow): most likely one
- * screen drawn piece by piece. Advice only: two components can sit on two screens.
- */
-function previewAdvice(stored: StoredReview): string[] {
-  const flowOf = new Map(
-    stored.flows.flatMap((flow) => Object.keys(flow.units).map((id) => [id, flow.title] as const)),
-  );
-  const byFlow = new Map<string, string[]>();
-  for (const preview of stored.previews ?? []) {
-    const ids = Object.keys(preview.units);
-    const flow = ids.length === 1 ? flowOf.get(ids[0]) : undefined;
-    if (flow !== undefined) byFlow.set(flow, [...(byFlow.get(flow) ?? []), preview.title]);
-  }
-  return [...byFlow]
-    .filter(([, titles]) => titles.length > 1)
-    .map(
-      ([flow, titles]) =>
-        `${titles.map((t) => `"${t}"`).join(', ')} each show one unit of "${flow}": if they're on one screen, ` +
-        `draw it once with all their units and drop the others`,
-    );
 }
 
 /** The stored entries with these in their place: one of the same title is replaced, a title twice is the last one. */
@@ -515,54 +421,6 @@ function checkSequence(q: unknown, i: number, byId: Map<string, BundleUnit>, dro
   return { title, lanes: lanes as string[], steps, units };
 }
 
-function coverageOf(bundle: Bundle, stored: StoredReview): Coverage {
-  const flowed = new Set(stored.flows.flatMap((f) => Object.keys(f.units)));
-  const current = bundle.units.filter((u) => stored.units[u.id]?.hash === u.hash);
-  const covered = (u: BundleUnit) => flowed.has(u.id) || isHousekeeping(u);
-  const outside = current.filter((u) => !covered(u));
-  // a unit needs a look exactly when there's a reason on record
-  const flagged = (u: BundleUnit) => stored.units[u.id].concerns.length > 0 || stored.units[u.id].breaks.length > 0;
-  return {
-    reviewed: current.length,
-    inFlows: current.length - outside.length,
-    outside: [...outside.filter(flagged), ...outside.filter((u) => !flagged(u))].map((u) => u.id),
-    advice: flowAdvice(bundle, stored.flows),
-  };
-}
-
-/** Flows that look like parts of one story: a flow inside one file, or more and smaller stories than a diff tells. */
-function flowAdvice(bundle: Bundle, flows: Flow[]): string[] {
-  const fileOf = new Map(bundle.units.map((u) => [u.id, u.file]));
-  const stories = flows.filter((f) => f.title !== HOUSEKEEPING);
-  const advice: string[] = [];
-  if (new Set(bundle.units.map((u) => u.file)).size > 1) {
-    for (const flow of stories) {
-      const files = new Set(Object.keys(flow.units).map((id) => fileOf.get(id)));
-      if (files.size === 1) {
-        advice.push(
-          `"${flow.title}" is all ${[...files][0]}: a flow of one file's functions is usually part of a bigger story — fold it into the one that needs it`,
-        );
-      }
-    }
-  }
-  const storyUnits = stories.reduce((n, f) => n + Object.keys(f.units).length, 0);
-  if (stories.length > MAX_STORIES) {
-    advice.push(
-      `${stories.length} stories is a lot: most diffs tell 1–5 — merge the ones a reviewer would read together`,
-    );
-  } else if (stories.length > 2 && storyUnits < MIN_STORY_SIZE * stories.length) {
-    advice.push(
-      `${stories.length} stories hold ${storyUnits} units between them: they're probably parts of fewer stories — merge them`,
-    );
-  }
-  return advice;
-}
-
-/** A story needs 2+ units; Housekeeping may hold one */
-function minUnits(title: string): number {
-  return title === HOUSEKEEPING ? 1 : 2;
-}
-
 /** Like text(), but keeps blank-line paragraph breaks. */
 function paragraphs(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
@@ -667,62 +525,4 @@ function normalizeCaller(raw: string): string {
   const c = raw.trim();
   const at = c.lastIndexOf(':');
   return normalize(c.slice(0, at)).split(sep).join('/') + ':' + Number(c.slice(at + 1));
-}
-
-function checkFlow(
-  f: unknown,
-  i: number,
-  byId: Map<string, BundleUnit>,
-  claimed: Map<string, string>,
-  dropped: string[],
-): Flow | null {
-  const where = `flows[${i}]`;
-  const r = (f ?? {}) as Record<string, unknown>;
-  const title = text(r.title, LIMITS.flowTitle);
-  // Housekeeping has no steps to walk
-  const path = text(r.path, LIMITS.flowPath) ?? (title === HOUSEKEEPING && !r.path ? '' : null);
-  if (!title || path === null) {
-    // name each bad field and by how much, and what went with it: its units now read as in no flow
-    const problems = [
-      ...(title ? [] : [`title ${describe(r.title, LIMITS.flowTitle)}`]),
-      ...(path === null ? [`path ${describe(r.path, LIMITS.flowPath)}`] : []),
-    ];
-    const named = typeof r.title === 'string' && r.title.trim() !== '' ? ` ${JSON.stringify(r.title.trim())}` : '';
-    const held = typeof r.units === 'object' && r.units !== null ? Object.keys(r.units).length : 0;
-    dropped.push(`${where}${named}: ${problems.join(', ')} — dropped with its ${held} unit${held === 1 ? '' : 's'}`);
-    return null;
-  }
-  const units: Record<string, string> = {};
-  for (const [id, layer] of Object.entries(typeof r.units === 'object' && r.units !== null ? r.units : {})) {
-    if (!byId.has(id)) {
-      dropped.push(`${where}: unknown unit ${id}`);
-      continue;
-    }
-    const owner = claimed.get(id);
-    if (owner !== undefined && owner !== title) {
-      dropped.push(`${where} "${title}": ${id} is already in "${owner}" — a unit goes in one flow, left out here`);
-      continue;
-    }
-    const label = text(layer, LIMITS.layer);
-    if (label === null && typeof layer === 'string' && layer.trim() !== '') {
-      dropped.push(`${where}: layer for ${id} ${describe(layer, LIMITS.layer)} — left blank`);
-    }
-    units[id] = label ?? '';
-  }
-  if (Object.keys(units).length < minUnits(title)) {
-    dropped.push(`${where} "${title}": a flow needs 2+ known units — dropped`);
-    return null;
-  }
-  for (const id of Object.keys(units)) claimed.set(id, title);
-  const flow: Flow = { title, path, units };
-  if (r.priority !== undefined) {
-    if (r.priority === 1 || r.priority === 2 || r.priority === 3) flow.priority = r.priority;
-    else dropped.push(`${where} "${title}": priority must be 1, 2 or 3 — left unset`);
-  }
-  if (r.why !== undefined) {
-    const why = text(r.why, LIMITS.why);
-    if (why) flow.why = why;
-    else dropped.push(`${where} "${title}": why ${describe(r.why, LIMITS.why)} — left out`);
-  }
-  return flow;
 }

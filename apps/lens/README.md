@@ -4,7 +4,7 @@
 **The code review tool for the agentic era.**
 
 Agents write code faster than anyone can read it. lens makes reading it fast: it folds away the
-noise, has your own coding agent brief you on each changed function, and lets you ask it
+noise, has your own coding agent review the change, its findings under their lines, and lets you ask it
 questions as you read. lens needs no API key (your agent does the writing) and never edits your code.
 
 ![The agent's review: the overview and its sequence diagram, then one change, its possible bug marked real](docs/media/summary.gif)

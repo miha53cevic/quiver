@@ -98,7 +98,6 @@ export async function analyzeViewerRepo(repo: string): Promise<ViewerInput> {
   const stored: StoredReview = {
     version: 2,
     updatedAt: '',
-    flows: [],
     units: {
       [findOrders.id]: {
         hash: findOrders.hash,

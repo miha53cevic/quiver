@@ -312,7 +312,7 @@ pageTest(
   },
   {},
   '',
-  () => ({ ...payload, review: { ...payload.review!, units: [], flows: [] } }),
+  () => ({ ...payload, review: { ...payload.review!, units: [] } }),
 );
 
 pageTest(
@@ -601,19 +601,9 @@ function withPseudocode(on = true): ViewerPayload {
     pseudocode: on,
     review: {
       ...review,
-      flows: [
-        {
-          title: 'Orders',
-          path: 'repo → route',
-          units: { [unit]: 'repo' },
-          priority: 1,
-          why: 'paging changes callers',
-        },
-        { title: 'Fresh', path: 'a', units: {}, priority: 2, why: 'a new flow' },
-      ],
       pseudocode: [
         {
-          flow: 'Orders',
+          title: 'Orders',
           rows: [
             step(0, 'list the orders', 'list the orders'),
             step(1, null, 'stop at 50'),
@@ -621,7 +611,7 @@ function withPseudocode(on = true): ViewerPayload {
           ],
           stale: false,
         },
-        { flow: 'Fresh', rows: [step(0, null, 'start'), step(1, null, 'finish')], stale: true },
+        { title: 'Fresh', rows: [step(0, null, 'start'), step(1, null, 'finish')], stale: true },
       ],
     },
   };
@@ -647,7 +637,7 @@ test('Algorithms are drawings too: Before / Now, a step lands on its line; off, 
     );
     await click($$('[data-part="drawing-shown"] [data-part="algo-row"]')[1]);
     assert.ok($('#code .row[data-line="10"]').classList.contains('flash'));
-    // a new flow has one column, and says it may be stale
+    // an all-new algorithm has one column, and says it may be stale
     await click($$('[data-part="drawing-picker"] button')[1]);
     assert.equal($('[data-part="algorithm"]').dataset.side, 'new');
     assert.ok($('[data-part="algo-stale"]'));

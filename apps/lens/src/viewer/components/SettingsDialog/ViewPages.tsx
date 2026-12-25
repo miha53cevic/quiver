@@ -380,7 +380,7 @@ export function ViewPages({ page }: { page: SettingsPage }) {
             <SettingRow
               label='Algorithms'
               htmlFor='pseudocode'
-              hint="the review writes each flow as pseudocode, before and now, on the flow's own page"
+              hint="the review draws its main stories as pseudocode, before and now, in the review panel's Drawings"
             >
               <Switch id='pseudocode' checked={view.pseudocode} onChange={setPseudocode} />
             </SettingRow>

@@ -98,7 +98,7 @@ export interface LensConfig {
   exclude: string[];
   /** Review mode asks the agent for previews of changed screens and sequence diagrams */
   buildPreviews: boolean;
-  /** Review mode asks for each flow as pseudocode, before and now, shown on its flow's page: an experiment, off until it's turned on */
+  /** Review mode asks for the diff's main stories as pseudocode, before and now, drawn in the review panel: an experiment, off until it's turned on */
   pseudocode: boolean;
   /** The viewer asks TypeScript's language server about the code under the pointer (lsp/): off until it's turned on */
   typescriptLsp: boolean;

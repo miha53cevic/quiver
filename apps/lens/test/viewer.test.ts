@@ -427,7 +427,7 @@ test("pseudocode: a row's sides say what happened to the step; a step's parts ar
   assert.equal(oneSide([row('a', null)]), 'removed');
   assert.equal(oneSide([row('a', 'a'), row(null, 'b')]), null);
   assert.equal(algorithmCounts([row('a', 'a'), row(null, 'b'), row('c', 'd')]), '3 steps, 2 changed');
-  assert.equal(algorithmCounts([row(null, 'a')]), 'new flow · 1 step');
+  assert.equal(algorithmCounts([row(null, 'a')]), 'all new · 1 step');
   assert.equal(stepCite({ unit: 'src/orders.ts#findOrders', line: 'N10' }), 'orders N10');
   assert.deepEqual(
     ['if the tab is open:', 'else if x', 'on click:', 'every minute', 'ifs and buts', 'once:', 'click on it'].map(
@@ -502,5 +502,5 @@ test('pseudocode: an algorithm reads in blocks, one per entry point, its steps u
     [1, 1],
     'Before has none of the new steps, and no block for the new entry point',
   );
-  assert.equal(algorithmBlocks([row(0, null, 'on x:'), row(1, null, 'y')], 'now')[0].whole, null, 'a new flow: no tag');
+  assert.equal(algorithmBlocks([row(0, null, 'on x:'), row(1, null, 'y')], 'now')[0].whole, null, 'all new: no tag');
 });

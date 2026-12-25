@@ -13,7 +13,7 @@ import {
 } from '../git.ts';
 import { parsePrRef } from '../pr.ts';
 import { toPosix } from '../paths.ts';
-import { HOUSEKEEPING, isHousekeeping } from './housekeeping.ts';
+import { isHousekeeping } from './housekeeping.ts';
 import { placedHash, type Anchor, type LineRange, type UnitKind, type UnitStatus } from './units.ts';
 
 // Everything review mode writes lives in <repo root>/.lens/, which carries its
@@ -43,21 +43,7 @@ export interface UnitReview {
   renamedFrom?: string;
 }
 
-export interface Flow {
-  title: string;
-  /** e.g. "repo → route → client" */
-  path: string;
-  /** unit id → layer label ("repo", "route", …) */
-  units: Record<string, string>;
-  /** 1 = review first … 3 = mechanical; absent reads as 2 */
-  priority?: FlowPriority;
-  /** why the flow matters, one line */
-  why?: string;
-}
-
-export type FlowPriority = 1 | 2 | 3;
-
-export { HOUSEKEEPING, isHousekeeping };
+export { isHousekeeping };
 
 /** What a step of a sequence did to the diagram: absent for a step the diff leaves alone */
 export type StepChange = 'added' | 'changed' | 'removed';
@@ -105,7 +91,7 @@ export interface Overview {
 }
 
 /**
- * One step of a flow's algorithm: the same step before and now, side by side. `before` null is a new
+ * One step of an algorithm: the same step before and now, side by side. `before` null is a new
  * step, `now` null a removed one; the viewer reads the change from that, the agent never marks it.
  */
 export interface PseudocodeRow {
@@ -118,8 +104,8 @@ export interface PseudocodeRow {
 }
 
 export interface StoredPseudocode {
-  /** The flow's title */
-  flow: string;
+  /** What the algorithm does, as the Drawings tab names it */
+  title: string;
   rows: PseudocodeRow[];
   /** Each cited unit's placed hash when written: it goes stale when one moves on */
   units: Record<string, string>;
@@ -133,9 +119,6 @@ export interface StoredReview {
   updatedAt: string;
   /** Each review remembers the unit hash it was written for, and where the unit was: its labels count from there */
   units: Record<string, StoredUnit>;
-  flows: Flow[];
-  /** createdAt of the whole-diff bundle whose submit last replaced the flows; its later submits merge */
-  flowsPass?: string;
   overview?: Overview;
   previews?: StoredPreview[];
   sequences?: StoredSequence[];
@@ -144,6 +127,8 @@ export interface StoredReview {
   /** unitSetHash of the diff a whole-diff pass that asked for drawings was submitted for */
   drawn?: string;
   pseudocode?: StoredPseudocode[];
+  /** createdAt of the whole-diff bundle whose submit last replaced the algorithms */
+  pseudocodePass?: string;
   /** unitSetHash of the diff a whole-diff pass that asked for pseudocode was submitted for */
   pseudocoded?: string;
 }
@@ -186,26 +171,20 @@ export interface Bundle {
   args: string[];
   createdAt: string;
   units: BundleUnit[];
-  /** This pass sees every unit (a fresh single-part run or the final pass): its flows replace the stored ones */
+  /** This pass sees every unit (a fresh single-part run or the final pass): its drawings replace the stored ones */
   wholeDiff?: boolean;
   /** This pass asks for previews and sequences (Build previews is on) */
   drawings?: boolean;
-  /** This pass asks for flows as pseudocode (the reader turned it on) */
+  /** This pass asks for algorithms as pseudocode (the reader turned it on) */
   pseudocode?: boolean;
 }
 
-/** A diff needs flows once two of its units tell a story: lens's own Housekeeping units don't. */
-export function needsFlows(units: { formattingOnly?: boolean; importsOnly?: boolean }[]): boolean {
-  return units.filter((unit) => !isHousekeeping(unit)).length >= 2;
-}
-
-/** Every unit of the bundle is in, but its whole-diff work isn't: the overview, the flows, or the drawings or pseudocode it asked for. */
+/** Every unit of the bundle is in, but its whole-diff work isn't: the overview, or the drawings or pseudocode it asked for. */
 export function wholeDiffLeft(bundle: Bundle, stored: StoredReview): boolean {
   const hash = unitSetHash(bundle.units);
-  const flowsMissing = stored.flows.length === 0 && needsFlows(bundle.units);
   const undrawn = !!bundle.drawings && stored.drawn !== hash;
   const unwritten = !!bundle.pseudocode && stored.pseudocoded !== hash;
-  return stored.overview?.hash !== hash || flowsMissing || undrawn || unwritten;
+  return stored.overview?.hash !== hash || undrawn || unwritten;
 }
 
 export function lensDir(root: string): string {
@@ -338,10 +317,18 @@ export function readStored(root: string, key: string): StoredReview | null {
         ([, unit]) => typeof unit?.anchor?.n === 'number' && typeof unit.anchor.o === 'number',
       ),
     );
+    // a review from before flows went: its flows are left out, its algorithms were named by their flow
+    const { flows: _flows, flowsPass: _flowsPass, ...rest } = parsed;
+    const pseudocode = Array.isArray(parsed.pseudocode)
+      ? parsed.pseudocode.map((one: StoredPseudocode & { flow?: string }) => {
+          const { flow, ...algorithm } = one;
+          return typeof algorithm.title === 'string' ? algorithm : { ...algorithm, title: flow ?? '' };
+        })
+      : undefined;
     return {
-      ...parsed,
+      ...rest,
       units,
-      flows: Array.isArray(parsed.flows) ? parsed.flows : [],
+      ...(pseudocode ? { pseudocode } : {}),
       overview: typeof o?.what === 'string' && typeof o?.hash === 'string' ? o : undefined,
     } as StoredReview;
   } catch {

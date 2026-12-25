@@ -174,7 +174,7 @@ export function buildPreviewsOn(config: LensConfig): boolean {
   return readSettings().buildPreviews ?? config.buildPreviews;
 }
 
-/** Whether review mode asks for each flow as pseudocode (and the viewer shows flow pages): off unless they turn it on. */
+/** Whether review mode asks for algorithms as pseudocode (drawn in the review panel): off unless they turn it on. */
 export function pseudocodeOn(config: LensConfig): boolean {
   return readSettings().pseudocode ?? config.pseudocode;
 }

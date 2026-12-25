@@ -1,6 +1,5 @@
-// What the Code view and the Review tab show of a file's code: which lines, in which
-// folds, with which removed lines and hidden stretches. One plan for both views, so a
-// change to how code is shown reaches both.
+// What the Code view shows of a file's code: which lines, in which folds, with which
+// removed lines and hidden stretches.
 
 // No DOM here: the tests run it in node (test/viewer.test.ts).
 

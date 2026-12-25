@@ -132,7 +132,6 @@ payload.repoView: object
 payload.review.checkout: null
 payload.review.cli: string
 payload.review.command: string
-payload.review.flows: array
 payload.review.key: string
 payload.review.overview: null
 payload.review.previews: array

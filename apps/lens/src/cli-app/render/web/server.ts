@@ -109,7 +109,7 @@ export interface ViewerInput {
   configProblems: ConfigProblem[];
   /** Build previews, as review mode follows it: the reader's switch (~/.lens/settings.json), else the config's */
   buildPreviews: boolean;
-  /** Flows as pseudocode and their pages, the same way: an experiment */
+  /** Algorithms as pseudocode, the same way: an experiment */
   pseudocode: boolean;
   /** TypeScript's hover and go to definition (lsp/), the same way: a feature still behind its switch */
   typescriptLsp: boolean;
@@ -129,7 +129,7 @@ export interface ViewerInput {
   guessedBase: string | null;
   /** PR mode: the PR's title, when the picked CLI (prcli/) said it; null with git alone */
   prTitle: string | null;
-  /** Diff/PR mode: data for the Review tab */
+  /** Diff/PR mode: the agent's review */
   review: ReviewView | null;
   /** The review as stored now: the same object until a submit changes review.json */
   latestReview: ((fresh?: boolean) => ReviewView) | null;
@@ -144,7 +144,7 @@ export interface ViewerOptions {
   open: boolean;
   /** --stop-with-stdin: stop when stdin closes, so lens ends with the app that started it, however the app went */
   stopWithStdin?: boolean;
-  /** Open the browser on the Review tab instead of the code view */
+  /** Open the browser with the agent's review open (its panel) */
   openReview?: boolean;
   theme: string;
   /** true when --theme was passed explicitly — the viewer then ignores its saved choice */

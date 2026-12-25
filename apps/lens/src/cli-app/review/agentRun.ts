@@ -16,7 +16,7 @@ export function reviewPrompt(prepare: string): string {
   return `Run \`${prepare}\` and follow the instructions it prints exactly: read the tasks, research
 callers in the repo, write result.json, run \`lens review submit\`, fix anything it rejects and
 submit once more. If the tasks come in parts, do them one after another yourself, then finish with
-the final pass (flows and the overview) the instructions describe. Don't spawn subagents.
+the final pass (the overview) the instructions describe. Don't spawn subagents.
 Every bug or risk you notice goes into the unit's \`concerns\` — the user reads the viewer, not your reply.
 Run each command on its own, as the instructions write it: no pipes, \`&&\`, \`;\` or \`cd\`, which are refused.
 Write files only under .lens/review/.

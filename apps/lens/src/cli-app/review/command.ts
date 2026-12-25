@@ -4,16 +4,7 @@ import { loadConfig } from '../config.ts';
 import { loadDiff, collectUnits, commitLog } from './collect.ts';
 import { prepareBundle, prepareCommand } from './bundle.ts';
 import { hasUnits, validateResult } from './validate.ts';
-import {
-  checkoutFirst,
-  HOUSEKEEPING,
-  reviewKey,
-  readStored,
-  writeStored,
-  unitSetHash,
-  wholeDiffLeft,
-  type Bundle,
-} from './store.ts';
+import { checkoutFirst, reviewKey, readStored, writeStored, unitSetHash, wholeDiffLeft, type Bundle } from './store.ts';
 import { relPath } from '../paths.ts';
 import { buildPreviewsOn, pseudocodeOn, readerInstructions } from './settings.ts';
 import { writeAssets } from './previews.ts';
@@ -97,7 +88,6 @@ export async function runReview(rest: string[], cwd: string): Promise<void> {
     );
     console.log(
       `lens: accepted ${outcome.accepted.length} unit${outcome.accepted.length === 1 ? '' : 's'}` +
-        (outcome.acceptedFlows ? `, ${outcome.acceptedFlows} flow${outcome.acceptedFlows === 1 ? '' : 's'}` : '') +
         (outcome.acceptedOverview ? ', the overview' : '') +
         (outcome.acceptedPreviews
           ? `, ${outcome.acceptedPreviews} preview${outcome.acceptedPreviews === 1 ? '' : 's'}`
@@ -106,7 +96,7 @@ export async function runReview(rest: string[], cwd: string): Promise<void> {
           ? `, ${outcome.acceptedSequences} sequence${outcome.acceptedSequences === 1 ? '' : 's'}`
           : '') +
         (outcome.acceptedPseudocode
-          ? `, ${outcome.acceptedPseudocode} flow${outcome.acceptedPseudocode === 1 ? '' : 's'} as pseudocode`
+          ? `, ${outcome.acceptedPseudocode} algorithm${outcome.acceptedPseudocode === 1 ? '' : 's'}`
           : ''),
     );
     if (outcome.dropped.length > 0) {
@@ -120,45 +110,19 @@ export async function runReview(rest: string[], cwd: string): Promise<void> {
       for (const u of missing.slice(0, 20)) console.log(`  - ${u.id}`);
       if (missing.length > 20) console.log(`  - … and ${missing.length - 20} more`);
     }
-    const { coverage } = outcome;
-    // coverage only once there are flows to cover with: before the final pass it's all zeros
-    if (missing.length === 0 && outcome.stored.flows.length > 0) {
-      console.log(`\nflows cover ${coverage.inFlows} of ${coverage.reviewed} units`);
-      const outside = coverage.outside;
-      if (outside.length > 0) {
-        console.log(
-          `${outside.length} unit${outside.length === 1 ? ' is' : 's are'} in no flow — add each to the story it serves (or to "${HOUSEKEEPING}"):`,
-        );
-        const flagged = (id: string) => {
-          const unit = outcome.stored.units[id];
-          return unit.concerns.length > 0 || unit.breaks.length > 0 ? ' (has a concern or break)' : '';
-        };
-        for (const id of outside.slice(0, 20)) console.log(`  - ${id}${flagged(id)}`);
-        if (outside.length > 20) console.log(`  - … and ${outside.length - 20} more`);
-      }
-      if (coverage.advice.length > 0) {
-        console.log(`\nthe flows look split up — worth a look:`);
-        for (const line of coverage.advice) console.log(`  - ${line}`);
-      }
-    }
     if (outcome.pseudocodeAdvice.length > 0) {
-      console.log(`\nthe pseudocode leaves changes out or splits them — worth a look:`);
+      console.log(`\nthe pseudocode reads wrong in places — worth a look:`);
       for (const line of outcome.pseudocodeAdvice) console.log(`  - ${line}`);
-    }
-    if (outcome.previewAdvice.length > 0) {
-      console.log(`\nthe previews look like one screen drawn in pieces — worth a look:`);
-      for (const line of outcome.previewAdvice) console.log(`  - ${line}`);
     }
     const undrawn = !!bundle.drawings && outcome.stored.drawn !== unitSetHash(bundle.units);
     if (missing.length === 0 && wholeDiffLeft(bundle, outcome.stored)) {
-      const what = undrawn ? 'flows, the overview and the drawings' : 'the whole-diff work';
+      const what = undrawn ? 'the overview and the drawings' : 'the whole-diff work';
       console.log(`\nevery unit is reviewed — run \`${prepareCommand(bundle)}\` for the final pass (${what})`);
     }
     // what was printed above as "fix these" (not the advice, which is only worth a look): the viewer
     // keeps showing the run until a submit asks for nothing more
-    const unflowed = missing.length === 0 && outcome.stored.flows.length > 0 && coverage.outside.length > 0;
-    recordSubmit(dir, bundle, outcome.dropped.length > 0 || unflowed);
-    console.log(`\nreview saved — refresh the lens viewer (↻) and open the Review tab`);
+    recordSubmit(dir, bundle, outcome.dropped.length > 0);
+    console.log(`\nreview saved — the lens viewer picks it up, and its header's Review opens it`);
     const submitted = hasUnits(result) ? Object.keys(result.units).length : 0;
     const acceptedAny =
       outcome.accepted.length > 0 ||

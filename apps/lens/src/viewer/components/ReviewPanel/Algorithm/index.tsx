@@ -7,7 +7,7 @@ import { Steps } from './Steps.tsx';
 import { Card } from '@quiver/ui/Card.tsx';
 
 /**
- * A flow as an algorithm, a step per row, Now or Before as picked (a new or removed flow has its one
+ * An algorithm, a step per row, Now or Before as picked (a new or removed one has its one
  * side). Its head is a drawing card's: Before / Now and Expand on the right; expanded, it fills a dialog.
  */
 export function Algorithm({ algorithm }: { algorithm: PseudocodeView }) {

@@ -1,20 +1,12 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import {
-  isHousekeeping,
-  needsFlows,
-  readStored,
-  reviewPath,
-  unitSetHash,
-  wholeDiffLeft,
-  type Bundle,
-} from './store.ts';
+import { isHousekeeping, readStored, reviewPath, unitSetHash, wholeDiffLeft, type Bundle } from './store.ts';
 
 // How far the agent's review run has got, from what it leaves on disk: the bundle `prepare`
 // wrote, the review its submits merged into, and whether the last submit asked for another.
 // lens never sees the agent itself.
 
-/** Where a run is: the units, then the story (flows, overview), then the drawings, or the last submit's fixes */
+/** Where a run is: the units, then the story (the overview), then the drawings, or the last submit's fixes */
 export type BuildStage = 'changes' | 'story' | 'drawings' | 'fixes';
 
 export interface BuildProgress {
@@ -101,10 +93,10 @@ function progressOf(
   // lens's own units count too here: a stored one that no longer fits is prepare's to write again
   const allIn = bundle.units.every((unit) => stored?.units[unit.id]?.hash === unit.hash);
   if (!allIn) return { done, total, stage: 'changes', drawings };
-  // the whole-diff work can be in while the agent fixes what the submit rejected or left out of the flows
+  // the whole-diff work can be in while the agent fixes what the submit rejected
   if (stored && wholeDiffLeft(bundle, stored)) {
     const hash = unitSetHash(bundle.units);
-    const story = stored.overview?.hash === hash && (stored.flows.length > 0 || !needsFlows(bundle.units));
+    const story = stored.overview?.hash === hash;
     // past the story and the drawings, what's left (the pseudocode) is still the story's pass
     return { done, total, stage: story && drawings && stored.drawn !== hash ? 'drawings' : 'story', drawings };
   }

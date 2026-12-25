@@ -421,7 +421,7 @@
     font-weight: 700;
   }
 
-  /* the Code tab's ruler is its scrollbar (its thumb shows what's in sight): the code's own
+  /* the code's ruler is its scrollbar (its thumb shows what's in sight): the code's own
      vertical one goes, so there's one track, not two. The horizontal one stays */
   [data-part='code-card']:has([data-part='ruler-thumb']) [data-part='code-body']::-webkit-scrollbar:vertical {
     width: 0;

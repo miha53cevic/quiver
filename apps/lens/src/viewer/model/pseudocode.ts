@@ -1,4 +1,4 @@
-// A flow's algorithm as the reader sees it: what each row did to the step, its entry points as
+// An algorithm as the reader sees it: what each row did to the step, its entry points as
 // blocks, and each step's control words and names.
 
 import type { PseudocodeRow } from '../../cli-app/review/store.ts';
@@ -23,19 +23,19 @@ export function momentRows<Row extends Pick<PseudocodeRow, 'before' | 'now'>>(
     .filter(({ row }) => (moment === 'now' ? row.now : row.before) !== null);
 }
 
-/** A flow that is new (every step added) or gone (every step removed) has one side only: one column. */
+/** An algorithm that is new (every step added) or gone (every step removed) has one side only: one column. */
 export function oneSide(rows: Pick<PseudocodeRow, 'before' | 'now'>[]): 'new' | 'removed' | null {
   if (rows.every((row) => row.before === null)) return 'new';
   if (rows.every((row) => row.now === null)) return 'removed';
   return null;
 }
 
-/** "12 steps, 7 changed", and "new flow" / "removed flow" before it when it has one side */
+/** "12 steps, 7 changed", and "all new" / "all removed" before it when it has one side */
 export function algorithmCounts(rows: Pick<PseudocodeRow, 'before' | 'now'>[]): string {
   const side = oneSide(rows);
   const changed = rows.filter((row) => rowMark(row) !== 'same').length;
   const steps = rows.length + (rows.length === 1 ? ' step' : ' steps');
-  if (side) return (side === 'new' ? 'new flow · ' : 'removed flow · ') + steps;
+  if (side) return (side === 'new' ? 'all new · ' : 'all removed · ') + steps;
   return steps + ', ' + changed + ' changed';
 }
 
@@ -99,7 +99,7 @@ export interface AlgorithmStep {
 export interface AlgorithmBlock {
   trigger: AlgorithmStep | null;
   steps: AlgorithmStep[];
-  /** Every step of it is new (Now) or removed (Before), while the flow as a whole isn't */
+  /** Every step of it is new (Now) or removed (Before), while the algorithm as a whole isn't */
   whole: 'added' | 'removed' | null;
 }
 

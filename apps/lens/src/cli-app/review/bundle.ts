@@ -8,9 +8,7 @@ import { MAX_USAGES, usagesOutside, type Usages } from './usages.ts';
 import { PSEUDO_BLOCKS } from './pseudocode.ts';
 import {
   bundleDir,
-  HOUSEKEEPING,
   isHousekeeping,
-  needsFlows,
   PREVIEWS_DIR,
   readStored,
   reviewArgs,
@@ -28,10 +26,6 @@ import {
 export const LIMITS = {
   breakText: 160,
   concern: 300,
-  flowTitle: 40,
-  flowPath: 60,
-  layer: 12,
-  why: 100,
   overview: 2000,
   overviewTitle: 60,
   previewTitle: 40,
@@ -39,7 +33,8 @@ export const LIMITS = {
   lanes: 6,
   stepLabel: 40,
   steps: 16,
-  /** a safety bound only: the coverage check (validate.ts) is what keeps a flow's changes in */
+  pseudoTitle: 40,
+  /** a safety bound only: an algorithm is as long as the changes it walks */
   pseudoRows: 60,
   pseudoLine: 80,
   pseudoDepth: 4,
@@ -64,7 +59,7 @@ export interface PrepareInput {
   sources: Map<string, string>;
   /** Build previews is on: the whole-diff pass asks for previews of changed screens and sequences */
   drawings?: boolean;
-  /** Pseudocode is on: the whole-diff pass asks for flows as pseudocode */
+  /** Pseudocode is on: the whole-diff pass asks for algorithms as pseudocode */
   pseudocode?: boolean;
   /** What the reader tells the agent in every review (Settings) */
   instructions?: string;
@@ -120,7 +115,7 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
   const housekeeping = bundleUnits.filter(isHousekeeping).length;
   let reviews = stored;
   if (filed.length > 0) {
-    reviews = stored ?? { version: 2, updatedAt: '', units: {}, flows: [] };
+    reviews = stored ?? { version: 2, updatedAt: '', units: {} };
     for (const u of filed) {
       reviews.units[u.id] = { ...housekeepingReview(), hash: u.hash, anchor: u.anchor };
       u.done = true;
@@ -162,12 +157,10 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
     used += size;
   }
   const taskFiles: string[] = [];
-  // every unit is done but the overview is missing or was written for other code:
-  // the final pass — flows and the overview, from every unit's stored review.
-  // A diff split into parts gets its flows here, where one context sees all units.
-  // the whole-diff work is done once the overview fits this diff and flows exist (a flow needs 2+ units)
-  const storyDone =
-    reviews?.overview?.hash === unitSetHash(bundleUnits) && (reviews.flows.length > 0 || !needsFlows(bundleUnits));
+  // every unit is done but the overview is missing or was written for other code: the final pass,
+  // the overview from every unit's stored review. A diff split into parts gets it here, where one
+  // context sees all units.
+  const storyDone = reviews?.overview?.hash === unitSetHash(bundleUnits);
   // with Build previews on, the whole-diff pass also draws: done once a pass that asked was submitted for this diff
   const drawingsDone = !input.drawings || reviews?.drawn === unitSetHash(bundleUnits);
   const pseudocodeDone = !input.pseudocode || reviews?.pseudocoded === unitSetHash(bundleUnits);
@@ -177,7 +170,7 @@ export function prepareBundle(input: PrepareInput): PrepareResult {
     const name = join(dir, 'tasks.md');
     writeFileSync(
       name,
-      `# lens review tasks (final pass: flows and overview)\n\n${header}\n${renderUnitMap(input.units, reviews, input.sources)}`,
+      `# lens review tasks (final pass: the whole diff)\n\n${header}\n${renderUnitMap(input.units, reviews, input.sources)}`,
     );
     taskFiles.push(name);
   }
@@ -235,9 +228,7 @@ function renderUnitMap(units: Unit[], stored: StoredReview, sources: Map<string,
   }
   const filed = units.filter(isHousekeeping);
   if (filed.length > 0) {
-    out.push(
-      `Lens files these under "${HOUSEKEEPING}" itself (import-only or formatting-only): leave them out of your flows.`,
-    );
+    out.push(`Lens reviews these itself (import-only or formatting-only): nothing to write about them.`);
     out.push(...filed.map((u) => `- \`${u.id}\``), '');
   }
   return out.join('\n');
@@ -304,8 +295,8 @@ export function renderUnit(unit: Unit, source: string | undefined, usages?: Usag
   });
 
   const meta: string[] = [unit.kind, unit.status];
-  if (unit.formattingOnly) meta.push(`formatting only (whitespace): lens files it under "${HOUSEKEEPING}"`);
-  if (unit.importsOnly) meta.push(`imports only: lens files it under "${HOUSEKEEPING}"`);
+  if (unit.formattingOnly) meta.push(`formatting only (whitespace): lens reviews it itself`);
+  if (unit.importsOnly) meta.push(`imports only: lens reviews it itself`);
   const where =
     unit.ranges.length > 0 ? ` · lines ${unit.ranges[0].start}–${unit.ranges[unit.ranges.length - 1].end}` : '';
   const code = out.join('\n');
@@ -336,11 +327,11 @@ function renderInstructions(
   if (todo === 0) {
     return (
       `# lens review\n\nNothing to do: all ${done + filed} units already have a review for their current code.\n` +
-      `Tell the user to open the Review tab in the lens viewer (refresh with ↻).\n`
+      `Tell the user the review is ready: the lens viewer's header's Review opens it.\n`
     );
   }
-  // flows need every unit in view: split or partial runs leave them to the final pass —
-  // unless this diff's flows and overview are already written (units left over from a rejected submit)
+  // the overview needs every unit in view: split or partial runs leave it to the final pass —
+  // unless this diff's whole-diff work is already written (units left over from a rejected submit)
   const deferred = !wholeDone && (taskFiles.length > 1 || done > 0);
   return `# lens review — instructions for the agent
 
@@ -368,7 +359,7 @@ spawn a subagent per part, per unit or per search.
 ${
   deferred
     ? `5. Once every unit is submitted, run \`${prepareCommand(input)}\` again: it writes the final
-   pass — flows and the overview, from all units at once.
+   pass — the overview, from all units at once.
 `
     : ''
 }
@@ -403,45 +394,21 @@ an entry is what marks the unit reviewed. The viewer shows each finding under it
 
 ${
   wholeDone
-    ? `## Flows and overview
-Already written for this diff — leave them out.
+    ? `## Overview
+Already written for this diff — leave it out.
 `
     : deferred
-      ? `## Flows and overview
-Not in this pass — the final pass (step 5) asks for them, once every unit is reviewed.
+      ? `## Overview
+Not in this pass — the final pass (step 5) asks for it, once every unit is reviewed.
 `
-      : `## Flows
-${FLOWS_RULE}
-
-## Overview
+      : `## Overview
 ${OVERVIEW_RULE}
 ${drawingRules(input, dir)}${pseudocodeRules(input)}`
 }${readerRules(input)}`;
 }
 
-const FLOWS_RULE = `Flows are how the reviewer reads the diff: they open a flow and walk its units in order.
-- A flow is one story: one thing the diff sets out to do, named the way you'd name it in a
-  commit or a PR description ("Agent writes a whole-diff overview"). Not how the code calls
-  itself ("validateResult → checkUnit"), and not a file or folder: the viewer's map already
-  groups by those. The commits are a strong hint; a commit that fixes an earlier one in the
-  same diff belongs to that one's story.
-- Most diffs tell 1–5 stories. Before splitting one in two, ask whether a reviewer would
-  read the halves apart; a flow of one file's functions is usually part of a bigger story.
-- Every unit goes in exactly one flow, including the types, schema, config, tests, styles
-  and docs a story needs: they are that story's later steps, not a flow of their own.
-- What no story needs (a move, a rename, a formatting pass) goes in one flow titled
-  "${HOUSEKEEPING}", priority 3. Lens files import-only and formatting-only units there
-  itself: leave those out.
-- {title (≤${LIMITS.flowTitle}), path (≤${LIMITS.flowPath}), units: {"<unit id>": "<step ≤${LIMITS.layer}>"}, priority, why (≤${LIMITS.why})}.
-- \`path\` names the story's reading steps, e.g. "contract → logic → page → tests", and each
-  unit's value is its step. List \`units\` in reading order: what the rest builds on first
-  (types, schema), then the logic, then its callers and UI, then tests and docs.
-- \`priority\`: 1 = review first (behavior changes, risks, possible bugs), 2 = normal,
-  3 = mechanical (renames, moves, types, tests). The viewer sorts by it.
-- \`why\`: why a reviewer should care, e.g. "default page size changes every caller".`;
-
 const OVERVIEW_RULE = `\`overview\`: {title (≤${LIMITS.overviewTitle} chars), what (≤${LIMITS.overview} chars)}. \`title\` names the change the way
-you'd title a PR, "The Review list becomes an inbox": the viewer's biggest text. \`what\`: what the whole diff does and why, for a
+you'd title a PR, "Orders load 50 at a time": the viewer's biggest text. \`what\`: what the whole diff does and why, for a
 reviewer seeing it for the first time. Size it to what the diff does, not to its
 line count: a sentence or two for one focused change; a short paragraph per distinct
 change when it does several things (blank line between paragraphs). Name behavior,
@@ -457,31 +424,28 @@ function renderFinalPassInstructions(
 ): string {
   const rel = (p: string) => relPath(input.cwd, p);
   const asked = [
-    ...(storyDone ? [] : ['"flows": [ … ]', '"overview": {"title": "…", "what": "…"}']),
+    ...(storyDone ? [] : ['"overview": {"title": "…", "what": "…"}']),
     ...(drawingsDone ? [] : drawingFields(input)),
     ...(pseudocodeDone ? [] : ['"pseudocode": [ … ]']),
   ];
   const what = storyDone
-    ? `${[...(drawingsDone ? [] : ['the drawings']), ...(pseudocodeDone ? [] : ['the pseudocode'])].join(' and ')} of the whole diff (its flows and overview are written)`
-    : 'the flows and\nthe overview of the whole diff';
+    ? `${[...(drawingsDone ? [] : ['the drawings']), ...(pseudocodeDone ? [] : ['the pseudocode'])].join(' and ')} of the whole diff (its overview is written)`
+    : 'the overview of the whole diff';
   return `# lens review — instructions for the agent
 
 Every unit of this diff is already reviewed. This is the final pass: ${what}. Tasks: \`${rel(tasks)}\` lists each unit by file,
 with its size, the other units its code names, and any concerns.
 
 1. Read the task file, then the units' code (a unit's id is \`path#name\`) as far as you need
-   to tell the diff's stories.
+   to tell what the diff does.
 2. Write \`${rel(join(dir, 'result.json'))}\` as
    \`{"units": {}, ${asked.join(', ')}}\`, following \`${rel(join(dir, 'schema.json'))}\`.
-3. Run \`lens review submit ${rel(dir)}\`. It names the units your flows leave out and the
-   flows that look split up: fix those and submit again.
+3. Run \`lens review submit ${rel(dir)}\`. It prints what it rejected and why: fix those
+   entries and submit once more.
 ${
   storyDone
     ? ''
     : `
-## Flows
-${FLOWS_RULE}
-
 ## Overview
 ${OVERVIEW_RULE}
 `
@@ -499,23 +463,24 @@ ${input.instructions}
 `;
 }
 
-/** Each flow as an algorithm, before and now, while the reader has turned pseudocode on. */
+/** The diff's main stories as algorithms, before and now, while the reader has turned pseudocode on. */
 function pseudocodeRules(input: PrepareInput): string {
   if (!input.pseudocode) return '';
   return `
 ## Pseudocode
-\`pseudocode\`: one per flow a reviewer must understand (not "${HOUSEKEEPING}", none for a mechanical priority-3 flow):
-{flow (its title), rows: [{depth, before, now, unit, line}]}. Write the flow as the algorithm it runs, the way a
+\`pseudocode\`: one per story of the diff a reviewer must follow (most diffs have 1–3; none for a mechanical diff: renames,
+moves, types, tests): {title (≤${LIMITS.pseudoTitle}, the story as you'd name it in a PR, "Orders load 50 at a time"),
+rows: [{depth, before, now, unit, line}]}. Write the story as the algorithm it runs, the way a
 textbook writes one: someone who never reads the code follows it top to bottom and knows what the program does,
 and what it does differently now. The reader sees Before and Now side by side.
 - It is one run, in the order it happens. Start with what sets it off, at depth 0: "on submit:", "when the
-  reader clicks a step:". A flow with several entry points has an \`on …:\` row at depth 0 for each, its
+  reader clicks a step:". A story with several entry points has an \`on …:\` row at depth 0 for each, its
   steps under it. Don't list places in the code, settings or schemas as steps; they happen inside a step.
 - \`depth\` (0–${LIMITS.pseudoDepth}, at most one more than the row above) is control flow only: a row is deeper than the one
   above it only when it is that row's body, and that row starts with ${PSEUDO_BLOCKS.join(' / ')}
   and ends with ":". Never indent a step to say it is a detail of the one above; write it at the same depth.
 - A step is an action, verb first ("read the notes file", "show the page", "return the count"), or a control
-  line ("if the flow has no algorithm:", "for each row:"). Say what it does, not why, and not what the code is
+  line ("if the order has no items:", "for each row:"). Say what it does, not why, and not what the code is
   ("the schema describes…"). Name things by what they are ("the notes file"), not by variables; put only what
   the reader would type or search for in backticks (a key \`g\`, a command \`lens ask\`, a file \`.lens.json\`),
   drawn as code. Keep conditions concrete ("if the row cites no line:", not "if it's bad:"). ≤${LIMITS.pseudoLine}
@@ -530,12 +495,12 @@ and what it does differently now. The reader sees Before and Now side by side.
   for a new step, \`now\`: null for a removed one. Keep a changed step on one row, never a removed row and an
   added one.
 - Every row cites the line it describes: \`unit\` (one of the tasks' units) and \`line\` of it (N… for a row with
-  \`now\`, O… for a removed row). Code outside the units can't be cited: start at the flow's first changed unit.
-- Every changed behavior gets its own row, however long the flow (up to ${LIMITS.pseudoRows} rows); compress only what
-  didn't change ("check the input" for ten unchanged checks). Each unit of the flow with changed lines is
+  \`now\`, O… for a removed row). Code outside the units can't be cited: start at the story's first changed unit.
+- Every changed behavior gets its own row, however long the story (up to ${LIMITS.pseudoRows} rows); compress only what
+  didn't change ("check the input" for ten unchanged checks). Each unit of the story with changed lines is
   cited by a new, changed or removed row. Leave out logging, types and plumbing unless the change is about them.
 
-For example, a flow where a page now loads its orders 50 at a time:
+For example, a story where a page now loads its orders 50 at a time:
   0  on opening the orders page:            | on opening the orders page:
   1    read every order                     | read the first 50 orders
   1    —                                    | if there are more:
@@ -709,32 +674,14 @@ export const RESULT_SCHEMA = {
         },
       },
     },
-    flows: {
-      type: 'array',
-      items: {
-        type: 'object',
-        required: ['title', 'path', 'units', 'priority', 'why'],
-        properties: {
-          title: { type: 'string', maxLength: LIMITS.flowTitle },
-          path: { type: 'string', maxLength: LIMITS.flowPath },
-          units: {
-            type: 'object',
-            description: 'unit id → its step in path, in reading order; a unit goes in one flow only',
-            additionalProperties: { type: 'string', maxLength: LIMITS.layer },
-          },
-          priority: { enum: [1, 2, 3] },
-          why: { type: 'string', maxLength: LIMITS.why },
-        },
-      },
-    },
     pseudocode: {
       type: 'array',
       description: 'only while the instructions ask for pseudocode',
       items: {
         type: 'object',
-        required: ['flow', 'rows'],
+        required: ['title', 'rows'],
         properties: {
-          flow: { type: 'string' },
+          title: { type: 'string', maxLength: LIMITS.pseudoTitle },
           rows: {
             type: 'array',
             minItems: 1,

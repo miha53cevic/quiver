@@ -97,7 +97,7 @@ export function setPrCli(prCli: PrCliId | null): Promise<boolean> {
   });
 }
 
-/** The switch: review mode asks the agent for each flow as pseudocode, and flows with one get a page. */
+/** The switch: review mode asks the agent for its main stories as pseudocode, each a drawing in the review panel. */
 export function setPseudocode(on: boolean): Promise<boolean> {
   return tracked({ id: 'pseudocode', label: 'Saving Algorithms…', failed: "Couldn't save Algorithms" }, async () => {
     await api('POST /api/settings', { body: { pseudocode: on } });

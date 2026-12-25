@@ -15,7 +15,7 @@ interface OverviewRulerProps {
   changedLines: ReadonlySet<number>;
   /** Open concerns' kinds, by row label ("N12", "O5") */
   flagged: ReadonlyMap<string, string>;
-  /** The code's scrollbar too (the Code tab's): a thumb over what's in sight, dragged or clicked to move it */
+  /** The code's scrollbar too: a thumb over what's in sight, dragged or clicked to move it */
   thumb?: boolean;
 }
 

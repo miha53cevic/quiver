@@ -358,63 +358,30 @@ test('a deleted file opens in the Code view: no lines of its own, its old text o
   }
 });
 
-test('the review view puts each unit in one flow, and files import-only units under Housekeeping', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'lens-view-'));
-  try {
-    const units = await unitsFor(inputFor('src/repo.ts', OLD_REPO, NEW_REPO));
-    const key = buildReviewView({ root, cwd: root, command: 'diff', args: [], units }).key;
-    const flows = (stored: { title: string; path: string; units: Record<string, string> }[]) => {
-      writeStored(root, key, { version: 2, updatedAt: '', units: {}, flows: stored });
-      return buildReviewView({ root, cwd: root, command: 'diff', args: [], units }).flows.map((f) => [
-        f.title,
-        Object.keys(f.units).map((id) => id.split('#')[1]),
-      ]);
-    };
-    // an older review listing findOrders twice: the first flow keeps it
-    assert.deepEqual(
-      flows([
-        { title: 'Paging', path: 'a', units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b' } },
-        {
-          title: 'Svc',
-          path: 'a',
-          units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#Svc.limit': 'b', 'src/repo.ts#Svc.stop': 'b' },
-        },
-      ]),
-      [
-        ['Paging', ['findOrders', 'toOrder']],
-        ['Svc', ['Svc.limit', 'Svc.stop']],
-        ['Housekeeping', ['(module)']],
-      ],
-    );
-    // the agent's own Housekeeping takes them in
-    assert.deepEqual(
-      flows([
-        { title: 'Paging', path: 'a', units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b' } },
-        { title: 'Housekeeping', path: '', units: { 'src/repo.ts#gone': '' } },
-      ]),
-      [
-        ['Paging', ['findOrders', 'toOrder']],
-        ['Housekeeping', ['gone', '(module)']],
-      ],
-    );
-    assert.deepEqual(flows([]), [['Housekeeping', ['(module)']]], 'no flows yet: Housekeeping all the same');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('readStored tolerates a review.json without flows, or with a malformed overview', () => {
+test("readStored leaves out an old review's flows, names its algorithms by them, and tolerates a malformed overview", () => {
   const root = mkdtempSync(join(tmpdir(), 'lens-store-'));
   try {
-    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
-    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2, units: {} }));
-    assert.deepEqual(readStored(root, 'diff')?.flows, []);
+    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {} });
+    const rows = [{ depth: 0, before: null, now: 'start', unit: 'a', line: 'N1' }];
+    writeFileSync(
+      reviewPath(root, 'diff'),
+      JSON.stringify({
+        version: 2,
+        units: {},
+        flows: [{ title: 'Paging', path: 'a', units: {} }],
+        flowsPass: 't',
+        pseudocode: [{ flow: 'Paging', rows, units: {} }],
+      }),
+    );
+    const old = readStored(root, 'diff')!;
+    assert.ok(!('flows' in old) && !('flowsPass' in old));
+    assert.deepEqual(old.pseudocode, [{ title: 'Paging', rows, units: {} }]);
     writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2, units: {}, overview: { what: 42 } }));
     assert.equal(readStored(root, 'diff')?.overview, undefined);
     writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 2 }));
     assert.equal(readStored(root, 'diff'), null);
     // version 1 (headlines, gists, When / Before / Now) isn't read: the diff is reviewed again
-    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 1, units: {}, flows: [] }));
+    writeFileSync(reviewPath(root, 'diff'), JSON.stringify({ version: 1, units: {} }));
     assert.equal(readStored(root, 'diff'), null);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -425,7 +392,7 @@ test("readStored leaves out a unit stored without its anchor: its labels can't b
   const root = mkdtempSync(join(tmpdir(), 'lens-store-'));
   try {
     const unit = { breaks: [], concerns: [], hash: 'h' };
-    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {}, flows: [] });
+    writeStored(root, 'diff', { version: 2, updatedAt: '', units: {} });
     writeFileSync(
       reviewPath(root, 'diff'),
       JSON.stringify({ version: 2, units: { a: unit, b: { ...unit, anchor: { n: 3, o: 0 } } } }),
@@ -478,10 +445,10 @@ test('a submit that asks for fixes keeps the run shown until one that asks for n
     const read = buildProgressReader(dir, key);
     const unit = { breaks: [], concerns: [] };
     const overview = { what: 'Adds a package.json.' };
-    // the unit and the overview are in, so nothing on disk is missing, but a flow was rejected
+    // the unit and the overview are in, so nothing on disk is missing, but a sequence was rejected
     writeFileSync(
       join(folder, 'result.json'),
-      JSON.stringify({ units: { 'package.json#(file)': unit }, overview, flows: [{ title: 'x' }] }),
+      JSON.stringify({ units: { 'package.json#(file)': unit }, overview, sequences: [{ title: 'x' }] }),
     );
     await runReview(['submit', folder], dir);
     assert.equal(read()?.stage, 'fixes', 'the agent was told to fix and submit again');
@@ -608,14 +575,6 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
           'src/repo.ts#fetchAll': ok({ renamedFrom: 'src/repo.ts#getAll' }),
           'src/other.ts#x': ok(),
         },
-        flows: [
-          {
-            title: 'Paging',
-            path: 'repo → jobs',
-            units: { 'src/repo.ts#findOrders': 'repo', 'src/repo.ts#fetchAll': 'repo' },
-          },
-          { title: 'Solo', path: 'x', units: { 'src/repo.ts#findOrders': 'repo' } },
-        ],
       },
       root,
       null,
@@ -627,10 +586,6 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
     assert.deepEqual(find.concerns, []);
     assert.deepEqual(find.breaks, [{ text: 'caller gets 50', callers: ['src/jobs.ts:2'] }]);
     assert.equal(out.stored.units['src/repo.ts#fetchAll'].renamedFrom, 'src/repo.ts#getAll');
-    assert.deepEqual(
-      out.stored.flows.map((f) => f.title),
-      ['Paging'],
-    );
 
     const reasons = out.dropped.join('\n');
     assert.match(reasons, /findOrders: concerns must be an array — none kept/);
@@ -640,37 +595,23 @@ test('validate: accepts grounded claims and drops the rest with reasons', () => 
     assert.match(reasons, /breaks\[1\]: no valid callers left/);
     assert.match(reasons, /toOrder: entry must be an object/);
     assert.match(reasons, /src\/other.ts#x: unknown unit id/);
-    assert.match(
-      reasons,
-      /flows\[1\] "Solo": src\/repo.ts#findOrders is already in "Paging" — a unit goes in one flow/,
-    );
-    assert.match(reasons, /flows\[1\] "Solo": a flow needs 2\+ known units/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('validate: callers are stored trimmed; over-long flow layers are reported', () => {
+test('validate: callers are stored trimmed', () => {
   const root = fixtureRoot();
   try {
     const out = validateResult(
       BUNDLE,
       {
         units: { 'src/repo.ts#findOrders': ok({ breaks: [{ text: 's', callers: ['  src/jobs.ts:2 '] }] }) },
-        flows: [
-          {
-            title: 'F',
-            path: 'a → b',
-            units: { 'src/repo.ts#findOrders': 'a-very-long-layer-name', 'src/repo.ts#toOrder': 'b' },
-          },
-        ],
       },
       root,
       null,
     );
     assert.deepEqual(out.stored.units['src/repo.ts#findOrders'].breaks[0].callers, ['src/jobs.ts:2']);
-    assert.equal(out.stored.flows[0].units['src/repo.ts#findOrders'], '');
-    assert.match(out.dropped.join('\n'), /layer for src\/repo.ts#findOrders 22 chars, max 12 — left blank/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -707,206 +648,6 @@ test('validate: concerns may cite any shown line', () => {
   assert.match(reasons, /concerns\[4\]: text 301 chars, max 300/);
 });
 
-test('validate: flows keep priority and why; bad ones are reported; coverage counts flowed units', () => {
-  const out = validateResult(
-    BUNDLE,
-    {
-      units: {
-        'src/repo.ts#findOrders': ok({ concerns: [{ kind: 'risk', text: 'r', line: 'N5' }] }),
-        'src/repo.ts#toOrder': ok({ concerns: [{ kind: 'question', text: 'q', line: 'N11' }] }),
-        'src/repo.ts#fetchAll': ok(),
-      },
-      flows: [
-        {
-          title: 'Paging',
-          path: 'a',
-          priority: 1,
-          why: '  changes  every caller ',
-          units: { 'src/repo.ts#findOrders': 'repo', 'src/repo.ts#fetchAll': 'repo' },
-        },
-        {
-          title: 'Odd',
-          path: 'b',
-          priority: 7,
-          why: 'w'.repeat(101),
-          units: { 'src/repo.ts#toOrder': 'x', 'src/repo.ts#getAll': 'y' },
-        },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.deepEqual(
-    out.stored.flows.map((f) => [f.title, f.priority, f.why]),
-    [
-      ['Paging', 1, 'changes every caller'],
-      ['Odd', undefined, undefined],
-    ],
-  );
-  const reasons = out.dropped.join('\n');
-  assert.match(reasons, /"Odd": priority must be 1, 2 or 3/);
-  assert.match(reasons, /"Odd": why 101 chars, max 100/);
-  assert.deepEqual(out.coverage, { reviewed: 3, inFlows: 3, outside: [], advice: [] });
-  // a flow without a usable title or path: each bad field, by how much, and what it took with it
-  const long = 'Prepare lists callers and files housekeeping';
-  const bad = validateResult(
-    BUNDLE,
-    {
-      units: {},
-      flows: [
-        { title: long, path: 'a', units: { 'src/repo.ts#findOrders': 'repo', 'src/repo.ts#fetchAll': 'repo' } },
-        { title: 'T', units: { 'src/repo.ts#toOrder': 'x' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.deepEqual(bad.dropped, [
-    `flows[0] "${long}": title ${long.length} chars, max 40 — dropped with its 2 units`,
-    `flows[1] "T": path missing — dropped with its 1 unit`,
-  ]);
-  const fewer = validateResult(BUNDLE, { units: {}, flows: [] }, '/nonexistent', out.stored);
-  assert.equal(fewer.stored.flows.length, 2, 'an empty flows list changes nothing');
-  const loose = validateResult(
-    BUNDLE,
-    {
-      units: {
-        'src/repo.ts#findOrders': ok(),
-        'src/repo.ts#toOrder': ok({ concerns: [{ kind: 'question', text: 'q', line: 'N11' }] }),
-        'src/repo.ts#fetchAll': ok(),
-      },
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.deepEqual(
-    loose.coverage.outside,
-    ['src/repo.ts#toOrder', 'src/repo.ts#findOrders', 'src/repo.ts#fetchAll'],
-    'the flagged one first',
-  );
-});
-
-test("validate: a unit goes in one flow — a later submit's flow takes it from the stored ones", () => {
-  const first = validateResult(
-    BUNDLE,
-    {
-      units: {},
-      flows: [
-        { title: 'Paging', path: 'a', units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b' } },
-        { title: 'Fetch', path: 'a', units: { 'src/repo.ts#fetchAll': 'a', 'src/repo.ts#getAll': 'b' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  const second = validateResult(
-    BUNDLE,
-    {
-      units: {},
-      flows: [{ title: 'Rows', path: 'a', units: { 'src/repo.ts#toOrder': 'a', 'src/repo.ts#fetchAll': 'b' } }],
-    },
-    '/nonexistent',
-    first.stored,
-  );
-  // Paging and Fetch are left with one unit each: too few for a story
-  assert.deepEqual(
-    second.stored.flows.map((f) => [f.title, Object.keys(f.units)]),
-    [['Rows', ['src/repo.ts#toOrder', 'src/repo.ts#fetchAll']]],
-  );
-});
-
-test("validate: Housekeeping may hold one unit; lens's own housekeeping units count as covered", () => {
-  const bundle: Bundle = {
-    ...BUNDLE,
-    units: [
-      ...BUNDLE.units,
-      {
-        id: 'src/repo.ts#(module)',
-        file: 'src/repo.ts',
-        name: '(module)',
-        kind: 'module',
-        status: 'modified',
-        hash: 'h5',
-        anchor: { n: 1, o: 1 },
-        labels: ['N1'],
-        ranges: [],
-        importsOnly: true,
-        done: false,
-      },
-    ],
-  };
-  const out = validateResult(
-    bundle,
-    {
-      units: Object.fromEntries(bundle.units.map((u) => [u.id, ok()])),
-      flows: [
-        {
-          title: 'Paging',
-          path: 'a',
-          units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b', 'src/repo.ts#fetchAll': 'c' },
-        },
-        { title: 'Housekeeping', path: '', priority: 3, units: { 'src/repo.ts#getAll': '' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.deepEqual(out.dropped, []);
-  assert.deepEqual(
-    out.stored.flows.map((f) => f.title),
-    ['Paging', 'Housekeeping'],
-  );
-  assert.deepEqual(out.coverage, { reviewed: 5, inFlows: 5, outside: [], advice: [] });
-});
-
-test('validate: advice for flows that look split up — inside one file, or too small', () => {
-  const unit = (file: string, name: string) => ({
-    id: `${file}#${name}`,
-    file,
-    name,
-    kind: 'function' as const,
-    status: 'modified' as const,
-    hash: name,
-    anchor: { n: 1, o: 1 },
-    labels: ['N1'],
-    ranges: [],
-    done: false,
-  });
-  const bundle: Bundle = {
-    ...BUNDLE,
-    units: ['a', 'b', 'c'].flatMap((file) => [unit(`${file}.ts`, 'one'), unit(`${file}.ts`, 'two')]),
-  };
-  const out = validateResult(
-    bundle,
-    {
-      units: {},
-      flows: [
-        { title: 'Store', path: 'a', units: { 'a.ts#one': 'a', 'a.ts#two': 'a' } },
-        { title: 'Page', path: 'a', units: { 'b.ts#one': 'a', 'c.ts#one': 'b' } },
-        { title: 'Keys', path: 'a', units: { 'b.ts#two': 'a', 'c.ts#two': 'b' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.equal(out.coverage.advice.length, 2);
-  assert.match(out.coverage.advice[0], /"Store" is all a.ts: .* fold it into the one that needs it/);
-  assert.match(out.coverage.advice[1], /3 stories hold 6 units between them/);
-  const two = validateResult(
-    bundle,
-    {
-      units: {},
-      flows: [
-        { title: 'Page', path: 'a', units: { 'a.ts#one': 'a', 'b.ts#one': 'b' } },
-        { title: 'Keys', path: 'a', units: { 'a.ts#two': 'a', 'c.ts#two': 'b' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  assert.deepEqual(two.coverage.advice, [], 'two small stories on a small diff are fine');
-});
-
 test('validate: rejects a non-object result and bad renamedFrom', () => {
   const out = validateResult(BUNDLE, [], '/nonexistent', null);
   assert.deepEqual(out.accepted, []);
@@ -930,88 +671,14 @@ test('validate: rejects a non-object result and bad renamedFrom', () => {
   assert.equal(bad.stored.units['src/repo.ts#toOrder'].renamedFrom, undefined);
 });
 
-test('validate: submits merge with earlier ones and flows merge by title', () => {
-  const first = validateResult(
-    BUNDLE,
-    {
-      units: { 'src/repo.ts#findOrders': ok() },
-      flows: [
-        { title: 'Paging', path: 'a', units: { 'src/repo.ts#findOrders': 'repo', 'src/repo.ts#toOrder': 'repo' } },
-      ],
-    },
-    '/nonexistent',
-    null,
-  );
-  const second = validateResult(
-    BUNDLE,
-    {
-      units: { 'src/repo.ts#toOrder': ok() },
-      flows: [
-        { title: 'Paging', path: 'b', units: { 'src/repo.ts#findOrders': 'repo', 'src/repo.ts#toOrder': 'repo' } },
-      ],
-    },
-    '/nonexistent',
-    first.stored,
-  );
+test('validate: submits merge with earlier ones', () => {
+  const first = validateResult(BUNDLE, { units: { 'src/repo.ts#findOrders': ok() } }, '/nonexistent', null);
+  const second = validateResult(BUNDLE, { units: { 'src/repo.ts#toOrder': ok() } }, '/nonexistent', first.stored);
   assert.deepEqual(Object.keys(second.stored.units).sort(), ['src/repo.ts#findOrders', 'src/repo.ts#toOrder']);
-  assert.deepEqual(
-    second.stored.flows.map((f) => f.path),
-    ['b'],
-  );
 });
 
-test('validate: a whole-diff pass replaces the stored flows; other passes merge by title', () => {
-  // each flow over units of its own: a unit goes in one flow
-  const pairs = [
-    ['findOrders', 'toOrder'],
-    ['fetchAll', 'getAll'],
-  ];
-  let next = 0;
-  const flow = (title: string) => {
-    const [a, b] = pairs[next++ % 2];
-    return { title, path: 'a', units: { [`src/repo.ts#${a}`]: 'a', [`src/repo.ts#${b}`]: 'b' } };
-  };
-  const first = validateResult(BUNDLE, { units: {}, flows: [flow('Old'), flow('Kept')] }, '/nonexistent', null);
-  next = 0;
-  const merged = validateResult(BUNDLE, { units: {}, flows: [flow('New')] }, '/nonexistent', first.stored);
-  assert.deepEqual(
-    merged.stored.flows.map((f) => f.title),
-    ['Kept', 'New'],
-    "New takes Old's units",
-  );
-  const pass = { ...BUNDLE, wholeDiff: true, createdAt: 't1' };
-  const replaced = validateResult(pass, { units: {}, flows: [flow('New')] }, '/nonexistent', first.stored);
-  assert.deepEqual(
-    replaced.stored.flows.map((f) => f.title),
-    ['New'],
-  );
-  const resubmit = validateResult(pass, { units: {}, flows: [flow('Added')] }, '/nonexistent', replaced.stored);
-  assert.deepEqual(
-    resubmit.stored.flows.map((f) => f.title),
-    ['New', 'Added'],
-    "the same pass's later submits merge",
-  );
-  const nextPass = validateResult(
-    { ...pass, createdAt: 't2' },
-    { units: {}, flows: [flow('Fresh')] },
-    '/nonexistent',
-    resubmit.stored,
-  );
-  assert.deepEqual(
-    nextPass.stored.flows.map((f) => f.title),
-    ['Fresh'],
-    'a new pass replaces again',
-  );
-  const noFlows = validateResult({ ...pass, createdAt: 't3' }, { units: {} }, '/nonexistent', first.stored);
-  assert.equal(noFlows.stored.flows.length, 2, 'a submit without flows leaves them alone');
-});
-
-test('validate: pseudocode names a flow, and every row cites a line of a unit on the side it fills', () => {
-  const [findOrders, toOrder] = [BUNDLE.units[0].id, BUNDLE.units[1].id];
-  const flows = [
-    { title: 'Paging', path: 'a', units: { [findOrders]: 'a', [toOrder]: 'b' }, priority: 1 as const, why: '' },
-  ];
-  const previous = { version: 2 as const, updatedAt: '', units: {}, flows };
+test('validate: pseudocode has a title, and every row cites a line of a unit on the side it fills', () => {
+  const findOrders = BUNDLE.units[0].id;
   const row = (depth: number, before: string | null, now: string | null, line: string, unit = findOrders) => ({
     depth,
     before,
@@ -1020,7 +687,7 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
     line,
   });
   const good = {
-    flow: 'Paging',
+    title: 'Paging',
     rows: [
       row(0, 'on listing the orders:', 'on listing the orders:', 'N3'),
       row(1, null, 'stop at 50', 'N5'),
@@ -1028,14 +695,15 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
       row(1, null, 'sort by date', 'N6'),
     ],
   };
-  const bad = (rows: ReturnType<typeof row>[]) => ({ flow: 'Paging', rows });
+  const bad = (rows: ReturnType<typeof row>[]) => ({ title: 'Paging', rows });
+  const long = 'x'.repeat(LIMITS.pseudoTitle + 1);
   const outcome = validateResult(
-    { ...BUNDLE, pseudocode: true, wholeDiff: true },
+    { ...BUNDLE, pseudocode: true, wholeDiff: true, createdAt: 't1' },
     {
       units: {},
       pseudocode: [
-        { ...good, flow: 'Other' },
-        { ...good, flow: 'Housekeeping' },
+        { ...good, title: undefined },
+        { ...good, title: long },
         bad([row(1, 'a', 'a', 'N3')]),
         bad([row(0, 'a', 'a', 'N3'), row(2, 'b', 'b', 'N5')]),
         bad([row(0, null, null, 'N3')]),
@@ -1049,17 +717,17 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
       ],
     },
     '/nonexistent',
-    previous,
+    null,
   );
   assert.equal(outcome.acceptedPseudocode, 1);
   assert.deepEqual(outcome.stored.pseudocode, [
-    { flow: 'Paging', rows: good.rows, units: { [findOrders]: placedHash(BUNDLE.units[0]) } },
+    { title: 'Paging', rows: good.rows, units: { [findOrders]: placedHash(BUNDLE.units[0]) } },
   ]);
   assert.equal(outcome.stored.pseudocoded, unitSetHash(BUNDLE.units));
   const reasons = outcome.dropped.map((reason) => reason.replace(/^pseudocode\[\d+\] /, ''));
   assert.deepEqual(reasons, [
-    `"Other": flow "Other" isn't one of the flows (nor Housekeeping)`,
-    `"Housekeeping": flow "Housekeeping" isn't one of the flows (nor Housekeeping)`,
+    'pseudocode[0]: title missing',
+    `pseudocode[1]: title ${LIMITS.pseudoTitle + 1} chars, max ${LIMITS.pseudoTitle}`,
     '"Paging" rows[0]: depth must be 0 for the first row — algorithm dropped',
     '"Paging" rows[1]: depth must be a whole number from 0 to 1 (one more than the row above at most) — algorithm dropped',
     '"Paging" rows[0]: before and now are both null: a row is a step on at least one side — algorithm dropped',
@@ -1068,25 +736,43 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
     '"Paging" rows[0]: line "N999" is not a line of src/repo.ts#findOrders — algorithm dropped',
     '"Paging" rows[0]: unknown unit "src/nowhere.ts#x" (copy ids from the tasks file) — algorithm dropped',
     `"Paging" rows[0]: before ${LIMITS.pseudoLine + 1} chars, max ${LIMITS.pseudoLine} (or null for a new step) — algorithm dropped`,
-    '"Paging": "Paging" has one already: one algorithm per flow',
+    '"Paging": "Paging" is there already: one algorithm per title',
   ]);
-  // kept, with advice: toOrder changed and shows nowhere, and a removed row then an added one is one step
+  // kept, with advice: a removed row then an added one is one step
   assert.deepEqual(outcome.pseudocodeAdvice, [
-    '"Paging" shows no change of `src/repo.ts#toOrder`: give each changed unit a new, changed or removed row',
     '"Paging" rows[2] and [3] read as one step changed: write it as one row with before and now',
   ]);
 
-  // a later submit replaces the flow's algorithm; one whose flow is gone goes
+  // a later submit of another pass merges by title: the same title is replaced, a new one joins
   const again = validateResult(
     BUNDLE,
-    { units: {}, pseudocode: [{ flow: 'Paging', rows: [row(0, 'list', 'list orders', 'N5')] }] },
+    {
+      units: {},
+      pseudocode: [
+        { title: 'Paging', rows: [row(0, 'list', 'list orders', 'N5')] },
+        { title: 'Sorting', rows: [row(0, null, 'sort by date', 'N6')] },
+      ],
+    },
     '/nonexistent',
     outcome.stored,
   );
   assert.deepEqual(
-    again.stored.pseudocode?.map((algorithm) => algorithm.rows.length),
-    [1],
+    again.stored.pseudocode?.map((algorithm) => [algorithm.title, algorithm.rows.length]),
+    [
+      ['Paging', 1],
+      ['Sorting', 1],
+    ],
   );
+  // a new whole-diff pass replaces them all; a submit with none leaves them alone
+  const sorting = { title: 'Sorting', rows: [row(0, null, 'sort by date', 'N6')] };
+  const pass = { ...BUNDLE, wholeDiff: true, createdAt: 't2' };
+  const replaced = validateResult(pass, { units: {}, pseudocode: [sorting] }, '/nonexistent', again.stored);
+  assert.deepEqual(
+    replaced.stored.pseudocode?.map((algorithm) => algorithm.title),
+    ['Sorting'],
+  );
+  const none = validateResult({ ...pass, createdAt: 't3' }, { units: {} }, '/nonexistent', again.stored);
+  assert.equal(none.stored.pseudocode?.length, 2);
   // indenting is control flow: a row deeper than a step that opens no block is advised on, and kept
   const nested = validateResult(
     BUNDLE,
@@ -1094,7 +780,7 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
       units: {},
       pseudocode: [
         {
-          flow: 'Paging',
+          title: 'Paging',
           rows: [row(0, 'read the orders', 'read 50 orders', 'N3'), row(1, null, 'sort by date', 'N6')],
         },
       ],
@@ -1104,16 +790,8 @@ test('validate: pseudocode names a flow, and every row cites a line of a unit on
   );
   assert.equal(nested.acceptedPseudocode, 1);
   assert.deepEqual(nested.pseudocodeAdvice, [
-    '"Paging" shows no change of `src/repo.ts#toOrder`: give each changed unit a new, changed or removed row',
     '"Paging" rows[1] is indented under a step that opens no block: indent only under else if / for each / if / else / while / on / when / every / once',
   ]);
-  const regrouped = validateResult(
-    BUNDLE,
-    { units: {}, flows: [{ ...flows[0], title: 'Pages' }], pseudocode: [] },
-    '/nonexistent',
-    again.stored,
-  );
-  assert.deepEqual(regrouped.stored.pseudocode, [], 'its flow was renamed away');
 });
 
 test("validate: the overview is stored with the diff's hash; an over-long one is dropped", () => {
@@ -1202,9 +880,10 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     );
 
     const bundle = JSON.parse(readFileSync(join(first.dir, 'bundle.json'), 'utf8')) as Bundle;
-    // a fresh single-part run sees every unit: it writes the flows and overview, and replaces stored flows
+    // a fresh single-part run sees every unit: it writes the overview, and replaces stored drawings
     assert.equal(bundle.wholeDiff, true);
-    assert.match(first.instructions, /^## Flows$/m);
+    assert.match(first.instructions, /^## Overview\n`overview`/m);
+    assert.doesNotMatch(first.instructions, /flow/i);
     assert.doesNotMatch(first.instructions, /final pass/);
     const find = bundle.units.find((u) => u.id === 'src/repo.ts#findOrders')!;
     const outcome = validateResult(
@@ -1230,14 +909,9 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     assert.equal(again.done, 2, 'findOrders, and the module unit lens filed');
     assert.equal(again.todo, units.length - 2);
     assert.doesNotMatch(readFileSync(join(again.dir, 'tasks.md'), 'utf8'), /## src\/repo.ts#findOrders/);
-    // the overview fits this diff but no flows exist yet: the leftover units leave them to the final pass
-    assert.match(again.instructions, /the final pass \(step 5\) asks for them/);
-    // with flows stored too, the whole-diff work is done: leftover units come without flows and no final pass
-    writeStored(diff.root, 'diff-staged@main', { ...outcome.stored, flows: [{ title: 'F', path: 'a', units: {} }] });
-    const leftover = prepareBundle(prep);
-    assert.match(leftover.instructions, /Already written for this diff/);
-    assert.doesNotMatch(leftover.instructions, /final pass/);
-    writeStored(diff.root, 'diff-staged@main', outcome.stored);
+    // the overview fits this diff, so the whole-diff work is done: leftover units come without it and no final pass
+    assert.match(again.instructions, /Already written for this diff/);
+    assert.doesNotMatch(again.instructions, /final pass/);
 
     const view = buildReviewView({ root: diff.root, cwd: dir, command: 'diff', args: ['--staged'], units });
     const v = view.units.find((u) => u.id === 'src/repo.ts#findOrders')!;
@@ -1301,13 +975,13 @@ test('prepare → submit → view round trip, with re-prepare skipping done unit
     const onlyOverview = prepareBundle(laterPrep);
     assert.equal(onlyOverview.todo, 0);
     assert.equal((JSON.parse(readFileSync(join(onlyOverview.dir, 'bundle.json'), 'utf8')) as Bundle).wholeDiff, true);
-    assert.match(onlyOverview.instructions, /final pass: the flows and\s+the overview/);
+    assert.match(onlyOverview.instructions, /final pass: the overview of the whole diff/);
     const finalTasks = readFileSync(join(onlyOverview.dir, 'tasks.md'), 'utf8');
-    // the map: units by file with their size, what each names, and lens's own Housekeeping apart
+    // the map: units by file with their size, what each names, and lens's own units apart
     assert.match(finalTasks, /^### src\/repo.ts$/m);
     assert.match(finalTasks, /`src\/repo.ts#findOrders` \(function, modified, \+\d+ −\d+\)/);
     assert.match(finalTasks, /`src\/repo.ts#router.get\("\/orders"\)`.*\n  names: `src\/repo.ts#findOrders`/);
-    assert.match(finalTasks, /Lens files these under "Housekeeping" itself[^\n]*\n- `src\/repo.ts#\(module\)`/);
+    assert.match(finalTasks, /Lens reviews these itself[^\n]*\n- `src\/repo.ts#\(module\)`/);
     assert.doesNotMatch(finalTasks, /^- `src\/repo.ts#\(module\)` \(/m, 'not listed with the rest');
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -1369,7 +1043,7 @@ test('prepare reviews import-only units itself, and lists the lines outside the 
     assert.deepEqual([stored.breaks, stored.concerns], [[], []]);
     assert.equal(bundle.wholeDiff, true);
     assert.match(result.instructions, /lens reviews the 1 import-only or formatting-only one itself/);
-    assert.match(result.instructions, /^## Flows$/m);
+    assert.match(result.instructions, /^## Overview\n`overview`/m);
 
     // second's callers, capped, without the README; third has none
     const listed = calls.slice(0, MAX_USAGES - 1).map((call, i) => `- src/jobs.ts:${i + 2}  ${call}`);
@@ -1390,7 +1064,7 @@ test('prepare reviews import-only units itself, and lists the lines outside the 
     const again = prepareBundle(prep);
     assert.equal(again.todo, units.length - 1);
     assert.doesNotMatch(again.instructions, /already reviewed/);
-    assert.match(again.instructions, /^## Flows$/m);
+    assert.match(again.instructions, /^## Overview\n`overview`/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1511,7 +1185,7 @@ test("a review moves with its unit: another unit's edit above it keeps it, its l
   }
 });
 
-test('pseudocode: asked for while on, shown with its flow, stale once a unit it cites changes, gone once all have', async () => {
+test('pseudocode: asked for while on, shown by its title, stale once a unit it cites changes, gone once all have', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lens-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
   try {
@@ -1559,11 +1233,8 @@ test('pseudocode: asked for while on, shown with its flow, stale once a unit it 
       bundle,
       {
         units: { [first]: ok({ concerns: [] }), [second]: ok({ concerns: [] }) },
-        flows: [
-          { title: 'Math', path: 'add → scale', units: { [first]: 'add', [second]: 'scale' }, priority: 1, why: 'w' },
-        ],
         overview: { what: 'Changes the math.' },
-        pseudocode: [{ flow: 'Math', rows }],
+        pseudocode: [{ title: 'Math', rows }],
       },
       one.root,
       null,
@@ -1571,7 +1242,7 @@ test('pseudocode: asked for while on, shown with its flow, stale once a unit it 
     assert.deepEqual(outcome.dropped, []);
     assert.deepEqual(outcome.pseudocodeAdvice, []);
     writeStored(one.root, key, outcome.stored);
-    assert.deepEqual(one.view().pseudocode, [{ flow: 'Math', rows, stale: false }]);
+    assert.deepEqual(one.view().pseudocode, [{ title: 'Math', rows, stale: false }]);
     assert.doesNotMatch(
       prepareBundle({ ...one.prep, pseudocode: true }).instructions,
       /^## Pseudocode$/m,
@@ -1692,56 +1363,6 @@ test('previewProblems lets data: URLs and #fragments through, and checks the cha
   );
 });
 
-test('validate: previews of one component each, from the same story, get advice to be one screen', () => {
-  const root = previewRoot({
-    'find.html': SCREEN,
-    'to.html': SCREEN.replace('#findOrders', '#toOrder'),
-    'fetch.html': SCREEN.replace('#findOrders', '#fetchAll'),
-  });
-  try {
-    const preview = (title: string, unit: string, file: string) => ({
-      title,
-      units: [`src/repo.ts#${unit}`],
-      now: `previews/${file}`,
-    });
-    const out = validateResult(
-      BUNDLE,
-      {
-        units: {},
-        flows: [
-          { title: 'Orders', path: 'a', units: { 'src/repo.ts#findOrders': 'a', 'src/repo.ts#toOrder': 'b' } },
-          { title: 'Fetch', path: 'a', units: { 'src/repo.ts#fetchAll': 'a', 'src/repo.ts#getAll': 'b' } },
-        ],
-        previews: [
-          preview('Search box', 'findOrders', 'find.html'),
-          preview('Order row', 'toOrder', 'to.html'),
-          preview('Fetch', 'fetchAll', 'fetch.html'),
-        ],
-      },
-      root,
-      null,
-    );
-    assert.equal(out.acceptedPreviews, 3, 'advice, not a rejection');
-    assert.deepEqual(out.previewAdvice, [
-      `"Search box", "Order row" each show one unit of "Orders": if they're on one screen, draw it once with all their units and drop the others`,
-    ]);
-    const merged = validateResult(
-      BUNDLE,
-      {
-        units: {},
-        previews: [
-          { title: 'Orders page', units: ['src/repo.ts#findOrders', 'src/repo.ts#toOrder'], now: 'previews/find.html' },
-        ],
-      },
-      root,
-      { ...out.stored, previews: [] },
-    );
-    assert.deepEqual(merged.previewAdvice, [], 'one screen with both units');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
 test('validate: a sequence keeps its steps; a changed step must name its unit and a line of it', () => {
   const steps = [
     { from: 'route', to: 'repo', label: 'findOrders(user)' },
@@ -1835,7 +1456,6 @@ test("a preview's bridge dims the units around the named one, not what holds it,
         version: 2,
         updatedAt: '',
         units: {},
-        flows: [],
         previews: [{ title: 'A', units: {}, now: '0123456789abcdef.html' }],
       },
       new Map([['0123456789abcdef.html', nested]]),
@@ -1867,7 +1487,6 @@ test("writeAssets keeps the previews' files and drops the ones no preview names;
       version: 2 as const,
       updatedAt: '',
       units: {},
-      flows: [],
       previews: [{ title: 'A', units: {}, now: '0123456789abcdef.html' }],
     };
     writeAssets(
@@ -2025,7 +1644,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     assert.match(on.instructions, /A preview is a screen, never a component/);
     assert.ok(existsSync(join(on.dir, 'previews')), "a folder for the agent's files");
 
-    // the agent reviews every unit, writes the flows and the overview, and draws the page
+    // the agent reviews every unit, writes the overview, and draws the page
     const page = units.find((u) => u.name === 'OrdersPage')!;
     writeFileSync(
       join(on.dir, 'previews/orders.html'),
@@ -2037,7 +1656,6 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
       bundle,
       {
         units: Object.fromEntries(units.map((u) => [u.id, ok()])),
-        flows: [{ title: 'Orders', path: 'repo → page', units: Object.fromEntries(units.map((u) => [u.id, 'x'])) }],
         overview: { what: 'Numbers the orders.' },
         previews: [{ title: 'Orders page', units: [page.id], now: 'previews/orders.html' }],
       },
@@ -2078,7 +1696,7 @@ test('prepare asks for previews of a UI diff and sequences while Build previews 
     const pseudocodeOnly = prepareBundle({ ...prep, pseudocode: true });
     assert.match(pseudocodeOnly.instructions, /final pass: the pseudocode of the whole diff/);
     assert.match(drawOnly.instructions, /`\{"units": \{\}, "previews": \[ … \], "sequences": \[ … \]\}`/);
-    assert.doesNotMatch(drawOnly.instructions, /^## Flows$/m, 'the flows and overview are written');
+    assert.doesNotMatch(drawOnly.instructions, /^## Overview$/m, 'the overview is written');
 
     // the page changes again: its preview goes, since every unit it showed changed
     writeFileSync(join(dir, 'src/Orders.tsx'), PAGE.replace('<ul', '<menu'));
@@ -2164,16 +1782,15 @@ test("a review run's progress: units in, then the final pass, then nothing; a st
       anchor: { n: 1, o: 0 },
     });
     const units = { a: review('A', 'h-a'), b: review('B', 'h-b'), c: review('C', 'stale') };
-    writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
+    writeStored(root, key, { version: 2, updatedAt: '', units });
     assert.deepEqual(where(), { done: 2, total: 3, stage: 'changes' }, "a review for other code doesn't count");
 
     units.c = review('C', 'h-c');
-    writeStored(root, key, { version: 2, updatedAt: '', units, flows: [] });
-    assert.deepEqual(where(), { done: 3, total: 3, stage: 'story' }, 'every unit in: flows and the overview left');
+    writeStored(root, key, { version: 2, updatedAt: '', units });
+    assert.deepEqual(where(), { done: 3, total: 3, stage: 'story' }, 'every unit in: the overview left');
 
-    const flow = { title: 'Orders', path: 'a → b', units: { a: 'repo', b: 'route', c: 'route' } };
     const overview = { what: 'x', hash: unitSetHash(bundle.units) };
-    writeStored(root, key, { version: 2, updatedAt: '1', units, flows: [flow], overview });
+    writeStored(root, key, { version: 2, updatedAt: '1', units, overview });
     assert.equal(read(), null, 'the final pass is in: done');
 
     // what's left names what the agent is on: drawings once the story is in, and not once they are
@@ -2181,22 +1798,22 @@ test("a review run's progress: units in, then the final pass, then nothing; a st
     writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(left));
     assert.equal(where()?.stage, 'drawings');
     const drawn = unitSetHash(bundle.units);
-    writeStored(root, key, { version: 2, updatedAt: '1b', units, flows: [flow], overview, drawn });
+    writeStored(root, key, { version: 2, updatedAt: '1b', units, overview, drawn });
     assert.equal(where()?.stage, 'story', 'only the pseudocode left: still the story pass');
     const pseudocodeLeft = { ...bundle, pseudocode: true };
     writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(pseudocodeLeft));
-    writeStored(root, key, { version: 2, updatedAt: '1c', units, flows: [flow], overview });
+    writeStored(root, key, { version: 2, updatedAt: '1c', units, overview });
     assert.equal(where()?.stage, 'story', 'pseudocode asked for and not written: the run goes on');
     const pseudocoded = unitSetHash(bundle.units);
-    writeStored(root, key, { version: 2, updatedAt: '1d', units, flows: [flow], overview, pseudocoded });
+    writeStored(root, key, { version: 2, updatedAt: '1d', units, overview, pseudocoded });
     assert.equal(read(), null, 'written: done');
     writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(left));
-    writeStored(root, key, { version: 2, updatedAt: '1e', units, flows: [flow], overview, drawn });
+    writeStored(root, key, { version: 2, updatedAt: '1e', units, overview, drawn });
 
     // what lens writes itself isn't the agent's work, and the run says how long the agent has been quiet
     const filed = { ...bundle, units: [...bundle.units, { ...unit('d'), importsOnly: true }], drawings: true };
     writeFileSync(join(root, '.lens', 'review', key, 'bundle.json'), JSON.stringify(filed));
-    writeStored(root, key, { version: 2, updatedAt: '2', units: { d: review('D', 'h-d') }, flows: [] });
+    writeStored(root, key, { version: 2, updatedAt: '2', units: { d: review('D', 'h-d') } });
     const quiet = read();
     assert.deepEqual([quiet?.done, quiet?.total, quiet?.drawings], [0, 3, true]);
     assert.ok(quiet!.quietMs >= 0 && quiet!.quietMs < 60_000, 'written just now');
@@ -2283,7 +1900,7 @@ test("a branch diff isn't reviewed until that branch is checked out; a PR, the w
     assert.deepEqual(
       view(['main...feature']).checkout,
       { branch: 'feature', worktree: null },
-      'the Review tab says the same',
+      'the review button says the same',
     );
     // the viewer's own review, which the page polls
     const open = await analyze('diff', ['main...feature'], dir, DEFAULT_CONFIG);

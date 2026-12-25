@@ -5,15 +5,12 @@ import { prepareCommand } from './bundle.ts';
 import {
   checkoutFirst,
   type CheckoutFirst,
-  HOUSEKEEPING,
-  isHousekeeping,
   readStored,
   reviewKey,
   reviewArgs,
   reviewStamp,
   unitSetHash,
   type Concern,
-  type Flow,
   type PseudocodeRow,
   type SequenceStep,
   type StoredReview,
@@ -22,7 +19,7 @@ import { citeableLabels, placedHash, removalAnchors, type Unit } from './units.t
 import { fitStored, isShownLine, moveLabel } from './fit.ts';
 import type { RemovedBlock } from '../model.ts';
 
-// What the viewer's Review tab renders: the diff's current units, each with
+// What the viewer's review shows: the diff's current units, each with
 // its stored review when one exists for its current hash.
 
 const PEEK_CONTEXT = 5;
@@ -90,17 +87,16 @@ export interface ReviewView {
   /** review.json mtime; null when nothing was submitted yet */
   stamp: number | null;
   units: ViewUnit[];
-  flows: Flow[];
   /** stale: written for other code — the diff changed since */
   overview: { what: string; title: string | null; stale: boolean } | null;
   previews: PreviewView[];
   sequences: SequenceView[];
-  /** Flows as algorithms, before and now, in the flows' order: what each flow's page shows */
+  /** Algorithms, before and now, as the agent wrote them: drawings in the review panel */
   pseudocode: PseudocodeView[];
 }
 
 export interface PseudocodeView {
-  flow: string;
+  title: string;
   rows: PseudocodeRow[];
   /** Some unit it cites changed since it was written: steps may no longer hold */
   stale: boolean;
@@ -156,7 +152,6 @@ export function buildReviewView(opts: {
   });
   // a deleted file adds nothing to read: the Review leaves it out (the Code view's tree still lists it)
   const visible = units.filter((u) => !hiddenDeleted.has(u.id) && !(u.kind === 'file' && u.status === 'deleted'));
-  const flows = shownFlows(stored?.flows ?? [], visible);
   return {
     key,
     command: `/lens-review${hint ? ' ' + hint : ''}`,
@@ -164,7 +159,6 @@ export function buildReviewView(opts: {
     checkout: checkoutFirst(opts.cwd, opts.command, opts.args),
     stamp: reviewStamp(opts.root, key),
     units: visible,
-    flows,
     overview: stored?.overview
       ? {
           what: stored.overview.what,
@@ -173,27 +167,23 @@ export function buildReviewView(opts: {
         }
       : null,
     ...drawings(stored, opts.units),
-    pseudocode: pseudocodeViews(stored, opts.units, flows),
+    pseudocode: pseudocodeViews(stored, opts.units),
   };
 }
 
 /**
- * The stored algorithms whose flow is still there, as drawings are kept: one whose cited units have all
- * changed since is gone, one with some changed is stale.
+ * The stored algorithms over the diff as it is now, as drawings are kept: one whose cited units have
+ * all changed since is gone, one with some changed is stale.
  */
-function pseudocodeViews(stored: StoredReview | null, units: Unit[], flows: Flow[]): PseudocodeView[] {
+function pseudocodeViews(stored: StoredReview | null, units: Unit[]): PseudocodeView[] {
   // by place too: a row cites lines, which a unit that moved has elsewhere
   const hashes = new Map(units.map((unit) => [unit.id, placedHash(unit)]));
-  const order = new Map(flows.map((flow, flowIndex) => [flow.title, flowIndex]));
-  return (stored?.pseudocode ?? [])
-    .filter((algorithm) => order.has(algorithm.flow))
-    .flatMap((algorithm) => {
-      const cited = Object.entries(algorithm.units);
-      const current = cited.filter(([id, hash]) => hashes.get(id) === hash).length;
-      if (current === 0) return [];
-      return [{ flow: algorithm.flow, rows: algorithm.rows, stale: current < cited.length }];
-    })
-    .toSorted((one, other) => order.get(one.flow)! - order.get(other.flow)!);
+  return (stored?.pseudocode ?? []).flatMap((algorithm) => {
+    const cited = Object.entries(algorithm.units);
+    const current = cited.filter(([id, hash]) => hashes.get(id) === hash).length;
+    if (current === 0) return [];
+    return [{ title: algorithm.title, rows: algorithm.rows, stale: current < cited.length }];
+  });
 }
 
 /** The URL a preview's file is served at (server.ts) */
@@ -232,30 +222,6 @@ function drawings(stored: StoredReview | null, units: Unit[]): Pick<ReviewView, 
     if (shown) sequences.push({ title: sequence.title, lanes: sequence.lanes, steps: sequence.steps, ...shown });
   }
   return { previews, sequences };
-}
-
-/**
- * The stored flows over the units shown, each unit in one flow (submit keeps it so, but the
- * file is on disk: if one lists it in several, the first keeps it), and the units lens files
- * itself added to Housekeeping, which is there before the agent has written any flows too.
- */
-function shownFlows(stored: Flow[], visible: ViewUnit[]): Flow[] {
-  const ids = new Set(visible.map((u) => u.id));
-  const placed = new Set<string>();
-  const flows = stored
-    .map((f) => {
-      const units = Object.fromEntries(Object.entries(f.units).filter(([id]) => ids.has(id) && !placed.has(id)));
-      for (const id of Object.keys(units)) placed.add(id);
-      return { ...f, units };
-    })
-    .filter((f) => Object.keys(f.units).length >= (f.title === HOUSEKEEPING ? 1 : 2));
-  // with or without the agent's flows: lens knows these itself, and they'd bury the rest
-  const filed = visible.filter((u) => isHousekeeping(u) && !placed.has(u.id));
-  if (filed.length === 0) return flows;
-  const units = Object.fromEntries(filed.map((u) => [u.id, '']));
-  const own = flows.find((f) => f.title === HOUSEKEEPING);
-  if (own) return flows.map((f) => (f === own ? { ...f, units: { ...f.units, ...units } } : f));
-  return [...flows, { title: HOUSEKEEPING, path: '', units, priority: 3, why: 'Imports and formatting only' }];
 }
 
 function peek(root: string, caller: string): CallerPeek {
