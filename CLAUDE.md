@@ -39,8 +39,12 @@ app's `src/ui/` keeps only its own stylesheets and what only it draws.
   "workspace:*"`).
 - `bun install` once at the root. `bun run test` at the root checks formatting, then runs every
   package's and app's tests, one after another (run together, the apps' server tests time out),
-  in about 90 s. In an app or package, `bun run test` runs its typechecks and its tests. Tests
+  in about 65 s. In an app or package, `bun run test` runs its typechecks and its tests. Tests
   import from `bun:test`.
+- **Tests stay fast**: the apps' run their files in parallel, so a test waits on a condition (an
+  `until`), never a fixed sleep; a sleep is only for "nothing happened", sized to the timer it
+  outlasts. A timer the code waits on (a debounce, a grace, a kill) is an option the tests shorten;
+  work a test never uses isn't started for it (lens's highlight threads, `LENS_NO_HIGHLIGHT_WARM`).
 - **Test as you go, the whole once at the end.** While working, run the test files the change is
   about (`bun test test/session.test.ts` in the app) and `bun run typecheck`. When everything asked
   for is done, run `bun run test` once in each app or package the change touched, or at the root
