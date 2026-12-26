@@ -13,8 +13,8 @@
   },
   "scripts": {
     "test": "bun run format:check && bun run --sequential --filter './packages/*' --filter './apps/*' test",
-    "format": "prettier --write '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
-    "format:check": "prettier --check '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
+    "format": "prettier --write --cache '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
+    "format:check": "prettier --check --cache '**/*.{ts,tsx,js,mjs,css}' '**/package.json'",
     "lens": "bun run --filter lens",
     "floorplan": "bun run --filter floorplan",
     "sprig": "bun run --filter sprig",
