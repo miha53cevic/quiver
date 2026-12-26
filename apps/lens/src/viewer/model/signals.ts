@@ -89,11 +89,6 @@ export function findingMark(marks: Marks, finding: Finding): ConcernMark | null 
   return marks.get(finding.key) || null;
 }
 
-/** "possible bug", or "confirmed bug" once the reader marked it real */
-export function concernLabel(concern: Concern, mark: ConcernMark | null): string {
-  return mark === 'real' ? 'confirmed ' + concern.kind : SIGNALS[concern.kind].one;
-}
-
 export function unitLabel(unit: Unit): string {
   if (unit.name === '(module)') return 'imports & module-level';
   if (unit.name === '(file)') return baseName(unit.displayFile);

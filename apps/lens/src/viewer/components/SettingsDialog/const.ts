@@ -13,7 +13,6 @@ export const LEVELS = [
 export const VIEW_PAGES: { id: Exclude<SettingsPage, 'config'>; label: string }[] = [
   { id: 'general', label: 'General' },
   { id: 'code', label: 'Code' },
-  { id: 'review', label: 'Agent review' },
   { id: 'ai', label: 'AI' },
   { id: 'experimental', label: 'Experimental' },
   { id: 'debug', label: 'Debug' },

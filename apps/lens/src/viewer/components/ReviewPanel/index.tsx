@@ -1,23 +1,18 @@
 // The agent's review, docked under the code or beside it (an editor's panel): its Overview, Findings and
-// Drawings tabs, a strip while it isn't the newest, and at the row's end the copy for the agent and the
+// Drawings tabs, a strip while it isn't the newest, and at the row's end the
 // dock, maximize and close buttons. Its edge resizes it; closed, it folds to its tab row. With no file
 // open it is the whole editor. It exists once there's a review (panelShown), and stays while a run writes a new one.
 
-import { ChevronUp, Copy, Maximize2, Minimize2, PanelBottom, PanelRight, X } from 'lucide-react';
+import { ChevronUp, Maximize2, Minimize2, PanelBottom, PanelRight, X } from 'lucide-react';
 import clsx from 'clsx';
-import { getState, PANEL_SIZE, type PanelTab, useLens } from '../../store.ts';
+import { PANEL_SIZE, type PanelTab, useLens } from '../../store.ts';
 import { activeFile } from '../../model/plans.ts';
 import { findingLists, panelFills, panelShown, reviewDrawings } from '../../model/review.ts';
-import { handoff, panelCopies } from '../../model/realConcerns.ts';
-import { copyForAgent } from '../../actions/notes.ts';
 import { setPanelDock, setPanelSize, showPanelTab, togglePanel, togglePanelMax } from '../../actions/agentReview.ts';
 import { Overview } from './Overview.tsx';
 import { Findings } from './Findings.tsx';
 import { Drawings } from './Drawings.tsx';
 import { Fresh } from './Fresh.tsx';
-import { Button } from '@quiver/ui/Button.tsx';
-import { tipAttrs } from '@quiver/ui/Tip.tsx';
-import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { Count } from '@quiver/ui/Count.tsx';
 import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Resizer } from '@quiver/ui/Resizer.tsx';
@@ -99,7 +94,6 @@ export function ReviewPanel() {
               </Tab>
             )}
           </div>
-          <CopyForAgent />
           {!panel.noFile && (
             <span className='flex flex-none items-center gap-0.5'>
               <IconButton
@@ -141,34 +135,5 @@ export function ReviewPanel() {
         )}
       </section>
     </>
-  );
-}
-
-/** The handoff, once a finding is marked Real: those findings and the reader's notes, as one text for their agent */
-function CopyForAgent() {
-  const { shown, count, copied } = useLens((state) => ({
-    shown: panelCopies(state),
-    count: handoff(state).items.length + handoff(state).notes.length,
-    copied: state.handoffCopied,
-  }));
-  if (!shown) return null;
-  return (
-    <span className='flex flex-none items-center pr-1'>
-      <Button
-        id='review-copy'
-        size='xs'
-        variant='ghost'
-        data-copied={copied || undefined}
-        className={clsx('tabular-nums', copied && 'text-add')}
-        aria-label={'Copy ' + count + ' for your agent'}
-        // only the count shows: the tooltip says what it copies
-        {...tipAttrs('Copy ' + count + ' for your agent', { side: 'end' })}
-        onClick={(event) => void copyForAgent(handoff(getState()), event.currentTarget)}
-      >
-        <CopiedLabel copied={copied} size={12}>
-          <Copy size={12} /> {count}
-        </CopiedLabel>
-      </Button>
-    </span>
   );
 }

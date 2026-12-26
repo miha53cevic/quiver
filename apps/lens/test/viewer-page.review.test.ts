@@ -19,6 +19,7 @@ import {
   $,
   $$,
   pageTest,
+  pick,
   status,
   usePage,
 } from './fixtures/viewerPage.ts';
@@ -106,7 +107,7 @@ pageTest('the Findings tab lists them by file, one line each; a click lands on i
     'question did anything still call it?',
     'breaks callers of legacyTotal no longer compile',
   ]);
-  assert.equal($$('[data-part="findings-dismissed"]').length, 0);
+  assert.equal($$('[data-part="findings-resolved"]').length, 0);
   await click($$('[data-part="finding-row"]')[1]);
   assert.ok($('#code .row[data-old="17"]').classList.contains('landed'), 'on the removed line it cites');
   assert.ok($('#code [data-part="line-note"][data-kind="question"]').hasAttribute('data-focused'));
@@ -134,9 +135,9 @@ pageTest(
 );
 
 pageTest(
-  "dismissing a finding takes it out of the code and into the Findings tab's Dismissed, where it comes back",
+  "resolving a finding takes it out of the code and into the Findings tab's Resolved, where it comes back",
   async (page) => {
-    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="vbtn"][data-mark="dismissed"]'));
+    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
     assert.deepEqual(findingCards(), ['question', 'breaks']);
     assert.ok(!$('#code .row[data-line="10"]').classList.contains('flagged'));
     assert.deepEqual(
@@ -146,21 +147,22 @@ pageTest(
     );
     assert.deepEqual(tabs(), ['Overview*', 'Findings 2']);
     await click($('#review-tab-findings'));
-    const dismissed = $('[data-part="findings-dismissed"]');
-    assert.match(dismissed.textContent!, /^Dismissed1$/);
-    await click(dismissed.firstElementChild!);
-    await click($('[data-part="findings-dismissed"] [data-part="finding-row"]'));
-    // opened from there, its card shows (unflagged) with its verdict, to restore it
+    const resolved = $('[data-part="findings-resolved"]');
+    assert.match(resolved.textContent!, /^Resolved1$/);
+    await click(resolved.firstElementChild!);
+    await click($('[data-part="findings-resolved"] [data-part="finding-row"]'));
+    // opened from there, its card shows (unflagged), to restore it
     const card = $('#code [data-part="line-note"][data-kind="bug"]');
-    assert.equal(card.dataset.mark, 'dismissed');
+    assert.ok(card.hasAttribute('data-resolved'));
+    assert.match(card.querySelector('[data-part="rn-meta"]')!.textContent!, /resolved/);
     assert.ok(!$('#code .row[data-line="10"]').classList.contains('flagged'));
-    await click(card.querySelector('[data-part="vbtn"][data-mark="dismissed"]')!);
+    await click(card.querySelector('[data-part="rn-restore"]')!);
     assert.deepEqual(findingCards(), ['bug', 'question', 'breaks']);
-    assert.equal($$('[data-part="findings-dismissed"]').length, 0);
+    assert.equal($$('[data-part="findings-resolved"]').length, 0);
   },
 );
 
-pageTest("the tree marks a file's open findings, and a dismissed one leaves its mark", async () => {
+pageTest("the tree marks a file's open findings, and a resolved one leaves its mark", async () => {
   const marks = () =>
     $$('#nav [data-part="file"]')
       .filter((row) => row.querySelector('[data-part="file-mark"]'))
@@ -177,24 +179,28 @@ pageTest("the tree marks a file's open findings, and a dismissed one leaves its 
     $('#nav [data-part="file-mark"] [data-kind="bug"]').getAttribute('data-tip'),
     '1 possible bug from the review',
   );
-  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="vbtn"][data-mark="dismissed"]'));
+  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
   assert.deepEqual(marks(), ['orders.ts question,breaks']);
 });
 
-pageTest('a caller it may break marked real: the panel copies it for the agent, callers and all', async () => {
-  assert.equal($$('#review-copy').length, 0);
-  await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="vbtn"][data-mark="real"]'));
-  assert.ok($('#code [data-part="line-note"][data-kind="breaks"]').hasAttribute('data-real'));
-  assert.equal($('#review-copy').textContent!.trim(), '1');
-  await click($('#review-copy'));
-  assert.ok($('#review-copy').hasAttribute('data-copied'));
+pageTest('open findings go along to the agent as notes do, callers and all; a resolved one stays out', async () => {
+  assert.equal($$('#review-copy').length, 0, 'the panel has no copy of its own');
+  const card = $('#code [data-part="line-note"][data-kind="breaks"]');
+  assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'from the review · goes along to your agent');
+  assert.match($('[data-part="notes-for-agent"]').textContent!, /^3 notes for your agent/);
+  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
+  await click($('#notes-copy'));
+  const text = await navigator.clipboard.readText();
+  assert.ok(text.startsWith('Act on these notes a lens review raised and the reviewer kept.'));
   assert.match(
-    await navigator.clipboard.readText(),
-    /1\. \[breaks callers\] src\/orders\.ts — legacyTotal\n {3}callers of legacyTotal no longer compile\n {3}Callers: src\/report\.ts:3\n/,
+    text,
+    /2\. \[breaks callers · review\] src\/orders\.ts — legacyTotal\n {3}callers of legacyTotal no longer compile\n {3}Callers: src\/report\.ts:3\n/,
   );
-  // taking the verdict back takes the copy away
-  await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="vbtn"][data-mark="real"]'));
-  assert.equal($$('#review-copy').length, 0);
+  assert.doesNotMatch(text, /deleted is a string column/, 'resolved');
+  // all resolved: nothing to copy
+  await click($('#code [data-part="line-note"][data-kind="question"] [data-part="rn-resolve"]'));
+  await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="rn-resolve"]'));
+  assert.equal($$('[data-part="notes-for-agent"], #notes-copy').length, 0);
 });
 
 test('findings on code that changed since: dimmed, marked, and the panel says the review is out of date', async () => {
@@ -214,7 +220,7 @@ test('findings on code that changed since: dimmed, marked, and the panel says th
   try {
     const card = $('#code [data-part="line-note"][data-kind="bug"]');
     assert.ok(card.hasAttribute('data-changed'));
-    assert.match(card.querySelector('[data-part="finding-stale"]')!.textContent!, /code changed since/);
+    assert.match(card.querySelector('[data-part="rn-meta"]')!.textContent!, /the line changed since/);
     const strip = $('#review-panel [data-part="review-fresh"]');
     assert.equal(strip.dataset.fresh, 'stale');
     assert.match(strip.textContent!, /Out of date/);
@@ -314,9 +320,11 @@ pageTest(
   async (page) => {
     assert.equal($('#review-panel').dataset.dock, 'right');
     await key(',');
-    await click($('#settings-tab-review'));
-    assert.equal($('#panel-dock [aria-pressed="true"]').dataset.value, 'right');
-    await click($('#panel-dock [data-value="bottom"]'));
+    await click($('#settings-tab-ai'));
+    assert.ok($('[data-page="ai"] #panel-dock'), 'on the AI page');
+    assert.equal($$('#settings-tab-review').length, 0);
+    assert.equal($('#panel-dock').dataset.value, 'right');
+    await pick($('#panel-dock'), 'bottom');
     assert.deepEqual(postedView(page).at(-1), { panelDock: 'bottom' });
     assert.deepEqual(postedRepoView(page), [{ panelDock: 'bottom' }], 'and this repository keeps it');
     assert.equal($('#review-panel').dataset.dock, 'bottom');

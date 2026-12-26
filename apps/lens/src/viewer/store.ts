@@ -74,7 +74,7 @@ export interface StatusNotice {
 }
 
 /** A page of the Settings dialog: the view settings' sections, then the config in effect */
-export type SettingsPage = 'general' | 'code' | 'review' | 'ai' | 'experimental' | 'debug' | 'config';
+export type SettingsPage = 'general' | 'code' | 'ai' | 'experimental' | 'debug' | 'config';
 /** The dialogs the store opens: their elements' ids */
 export type DialogId = 'settings-modal' | 'keys-modal' | 'clear-modal' | 'runs-modal';
 

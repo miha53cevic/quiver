@@ -133,8 +133,8 @@ export function openCite(unitId: string, label: string | null): void {
   if (line) jumpToLabel(unit.displayFile, line);
 }
 
-// The agent's findings are suspicions; the reader decides: "real" or "dismissed", kept for the
-// review by the server. The same mark again takes it back. `key` is the finding's (`findings` in
+// A finding goes along to the agent, as a note does, until the reader resolves it ("dismissed",
+// kept for the review by the server). The same mark again takes it back (Restore). `key` is the finding's (`findings` in
 // model/signals.ts).
 export function setMark(key: string, mark: ConcernMark): void {
   const marks = new Map(getState().concernMarks);

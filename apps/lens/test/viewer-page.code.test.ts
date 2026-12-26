@@ -462,7 +462,7 @@ pageTest('the ruler ticks the changes by row; a click opens the fold around one 
   assert.ok($('#code .row[data-line="9"]').classList.contains('flash'));
 });
 
-pageTest("the ruler ticks the agent's open findings too; a dismissed one drops off", async () => {
+pageTest("the ruler ticks the agent's open findings too; a resolved one drops off", async () => {
   // only a finding's tick takes its kind's color
   assert.deepEqual(
     $$('[data-part="code-pane"] [data-part="ruler"] [data-part="tick"]:not([data-kind="add"], [data-kind="del"])').map(
@@ -471,7 +471,7 @@ pageTest("the ruler ticks the agent's open findings too; a dismissed one drops o
     ['N10', 'O17'],
   );
   const bug = $('#code [data-part="line-note"][data-kind="bug"]');
-  await click(bug.querySelector('[data-part="vbtn"][data-mark="dismissed"]')!);
+  await click(bug.querySelector('[data-part="rn-resolve"]')!);
   assert.deepEqual(ticks(), ['del O9', 'add N9', 'del O17', 'breaks O17']);
 });
 
@@ -581,14 +581,14 @@ pageTest('the review pill marks the file viewed and opens the next one, stopping
   assert.equal($('#nav [data-part="progress-count"]').textContent, '1 of 2');
   assert.equal(pill(), 'Mark viewed');
   await click($('#review-next'));
-  assert.equal(pill(), 'All 2 files viewed');
+  assert.equal(pill(), 'All 2 viewed', 'short: the copy for the agent sits beside it');
   await click($('#review-undo'));
   await click(prev());
   assert.equal(open(), 'orders.test.ts');
   assert.equal(pill(), 'Viewed', 'already viewed: no mark, Undo and Next instead');
   assert.deepEqual(
     $$('#review-pill button').map((button) => button.textContent!.trim()),
-    ['Prev', 'Undo', 'Next'],
+    ['Prev', 'Undo', 'Next', 'Copy 3 notes for your agent'],
   );
 });
 
@@ -601,7 +601,7 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
   assert.ok($('#settings-modal').hasAttribute('data-open'));
   assert.deepEqual(
     $$('#settings-modal [role="tab"]').map((tab) => tab.textContent),
-    ['General', 'Code', 'Agent review', 'AI', 'Experimental', 'Debug', 'Config'],
+    ['General', 'Code', 'AI', 'Experimental', 'Debug', 'Config'],
   );
   assert.deepEqual(shownPages(), ['general']);
   await click($('#settings-tab-code'));
@@ -627,12 +627,12 @@ pageTest('Settings (,) holds the view settings, a page per section of its rail',
   assert.deepEqual(replacedRows(), [], 'no pairs without word diff: every change is whole');
   fireEvent.keyDown($('#settings-tab-code'), { key: 'ArrowDown' });
   await settle();
-  assert.deepEqual(shownPages(), ['review'], '↓ moves down the rail');
+  assert.deepEqual(shownPages(), ['ai'], '↓ moves down the rail');
   // as Esc closes it
   $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();
   await key(',');
-  assert.deepEqual(shownPages(), ['review'], 'it opens again where it was left');
+  assert.deepEqual(shownPages(), ['ai'], 'it opens again where it was left');
   // as Esc closes it
   $('#settings-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   await settle();

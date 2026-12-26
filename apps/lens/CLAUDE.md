@@ -61,8 +61,8 @@ src/desktop/   the Electron app: runs the command and shows its viewer
   rare case and joins the list in `test/tokens.test.ts`.
 - The code rows' classes and the helpers are the exceptions to `data-part` hooks. Never animate code
   rows (a row's flash is marked `keep-motion`).
-- Never invert `--foreground` for selection. Exceptions to the one highlight: a `flat` `Tab` in front is the
-  editor's surface with an accent top line; a pressed Real verdict is solid `--add`.
+- Never invert `--foreground` for selection. The exception to the one highlight: a `flat` `Tab` in front is the
+  editor's surface with an accent top line.
 - The tab strip's page (`src/desktop/shell/`) keeps native titles (`test/rules.test.ts`).
 
 ### Viewer code rules
@@ -75,7 +75,7 @@ src/desktop/   the Electron app: runs the command and shows its viewer
 
 ## The code view
 
-One view: the open file's code, with the agent's review folded into it. The review's findings sit under their lines (`FindingCard`, beside the reader's notes) and tick the ruler; the rest of it (overview, the findings as a list, drawings) is the review panel under or beside the code (`ReviewPanel`), which exists only for a done review. The header's review button carries where the review stands (`reviewPhase`, `model/review.ts`).
+One view: the open file's code, with the agent's review folded into it. The review's findings sit under their lines (`FindingCard`: a reader's note's card, `NoteHeader`, and like a note it goes along to the agent until resolved) and tick the ruler; the rest of it (overview, the findings as a list, drawings) is the review panel under or beside the code (`ReviewPanel`), which exists only for a done review. The header's review button carries where the review stands (`reviewPhase`, `model/review.ts`).
 
 - Rows come from `src/viewer/rows.ts` (`fileSpans` → `planCode`) and render with `CodeRows`. `rows.ts` and `wordDiff.ts` have no DOM; `test/viewer.test.ts` tests them.
 - **Editor layout** (experimental, `editorLayout`): `changeRows` draws the same plan as the file is now, a change's removed lines only while it's open (`openRemoved`). Changes are found before the folds. One with a note or a finding on a removed line always shows, and a jump to a removed line opens its change first (`openRemovedRow`). `isEditor` is where the code asks whether it is on; the Settings and keys that offer it read the switch.

@@ -1,17 +1,18 @@
-// One of the agent's findings under its line in the code, as a reader's note sits there: what it
-// suspects, and the reader's call. A break lists its callers, each a peek at the call.
+// One of the agent's findings under its line in the code: the same card as a reader's note
+// (NoteHeader), and like one it goes along to the agent until resolved. A break lists its callers,
+// each a peek at the call.
 
 import { type ReactNode, useState } from 'react';
 import clsx from 'clsx';
-import { RefreshCw } from 'lucide-react';
+import { Check, RotateCcw } from 'lucide-react';
 import type { ConcernMark } from '../store.ts';
 import type { PlacedFinding } from '../model/review.ts';
-import { type BreakFinding, concernLabel, findingMark, isBreak, isConcern, SIGNALS } from '../model/signals.ts';
+import { type BreakFinding, findingMark, isBreak } from '../model/signals.ts';
+import { setMark } from '../actions/agentReview.ts';
 import { hiddenStyle } from '../shared.ts';
-import { LINE_NOTE } from './Notes/index.tsx';
-import { SignalIcon } from './SignalIcon.tsx';
-import { Verdict } from './Verdict.tsx';
+import { LINE_NOTE, NoteHeader } from './Notes/index.tsx';
 import { AgentText } from './AgentText.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
 import { Card } from '@quiver/ui/Card.tsx';
 import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 
@@ -22,38 +23,38 @@ interface FindingCardProps {
   focused: boolean;
 }
 
+/** What the top line says after the kind: who raised it, and where it stands */
+function findingState(stale: boolean, resolved: boolean): string {
+  if (resolved) return 'from the review · resolved';
+  if (stale) return 'from the review · the line changed since';
+  return 'from the review · goes along to your agent';
+}
+
 export function FindingCard({ placed, mark, focused }: FindingCardProps) {
   const { finding, stale } = placed;
-  const label = isConcern(finding)
-    ? concernLabel(finding.concern, mark)
-    : mark === 'real'
-      ? 'confirmed break'
-      : SIGNALS.breaks.one;
+  const resolved = mark === 'dismissed';
   return (
     <div
       data-part='line-note'
       data-note='finding'
       data-finding={finding.key}
       data-kind={finding.kind}
-      data-mark={mark ?? undefined}
-      data-real={mark === 'real' || undefined}
+      data-resolved={resolved || undefined}
       data-changed={stale || undefined}
       data-focused={focused || undefined}
       className={clsx(LINE_NOTE, 'k-' + finding.kind, 'data-focused:ring-2 data-focused:ring-(--k)')}
     >
-      <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow'>
-          <SignalIcon signal={finding.kind} confirmed={mark === 'real'} /> {label}
-        </b>
-        {stale && (
-          <span data-part='finding-stale' className='inline-flex items-center gap-1 text-xs text-mod'>
-            <RefreshCw size={11} /> code changed since
-          </span>
-        )}
-        <span className='ml-auto inline-flex flex-wrap items-center gap-1'>
-          <Verdict finding={finding} mark={mark} size='xs' />
-        </span>
-      </div>
+      <NoteHeader kind={finding.kind} meta={findingState(stale, resolved)}>
+        {/* the same mark again takes it back (setMark) */}
+        <Button
+          variant={resolved ? 'ghost' : 'default'}
+          size='xs'
+          data-part={resolved ? 'rn-restore' : 'rn-resolve'}
+          onClick={() => setMark(finding.key, 'dismissed')}
+        >
+          {resolved ? <RotateCcw size={11} /> : <Check size={11} />} {resolved ? 'Restore' : 'Resolve'}
+        </Button>
+      </NoteHeader>
       <div data-part='rn-text' className='[overflow-wrap:anywhere] whitespace-pre-wrap'>
         <AgentText text={finding.text} />
       </div>
@@ -99,7 +100,7 @@ function Callers({ callers }: { callers: BreakFinding['possibleBreak']['callers'
 
 /**
  * Adds the agent's findings on a file to the code's row marks, as addNoteMarks does the reader's notes:
- * each card under its line, that line flagged in its kind's color. A dismissed one is gone from the code,
+ * each card under its line, that line flagged in its kind's color. A resolved one is gone from the code,
  * but for the one the panel just opened, which shows its card (with Restore) unflagged.
  */
 export function addFindingMarks(

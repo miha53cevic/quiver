@@ -1,9 +1,8 @@
 import { Copy } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { diffLines, fileProgress } from '../../model/progress.ts';
-import { handoff, panelCopies } from '../../model/realConcerns.ts';
+import { handoff, handoffCount, handoffLabel } from '../../model/realConcerns.ts';
 import { copyForAgent } from '../../actions/notes.ts';
-import { plural } from '../../shared.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
@@ -23,20 +22,17 @@ export function FilesProgress() {
   );
 }
 
-/**
- * The reader's notes for the agent, and the copy that hands them over. Once a finding is marked Real,
- * the review panel's copy does that, with the findings too.
- */
+/** What goes along to the agent, the reader's notes and the review's open findings alike, and its copy. */
 function NotesForAgent() {
-  const notes = useLens((state) => (panelCopies(state) ? null : handoff(state)));
+  const notes = useLens(handoff);
   const copied = useLens((state) => state.handoffCopied);
-  if (!notes || notes.notes.length === 0) return null;
+  if (handoffCount(notes) === 0) return null;
   return (
     <span
       data-part='notes-for-agent'
       className='inline-flex flex-wrap items-center gap-1 text-xs text-muted-foreground'
     >
-      {plural(notes.notes.length, 'note')} for your agent
+      {handoffLabel(notes)} for your agent
       <Button
         variant='ghost'
         size='xs'

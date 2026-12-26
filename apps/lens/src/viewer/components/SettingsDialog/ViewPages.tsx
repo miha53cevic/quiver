@@ -70,7 +70,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
     codeSize: state.codeSize,
     codeFont: state.codeFont,
     uiZoom: state.uiZoom,
-    hasReview: state.data.review !== null,
     buildPreviews: state.data.buildPreviews,
     panelDock: state.data.view.panelDock ?? 'bottom',
     pseudocode: state.data.pseudocode,
@@ -292,41 +291,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
           )}
         </>,
       )}
-      {view.hasReview &&
-        shown(
-          'review',
-          <>
-            {group(
-              'What the agent writes',
-              <SettingRow
-                label='Build previews'
-                htmlFor='build-previews'
-                hint="the agent also draws a UI diff's screens"
-              >
-                <Switch id='build-previews' checked={view.buildPreviews} onChange={setBuildPreviews} />
-              </SettingRow>,
-            )}
-            {group(
-              'Panel',
-              <SettingRow
-                label='Review panel'
-                hint="where it opens in a repository; once you move it there, that's kept"
-                hintId='panel-dock-hint'
-              >
-                <Segmented
-                  id='panel-dock'
-                  label='review panel'
-                  options={[
-                    { value: 'bottom', label: 'Under the code' },
-                    { value: 'right', label: 'Beside the code' },
-                  ]}
-                  value={view.panelDock}
-                  onChange={setDefaultPanelDock}
-                />
-              </SettingRow>,
-            )}
-          </>,
-        )}
       {shown(
         'ai',
         <>
@@ -367,6 +331,35 @@ export function ViewPages({ page }: { page: SettingsPage }) {
                   />
                 </SettingRow>
               )}
+            </>,
+          )}
+          {group(
+            'Review',
+            <>
+              <SettingRow
+                label='Build previews'
+                htmlFor='build-previews'
+                hint="the agent also draws a UI diff's screens"
+              >
+                <Switch id='build-previews' checked={view.buildPreviews} onChange={setBuildPreviews} />
+              </SettingRow>
+              <SettingRow
+                label='Review panel'
+                htmlFor='panel-dock'
+                hint="where it opens in a repository; once you move it there, that's kept"
+                hintId='panel-dock-hint'
+              >
+                <Select
+                  id='panel-dock'
+                  label='Review panel'
+                  value={view.panelDock}
+                  options={[
+                    { value: 'bottom', label: 'Under the code' },
+                    { value: 'right', label: 'Beside the code' },
+                  ]}
+                  onChange={(value) => setDefaultPanelDock(value === 'right' ? 'right' : 'bottom')}
+                />
+              </SettingRow>
             </>,
           )}
           {group('Instructions', <Instructions />)}

@@ -98,7 +98,10 @@ pageTest('a removed line takes a note on the old side, by its old number', async
     ['old', 17, 17, 'question'],
     'a question, unless picked',
   );
-  assert.equal($('#code [data-part="line-note"] [data-part="rn-meta"]').textContent, 'goes along to your agent');
+  assert.equal(
+    $('#code [data-part="line-note"]:not([data-finding]) [data-part="rn-meta"]').textContent,
+    'goes along to your agent',
+  );
   assert.equal($$('#note-kind-note').length, 0, 'no plain note to pick');
 });
 
@@ -137,22 +140,22 @@ test('a note is edited in place and resolved; one whose line changed says so; on
   }
 });
 
-test('a finding marked real: the review panel copies it with the notes, and the sidebar leaves it to the panel', async () => {
+test("the review's open findings count as notes: one copy hands both over, the panel has none", async () => {
   await openWithNotes([storedNote()]);
   try {
-    assert.equal($$('#review-copy').length, 0, 'nothing confirmed yet');
-    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '1 note for your agent Copy');
-    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="vbtn"][data-mark="real"]'));
-    assert.equal($$('#nav [data-part="notes-for-agent"]').length, 0);
-    assert.equal($('#review-copy').textContent!.trim(), '2');
-    assert.equal($('#review-copy').dataset.tip, 'Copy 2 for your agent');
-    await click($('#review-copy'));
+    assert.equal($$('#review-copy').length, 0);
+    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '4 notes for your agent Copy');
+    await click($('#notes-copy'));
     const text = await navigator.clipboard.readText();
-    assert.ok(text.startsWith('Act on these lens review findings: the reviewer raised some and confirmed the others.'));
+    assert.ok(
+      text.startsWith(
+        'Act on these lens review notes: some the reviewer wrote, some the review raised and the reviewer kept.',
+      ),
+    );
     assert.ok(text.includes('[risk · reviewer] src/orders.ts:10'));
-    assert.ok(text.includes('[bug] src/orders.ts:10 — findOrders'));
-    assert.ok($('#review-copy').hasAttribute('data-copied'));
-    assert.notEqual(status().label, 'Copied 2', 'the button says it, not the status bar');
+    assert.ok(text.includes('[bug · review] src/orders.ts:10 — findOrders'));
+    assert.ok($('#notes-copy').hasAttribute('data-copied'));
+    assert.notEqual(status().label, 'Copied 4', 'the button says it, not the status bar');
   } finally {
     await close();
   }
@@ -195,10 +198,13 @@ test('your notes are marked in the tree, and ⇧N steps through them', async () 
   }
 });
 
-test('once every file is viewed, the review pill hands the notes for the agent over', async () => {
+test('the review pill copies from the first note, and once every file is viewed that is what comes next', async () => {
   await openWithNotes([storedNote()], { review: null });
   try {
+    assert.equal($('#review-handoff').textContent!.trim(), 'Copy 1 note for your agent', 'before anything is viewed');
+    assert.equal($('#review-handoff').dataset.variant, 'ghost');
     await key('m');
+    assert.equal($('#review-handoff').dataset.variant, 'primary');
     assert.equal($('#review-next').textContent!.trim(), 'All 1 viewed');
     assert.equal($('#review-handoff').textContent!.trim(), 'Copy 1 note for your agent');
     await click($('#review-handoff'));

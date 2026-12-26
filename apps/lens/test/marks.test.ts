@@ -24,11 +24,11 @@ test("a review's marks come back for it, and another review's are its own", () =
     const place = { root, cwd: root, reviewKey: 'diff@feature-a' };
     changeMark(place, { list: 'files', key: 'src/a.ts@h1', on: true });
     changeMark(place, { list: 'units', key: 'src/a.ts#total@u1', on: true });
-    changeMark(place, { list: 'concerns', key: 'src/a.ts#total@u1#risk:N3:empty?', mark: 'real' });
+    changeMark(place, { list: 'concerns', key: 'src/a.ts#total@u1#risk:N3:empty?', mark: 'dismissed' });
     assert.deepEqual(marksFor(place), {
       files: ['src/a.ts@h1'],
       units: ['src/a.ts#total@u1'],
-      concerns: { 'src/a.ts#total@u1#risk:N3:empty?': 'real' },
+      concerns: { 'src/a.ts#total@u1#risk:N3:empty?': 'dismissed' },
     });
     assert.ok(existsSync(join(root, '.lens', 'marks', 'diff@feature-a.json')));
     assert.deepEqual(marksFor({ ...place, reviewKey: 'diff@feature-b' }), { files: [], units: [], concerns: {} });
@@ -51,7 +51,7 @@ test("a file's mark is kept from the root, and shown from where lens runs", () =
   }
 });
 
-test('ticking a new version drops the old one, unticking only takes its own; a verdict again is taken back', () => {
+test('ticking a new version drops the old one, unticking only takes its own; a resolve again is taken back', () => {
   const root = tempRoot();
   try {
     const place = { root, cwd: root, reviewKey: 'diff@main' };
@@ -63,18 +63,36 @@ test('ticking a new version drops the old one, unticking only takes its own; a v
     assert.deepEqual(marksFor(place).files, ['a.ts@new']);
 
     changeMark(place, { list: 'concerns', key: 'k1', mark: 'dismissed' });
-    changeMark(place, { list: 'concerns', key: 'k2', mark: 'real' });
-    changeMark(place, { list: 'concerns', key: 'k1', mark: 'real' });
+    changeMark(place, { list: 'concerns', key: 'k2', mark: 'dismissed' });
+    changeMark(place, { list: 'concerns', key: 'k1', mark: 'dismissed' });
     assert.deepEqual(
       Object.entries(marksFor(place).concerns),
       [
-        ['k2', 'real'],
-        ['k1', 'real'],
+        ['k2', 'dismissed'],
+        ['k1', 'dismissed'],
       ],
       'changed: newest',
     );
     changeMark(place, { list: 'concerns', key: 'k2', mark: null });
-    assert.deepEqual(marksFor(place).concerns, { k1: 'real' });
+    assert.deepEqual(marksFor(place).concerns, { k1: 'dismissed' });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("an old file's Real marks are read as none, and its resolved findings kept", () => {
+  const root = tempRoot();
+  try {
+    mkdirSync(join(root, '.lens', 'marks'), { recursive: true });
+    writeFileSync(
+      join(root, '.lens', 'marks', 'diff@main.json'),
+      JSON.stringify({ version: 1, files: ['a.ts@1'], units: [], concerns: { k1: 'real', k2: 'dismissed' } }),
+    );
+    assert.deepEqual(readStoredMarks(root, 'diff@main'), {
+      files: ['a.ts@1'],
+      units: [],
+      concerns: { k2: 'dismissed' },
+    });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -164,6 +182,7 @@ test('/api/marks keeps a change under the review the server shows now', async ()
   try {
     assert.equal((await post('{')).status, 400);
     assert.equal((await post({ list: 'files', key: 'a.ts' })).status, 400);
+    assert.equal((await post({ list: 'concerns', key: 'k', mark: 'real' })).status, 400, 'Real is retired');
     assert.equal(changes, 0, 'nothing kept');
 
     assert.equal((await post({ list: 'files', key: 'a.ts@1', on: true })).status, 200);
@@ -185,7 +204,7 @@ test("Clear saved data: this review's marks, or every review's", () => {
   try {
     const at = { root, key: 'diff@main', reviewKey: 'diff@main' };
     changeMark({ root, cwd: root, reviewKey: 'diff@main' }, { list: 'files', key: 'a.ts@1', on: true });
-    changeMark({ root, cwd: root, reviewKey: 'diff@main' }, { list: 'concerns', key: 'k', mark: 'real' });
+    changeMark({ root, cwd: root, reviewKey: 'diff@main' }, { list: 'concerns', key: 'k', mark: 'dismissed' });
     changeMark({ root, cwd: root, reviewKey: 'pr-87' }, { list: 'units', key: 'a.ts#f@1', on: true });
     assert.deepEqual(describeKinds(at).find((kind) => kind.id === 'marks')!.plans, {
       this: { count: 2, paths: ['.lens/marks/diff@main.json'] },

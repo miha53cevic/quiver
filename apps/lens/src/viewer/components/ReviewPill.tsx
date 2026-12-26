@@ -9,7 +9,7 @@ import { nextFile, viewedNextFile } from '../actions/review.ts';
 import { stepFile } from '../actions/tabs.ts';
 import { toggleFileViewed } from '../actions/prefs.ts';
 import { isTestFile, plural } from '../shared.ts';
-import { confirmedLabel, handoff } from '../model/realConcerns.ts';
+import { handoff, handoffCount, handoffLabel } from '../model/realConcerns.ts';
 import { copyForAgent } from '../actions/notes.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
@@ -35,13 +35,13 @@ export function ReviewPill() {
       else if (progress.currentDone) stage = 'done';
       else stage = progress.next === null ? 'last' : 'todo';
     }
-    // only once all is viewed: what there is to hand the agent, as its label
-    const ready = stage === 'all' ? handoff(state) : null;
-    const handoffLabel = ready && ready.items.length + ready.notes.length > 0 ? confirmedLabel(ready) : '';
+    // from the first note or open finding: what there is to hand the agent, as its label
+    const ready = handoff(state);
+    const label = handoffCount(ready) > 0 ? handoffLabel(ready) : '';
     return {
       copied: state.handoffCopied,
       stage,
-      handoffLabel,
+      handoffLabel: label,
       total: progress.total,
       atStart: progress.atStart,
       atEnd: progress.atEnd,
@@ -67,21 +67,6 @@ export function ReviewPill() {
         <span ref={riseIn} className={STATE} id='review-next'>
           <Check size={13} /> All {pill.handoffLabel ? pill.total : plural(pill.total, 'file')} viewed
         </span>
-      )}
-      {/* the review is done and there's something for the agent: handing it over is what's next */}
-      {pill.stage === 'all' && pill.handoffLabel && (
-        <Button
-          variant='primary'
-          size='sm'
-          id='review-handoff'
-          data-copied={pill.copied ? '' : undefined}
-          onClick={(event) => void copyForAgent(handoff(getState()), event.currentTarget)}
-        >
-          <CopiedLabel copied={pill.copied} size={13}>
-            <Copy size={13} /> Copy {pill.handoffLabel}
-            <span className='@max-[800px]/editor:hidden'> for your agent</span>
-          </CopiedLabel>
-        </Button>
       )}
       {pill.stage === 'done' && (
         <span ref={riseIn} className={STATE} id='review-next'>
@@ -113,6 +98,22 @@ export function ReviewPill() {
       {pill.stage === 'done' && !pill.atEnd && (
         <Button variant='ghost' size='sm' onClick={nextFile}>
           Next <ArrowRight size={13} />
+        </Button>
+      )}
+      {/* something for the agent: once the review is done, handing it over is what's next */}
+      {pill.handoffLabel && (
+        <Button
+          variant={pill.stage === 'all' ? 'primary' : 'ghost'}
+          size='sm'
+          id='review-handoff'
+          data-copied={pill.copied ? '' : undefined}
+          className={pill.copied && pill.stage !== 'all' ? 'text-add' : undefined}
+          onClick={(event) => void copyForAgent(handoff(getState()), event.currentTarget)}
+        >
+          <CopiedLabel copied={pill.copied} size={13}>
+            <Copy size={13} /> Copy {pill.handoffLabel}
+            <span className='@max-[800px]/editor:hidden'> for your agent</span>
+          </CopiedLabel>
         </Button>
       )}
     </div>

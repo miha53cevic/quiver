@@ -12,16 +12,11 @@ import { SettingsFile } from './SettingsFile.tsx';
  * effect apart at its foot. A view setting applies as it changes; the config is read-only.
  */
 export function SettingsDialog() {
-  const { open, picked, reviewPage } = useLens((state) => ({
+  const { open, picked } = useLens((state) => ({
     open: state.dialog === 'settings-modal',
     picked: state.settingsPage,
-    // without a review its page would be empty: it leaves the rail
-    reviewPage: state.data.review !== null,
   }));
-  const pages: SettingsPage[] = [
-    ...VIEW_PAGES.filter(({ id }) => id !== 'review' || reviewPage).map(({ id }) => id),
-    'config',
-  ];
+  const pages: SettingsPage[] = [...VIEW_PAGES.map(({ id }) => id), 'config'];
   const page = pages.includes(picked) ? picked : pages[0];
 
   const railRow = (id: SettingsPage, label: string) => (
@@ -50,7 +45,7 @@ export function SettingsDialog() {
       }
     >
       <SettingsNav label='settings'>
-        {VIEW_PAGES.filter(({ id }) => pages.includes(id)).map(({ id, label }) => railRow(id, label))}
+        {VIEW_PAGES.map(({ id, label }) => railRow(id, label))}
         <span className='flex-1' />
         {railRow('config', 'Config')}
       </SettingsNav>

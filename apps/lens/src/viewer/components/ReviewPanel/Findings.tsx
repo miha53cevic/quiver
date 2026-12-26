@@ -1,6 +1,6 @@
 // The panel's Findings tab, as an editor's Problems list: a row per file (its status, name, folder and
 // how many), its findings under it, one line each, their icon saying the kind. A click lands on the
-// finding's line. The dismissed ones fold into a group at the end; one opened from there shows its card
+// finding's line. The resolved ones fold into a group at the end; one opened from there shows its card
 // in the code, with Restore.
 
 import { useState } from 'react';
@@ -8,7 +8,6 @@ import clsx from 'clsx';
 import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
 import { toggled, useLens } from '../../store.ts';
 import { findingLists, type PlacedFinding } from '../../model/review.ts';
-import { findingMark } from '../../model/signals.ts';
 import { openFinding } from '../../actions/agentReview.ts';
 import { baseName, fileStatus } from '../../shared.ts';
 import { SignalIcon } from '../SignalIcon.tsx';
@@ -22,9 +21,8 @@ import { tipAttrs } from '@quiver/ui/Tip.tsx';
 const ROW = 'flex h-[22px] w-full min-w-0 items-center gap-1.5 rounded-none pr-3 text-xs';
 
 export function Findings() {
-  const { lists, marks, focused, files } = useLens((state) => ({
+  const { lists, focused, files } = useLens((state) => ({
     lists: findingLists(state),
-    marks: state.concernMarks,
     focused: state.focusedFinding,
     files: state.data.files,
   }));
@@ -46,7 +44,7 @@ export function Findings() {
         onClick={() => openFinding(placed)}
       >
         <span className={clsx('inline-flex flex-none', dismissed ? 'text-muted-foreground' : 'text-(--sig)')}>
-          <SignalIcon signal={finding.kind} size={13} confirmed={findingMark(marks, finding) === 'real'} />
+          <SignalIcon signal={finding.kind} size={13} />
         </span>
         <span
           className={clsx(
@@ -97,14 +95,14 @@ export function Findings() {
         </div>
       )}
       {lists.dismissed.length > 0 && (
-        <div data-part='findings-dismissed' className='mt-1'>
+        <div data-part='findings-resolved' className='mt-1'>
           <ListRow
             className={clsx(ROW, 'pl-2')}
             aria-expanded={showDismissed}
             onClick={() => setShowDismissed(!showDismissed)}
           >
             {showDismissed ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-            <span>Dismissed</span>
+            <span>Resolved</span>
             <Count>{lists.dismissed.length}</Count>
           </ListRow>
           {showDismissed && lists.dismissed.map((placed) => row(placed, true))}
