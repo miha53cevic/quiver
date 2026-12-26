@@ -4,6 +4,7 @@
 // derives the suggested ones into themes.json.
 
 import { CHROME_KEYS, hexColor, type ChromeColors, type ChromeToken, type DiffColors } from './colors.ts';
+import { contrast, distance, mixOklab, over } from './mix.ts';
 import { isLightColor, type ThemeSwatch } from './theme.ts';
 
 /** A theme as Shiki resolves it (`highlighter.getTheme`) */
@@ -65,9 +66,25 @@ export function diffColorsOf(theme: LoadedTheme): DiffColors | null {
 const SURFACES: ChromeToken[] = ['background', 'popover', 'accent'];
 
 /**
+ * The page's own background, where the theme paints none: the code's, mixed toward this share of it (tokens.css's
+ * `--background`, dark and light; ui's test keeps the two in step).
+ */
+export const PAGE_MIX = {
+  dark: { share: 0.82, toward: '#000000ff' },
+  light: { share: 0.94, toward: '#9c7f3cff' },
+} as const;
+
+/** Under these a workbench color doesn't show where it's painted: a ring and hints as contrast, a fill and a line as distance */
+const RING_CONTRAST = 3;
+const HINT_CONTRAST = 4.5;
+const FILL_DISTANCE = 3;
+
+/**
  * The colors the theme gives VS Code's workbench, for the chrome (`CHROME_KEYS`); null when it sets
- * none the page can use, and the tokens' own mixes show. A surface the same as the code's background, a
- * line that doesn't stand out from it, and a grey focus ring are left to the mixes.
+ * none the page can use, and the tokens' own mixes show. Left to the mixes: a surface the same as the code's
+ * background, a grey focus ring, a line that sinks below the code, and anything that wouldn't show where the
+ * page paints it (tokens.css): a ring or hints too faint on the page, a hover or a line too close to the page or a
+ * popover (a popover is the theme's, else the code's background).
  */
 export function chromeColorsOf(theme: LoadedTheme): ChromeColors | null {
   const codeBg = hexColor(theme.bg);
@@ -78,6 +95,18 @@ export function chromeColorsOf(theme: LoadedTheme): ChromeColors | null {
     const grey = token === 'ring' && color !== null && saturation(color) < 0.3;
     const sunk = token === 'border' && color !== null && codeBg !== null && !standsOut(color, codeBg);
     chrome[token] = hidden || grey || sunk ? null : color;
+  }
+  if (codeBg) {
+    const mix = PAGE_MIX[isLightColor(codeBg) ? 'light' : 'dark'];
+    const page = chrome.background ?? mixOklab(codeBg, mix.share, mix.toward);
+    const popover = chrome.popover ?? codeBg;
+    if (chrome.ring && contrast(chrome.ring, page) < RING_CONTRAST) chrome.ring = null;
+    if (chrome['muted-foreground'] && contrast(chrome['muted-foreground'], page) < HINT_CONTRAST)
+      chrome['muted-foreground'] = null;
+    if (chrome.border && distance(chrome.border, page) < FILL_DISTANCE) chrome.border = null;
+    const hover = chrome.accent;
+    if (hover && [page, popover].some((surface) => distance(over(hover, surface), surface) < FILL_DISTANCE))
+      chrome.accent = null;
   }
   return Object.values(chrome).some((value) => value !== null) ? chrome : null;
 }

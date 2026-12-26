@@ -195,7 +195,8 @@ test("a theme's chrome colors: VS Code's workbench ones, but none that would hid
   assert.deepEqual(await themeChromeColors('github-light'), {
     background: '#f6f8faff',
     popover: '#f6f8faff',
-    accent: '#ebf0f4ff',
+    // its hover is too near its page and menus to see: lens's own tint shows
+    accent: null,
     shadow: null,
     border: '#e1e4e8ff',
     'muted-foreground': '#6a737dff',
@@ -209,6 +210,11 @@ test("a theme's chrome colors: VS Code's workbench ones, but none that would hid
   assert.equal(andromeda?.ring, null, 'a grey focus ring: the accent shows');
   assert.equal(andromeda?.border, null, 'its border is darker than its code: no line on a page darker still');
   assert.equal((await themeChromeColors('github-dark'))?.border, null, "so is GitHub Dark's");
+  assert.equal(
+    (await themeChromeColors('github-dark'))?.ring,
+    null,
+    'a dark blue ring on a dark page: the accent shows',
+  );
   assert.equal((await themeChromeColors('dracula'))?.border, '#bd93f9ff', 'a border lighter than the code stays');
   assert.equal(andromeda?.destructive, '#fc644dff');
   assert.equal(await themeChromeColors('dark-plus'), null, "a theme that sets none lens takes: lens's own");

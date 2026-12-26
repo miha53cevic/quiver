@@ -29,7 +29,7 @@
       "shadow": null,
       "border": null,
       "muted-foreground": "#959da5ff",
-      "ring": "#005cc5ff",
+      "ring": null,
       "destructive": "#f97583ff",
       "risk": "#ffea7fff",
       "mod": "#79b8ffff"
@@ -43,7 +43,7 @@
     "chrome": {
       "background": "#f6f8faff",
       "popover": "#f6f8faff",
-      "accent": "#ebf0f4ff",
+      "accent": null,
       "shadow": null,
       "border": "#e1e4e8ff",
       "muted-foreground": "#6a737dff",

@@ -1,7 +1,10 @@
 import { test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { CHROME_KEYS, chromeColorProperties, diffColorProperties, hexColor } from '../src/colors.ts';
-import { accentOf, chromeColorsOf, diffColorsOf, type LoadedTheme } from '../src/derive.ts';
+import { accentOf, chromeColorsOf, diffColorsOf, PAGE_MIX, type LoadedTheme } from '../src/derive.ts';
+import { contrast, distance, mixOklab, over } from '../src/mix.ts';
 import {
   DEFAULT_THEME,
   SUGGESTED_THEMES,
@@ -148,4 +151,42 @@ test("the chrome leaves out a surface like the code's, a sunk line and a grey fo
   assert.equal(chrome.ring, null, 'grey');
   assert.equal(chrome.destructive, '#f14c4cff');
   assert.equal(chromeColorsOf(loaded({})), null);
+});
+
+test("the chrome leaves out what wouldn't show where the page paints it", () => {
+  const theme = (colors: Record<string, string>) =>
+    chromeColorsOf(loaded({ colors: { 'sideBar.background': '#181818', ...colors } }));
+  // the page is the theme's sideBar.background here
+  assert.equal(theme({ focusBorder: '#0e3a70' })?.ring ?? null, null, 'a dark blue ring on a dark page');
+  assert.equal(theme({ focusBorder: '#3794ff' })!.ring, '#3794ffff');
+  assert.equal(theme({ descriptionForeground: '#5a5a5a' })?.['muted-foreground'] ?? null, null, 'hints under 4.5:1');
+  assert.equal(theme({ descriptionForeground: '#a0a0a0' })!['muted-foreground'], '#a0a0a0ff');
+  assert.equal(theme({ 'panel.border': '#1d1d1d' })?.border ?? null, null, 'a line like the page');
+  assert.equal(theme({ 'list.hoverBackground': '#1b1b1b' })?.accent ?? null, null, 'a hover like the page');
+  assert.equal(theme({ 'list.hoverBackground': '#ffffff08' })?.accent ?? null, null, 'a hover too faint to see');
+  assert.equal(theme({ 'list.hoverBackground': '#2a2d2e' })!.accent, '#2a2d2eff');
+  // with no sideBar.background the page is the code's background mixed darker, as tokens.css does
+  const own = chromeColorsOf(loaded({ colors: { focusBorder: '#003c8a' } }));
+  assert.equal(own?.ring ?? null, null);
+});
+
+test('the color arithmetic: an OKLab mix, a layer over another, contrast and distance', () => {
+  assert.equal(mixOklab('#ffffffff', 1, '#000000ff'), '#ffffffff');
+  assert.equal(mixOklab('#ff0000ff', 0, '#0000ffff'), '#0000ffff');
+  assert.equal(over('#ffffff80', '#000000ff'), '#808080ff');
+  assert.equal(Math.round(contrast('#ffffffff', '#000000ff')), 21);
+  assert.equal(contrast('#123456ff', '#123456ff'), 1);
+  assert.equal(distance('#abcdefff', '#abcdefff'), 0);
+  assert.ok(distance('#000000ff', '#ffffffff') > 99);
+});
+
+test("derive's page mix is tokens.css's --background", () => {
+  // @quiver/ui's stylesheet, read where the repository keeps it: the theme package imports no other
+  const tokens = readFileSync(join(import.meta.dir, '../../ui/src/styles/tokens.css'), 'utf8');
+  const shares = [
+    ...tokens.matchAll(
+      /--background: var\(--background-src, color-mix\(in oklab, var\(--code-bg\) (\d+)%, (#[0-9a-f]+)\)\);/g,
+    ),
+  ].map(([, share, toward]) => ({ share: Number(share) / 100, toward: hexColor(toward) }));
+  assert.deepEqual(shares, [PAGE_MIX.dark, PAGE_MIX.light], 'dark, then light');
 });
