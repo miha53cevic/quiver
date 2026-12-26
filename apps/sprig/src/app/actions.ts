@@ -113,6 +113,14 @@ export function clickSelect(selection: Selection, event: { detail: number }): vo
   toggleDetail();
 }
 
+/** A tab's Graph column, as dragged; null: fit its lanes again */
+export function setGraphWidth(tab: number, width: number | null): void {
+  update((state) => {
+    const { [tab]: _, ...rest } = state.graphWidths;
+    return { graphWidths: width === null ? rest : { ...rest, [tab]: width } };
+  });
+}
+
 let panesTimer: ReturnType<typeof setTimeout> | undefined;
 export function setPanes(next: Partial<ReturnType<typeof getState>['panes']>): void {
   update((state) => ({ panes: { ...state.panes, ...next } }));

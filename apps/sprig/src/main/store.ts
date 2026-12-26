@@ -79,7 +79,6 @@ function read(file: string): Stored {
       side: width(panes.side, PANE_WIDTHS.side),
       detail: width(panes.detail, PANE_WIDTHS.detail),
       detailOpen: panes.detailOpen !== false,
-      graph: finite(panes.graph) ? Math.min(PANE_WIDTHS.graph.max, Math.max(PANE_WIDTHS.graph.min, panes.graph)) : null,
     },
     updateCheckedAt: finite(raw.updateCheckedAt) ? raw.updateCheckedAt : null,
   };

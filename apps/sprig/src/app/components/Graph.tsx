@@ -5,7 +5,7 @@
 
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Bot, Cloud, FolderGit2, GitBranch, Tag as TagIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AGENT_EMAIL } from '../../shared/agent.ts';
 import type { Branch, GraphRow, RepoSnapshot } from '../../shared/types.ts';
 import { cn } from '@quiver/ui/cn.ts';
@@ -14,10 +14,10 @@ import { Tag as ChipTag } from '@quiver/ui/Tag.tsx';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
 import { PANE_WIDTHS } from '../../shared/contract.ts';
-import { clickSelect, loadMore, openBranchMenu, select, setPanes, switchTo } from '../actions.ts';
+import { clickSelect, loadMore, openBranchMenu, select, setGraphWidth, switchTo } from '../actions.ts';
 import { dragEdge } from '../drag.ts';
 import { ago, plural, short, worktreeName } from '../format.ts';
-import { columnWidth, dotX, laneColor, laneTone, laneX, naturalWidth } from '../graphColumn.ts';
+import { columnMax, columnWidth, dotX, laneColor, laneTone, laneX } from '../graphColumn.ts';
 import { SCROLL } from './look.ts';
 import { update, useFront, useStore, type Selection } from '../store.ts';
 import { PrMark } from './Sidebar.tsx';
@@ -129,7 +129,8 @@ export function Graph() {
   const { active, snapshot, selection } = useFront();
   const graph = useStore((state) => (active === null ? null : state.graphs[active]));
   const avatars = useStore((state) => state.app?.avatars ?? {});
-  const dragged = useStore((state) => state.panes.graph);
+  const dragged = useStore((state) => (active === null ? null : (state.graphWidths[active] ?? null)));
+  const [pane, measure] = usePaneWidth();
   const scroller = useRef<HTMLDivElement>(null);
   const rows = graph?.rows ?? [];
   const wip = snapshot?.uncommitted ?? 0;
@@ -148,8 +149,8 @@ export function Graph() {
   );
   // every loaded row counts, so a wide stretch further down is never wider than the column says
   const lanes = useMemo(() => rows.reduce((most, row) => Math.max(most, row.width), 1), [rows]);
-  const natural = naturalWidth(lanes);
-  const width = columnWidth(lanes, dragged);
+  const max = columnMax(lanes, pane);
+  const width = columnWidth(lanes, dragged, pane);
 
   const items = virtual.getVirtualItems();
   const last = items.at(-1)?.index ?? 0;
@@ -165,10 +166,10 @@ export function Graph() {
     if (index >= 0) virtual.scrollToIndex(index + offset, { align: 'auto' });
   }, [selectedSha]);
 
-  if (!snapshot) return null;
+  if (!snapshot || active === null) return null;
   return (
-    <div className={GRAPH} style={{ '--lanes-w': `${width}px` } as React.CSSProperties} data-part='graph'>
-      <ColumnEdge width={width} max={natural} />
+    <div ref={measure} className={GRAPH} style={{ '--lanes-w': `${width}px` } as React.CSSProperties} data-part='graph'>
+      <ColumnEdge tab={active} width={width} max={max} />
       <GraphHead />
       <div
         ref={scroller}
@@ -319,21 +320,39 @@ function GraphHead() {
 }
 
 /**
- * The Graph column's edge, the pane's full height: drag to resize (the main process keeps the width), double-click
+ * The graph pane's width as it changes with the window and the panes beside it (px; null until it's measured), for
+ * how wide the Graph column may be. The ref goes on the pane.
+ */
+function usePaneWidth(): [number | null, (element: HTMLElement | null) => void] {
+  const [width, setWidth] = useState<number | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const measure = useCallback((element: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    observer.current = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.current.observe(element);
+  }, []);
+  return [width, measure];
+}
+
+/**
+ * The Graph column's edge, the pane's full height: drag to resize (this tab only, while the page runs), double-click
  * to fit the lanes again. Not @quiver/ui's Resizer: that sets a panel's width, and this one a grid column's, through
  * --lanes-w. drag.ts marks it data-dragging while it's held.
  */
-function ColumnEdge({ width, max }: { width: number; max: number }) {
+function ColumnEdge({ tab, width, max }: { tab: number; width: number; max: number }) {
   return (
     <div
       data-part='graph-edge'
       className='absolute inset-y-0 left-[calc(var(--lanes-w)-4px)] z-10 w-[9px] cursor-col-resize bg-border bg-clip-content px-1 motion-bg hover:bg-primary data-dragging:bg-primary'
       role='separator'
       aria-orientation='vertical'
-      onDoubleClick={() => setPanes({ graph: null })}
+      onDoubleClick={() => setGraphWidth(tab, null)}
       onPointerDown={(event) =>
         dragEdge(event, (moved) => {
-          setPanes({ graph: Math.round(Math.min(max, Math.max(PANE_WIDTHS.graph.min, width + moved))) });
+          setGraphWidth(tab, Math.round(Math.min(max, Math.max(PANE_WIDTHS.graph.min, width + moved))));
         })
       }
     />

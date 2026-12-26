@@ -95,6 +95,8 @@ export interface State {
   app: AppState | null;
   snapshots: Record<number, RepoSnapshot>;
   graphs: Record<number, GraphState>;
+  /** Each tab's Graph column as dragged (none: fit the lanes); kept only while the page runs */
+  graphWidths: Record<number, number>;
   selection: Record<number, Selection | null>;
   filter: Filter;
   query: string;
@@ -117,6 +119,7 @@ export const useStore = create<State>(() => ({
   app: null,
   snapshots: {},
   graphs: {},
+  graphWidths: {},
   selection: {},
   filter: 'all',
   query: '',
@@ -129,7 +132,7 @@ export const useStore = create<State>(() => ({
   working: [],
   note: null,
   hints: false,
-  panes: { side: PANE_WIDTHS.side.initial, detail: PANE_WIDTHS.detail.initial, detailOpen: true, graph: null },
+  panes: { side: PANE_WIDTHS.side.initial, detail: PANE_WIDTHS.detail.initial, detailOpen: true },
 }));
 
 export const getState = useStore.getState;

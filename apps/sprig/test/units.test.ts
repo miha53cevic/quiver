@@ -2,7 +2,7 @@
 
 import { expect, test } from 'bun:test';
 import { pushInfo } from '../src/app/format.ts';
-import { columnWidth, dotX, laneX } from '../src/app/graphColumn.ts';
+import { columnWidth, dotX, laneX, MESSAGE_MIN, naturalWidth } from '../src/app/graphColumn.ts';
 import { parseGithubRemote, parsePrs } from '../src/gh/gh.ts';
 import { layoutLanes } from '../src/git/lanes.ts';
 import { branchCandidates, worktreeCandidates } from '../src/repo/cleanup.ts';
@@ -216,20 +216,24 @@ test('IPC parsers refuse what the contract does not allow', () => {
   expect(PARSERS['repo:push']([1, 'feat', false, 'a'.repeat(40)])).toBeNull();
   expect(PARSERS['repo:push']([1, 'feat', true, 'a'.repeat(40)])).toEqual([1, 'feat', true, 'a'.repeat(40)]);
   const panes = { side: 230, detail: 380, detailOpen: true };
-  expect(PARSERS['app:setPanes']([{ ...panes, graph: 120 }])).toEqual([{ ...panes, graph: 120 }]);
-  expect(PARSERS['app:setPanes']([{ ...panes, graph: null }])).toEqual([{ ...panes, graph: null }]);
-  // a page from before the graph's width: fit the lanes
-  expect(PARSERS['app:setPanes']([panes])).toEqual([{ ...panes, graph: null }]);
-  expect(PARSERS['app:setPanes']([{ ...panes, graph: '120' }])).toBeNull();
-  expect(PARSERS['app:setPanes']([{ ...panes, graph: -5 }])).toBeNull();
+  expect(PARSERS['app:setPanes']([panes])).toEqual([panes]);
+  // a page from before the graph's width was the tab's own: what it sends for it isn't kept
+  expect(PARSERS['app:setPanes']([{ ...panes, graph: 120 }])).toEqual([panes]);
+  expect(PARSERS['app:setPanes']([{ ...panes, side: -5 }])).toBeNull();
 });
 
-test('graph column: fits the lanes up to 260, a dragged width cuts them off and pins their commits', () => {
-  expect(columnWidth(3, null)).toBe(laneX(2) + 18);
-  expect(columnWidth(30, null)).toBe(260);
-  // never wider than the lanes need, never narrower than one avatar
-  expect(columnWidth(3, 900)).toBe(columnWidth(3, null));
-  expect(columnWidth(30, 10)).toBe(36);
+test('graph column: fits the lanes while the messages keep their room, a dragged width cuts them off and pins their commits', () => {
+  expect(columnWidth(3, null, 1000)).toBe(laneX(2) + 18);
+  expect(columnWidth(30, null, 2000)).toBe(naturalWidth(30));
+  // a pane too narrow for every lane: the messages keep MESSAGE_MIN beside the date and sha
+  expect(columnWidth(30, null, 800)).toBe(800 - 172 - MESSAGE_MIN);
+  expect(columnWidth(30, 700, 800)).toBe(800 - 172 - MESSAGE_MIN);
+  // not measured yet: the lanes' width
+  expect(columnWidth(30, null, null)).toBe(naturalWidth(30));
+  // never wider than the lanes need, never narrower than one avatar, even in a tiny pane
+  expect(columnWidth(3, 900, 2000)).toBe(columnWidth(3, null, 2000));
+  expect(columnWidth(30, 10, 2000)).toBe(36);
+  expect(columnWidth(30, null, 100)).toBe(36);
   // on its lane while it fits; past the edge, pinned inside it
   expect(dotX(2, 200)).toBe(laneX(2));
   expect(dotX(12, 200)).toBe(200 - 18);

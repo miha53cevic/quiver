@@ -118,15 +118,17 @@ test('a tab dragged to another place moves there, keeps the front tab, and comes
   expect(second.state().tabs.map((tab) => tab.root)).toEqual([null, f.repo]);
 });
 
-test("the graph column's width comes back; an older state file reads as fitting the lanes", () => {
+test("the panes' widths come back; a graph column width saved by an older version is dropped", () => {
   const home = mkdtempSync(join(tmpdir(), 'sprig-store-'));
   try {
     const store = new Store(home);
-    expect(store.panes().graph).toBeNull();
-    store.setPanes({ ...store.panes(), graph: 140 });
-    expect(new Store(home).panes().graph).toBe(140);
-    writeFileSync(join(home, 'state.json'), JSON.stringify({ panes: { side: 300, detail: 400, detailOpen: true } }));
-    expect(new Store(home).panes()).toEqual({ side: 300, detail: 400, detailOpen: true, graph: null });
+    store.setPanes({ ...store.panes(), side: 300 });
+    expect(new Store(home).panes().side).toBe(300);
+    writeFileSync(
+      join(home, 'state.json'),
+      JSON.stringify({ panes: { side: 300, detail: 400, detailOpen: true, graph: 140 } }),
+    );
+    expect(new Store(home).panes()).toEqual({ side: 300, detail: 400, detailOpen: true });
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
