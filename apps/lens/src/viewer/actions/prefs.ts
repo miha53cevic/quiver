@@ -9,7 +9,7 @@ import { stepZoom } from '@quiver/ui/zoom.ts';
 import { UI_ZOOM_COOKIE, UI_ZOOM_DEFAULT } from '../../cli-app/zoom.ts';
 import { fileProgress, type Progress } from '../model/progress.ts';
 import { toggledMark } from '../model/viewed.ts';
-import { type Layout, layoutOf } from '../model/plans.ts';
+import { type Layout, LAYOUTS, layoutOf } from '../model/plans.ts';
 import { visibleActive } from './tabs.ts';
 import { saveMark } from './marks.ts';
 import { saveRepoView, saveView } from './viewSettings.ts';
@@ -79,28 +79,14 @@ export function setIgnoreWhitespace(on: boolean): void {
   void saveView({ ignoreWhitespace: on });
 }
 
-export function setSideBySide(on: boolean): void {
-  update({ sideBySide: on });
-  void saveView({ sideBySide: on });
-}
-
 export function setLayout(layout: Layout): void {
   const change = layout === 'editor' ? { inEditor: true } : { inEditor: false, sideBySide: layout === 'split' };
   update(change);
   void saveView(change);
 }
 
-const LAYOUTS: Layout[] = ['split', 'unified', 'editor'];
-
 export function nextLayout(): void {
   setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutOf(getState())) + 1) % LAYOUTS.length]);
-}
-
-/** Experimental: the Editor layout is offered. Turned on it is also picked; off, the layout before it is back. */
-export function setEditorLayout(on: boolean): void {
-  const change = { editorLayout: on, inEditor: on };
-  update(change);
-  void saveView(change);
 }
 
 export function setWrapLines(on: boolean): void {

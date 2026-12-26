@@ -1,5 +1,6 @@
 import type { SettingsPage } from '../../store.ts';
 import type { AgentPicks } from '../../../cli-app/agents/types.ts';
+import type { Layout } from '../../model/plans.ts';
 
 export const LEVELS = [
   { value: -1, label: 'off', tip: 'nothing folds' },
@@ -7,6 +8,13 @@ export const LEVELS = [
   { value: 1, label: '1' },
   { value: 2, label: '2' },
   { value: 3, label: '3' },
+];
+
+/** The diff's layouts, in the order l steps through them (LAYOUTS) */
+export const LAYOUT_OPTIONS: { value: Layout; label: string }[] = [
+  { value: 'split', label: 'Side by side' },
+  { value: 'unified', label: 'Unified' },
+  { value: 'editor', label: 'Editor' },
 ];
 
 /** The rail's view pages, in order; Config sits apart at its foot. */

@@ -15,7 +15,6 @@ import {
   setShowRemoved,
   setIgnoreWhitespace,
   nextLayout,
-  setSideBySide,
   setWrapLines,
   setWordDiff,
   toggleFileViewed,
@@ -140,8 +139,7 @@ export function onKeyDown(event: KeyboardEvent): void {
       if (diffMode) setIgnoreWhitespace(!state.ignoreWhitespace);
       break;
     case 'l':
-      if (diffMode && state.editorLayout) nextLayout();
-      else if (diffMode) setSideBySide(!state.sideBySide);
+      if (diffMode) nextLayout();
       break;
     case 'E':
       if (state.editor) void openInEditor();

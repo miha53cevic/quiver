@@ -31,6 +31,8 @@ import {
   pause,
   usePage,
   rightClick,
+  pick,
+  selectOptions,
 } from './fixtures/viewerPage.ts';
 
 usePage();
@@ -345,15 +347,16 @@ pageTest(
 /** Side by side's rows: "10|11" old|new numbers, "−9|·" a removed line beside nothing, "R6" a fold, "⋯" a gap */
 
 pageTest(
-  'side by side (l, on by default) puts each removed line beside what replaced it',
+  'side by side (on by default) puts each removed line beside what replaced it',
   async (page) => {
     assert.ok($$('#code .srow').length > 0, 'on by default');
     await key('l');
-    assert.equal($$('#code .srow').length, 0, 'l turns it off');
-    assert.deepEqual(postedView(page).at(-1), { sideBySide: false });
+    assert.equal($$('#code .srow').length, 0, 'l: unified');
+    assert.deepEqual(postedView(page).at(-1), { inEditor: false, sideBySide: false });
     await key('l');
-    assert.equal($('#side-by-side').getAttribute('aria-checked'), 'true', 'the Settings switch follows the key');
-    assert.deepEqual(postedView(page).at(-1), { sideBySide: true }, 'kept by the server');
+    await key('l');
+    assert.equal($('#layout').dataset.value, 'split', 'past Editor, back: the Settings menu follows the key');
+    assert.deepEqual(postedView(page).at(-1), { inEditor: false, sideBySide: true }, 'kept by the server');
     // unchanged lines on both sides, numbered on each; the old query sits apart from the new one, past the log fold
     assert.deepEqual(splitRows(), [
       '⋯',
@@ -424,7 +427,7 @@ pageTest(
   'side by side: an Ask selection takes the lines of the side it started on, and only that side shows it',
   async (page) => {
     page.ask = { listening: true, questions: [] };
-    await key('l');
+    await pick($('#layout'), 'split');
     await key('\\');
     const half = (side: string, line: number) => $('#code .half.' + side + '[data-line="' + line + '"]');
     // from the old side of line 11 to the old side of line 12: the new side of 12 is in between in the markup
@@ -898,7 +901,7 @@ pageTest('wrap lines (z): until set, only side by side wraps; set, it holds for 
   const code = () => $('#code');
   assert.equal(code().classList.contains('wrap'), false, 'unified scrolls sideways by default');
   assert.equal($('#wrap-lines').getAttribute('aria-checked'), 'false');
-  await key('l');
+  await pick($('#layout'), 'split');
   assert.ok(code().classList.contains('wrap'), 'side by side wraps by default');
   assert.equal($('#wrap-lines').getAttribute('aria-checked'), 'true', 'the switch says what the layout does');
   await key('z');
@@ -977,7 +980,7 @@ pageTest(
 );
 
 pageTest('a search hit far along its line scrolls the halves sideways to it (side by side, unwrapped)', async () => {
-  await key('l');
+  await pick($('#layout'), 'split');
   await key('z');
   const rangeRect = Range.prototype.getBoundingClientRect;
   const elementRect = Element.prototype.getBoundingClientRect;
@@ -1001,42 +1004,30 @@ const bars = (root = '#code') => $$(root + ' [data-part="gutter-bar"]');
 const barButtons = (root = '#code') => $$(root + ' button[data-part="gutter-bar"]');
 const removedRows = (root = '#code') => $$(root + ' .row.removed').map((row) => row.dataset.old);
 
-pageTest(
-  'the Editor layout is experimental: off, nothing of it is there, even picked',
-  async (page) => {
-    assert.equal($('#editor-layout').getAttribute('aria-checked'), 'false');
-    assert.equal($$('#layout').length, 0);
-    assert.equal(bars().length, 0);
-    await key('l');
-    assert.deepEqual(postedView(page).at(-1), { sideBySide: true }, 'l is the side by side switch');
-    await key('l');
-  },
-  { inEditor: true },
-);
-
-pageTest(
-  'Settings → Experimental offers the Editor layout and goes to it; off, the layout before is back',
-  async (page) => {
-    const before = rows();
-    await click($('#editor-layout'));
-    assert.deepEqual(postedView(page).at(-1), { editorLayout: true, inEditor: true });
-    assert.equal($('#layout [aria-pressed="true"]').textContent, 'Editor');
-    assert.equal($$('#side-by-side').length, 0, 'the picker stands in for the switch');
-    assert.ok(($('#hunks-only') as HTMLButtonElement).disabled);
-    assert.ok(($('#show-removed') as HTMLButtonElement).disabled);
-    assert.ok(!rows().includes('⋯'), 'the whole file');
-    await key('l');
-    assert.ok($$('#code .srow').length > 0, 'l: side by side');
-    assert.deepEqual(postedView(page).at(-1), { inEditor: false, sideBySide: true });
-    await key('l');
-    assert.deepEqual(rows(), before, 'l: unified');
-    await key('l');
-    assert.ok(bars().length > 0, 'l: Editor');
-    await click($('#editor-layout'));
-    assert.deepEqual(postedView(page).at(-1), { editorLayout: false, inEditor: false });
-    assert.deepEqual(rows(), before);
-  },
-);
+pageTest("Settings' Layout menu and l go through side by side, unified and Editor", async (page) => {
+  const menu = $('#layout');
+  assert.deepEqual(await selectOptions(menu), [
+    ['split', 'Side by side'],
+    ['unified', 'Unified'],
+    ['editor', 'Editor'],
+  ]);
+  assert.equal(menu.dataset.value, 'unified');
+  const unified = rows();
+  await key('l');
+  assert.deepEqual(postedView(page).at(-1), { inEditor: true }, 'l: Editor');
+  assert.equal($('#layout').dataset.value, 'editor');
+  assert.ok(bars().length > 0, 'the gutter marks');
+  assert.ok(($('#hunks-only') as HTMLButtonElement).disabled);
+  assert.ok(($('#show-removed') as HTMLButtonElement).disabled);
+  assert.ok(!rows().includes('⋯'), 'the whole file');
+  await key('l');
+  assert.ok($$('#code .srow').length > 0, 'l: side by side');
+  assert.deepEqual(postedView(page).at(-1), { inEditor: false, sideBySide: true });
+  await pick($('#layout'), 'unified');
+  assert.deepEqual(postedView(page).at(-1), { inEditor: false, sideBySide: false });
+  assert.deepEqual(rows(), unified);
+  assert.equal(bars().length, 0);
+});
 
 pageTest(
   'the Editor layout: the file as it is now, a click in the gutter shows what a change removed',
@@ -1069,7 +1060,7 @@ pageTest(
     assert.deepEqual(removedRows(), ['17', '18', '19', '20']);
     assert.ok($('#code .row[data-old="17"]').classList.contains('landed'));
   },
-  { editorLayout: true, inEditor: true },
+  { inEditor: true },
   '',
   // no review: a finding on a removed line would show its change from the start
   () => ({ ...payload, review: null }),
@@ -1082,5 +1073,5 @@ pageTest(
     assert.ok(bars().length > 0);
     assert.equal(barButtons().length, 0);
   },
-  { editorLayout: true, inEditor: true, hideTests: false },
+  { inEditor: true, hideTests: false },
 );

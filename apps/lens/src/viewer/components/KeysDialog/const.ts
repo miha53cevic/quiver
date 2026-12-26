@@ -4,8 +4,6 @@ export interface KeyHelp {
   keys: string[];
   /** A few words after the action, fainter */
   hint?: string;
-  /** What it does instead while the Editor layout is offered (Settings → Experimental) */
-  withEditor?: { action: string; hint?: string };
   /** Works only on a diff: tagged "diff" */
   diff?: boolean;
 }
@@ -70,19 +68,11 @@ export const KEY_GROUPS: KeyGroup[] = [
     diff: true,
     keys: [
       { action: 'Hunks only', keys: ['h'] },
-      {
-        action: 'Removed lines',
-        keys: ['x'],
-        withEditor: { action: 'Removed lines', hint: 'in Editor, every change' },
-      },
+      { action: 'Removed lines', keys: ['x'], hint: 'in Editor, every change' },
       { action: 'Word diff', keys: ['d'] },
       { action: 'Ignore whitespace', keys: ['i'] },
       { action: 'Wrap lines', keys: ['z'] },
-      {
-        action: 'Side by side',
-        keys: ['l'],
-        withEditor: { action: 'Next layout', hint: 'side by side, unified, Editor' },
-      },
+      { action: 'Next layout', keys: ['l'], hint: 'side by side, unified, Editor' },
     ],
   },
   {

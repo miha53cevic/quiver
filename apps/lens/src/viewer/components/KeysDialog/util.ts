@@ -12,17 +12,12 @@ function matches(row: KeyHelp, group: KeyGroup, query: string): boolean {
 }
 
 /** What the ? help shows: the groups cut down to what the filter matches, each with only the rows that match. */
-export function keysShown(
-  all: KeyGroup[],
-  { editorLayout, query }: { editorLayout: boolean; query: string },
-): KeyGroup[] {
+export function keysShown(all: KeyGroup[], query: string): KeyGroup[] {
   const wanted = query.trim();
   return all
     .map((group) => ({
       ...group,
-      keys: group.keys
-        .map((row) => (editorLayout ? { ...row, ...row.withEditor } : row))
-        .filter((row) => matches(row, group, wanted)),
+      keys: group.keys.filter((row) => matches(row, group, wanted)),
     }))
     .filter((group) => group.keys.length > 0);
 }

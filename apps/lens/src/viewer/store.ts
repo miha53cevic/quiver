@@ -113,9 +113,7 @@ export interface LensState {
   ignoreWhitespace: boolean;
   /** Diffs show old and new side by side (isSplit in model/plans.ts: a diff only) */
   sideBySide: boolean;
-  /** Experimental: the Editor layout is offered (Settings → Experimental) */
-  editorLayout: boolean;
-  /** The Editor layout is picked (isEditor in model/plans.ts: only while it's offered) */
+  /** The Editor layout is picked, over sideBySide (isEditor in model/plans.ts: a diff only) */
   inEditor: boolean;
   /** Editor layout: the removed lines (rowKey in rows.ts) whose change is open */
   openRemoved: ReadonlySet<string>;
@@ -258,7 +256,6 @@ function viewState(
   | 'wordDiff'
   | 'ignoreWhitespace'
   | 'sideBySide'
-  | 'editorLayout'
   | 'inEditor'
   | 'wrapLines'
   | 'editor'
@@ -273,7 +270,6 @@ function viewState(
     wordDiff: view.wordDiff ?? state.wordDiff,
     ignoreWhitespace: view.ignoreWhitespace ?? state.ignoreWhitespace,
     sideBySide: view.sideBySide ?? state.sideBySide,
-    editorLayout: view.editorLayout ?? state.editorLayout,
     inEditor: view.inEditor ?? state.inEditor,
     wrapLines: view.wrapLines ?? state.wrapLines,
     editor: view.editor === undefined ? state.editor : view.editor,
@@ -328,7 +324,6 @@ const defaultState: LensState = {
   wordDiff: true,
   ignoreWhitespace: false,
   sideBySide: true,
-  editorLayout: false,
   inEditor: false,
   openRemoved: new Set(),
   wrapLines: null,

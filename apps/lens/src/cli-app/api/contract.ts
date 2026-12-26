@@ -176,9 +176,7 @@ export interface ViewSettings {
   wordDiff?: boolean;
   ignoreWhitespace?: boolean;
   sideBySide?: boolean;
-  /** Experimental: the Editor layout is offered */
-  editorLayout?: boolean;
-  /** The Editor layout is picked: it counts while editorLayout is on, over sideBySide */
+  /** The Editor layout is picked, over sideBySide */
   inEditor?: boolean;
   /** Long lines wrap; left out, they wrap side by side only */
   wrapLines?: boolean;

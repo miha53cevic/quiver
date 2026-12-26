@@ -33,16 +33,20 @@ export function planRegions(items: CodeItem[]): FoldRegion[] {
 }
 
 /** The code shows old and new side by side: the reader's switch, for a diff (a set of paths has no old side). */
-export function isSplit(state: Pick<LensState, 'sideBySide' | 'editorLayout' | 'inEditor' | 'data'>): boolean {
+export function isSplit(state: Pick<LensState, 'sideBySide' | 'inEditor' | 'data'>): boolean {
   return state.sideBySide && isDiffMode(state.data) && !isEditor(state);
 }
 
-/** The code reads as the file is now, its changes in the gutter: picked while it's offered, for a diff. */
-export function isEditor(state: Pick<LensState, 'editorLayout' | 'inEditor' | 'data'>): boolean {
-  return state.editorLayout && state.inEditor && isDiffMode(state.data);
+/** The code reads as the file is now, its changes in the gutter: picked, for a diff. */
+export function isEditor(state: Pick<LensState, 'inEditor' | 'data'>): boolean {
+  return state.inEditor && isDiffMode(state.data);
 }
 
 export type Layout = 'split' | 'unified' | 'editor';
+
+export const LAYOUTS: Layout[] = ['split', 'unified', 'editor'];
+
+export const isLayout = (value: string): value is Layout => (LAYOUTS as string[]).includes(value);
 
 export function layoutOf(state: LensState): Layout {
   return isEditor(state) ? 'editor' : isSplit(state) ? 'split' : 'unified';
@@ -54,16 +58,12 @@ export function showsHunksOnly(state: LensState): boolean {
 }
 
 /** Long lines wrap: the reader's switch, or until it's set, side by side only (its halves are narrow). */
-export function wrapsLines(
-  state: Pick<LensState, 'wrapLines' | 'sideBySide' | 'editorLayout' | 'inEditor' | 'data'>,
-): boolean {
+export function wrapsLines(state: Pick<LensState, 'wrapLines' | 'sideBySide' | 'inEditor' | 'data'>): boolean {
   return state.wrapLines ?? isSplit(state);
 }
 
 /** The plan has the removed lines: side by side they're its left side, the Editor layout opens them one change at a time. */
-export function showsRemoved(
-  state: Pick<LensState, 'showRemoved' | 'sideBySide' | 'editorLayout' | 'inEditor' | 'data'>,
-): boolean {
+export function showsRemoved(state: Pick<LensState, 'showRemoved' | 'sideBySide' | 'inEditor' | 'data'>): boolean {
   return state.showRemoved || isSplit(state) || isEditor(state);
 }
 

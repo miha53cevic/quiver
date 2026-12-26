@@ -30,12 +30,9 @@ function Group({ group }: { group: KeyGroup }) {
  * words or by a key itself.
  */
 export function KeysDialog() {
-  const { open, editorLayout } = useLens((state) => ({
-    open: state.dialog === 'keys-modal',
-    editorLayout: state.editorLayout,
-  }));
+  const open = useLens((state) => state.dialog === 'keys-modal');
   const [query, setQuery] = useState('');
-  const groups = keysShown(KEY_GROUPS, { editorLayout, query });
+  const groups = keysShown(KEY_GROUPS, query);
 
   return (
     <Modal

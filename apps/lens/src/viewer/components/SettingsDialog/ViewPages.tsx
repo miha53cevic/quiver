@@ -2,13 +2,11 @@ import type { ReactNode } from 'react';
 import { useLens, type SettingsPage } from '../../store.ts';
 import { treeModel } from '../../model/tree.ts';
 import {
-  setEditorLayout,
   setHideTests,
   setHunksOnly,
   setIgnoreWhitespace,
   setLayout,
   setShowRemoved,
-  setSideBySide,
   setWrapLines,
   setThreshold,
   setCodeFont,
@@ -30,7 +28,7 @@ import { CODE_SIZE_DEFAULT, CODE_SIZES } from '../../codeSize.ts';
 import { UI_ZOOM_DEFAULT } from '../../../cli-app/zoom.ts';
 import { UI_ZOOMS } from '@quiver/ui/zoom.ts';
 import { isDiffMode } from '../../shared.ts';
-import { isEditor, isSplit, layoutOf, wrapsLines } from '../../model/plans.ts';
+import { isEditor, isLayout, isSplit, layoutOf, wrapsLines } from '../../model/plans.ts';
 import { CODE_FONT_MAX, codeFontHint } from '../../codeFont.ts';
 import { Field } from '@quiver/ui/Field.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
@@ -42,7 +40,7 @@ import { EDITOR_IDS, EDITOR_NAMES, isEditorId } from '@quiver/tools/editorIds';
 import { setEditor } from '../../actions/editor.ts';
 import { Stepper } from '@quiver/ui/Stepper.tsx';
 import { Switch } from '@quiver/ui/Switch.tsx';
-import { LEVELS, NO_PICKS } from './const.ts';
+import { LAYOUT_OPTIONS, LEVELS, NO_PICKS } from './const.ts';
 import { Instructions } from './Instructions.tsx';
 import { SettingRow, SettingsTitle } from '@quiver/ui/SettingRow.tsx';
 import { foldLevelHint } from './util.ts';
@@ -62,7 +60,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
     wordDiff: state.wordDiff,
     ignoreWhitespace: state.ignoreWhitespace,
     split: isSplit(state),
-    editorLayout: state.editorLayout,
     inEditor: isEditor(state),
     layout: layoutOf(state),
     wraps: wrapsLines(state),
@@ -251,30 +248,16 @@ export function ViewPages({ page }: { page: SettingsPage }) {
                   <Switch id='ignore-whitespace' checked={view.ignoreWhitespace} onChange={setIgnoreWhitespace} />
                 </SettingRow>
               )}
-              {view.diffMode && view.editorLayout && (
-                <SettingRow label='Layout'>
+              {view.diffMode && (
+                <SettingRow label='Layout' htmlFor='layout'>
                   <Kbd combo='l' />
-                  <Segmented
+                  <Select
                     id='layout'
-                    label='layout'
-                    options={[
-                      { value: 'split', label: 'Side by side' },
-                      { value: 'unified', label: 'Unified' },
-                      { value: 'editor', label: 'Editor' },
-                    ]}
+                    label='Layout'
+                    options={LAYOUT_OPTIONS}
                     value={view.layout}
-                    onChange={setLayout}
+                    onChange={(value) => isLayout(value) && setLayout(value)}
                   />
-                </SettingRow>
-              )}
-              {view.diffMode && !view.editorLayout && (
-                <SettingRow
-                  label='Side by side'
-                  htmlFor='side-by-side'
-                  hint='the old side on the left, the new on the right'
-                >
-                  <Kbd combo='l' />
-                  <Switch id='side-by-side' checked={view.split} onChange={setSideBySide} />
                 </SettingRow>
               )}
               <SettingRow label='Wrap lines' htmlFor='wrap-lines' hint='long lines wrap instead of scrolling sideways'>
@@ -376,13 +359,6 @@ export function ViewPages({ page }: { page: SettingsPage }) {
               hint="the review draws its main stories as pseudocode, before and now, in the review panel's Drawings"
             >
               <Switch id='pseudocode' checked={view.pseudocode} onChange={setPseudocode} />
-            </SettingRow>
-            <SettingRow
-              label='Editor layout'
-              htmlFor='editor-layout'
-              hint='a third diff editor layout: the file as it is now, its changes in the gutter, the old lines on a click'
-            >
-              <Switch id='editor-layout' checked={view.editorLayout} onChange={setEditorLayout} />
             </SettingRow>
             <SettingRow
               label='Pull requests'
