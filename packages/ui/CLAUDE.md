@@ -113,7 +113,8 @@ test/         the rules over the package's own sources, and its tokens against i
   dock), in the app.
 - **States are shadcn's**: hover and the row a menu or list has highlighted are `bg-accent`; selected
   (a list's row, a tab) is `data-selected:` / `data-active:` `bg-accent` with `font-medium`; pressed
-  (a toggle, a filter tag) is `aria-pressed:bg-muted`; on (a switch, a checkbox) and primary buttons
+  (a toggle, a filter tag) is `aria-pressed:bg-muted`, but a Segmented's picked option is raised on a track,
+  as a tab is (`bg-muted` alone vanishes on a dialog's `--popover`); on (a switch, a checkbox) and primary buttons
   are solid `--primary`, the theme's one highlight color. Green, red and the signal colors keep
   their meaning.
 - **Skeletons** (shadcn's, `data-part="skeleton"`) only for what isn't there yet; what's on screen

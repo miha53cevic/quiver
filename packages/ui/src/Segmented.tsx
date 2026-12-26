@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
-import { Tabs, TabsList, TabsTrigger } from './shadcn/tabs.tsx';
+import { Tabs, TabsList, TabsTrigger, tabsListVariants } from './shadcn/tabs.tsx';
 import { ToggleGroup, ToggleGroupItem } from './shadcn/toggle-group.tsx';
 import { tipAttrs } from './Tip.tsx';
 
@@ -40,6 +40,11 @@ interface SegmentedProps<T extends string | number> {
 /**
  * One of a few values, side by side (the fold level, Code | Summary): shadcn's ToggleGroup, one pressed at a time,
  * or its Tabs when each option shows a panel of its own. A value no option has picks none: a filter that's off.
+ *
+ * Both wear the Tabs' look: a muted track, the picked option raised. The ToggleGroup's own (the pressed one bg-muted,
+ * nothing else) is a shade off a dialog's --popover, so in settings no option looked picked. TabsList's classes are
+ * exported (tabsListVariants); TabsTrigger's aren't, and key on data-active, which a Toggle never has, so the raised
+ * look is written out below on aria-pressed, in TabsTrigger's values.
  */
 export function Segmented<T extends string | number>({
   id,
@@ -111,7 +116,7 @@ export function Segmented<T extends string | number>({
       value={byKey.has(String(value)) ? [String(value)] : []}
       // one is always picked: pressing the picked one again leaves it so
       onValueChange={(picked) => picked.length > 0 && pick(picked[0])}
-      className={clsx(height, fill ? 'w-full' : 'flex-none')}
+      className={clsx(tabsListVariants(), 'gap-0', height, fill ? 'w-full' : 'flex-none')}
     >
       {options.map((option) => (
         <ToggleGroupItem
@@ -119,7 +124,14 @@ export function Segmented<T extends string | number>({
           id={option.id}
           value={String(option.value)}
           data-value={option.value}
-          className={clsx('text-xs', size === 'lg' && 'px-4', fill && 'flex-1', icons && 'px-0')}
+          className={clsx(
+            'h-full border border-transparent text-xs text-muted-foreground hover:bg-transparent hover:text-foreground',
+            'aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm',
+            'dark:aria-pressed:border-input dark:aria-pressed:bg-input/30',
+            size === 'lg' && 'px-4',
+            fill && 'flex-1',
+            icons && 'aspect-square min-w-0 px-0',
+          )}
           {...tipAttrs(option.tip, { shortcut: option.shortcut })}
           aria-label={option.ariaLabel}
         >
