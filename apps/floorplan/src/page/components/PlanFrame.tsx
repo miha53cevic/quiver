@@ -2,6 +2,7 @@ import { Power } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { fadeIn } from '@quiver/ui/motion.ts';
 import { usePlanner } from '../store.ts';
 import { frameStart } from '../timings.ts';
@@ -106,16 +107,14 @@ export function PlanFrame() {
   if (!view || !src || !key) {
     last.current = null;
     return (
-      <div
-        data-part='empty'
-        className='grid max-w-[420px] content-center justify-items-center gap-3 place-self-center p-6 text-center'
+      <Empty
+        ghost='page'
+        title='No plans yet'
+        className='max-w-[420px] place-self-center'
+        action={<CopyCommand command='/floorplan <what to plan>' />}
       >
-        <h2 className='m-0 text-xl font-bold'>No plans yet</h2>
-        <span className='text-muted-foreground'>
-          Ask your agent for one. It writes the plan here and listens for what you say.
-        </span>
-        <CopyCommand command='/floorplan <what to plan>' />
-      </div>
+        Ask your agent for one. It writes the plan here and listens for what you say.
+      </Empty>
     );
   }
   if (view.state.status === 'ended' && shown !== view.name) {

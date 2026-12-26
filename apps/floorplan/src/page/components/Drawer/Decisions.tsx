@@ -1,5 +1,7 @@
 // This revision's decisions, answered here or in the plan: one answer, shown in both.
+import { ListChecks } from 'lucide-react';
 import { Button } from '@quiver/ui/Button.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { Choice } from '@quiver/ui/Choice.tsx';
 import { TextArea } from '@quiver/ui/TextArea.tsx';
 import { TextLink } from '@quiver/ui/TextLink.tsx';
@@ -92,9 +94,9 @@ export function Decisions() {
   const revision = usePlanner((state) => state.view?.state.revision ?? 0);
   if (!decisions.length) {
     return (
-      <div data-part='no-decisions' className='grid flex-1 place-items-center text-xs text-muted-foreground'>
-        Nothing to decide in rev {revision}.
-      </div>
+      <Empty data-part='no-decisions' icon={<ListChecks />} title='Nothing to decide' className='flex-1'>
+        Revision {revision} asks no questions.
+      </Empty>
     );
   }
   const answered = decisions.filter((decision) => answerLabel(decision, answers[decision.id])).length;
