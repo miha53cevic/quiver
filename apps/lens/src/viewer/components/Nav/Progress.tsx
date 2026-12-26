@@ -1,6 +1,5 @@
 import { useLens } from '../../store.ts';
 import { diffLines, fileProgress } from '../../model/progress.ts';
-import { handoff, handoffCount, handoffLabel } from '../../model/realConcerns.ts';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 
 /** The ring's room at the sidebar's top */
@@ -13,19 +12,7 @@ export function FilesProgress() {
     <ProgressRing done={done} total={total} label={total === 1 ? 'file viewed' : 'files viewed'} className={RING_ROOM}>
       <DiffLinesLine />
       <ChangedLegend changed={changed} />
-      <NotesForAgent />
     </ProgressRing>
-  );
-}
-
-/** What goes along to the agent, the reader's notes and the review's open findings alike (the review pill copies them). */
-function NotesForAgent() {
-  const notes = useLens(handoff);
-  if (handoffCount(notes) === 0) return null;
-  return (
-    <span data-part='notes-for-agent' className='text-xs text-muted-foreground'>
-      {handoffLabel(notes)} for your agent
-    </span>
   );
 }
 

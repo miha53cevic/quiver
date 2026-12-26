@@ -190,7 +190,7 @@ pageTest('open findings go along to the agent as notes do, callers and all; a re
   assert.equal($$('#review-copy').length, 0, 'the panel has no copy of its own');
   const card = $('#code [data-part="line-note"][data-kind="breaks"]');
   assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'Review');
-  assert.match($('[data-part="notes-for-agent"]').textContent!, /^3 notes for your agent/);
+  assert.match($('#review-handoff').textContent!, /Copy 3 notes for your agent/);
   await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-dismiss"]'));
   await click($('#review-handoff'));
   const text = await navigator.clipboard.readText();
@@ -203,7 +203,7 @@ pageTest('open findings go along to the agent as notes do, callers and all; a re
   // all resolved: nothing to copy
   await click($('#code [data-part="line-note"][data-kind="question"] [data-part="rn-dismiss"]'));
   await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="rn-dismiss"]'));
-  assert.equal($$('[data-part="notes-for-agent"], #review-handoff').length, 0);
+  assert.equal($$('#review-handoff').length, 0);
 });
 
 test('findings on code that changed since: dimmed, marked, and the panel says the review is out of date', async () => {
