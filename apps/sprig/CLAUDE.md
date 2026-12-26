@@ -11,7 +11,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 - `bun run test`: both typechecks (`tsconfig.json`: main process, git, tests; `tsconfig.app.json`: the page), then `bun test --parallel test/` (files spread over the cores, each with its own temp repositories; a test that spawns git and times out under that load sets its own timeout).
 - `bun run app:smoke` (`scripts/smoke.ts`, `src/main/smoke.ts`) opens a fixture repository (`test/fixtures/smokeRepo.ts`) in the real app; `-- --packed` in the app `app:dist` made. A new screen or dialog gets a step there.
 - **Page tests** (`test/page.<area>.test.ts`, harness `test/fixtures/page.ts`) run the page's real bundle in happy-dom, its `window.sprig` answered by a real Core on a temp repository. A behavior change gets a test there, asserting what the reader sees (`data-part`s, `data-*` state) and what was called.
-- Git tests run against real temp repositories with a bare origin (`test/helpers.ts`), never mocks.
+- Git tests run against real temp repositories with a bare origin (`test/helpers.ts`, each a copy of one built once per process), never mocks. The session's tests are split by what they drive (`session.drop`, `session.origin`, `session.local`; their shared setups in `test/session.ts`), so `--parallel` spreads them.
 
 ## Layout
 

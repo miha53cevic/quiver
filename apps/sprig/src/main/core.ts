@@ -9,6 +9,7 @@ import { ghStatus, githubRepo, listPrs } from '../gh/gh.ts';
 import { findGit } from '../git/run.ts';
 import { mainFolder } from '../git/worktrees.ts';
 import { RepoSession } from '../repo/session.ts';
+import type { WatchTiming } from '../repo/watch.ts';
 import type { AppState, Args, Call, Command, Events, Recent, Result, Tab } from '../shared/contract.ts';
 import { notesVersion, releaseUrl } from '@quiver/update';
 import { APP } from '../shared/release.ts';
@@ -60,6 +61,7 @@ export class Core {
   private readonly platform: Platform;
   readonly updater: Updater | null;
   private readonly hiddenGraceMs: number;
+  private readonly watchTiming: WatchTiming | undefined;
 
   private visible = true;
   /** The window has been out of sight past the grace: the front tab's session is deactivated until it's back */
@@ -71,13 +73,14 @@ export class Core {
     store: Store,
     platform: Platform,
     updater: Updater | null,
-    options: { hiddenGraceMs?: number } = {},
+    options: { hiddenGraceMs?: number; watchTiming?: WatchTiming } = {},
   ) {
     this.settings = settings;
     this.store = store;
     this.platform = platform;
     this.updater = updater;
     this.hiddenGraceMs = options.hiddenGraceMs ?? HIDDEN_GRACE_MS;
+    this.watchTiming = options.watchTiming;
     this.avatars = new Avatars(settings.home);
     // the tabs that were open (or Start), before anything else: the page's first state has them, so it
     // opens on their skeleton rather than on Start
@@ -212,6 +215,7 @@ export class Core {
     if (!session) {
       const root = entry.root;
       session = new RepoSession(root, {
+        watchTiming: this.watchTiming,
         repoSettings: () => this.repoSettings(root),
         protectedBranches: () => this.settings.get().protectedBranches,
         fetchMinutes: () => this.repoSettings(root).fetchMinutes ?? this.settings.get().fetchMinutes,

@@ -9,6 +9,12 @@ const QUIET_MS = 250;
 const MAX_WAIT_MS = 1200;
 /** More paths than this in one burst: refresh without asking which are ignored */
 const MAX_PATHS = 5000;
+/** How long a burst waits for quiet (ms), and the most it waits in all; tests shorten both */
+export interface WatchTiming {
+  quietMs: number;
+  maxWaitMs: number;
+}
+
 /** Paths whose changes say nothing sprig shows */
 const NOISE = /(^|\/)(\.git\/objects|\.git\/logs|node_modules|\.DS_Store)(\/|$)|\.git\/[^/]*\.lock$|index\.lock$/;
 
@@ -28,12 +34,19 @@ export class Watcher {
   private readonly folders: WatchedFolder[];
   private readonly changed: () => void;
   private readonly ignored: (paths: string[]) => Promise<number>;
+  private readonly timing: WatchTiming;
 
   /** `ignored`: how many of these work-tree paths git ignores */
-  constructor(folders: WatchedFolder[], changed: () => void, ignored: (paths: string[]) => Promise<number>) {
+  constructor(
+    folders: WatchedFolder[],
+    changed: () => void,
+    ignored: (paths: string[]) => Promise<number>,
+    timing: WatchTiming = { quietMs: QUIET_MS, maxWaitMs: MAX_WAIT_MS },
+  ) {
     this.folders = folders;
     this.changed = changed;
     this.ignored = ignored;
+    this.timing = timing;
   }
 
   start(): void {
@@ -59,7 +72,7 @@ export class Watcher {
     const now = Date.now();
     if (!this.timer) this.first = now;
     if (this.timer) clearTimeout(this.timer);
-    const wait = Math.min(QUIET_MS, Math.max(0, MAX_WAIT_MS - (now - this.first)));
+    const wait = Math.min(this.timing.quietMs, Math.max(0, this.timing.maxWaitMs - (now - this.first)));
     this.timer = setTimeout(() => {
       this.timer = null;
       const paths = this.paths;

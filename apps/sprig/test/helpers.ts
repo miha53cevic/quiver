@@ -1,8 +1,10 @@
 // Real repositories for the tests: a bare "origin" and a clone of it, in a temp folder, with a
-// fixed identity and dates so shas and orders don't depend on the machine.
+// fixed identity and dates so shas and orders don't depend on the machine. Each test's pair is a copy
+// of one built once per process. Waits are on a condition (`until`, `quiet`), never a fixed sleep,
+// and the watcher's debounce is the short `WATCH_TIMING`.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, realpathSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -42,9 +44,11 @@ export interface Fixture {
   cleanup(): void;
 }
 
-/** A bare origin with `main` (one commit), and a clone of it at `repo`. */
-export function fixture(): Fixture {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sprig-test-')));
+/** Built once per process, in a folder of its own: what every fixture starts as, and the clock after it */
+let template: { dir: string; tick: number } | null = null;
+
+function buildTemplate(): { dir: string; tick: number } {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sprig-template-')));
   const origin = join(dir, 'origin.git');
   const repo = join(dir, 'repo');
   sh(dir, 'init', '--quiet', '--bare', '-b', 'main', origin);
@@ -53,6 +57,31 @@ export function fixture(): Fixture {
   sh(repo, 'config', 'user.email', 'test@example.com');
   sh(repo, 'config', 'commit.gpgsign', 'false');
   sh(repo, 'checkout', '--quiet', '-b', 'main');
+  writeFileSync(join(repo, 'README.md'), 'hello\n');
+  sh(repo, 'add', '-A');
+  sh(repo, 'commit', '--quiet', '-m', 'init');
+  sh(repo, 'rev-parse', 'HEAD');
+  sh(repo, 'push', '--quiet', '-u', 'origin', 'main');
+  sh(origin, 'symbolic-ref', 'HEAD', 'refs/heads/main');
+  sh(repo, 'remote', 'set-head', 'origin', 'main');
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+  return { dir, tick };
+}
+
+/**
+ * A bare origin with `main` (one commit), and a clone of it at `repo`: a copy of the template, a
+ * twelfth of the git calls of building one. The clock is set to where a fresh build leaves it, so
+ * every sha after is the same as it would be.
+ */
+export function fixture(): Fixture {
+  template ??= buildTemplate();
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'sprig-test-')));
+  cpSync(template.dir, dir, { recursive: true });
+  const origin = join(dir, 'origin.git');
+  const repo = join(dir, 'repo');
+  // the clone's remote is the template's origin, by path
+  sh(repo, 'remote', 'set-url', 'origin', origin);
+  tick = template.tick;
   const write = (path: string, text: string, cwd = repo) => {
     mkdirSync(dirname(join(cwd, path)), { recursive: true });
     writeFileSync(join(cwd, path), text);
@@ -63,9 +92,26 @@ export function fixture(): Fixture {
     sh(cwd, 'commit', '--quiet', '-m', message);
     return sh(cwd, 'rev-parse', 'HEAD').trim();
   };
-  commit('init', { 'README.md': 'hello\n' });
-  sh(repo, 'push', '--quiet', '-u', 'origin', 'main');
-  sh(origin, 'symbolic-ref', 'HEAD', 'refs/heads/main');
-  sh(repo, 'remote', 'set-head', 'origin', 'main');
   return { dir, origin, repo, write, commit, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
+
+/** Polls `check` until it holds, or fails after `ms`: a wait on a condition, never a fixed sleep */
+export async function until(check: () => boolean | Promise<boolean>, what: string, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!(await check())) {
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await Bun.sleep(10);
+  }
+}
+
+/** Waits until `list` has stopped growing for `ms`: what was already on its way has landed */
+export async function quiet(list: unknown[], ms = 300): Promise<void> {
+  let length = -1;
+  while (length !== list.length) {
+    length = list.length;
+    await Bun.sleep(ms);
+  }
+}
+
+/** The watcher's debounce in tests: short, so a "nothing happened" wait is short too */
+export const WATCH_TIMING = { quietMs: 20, maxWaitMs: 100 };

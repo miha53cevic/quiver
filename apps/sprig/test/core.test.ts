@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { Core, type Platform } from '../src/main/core.ts';
 import { Settings } from '../src/main/settings.ts';
 import { Store } from '../src/main/store.ts';
-import { fixture, sh, type Fixture } from './helpers.ts';
+import { WATCH_TIMING, fixture, quiet, sh, until, type Fixture } from './helpers.ts';
 
 const cleanups: (() => void)[] = [];
 afterEach(() =>
@@ -33,7 +33,7 @@ function makeCore(home: string, hiddenGraceMs?: number) {
   };
   const settings = new Settings(home);
   settings.set({ ...settings.get(), useGh: false, fetchMinutes: 0 });
-  const core = new Core(settings, new Store(home), platform, null, { hiddenGraceMs });
+  const core = new Core(settings, new Store(home), platform, null, { hiddenGraceMs, watchTiming: WATCH_TIMING });
   cleanups.push(() => core.dispose());
   return { core, events, zooms };
 }
@@ -180,15 +180,19 @@ test('out of sight past the grace, the front tab stops watching; back in sight, 
   await core.start();
   await core.openRepository(f.repo);
   core.hidden();
-  // a refresh already on its way still lands
-  await Bun.sleep(1000);
+  // what opening started still lands: its fetch (due at once with fetchMinutes 0), then its refresh
+  const tab = core.state().active;
+  await until(async () => {
+    const snapshot = await core.handlers['repo:snapshot'](tab);
+    return !!snapshot?.fetchedAt && !snapshot.fetching;
+  }, 'the opening fetch');
+  await quiet(events);
   events.length = 0;
   f.commit('while hidden', { 'hidden.txt': 'x' });
-  await Bun.sleep(1500);
+  await Bun.sleep(500);
   expect(events).not.toContain('repo:changed');
   core.shown();
-  await Bun.sleep(500);
-  expect(events).toContain('repo:changed');
+  await until(() => events.includes('repo:changed'), 'the refresh once shown');
 });
 
 test('back in sight within the grace, the front tab never stopped watching', async () => {
@@ -198,9 +202,9 @@ test('back in sight within the grace, the front tab never stopped watching', asy
   await core.openRepository(f.repo);
   core.hidden();
   core.shown();
+  // past the grace: had it run out, the tab would have stopped watching
   await Bun.sleep(300);
   events.length = 0;
   f.commit('while shown', { 'shown.txt': 'x' });
-  await Bun.sleep(1500);
-  expect(events).toContain('repo:changed');
+  await until(() => events.includes('repo:changed'), 'the refresh for the commit');
 });

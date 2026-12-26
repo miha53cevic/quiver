@@ -43,7 +43,7 @@ import type {
   WorktreeCandidate,
 } from '../shared/types.ts';
 import { branchCandidates, originCopy, worktreeCandidates } from './cleanup.ts';
-import { Watcher } from './watch.ts';
+import { Watcher, type WatchTiming } from './watch.ts';
 
 /** How long an Undo stays offered (the page shows it in the bar as long) */
 const UNDO_MS = 30_000;
@@ -53,6 +53,8 @@ const FOCUS_FETCH_MS = 60_000;
 const STALE_BRANCH_MS = 30_000;
 
 export interface SessionHost {
+  /** The watcher's debounce; unset, its own (tests shorten it) */
+  watchTiming?: WatchTiming;
   repoSettings(): RepoSettings;
   /** The app's protected branches */
   protectedBranches(): string[];
@@ -122,6 +124,7 @@ export class RepoSession {
         folders,
         () => void this.refresh(),
         (paths) => ignoredCount(this.root, paths),
+        this.host.watchTiming,
       );
     }
     this.watcher.start();
