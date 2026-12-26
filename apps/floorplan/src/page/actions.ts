@@ -128,12 +128,16 @@ export async function watchStamp(): Promise<void> {
 
 export async function refresh(again = true): Promise<void> {
   const plans = await api<PlanSummary[]>('GET', '/api/plans');
-  let { name } = getState();
+  const asked = getState().name;
+  let name = asked;
   if (!name || !plans.some((plan) => plan.name === name)) {
     const wanted = new URLSearchParams(location.search).get('plan');
     name = plans.find((plan) => plan.name === wanted)?.name ?? plans[0]?.name ?? null;
   }
   const view = name ? await api<PlanView>('GET', planPath(name)).catch(() => null) : null;
+  // another plan was opened meanwhile: this view would put the old one back over it, and openPlan's own
+  // refresh brings the new one
+  if (getState().name !== asked) return;
   // the plan went between the list and its own request (cleared, deleted): the next list won't have it
   if (name && !view && again) return refresh(false);
   const before = getState();

@@ -2,7 +2,17 @@
 // `.floorplan/server.json` holds a repository's server's port; `~/.floorplan/servers/<pid>.json` lists
 // them all. A server that doesn't answer /health is treated as gone.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { isBinary } from './bundle.ts';
@@ -23,9 +33,15 @@ const registryFile = (pid: number): string => join(registryDir(), `${pid}.json`)
 export function writeServerInfo(root: string, port: number): void {
   mkdirSync(plansDir(root), { recursive: true });
   const info: ServerInfo = { port, pid: process.pid, root, version: VERSION, started: new Date().toISOString() };
-  writeFileSync(serverFile(root), JSON.stringify(info, null, 2));
+  writeWhole(serverFile(root), JSON.stringify(info, null, 2));
   mkdirSync(registryDir(), { recursive: true });
-  writeFileSync(registryFile(process.pid), JSON.stringify(info, null, 2));
+  writeWhole(registryFile(process.pid), JSON.stringify(info, null, 2));
+}
+
+/** By rename: a command looking for the server as it starts reads the whole file or none, never half */
+function writeWhole(file: string, text: string): void {
+  writeFileSync(`${file}.tmp`, text);
+  renameSync(`${file}.tmp`, file);
 }
 
 /** Removes the files only when they're still this process's: a newer server may have replaced the repository's. */
