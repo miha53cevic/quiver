@@ -1,10 +1,6 @@
-import { Copy } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { diffLines, fileProgress } from '../../model/progress.ts';
 import { handoff, handoffCount, handoffLabel } from '../../model/realConcerns.ts';
-import { copyForAgent } from '../../actions/notes.ts';
-import { Button } from '@quiver/ui/Button.tsx';
-import { CopiedLabel } from '@quiver/ui/CopyCommand.tsx';
 import { ProgressRing } from '@quiver/ui/ProgressRing.tsx';
 
 /** The ring's room at the sidebar's top */
@@ -22,29 +18,13 @@ export function FilesProgress() {
   );
 }
 
-/** What goes along to the agent, the reader's notes and the review's open findings alike, and its copy. */
+/** What goes along to the agent, the reader's notes and the review's open findings alike (the review pill copies them). */
 function NotesForAgent() {
   const notes = useLens(handoff);
-  const copied = useLens((state) => state.handoffCopied);
   if (handoffCount(notes) === 0) return null;
   return (
-    <span
-      data-part='notes-for-agent'
-      className='inline-flex flex-wrap items-center gap-1 text-xs text-muted-foreground'
-    >
+    <span data-part='notes-for-agent' className='text-xs text-muted-foreground'>
       {handoffLabel(notes)} for your agent
-      <Button
-        variant='ghost'
-        size='xs'
-        id='notes-copy'
-        data-copied={copied ? '' : undefined}
-        className={copied ? 'text-add' : undefined}
-        onClick={(event) => void copyForAgent(notes, event.currentTarget)}
-      >
-        <CopiedLabel copied={copied} size={11}>
-          <Copy size={11} /> Copy
-        </CopiedLabel>
-      </Button>
     </span>
   );
 }

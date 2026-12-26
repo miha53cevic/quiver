@@ -150,8 +150,8 @@ test("the review's open findings count as notes: one copy hands both over, the p
   await openWithNotes([storedNote()]);
   try {
     assert.equal($$('#review-copy').length, 0);
-    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '4 notes for your agent Copy');
-    await click($('#notes-copy'));
+    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '4 notes for your agent');
+    await click($('#review-handoff'));
     const text = await navigator.clipboard.readText();
     assert.ok(
       text.startsWith(
@@ -160,7 +160,7 @@ test("the review's open findings count as notes: one copy hands both over, the p
     );
     assert.ok(text.includes('[risk · reviewer] src/orders.ts:10'));
     assert.ok(text.includes('[bug · review] src/orders.ts:10 — findOrders'));
-    assert.ok($('#notes-copy').hasAttribute('data-copied'));
+    assert.ok($('#review-handoff').hasAttribute('data-copied'));
     assert.notEqual(status().label, 'Copied 4', 'the button says it, not the status bar');
   } finally {
     await close();
@@ -230,13 +230,13 @@ test('the review pill copies from the first note, and once every file is viewed 
   }
 });
 
-test('without a review, the sidebar counts the notes for the agent and copies them', async () => {
+test('without a review, the sidebar counts the notes for the agent, and the pill copies them', async () => {
   await openWithNotes([storedNote()], { review: null });
   try {
-    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '1 note for your agent Copy');
-    await click($('#notes-copy'));
+    assert.equal($('#nav [data-part="notes-for-agent"]').textContent, '1 note for your agent');
+    await click($('#review-handoff'));
     assert.ok((await navigator.clipboard.readText()).includes('1. [risk · reviewer] src/orders.ts:10'));
-    assert.ok($('#notes-copy').hasAttribute('data-copied'));
+    assert.ok($('#review-handoff').hasAttribute('data-copied'));
   } finally {
     await close();
   }
