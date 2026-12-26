@@ -6,10 +6,10 @@
     "notes": "- chore(floorplan): tests run in parallel: the page tests wait for the page, not the server alone\n- fix(floorplan): a refresh begun before a plan switch doesn't put the old plan back; server.json is written whole\n- feat(floorplan): empty states with a visual: no plans yet, nothing to decide\n- fix(ui): a pressed toggle stays on under the pointer; floorplan's Comment on ghost\n- refactor(floorplan): the ? dialog closes by its ✕, as lens's and sprig's do\n- refactor(floorplan): its own surfaces on @quiver/ui's Card, Progress, Count and Message\n- refactor(ui): move @quiver/ui onto shadcn/ui (Base UI)"
   },
   "sprig": {
-    "version": "0.1.6",
-    "tag": "sprig-v0.1.6",
-    "asset": "https://github.com/miha53cevic/quiver/releases/download/sprig-v0.1.6/Sprig-darwin-arm64.zip",
-    "notes": "- chore(sprig): trim the README to a first look\n- feat(sprig): click a sha to copy it\n- fix(sprig): never delete a protected branch on origin\n- refactor(sprig): on the shared packages and Tailwind, with a shortcuts dialog\n- chore(sprig): run test files in parallel\n- chore: the design rules live in @quiver/ui\n- test(ui): the design checks, for every app\n- refactor(ui): one motion core, floorplan's own motion built on it\n- refactor(ui): move the primitives all three apps share\n- feat(ui): @quiver/ui with the design tokens, Tailwind theme and base reset\n- fix(sprig): install.sh says what to do next in sprig, and a test keeps it honest\n- refactor(desktop): the release build zips the app itself\n- feat(update): one @quiver/update for every app's update\n- refactor(theme): derive swatches and paint pages in the package, not lens\n- chore(sprig): drop the bridge, now that v0.1.5 is on the old repository"
+    "version": "0.1.7",
+    "tag": "sprig-v0.1.7",
+    "asset": "https://github.com/miha53cevic/quiver/releases/download/sprig-v0.1.7/Sprig-darwin-arm64.zip",
+    "notes": "- feat(sprig): the graph column fits its lanes, leaves the messages 240 px, and a drag holds for that tab only\n- chore(sprig): the grace test waits longer for what opening started\n- fix(sprig): a page test's close leaves React nothing to render after its window is gone\n- chore(sprig): faster tests: a copied git fixture, a short watcher debounce, waits on conditions, session tests split\n- feat(sprig): empty states with a visual: nothing picked, clean, gone, nothing to clean up\n- fix(sprig): the right-click menu keeps its rows while it fades\n- refactor(sprig): Settings' nav and titles on @quiver/ui's SettingsNav and SettingsTitle\n- fix(sprig): the branch filter's icons square, so the filter field keeps its room\n- refactor(sprig): graph refs on Tag, the branch filter on Segmented\n- refactor(ui): move @quiver/ui onto shadcn/ui (Base UI)"
   },
   "lens": {
     "version": "0.17.4",
