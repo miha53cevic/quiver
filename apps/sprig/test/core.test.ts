@@ -186,7 +186,7 @@ test('out of sight past the grace, the front tab stops watching; back in sight, 
     const snapshot = await core.handlers['repo:snapshot'](tab);
     return !!snapshot?.fetchedAt && !snapshot.fetching;
   }, 'the opening fetch');
-  await quiet(events);
+  await quiet(events, 600);
   events.length = 0;
   f.commit('while hidden', { 'hidden.txt': 'x' });
   await Bun.sleep(500);
