@@ -1,18 +1,18 @@
 // One of the agent's findings under its line in the code: the same card as a reader's note
-// (NoteHeader), and like one it goes along to the agent until resolved. A break lists its callers,
+// (NoteHeader), and like one it goes along to the agent until dismissed. A break lists its callers,
 // each a peek at the call.
 
 import { type ReactNode, useState } from 'react';
 import clsx from 'clsx';
-import { Check, RotateCcw } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import type { ConcernMark } from '../store.ts';
 import type { PlacedFinding } from '../model/review.ts';
 import { type BreakFinding, findingMark, isBreak } from '../model/signals.ts';
 import { setMark } from '../actions/agentReview.ts';
 import { hiddenStyle } from '../shared.ts';
-import { LINE_NOTE, NoteHeader } from './Notes/index.tsx';
+import { LINE_NOTE, NOTE_TEXT, NoteActions, NoteHeader } from './Notes/index.tsx';
 import { AgentText } from './AgentText.tsx';
-import { Button } from '@quiver/ui/Button.tsx';
+import { IconButton } from '@quiver/ui/IconButton.tsx';
 import { Card } from '@quiver/ui/Card.tsx';
 import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 
@@ -21,40 +21,54 @@ interface FindingCardProps {
   mark: ConcernMark | null;
 }
 
-/** What the top line says after the kind: who raised it, and where it stands */
-function findingState(stale: boolean, resolved: boolean): string {
-  if (resolved) return 'from the review · resolved';
-  if (stale) return 'from the review · the line changed since';
-  return 'from the review · goes along to your agent';
+/** What the top line says after the kind: who raised it, and where it stands when that's unusual */
+function findingState(stale: boolean, dismissed: boolean): string {
+  if (dismissed) return 'Review · dismissed';
+  if (stale) return 'Review · line changed since';
+  return 'Review';
 }
 
 // Opened from the panel, a finding lands as a note does (its line marked and flashed, landOn): no ring of its own,
-// which read as another kind of card and stayed until another finding was opened.
+// which read as another kind of card and stayed until another finding was opened. Dismiss, not the note's Resolve:
+// an open finding goes along to the agent, and the reader's one choice is to leave it out.
 export function FindingCard({ placed, mark }: FindingCardProps) {
   const { finding, stale } = placed;
-  const resolved = mark === 'dismissed';
+  const dismissed = mark === 'dismissed';
   return (
     <div
       data-part='line-note'
       data-note='finding'
       data-finding={finding.key}
       data-kind={finding.kind}
-      data-resolved={resolved || undefined}
+      data-resolved={dismissed || undefined}
       data-changed={stale || undefined}
-      className={clsx(LINE_NOTE, 'k-' + finding.kind)}
+      className={clsx(LINE_NOTE, 'k-' + finding.kind, 'data-resolved:opacity-60 data-resolved:hover:opacity-100')}
     >
-      <NoteHeader kind={finding.kind} meta={findingState(stale, resolved)}>
+      <NoteHeader kind={finding.kind} meta={findingState(stale, dismissed)}>
         {/* the same mark again takes it back (setMark) */}
-        <Button
-          variant={resolved ? 'ghost' : 'default'}
-          size='xs'
-          data-part={resolved ? 'rn-restore' : 'rn-resolve'}
-          onClick={() => setMark(finding.key, 'dismissed')}
-        >
-          {resolved ? <RotateCcw size={11} /> : <Check size={11} />} {resolved ? 'Restore' : 'Resolve'}
-        </Button>
+        <NoteActions always={dismissed}>
+          {dismissed ? (
+            <IconButton
+              size='sm'
+              label='Restore'
+              data-part='rn-restore'
+              onClick={() => setMark(finding.key, 'dismissed')}
+            >
+              <RotateCcw size={14} />
+            </IconButton>
+          ) : (
+            <IconButton
+              size='sm'
+              label='Dismiss: not sent to your agent'
+              data-part='rn-dismiss'
+              onClick={() => setMark(finding.key, 'dismissed')}
+            >
+              <X size={14} />
+            </IconButton>
+          )}
+        </NoteActions>
       </NoteHeader>
-      <div data-part='rn-text' className='[overflow-wrap:anywhere] whitespace-pre-wrap'>
+      <div data-part='rn-text' className={clsx(NOTE_TEXT, dismissed && 'line-through decoration-muted-foreground/50')}>
         <AgentText text={finding.text} />
       </div>
       {isBreak(finding) && <Callers callers={finding.possibleBreak.callers} />}

@@ -11,6 +11,7 @@ import { saveMark } from './marks.ts';
 import { saveRepoView } from './viewSettings.ts';
 import { api, tracked } from './status.ts';
 import { check } from '../../ui/poll.ts';
+import { growClosed } from '@quiver/ui/motion.ts';
 
 /** The picked agent starts writing the review; the stamp poll follows the run from there. */
 export function runAgentReview(): Promise<boolean> {
@@ -127,10 +128,22 @@ export function openCite(unitId: string, label: string | null): void {
   if (line) jumpToLabel(unit.displayFile, line);
 }
 
-// A finding goes along to the agent, as a note does, until the reader resolves it ("dismissed",
+// A finding goes along to the agent, as a note does, until the reader dismisses it ("dismissed",
 // kept for the review by the server). The same mark again takes it back (Restore). `key` is the finding's (`findings` in
-// model/signals.ts).
+// model/signals.ts). A dismissed card leaves the code (addFindingMarks), closing first so the code slides up; the one
+// the panel opened stays, with Restore.
 export function setMark(key: string, mark: ConcernMark): void {
+  const leaving =
+    getState().concernMarks.get(key) !== mark && getState().focusedFinding !== key
+      ? [...document.querySelectorAll<HTMLElement>('#code [data-finding]')].find(
+          (element) => element.dataset.finding === key,
+        )
+      : undefined;
+  if (leaving) return growClosed(leaving, () => applyMark(key, mark));
+  applyMark(key, mark);
+}
+
+function applyMark(key: string, mark: ConcernMark): void {
   const marks = new Map(getState().concernMarks);
   const taken = marks.get(key) === mark;
   marks.delete(key);

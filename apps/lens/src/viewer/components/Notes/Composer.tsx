@@ -1,4 +1,4 @@
-import { LINE_NOTE } from './index.tsx';
+import { LINE_NOTE, NOTE_TEXT, NoteHeader } from './index.tsx';
 import { useState } from 'react';
 import clsx from 'clsx';
 import type { NoteKind } from '../../../cli-app/notes/store.ts';
@@ -7,7 +7,6 @@ import { isBusy } from '../../model/status.ts';
 import { NOTE_KINDS } from '../../model/notes.ts';
 import { cancelNote, saveNote } from '../../actions/notes.ts';
 import { baseName } from '../../shared.ts';
-import { growInput } from '../../ask/rail.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Chip } from '@quiver/ui/Chip.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
@@ -30,14 +29,30 @@ export function NoteComposer({ draft }: { draft: NoteDraft }) {
   };
   return (
     <div data-part='line-note' className={clsx(LINE_NOTE, 'k-' + kind)} id='note-composer'>
-      <div className='mb-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <b className='inline-flex items-center gap-1 text-(--k,var(--input)) eyebrow'>
-          {draft.editing ? 'edit note' : 'your note'}
-        </b>
-        <span data-part='rn-meta' className='min-w-0 font-mono text-xs text-muted-foreground'>
-          {draftPlace(draft)}
-        </span>
-        <span className='ml-auto inline-flex flex-wrap items-center gap-1' role='group' aria-label='Kind'>
+      <NoteHeader kind={kind} word={draft.editing ? 'Edit note' : 'New note'} meta={draftPlace(draft)} />
+      {/* bare: the card is its box, and takes the focus ring */}
+      <TextArea
+        bare
+        grow
+        className={clsx(NOTE_TEXT, 'w-full')}
+        id='note-input'
+        rows={2}
+        value={text}
+        placeholder='What your agent should know…'
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            save();
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            cancelNote();
+          }
+        }}
+      />
+      <div className='mt-1 flex flex-wrap items-center gap-2'>
+        <span className='inline-flex flex-wrap items-center gap-1' role='group' aria-label='Kind'>
           {NOTE_KINDS.map((option) => (
             <Chip
               key={option.kind}
@@ -50,46 +65,15 @@ export function NoteComposer({ draft }: { draft: NoteDraft }) {
             </Chip>
           ))}
         </span>
-      </div>
-      <TextArea
-        className='mt-1 mb-2 w-full'
-        id='note-input'
-        rows={2}
-        value={text}
-        placeholder='What your agent should know…'
-        onChange={(event) => {
-          setText(event.target.value);
-          growInput(event.target);
-        }}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
-            save();
-          } else if (event.key === 'Escape') {
-            event.preventDefault();
-            cancelNote();
-          }
-        }}
-      />
-      <div className='flex flex-wrap items-center gap-2'>
-        <span className='inline-flex min-w-0 flex-1 flex-wrap gap-3 text-xs text-muted-foreground'>
-          <span>
-            <Kbd size='sm' combo='↵' /> save
-          </span>
-          <span>
-            <Kbd size='sm' combo='⇧ ↵' /> newline
-          </span>
-          <span>
-            <Kbd size='sm' combo='Esc' /> cancel
-          </span>
+        {/* their keys inside them; ⇧↵ for a new line is the usual, and works unlisted */}
+        <span className='ml-auto inline-flex items-center gap-1'>
+          <Button variant='ghost' size='sm' onClick={cancelNote}>
+            Cancel <Kbd size='sm' combo='Esc' />
+          </Button>
+          <Button variant='primary' size='sm' id='note-save' disabled={blocked} onClick={save}>
+            Save <Kbd size='sm' combo='↵' />
+          </Button>
         </span>
-        <Button variant='ghost' size='sm' onClick={cancelNote}>
-          Cancel
-        </Button>
-        <Button variant='primary' size='sm' id='note-save' disabled={blocked} onClick={save}>
-          Save note
-        </Button>
       </div>
     </div>
   );

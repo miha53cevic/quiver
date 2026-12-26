@@ -138,9 +138,9 @@ pageTest(
 );
 
 pageTest(
-  "resolving a finding takes it out of the code and into the Findings tab's Resolved, where it comes back",
+  "dismissing a finding takes it out of the code and into the Findings tab's Resolved, where it comes back",
   async (page) => {
-    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
+    await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-dismiss"]'));
     assert.deepEqual(findingCards(), ['question', 'breaks']);
     assert.ok(!$('#code .row[data-line="10"]').classList.contains('flagged'));
     assert.deepEqual(
@@ -157,7 +157,7 @@ pageTest(
     // opened from there, its card shows (unflagged), to restore it
     const card = $('#code [data-part="line-note"][data-kind="bug"]');
     assert.ok(card.hasAttribute('data-resolved'));
-    assert.match(card.querySelector('[data-part="rn-meta"]')!.textContent!, /resolved/);
+    assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'Review · dismissed');
     assert.ok(!$('#code .row[data-line="10"]').classList.contains('flagged'));
     await click(card.querySelector('[data-part="rn-restore"]')!);
     assert.deepEqual(findingCards(), ['bug', 'question', 'breaks']);
@@ -182,16 +182,16 @@ pageTest("the tree marks a file's open findings, and a resolved one leaves its m
     $('#nav [data-part="file-mark"] [data-kind="bug"]').getAttribute('data-tip'),
     '1 possible bug from the review',
   );
-  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
+  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-dismiss"]'));
   assert.deepEqual(marks(), ['orders.ts question,breaks']);
 });
 
 pageTest('open findings go along to the agent as notes do, callers and all; a resolved one stays out', async () => {
   assert.equal($$('#review-copy').length, 0, 'the panel has no copy of its own');
   const card = $('#code [data-part="line-note"][data-kind="breaks"]');
-  assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'from the review · goes along to your agent');
+  assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'Review');
   assert.match($('[data-part="notes-for-agent"]').textContent!, /^3 notes for your agent/);
-  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-resolve"]'));
+  await click($('#code [data-part="line-note"][data-kind="bug"] [data-part="rn-dismiss"]'));
   await click($('#notes-copy'));
   const text = await navigator.clipboard.readText();
   assert.ok(text.startsWith('Act on these notes a lens review raised and the reviewer kept.'));
@@ -201,8 +201,8 @@ pageTest('open findings go along to the agent as notes do, callers and all; a re
   );
   assert.doesNotMatch(text, /deleted is a string column/, 'resolved');
   // all resolved: nothing to copy
-  await click($('#code [data-part="line-note"][data-kind="question"] [data-part="rn-resolve"]'));
-  await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="rn-resolve"]'));
+  await click($('#code [data-part="line-note"][data-kind="question"] [data-part="rn-dismiss"]'));
+  await click($('#code [data-part="line-note"][data-kind="breaks"] [data-part="rn-dismiss"]'));
   assert.equal($$('[data-part="notes-for-agent"], #notes-copy').length, 0);
 });
 
@@ -223,7 +223,7 @@ test('findings on code that changed since: dimmed, marked, and the panel says th
   try {
     const card = $('#code [data-part="line-note"][data-kind="bug"]');
     assert.ok(card.hasAttribute('data-changed'));
-    assert.match(card.querySelector('[data-part="rn-meta"]')!.textContent!, /the line changed since/);
+    assert.match(card.querySelector('[data-part="rn-meta"]')!.textContent!, /line changed since/);
     const strip = $('#review-panel [data-part="review-fresh"]');
     assert.equal(strip.dataset.fresh, 'stale');
     assert.match(strip.textContent!, /Out of date/);

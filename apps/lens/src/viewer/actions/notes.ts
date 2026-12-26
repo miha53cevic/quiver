@@ -10,7 +10,7 @@ import { fileByPath, fileText, placeOn } from '../model/notes.ts';
 import { setAsk } from '../ask/rail.ts';
 import type { RealConcerns } from '../model/realConcerns.ts';
 import { api, noteDone, noteFailure, tracked } from './status.ts';
-import { pop } from '@quiver/ui/motion.ts';
+import { growClosed, pop } from '@quiver/ui/motion.ts';
 
 const NOTE_INPUT = 'note-input';
 
@@ -86,6 +86,11 @@ export async function saveNote(kind: NoteKind, text: string): Promise<boolean> {
 export async function resolveNote(note: ReaderNote): Promise<void> {
   await tracked({ id: 'note', label: 'Resolving the note…', failed: "Couldn't resolve the note" }, async () => {
     const answer = await api('DELETE /api/notes/:id', { id: note.id });
+    // its card closes first, so the code slides up under it instead of jumping
+    const card = [...document.querySelectorAll<HTMLElement>('#code [data-note]')].find(
+      (element) => element.dataset.note === note.id,
+    );
+    await new Promise<void>((done) => growClosed(card ?? null, done));
     update((state) => ({
       notes: answer.notes,
       noteDraft: state.noteDraft?.editing?.id === note.id ? null : state.noteDraft,

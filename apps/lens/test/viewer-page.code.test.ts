@@ -474,7 +474,7 @@ pageTest("the ruler ticks the agent's open findings too; a resolved one drops of
     ['N10', 'O17'],
   );
   const bug = $('#code [data-part="line-note"][data-kind="bug"]');
-  await click(bug.querySelector('[data-part="rn-resolve"]')!);
+  await click(bug.querySelector('[data-part="rn-dismiss"]')!);
   assert.deepEqual(ticks(), ['del O9', 'add N9', 'del O17', 'breaks O17']);
 });
 

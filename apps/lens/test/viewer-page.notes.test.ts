@@ -69,7 +69,7 @@ pageTest(
     });
     assert.equal($$('#note-composer').length, 0);
     const card = $('#code [data-part="line-note"][data-note="n1"]');
-    assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'goes along to your agent');
+    assert.equal(card.querySelector('[data-part="rn-meta"]')!.textContent, 'You');
     assert.equal(card.querySelector('[data-part="rn-text"]')!.textContent, 'deleted is a string column');
     assert.ok(line(10).matches('.noted.k-risk'));
     assert.ok(ticks().includes('risk N10'), 'the ruler ticks it, as it does a concern');
@@ -107,10 +107,7 @@ pageTest('a removed line takes a note on the old side, by its old number', async
     ['old', 17, 17, 'question'],
     'a question, unless picked',
   );
-  assert.equal(
-    $('#code [data-part="line-note"]:not([data-finding]) [data-part="rn-meta"]').textContent,
-    'goes along to your agent',
-  );
+  assert.equal($('#code [data-part="line-note"]:not([data-finding]) [data-part="rn-meta"]').textContent, 'You');
   assert.equal($$('#note-kind-note').length, 0, 'no plain note to pick');
 });
 
@@ -123,12 +120,12 @@ test('a note is edited in place and resolved; one whose line changed says so; on
   try {
     assert.equal(
       $('#code [data-part="line-note"][data-note="n2"] [data-part="rn-meta"]').textContent,
-      'the line changed since',
+      'You · line changed since',
     );
     assert.ok($('#code [data-part="outdated-notes"] [data-part="line-note"][data-note="n3"]'));
     assert.equal(
       $('#code [data-part="outdated-notes"] [data-part="rn-meta"]').textContent,
-      'outdated: its lines are gone',
+      'You · outdated: its lines are gone',
     );
 
     await click($('#code [data-part="line-note"][data-note="n1"] [data-part="rn-edit"]'));
