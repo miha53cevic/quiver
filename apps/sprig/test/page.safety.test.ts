@@ -173,6 +173,19 @@ test("the branch's menu asks the same question", async () => {
   await until(() => !$('[data-part="bar-confirm"]'));
 });
 
+test('a closing menu keeps its rows while it fades', async () => {
+  await rightClick(must('[data-part="sidebar-row"][data-branch="done"]'));
+  await until(() => $('[data-part="menu"][data-open]'), 'the menu');
+  await press('Escape');
+  const menu = await until(() => $('[data-part="menu"][data-closed]'), 'the menu closed');
+  assert.ok(
+    [...menu.querySelectorAll<HTMLElement>('[data-part="menu-item"]')].some((item) =>
+      item.textContent?.startsWith('Delete'),
+    ),
+    'its rows stay for the exit',
+  );
+});
+
 test('dropping a stash asks first, naming it; Drop drops it', async () => {
   const row = await until(
     () => $$('[data-part="sidebar-row"]').find((each) => each.textContent?.includes('half a thought')),

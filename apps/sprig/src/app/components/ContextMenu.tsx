@@ -3,7 +3,7 @@
 // follows it.
 
 import { ArrowDown, ArrowRightLeft, ArrowUp, Copy, GitBranchPlus, GitMerge, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { afterPress, MenuItem, MenuPanel, MenuSection, MenuSeparator } from '@quiver/ui/Menu.tsx';
 import { ask, askDelete, pull, push, switchTo } from '../actions.ts';
 import { call } from '../bridge.ts';
@@ -14,6 +14,9 @@ export function ContextMenu() {
   const menu = useStore((state) => state.menu);
   // the menu the press asked for, once the press is over
   const [shown, setShown] = useState<Menu | null>(null);
+  // what it draws: the menu last asked for, kept while it fades out after the store's goes (a ref: nothing to re-render)
+  const drawn = useRef<Menu | null>(null);
+  if (menu) drawn.current = menu;
   // the store's menu is set by a right-click anywhere in the app: the press it came from is followed from here
   useEffect(() => {
     setShown(null);
@@ -28,10 +31,10 @@ export function ContextMenu() {
       open={shown !== null && shown === menu}
       // a right-click elsewhere closes this one (its pointerdown) before it opens the next
       onOpenChange={(open) => !open && update({ menu: null })}
-      anchor={menu && { x: menu.x, y: menu.y }}
+      anchor={drawn.current && { x: drawn.current.x, y: drawn.current.y }}
       className='w-auto min-w-[240px] text-xs'
     >
-      {menu && <Items menu={menu} />}
+      {drawn.current && <Items menu={drawn.current} />}
     </MenuPanel>
   );
 }
