@@ -7,3 +7,6 @@ import { join } from 'node:path';
 process.env.LENS_HOME = mkdtempSync(join(tmpdir(), 'lens-home-'));
 // and Settings' reveal leaves Finder / Explorer closed (review/settings.ts)
 process.env.LENS_NO_REVEAL = '1';
+// and the server doesn't start its highlight threads ahead of time: the fixtures' diffs never use
+// them, and each start is seconds of CPU across the parallel run (render/highlightPool.ts)
+process.env.LENS_NO_HIGHLIGHT_WARM = '1';

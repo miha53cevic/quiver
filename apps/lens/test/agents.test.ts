@@ -232,7 +232,7 @@ test("runAgent: the agent's failure, a missing one, one that never answers, and 
   await assert.rejects(runAgent(claude, task, info), /couldn't start Claude Code/);
   process.env.LENS_CLAUDE = join(dir, 'claude');
   process.env.FAKE_CLAUDE_MODE = 'hang';
-  await assert.rejects(runAgent(claude, { ...task, timeoutMs: 1500 }, info), /took longer/);
+  await assert.rejects(runAgent(claude, { ...task, timeoutMs: 300 }, info), /took longer/);
   const refuses: AgentRunner = {
     ...claude,
     command: () => {
@@ -250,7 +250,7 @@ test('a Stop or a timeout ends the run and what it started; a second Stop is no 
     process.env.FAKE_CLAUDE_CHILD = childFile;
     const running = runAgent(
       claude,
-      { cwd: dir, prompt: 'x', access: read, timeoutMs: how === 'timeout' ? 3000 : 60_000 },
+      { cwd: dir, prompt: 'x', access: read, timeoutMs: how === 'timeout' ? 1000 : 60_000 },
       { kind: 'ask', label: 'a question' },
     ).catch((err: Error) => err.message);
     assert.ok(await until(() => existsSync(childFile) && readFileSync(childFile, 'utf8') !== ''), 'it started a child');

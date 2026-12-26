@@ -105,11 +105,11 @@ setInterval(() => {}, 1000);
 `,
     );
     const stubborn = { command: process.execPath, args: [script], env: process.env, root: dir };
-    const session = await startReview(stubborn, dir, [], await freePort()).ready;
+    const session = await startReview(stubborn, dir, [], await freePort(), () => {}, 100).ready;
     const start = Date.now();
     await session.stop();
     await session.exited;
-    assert.ok(Date.now() - start < 8000, 'the viewer, then SIGTERM, then SIGKILL: a few seconds at most');
+    assert.ok(Date.now() - start < 3000, 'the viewer, then SIGTERM, then SIGKILL: a grace each, no more');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

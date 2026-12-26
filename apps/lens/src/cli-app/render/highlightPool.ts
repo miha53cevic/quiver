@@ -55,7 +55,9 @@ let idleTimer: ReturnType<typeof setTimeout> | null = null;
  * caller does other work, such as the analysis the tokens are for.
  */
 export function warmHighlighter(): void {
-  if (broken || pool) return;
+  // tests start many short-lived servers on small diffs, which never use the threads: each pool's
+  // start (Shiki, its grammars, per thread) is seconds of CPU (test/fixtures/home.ts sets it)
+  if (broken || pool || process.env.LENS_NO_HIGHLIGHT_WARM) return;
   try {
     pool = startPool();
     settle();

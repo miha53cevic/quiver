@@ -98,6 +98,8 @@ export function startReview(
   args: string[],
   port: number,
   onWorktree: (root: string) => void = () => {},
+  /** How long stopping waits for lens to exit before each harder signal (ms); tests shorten it */
+  stopGraceMs = 2000,
 ): StartingReview {
   // stdin stays open while the app is: lens stops when it closes, however the app went (a crash too)
   const child: ChildProcess = spawn(
@@ -117,10 +119,10 @@ export function startReview(
       // the viewer's own shutdown: the CLI then removes .lens/server.json itself
       await fetch(url + 'api/shutdown', { method: 'POST', signal: AbortSignal.timeout(1500) }).catch(() => {});
     }
-    if (!(await waitFor(exited, url ? 2000 : 0))) {
+    if (!(await waitFor(exited, url ? stopGraceMs : 0))) {
       child.kill();
       // its stop kills its agent runs and exits at once: one that doesn't must not hold the app open
-      if (!(await waitFor(exited, 2000))) {
+      if (!(await waitFor(exited, stopGraceMs))) {
         child.kill('SIGKILL');
         await exited;
       }
