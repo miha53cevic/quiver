@@ -260,7 +260,11 @@ pageTest('each primitive renders, in the states the design system names', '', as
   assert.equal(count('#g-banner [data-kind="message"]:not([role])'), 1, 'not an alert: a live region says it');
   assert.equal(count('#g-banner [data-kind="message"] [data-part="banner-title"]'), 0, 'no title');
   assert.ok($('#g-banner [data-kind="message"] [data-part="banner-text"]').className.includes('whitespace-pre-wrap'));
-  assert.equal(count('#g-empty [data-part="empty"]'), 2);
+  // a line, a closer line, an icon, each ghost, an action, sm
+  assert.equal(count('#g-empty [data-part="empty"]'), 9);
+  assert.equal(count('#g-empty [data-part="ghost"]'), 5);
+  assert.equal(count('#g-empty [data-part="empty"][data-size="sm"]'), 1);
+  assert.equal(count('#g-empty [data-part="empty-title"]'), 6);
   // Card: md and sm, a header with an action, and flush ones that draw their own insides
   assert.equal(count('#g-card [data-part="card"]'), 4);
   assert.equal(count('#g-card [data-part="card"][data-size="sm"]'), 2);

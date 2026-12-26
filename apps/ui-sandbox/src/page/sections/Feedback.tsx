@@ -1,6 +1,6 @@
 // What says how things stand: CopyCommand and CopiedLabel, Progress, ProgressRing, Spinner and the dot, Skeleton and Pending, StatusBar.
 import { useState } from 'react';
-import { CircleAlert, Clock, Copy, Unplug } from 'lucide-react';
+import { CircleAlert, CircleCheck, Clock, Copy, SearchX, Unplug } from 'lucide-react';
 import { Banner } from '@quiver/ui/Banner.tsx';
 import { Empty } from '@quiver/ui/Empty.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
@@ -304,16 +304,48 @@ export function BannerSpecimens() {
 }
 
 export function EmptySpecimens() {
+  const box = 'w-full max-w-[420px] rounded-xl border border-border bg-card';
+  const planCommand = <CopyCommand command='/floorplan <what to plan>' />;
   return (
     <Panel className='flex-col'>
-      <Specimen wide label='a pane with nothing picked'>
-        <div className='w-full max-w-[420px] rounded-xl border border-border bg-card'>
+      <Specimen wide label='a line alone'>
+        <div className={box}>
           <Empty>Pick a commit, a branch, a worktree or a stash to see it here.</Empty>
         </div>
       </Specimen>
       <Specimen wide label='a short one, closer (className)'>
-        <div className='w-full max-w-[420px] rounded-xl border border-border bg-card'>
+        <div className={box}>
           <Empty className='py-2'>None: every commit is on main.</Empty>
+        </div>
+      </Specimen>
+      <Specimen wide label='a title and an icon: a drawer, a dialog'>
+        <div className={box}>
+          <Empty icon={<CircleCheck />} title='Clean'>
+            Nothing uncommitted.
+          </Empty>
+        </div>
+      </Specimen>
+      {(['code', 'rows', 'page', 'thread'] as const).map((ghost) => (
+        <Specimen key={ghost} wide label={`a big pane: ghost ${ghost}`}>
+          <div className={box}>
+            <Empty ghost={ghost} title='Nothing here yet'>
+              What would fill this pane, outlined.
+            </Empty>
+          </div>
+        </Specimen>
+      ))}
+      <Specimen wide label='with an action'>
+        <div className={box}>
+          <Empty ghost='page' title='No plans yet' action={planCommand}>
+            Ask your agent for one.
+          </Empty>
+        </div>
+      </Specimen>
+      <Specimen wide label='size sm: a list that came up empty'>
+        <div className={box}>
+          <Empty size='sm' icon={<SearchX />}>
+            No files match "parser"
+          </Empty>
         </div>
       </Specimen>
     </Panel>
