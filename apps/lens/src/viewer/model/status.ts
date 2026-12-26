@@ -149,17 +149,6 @@ const changedOnDisk: NoticeSource = (state) =>
     ? { id: 'changed-on-disk', text: 'Code changed on disk', tone: 'warn', action: 'refresh', tip: 'Refresh' }
     : null;
 
-const newReview: NoticeSource = (state) =>
-  state.reviewDot
-    ? {
-        id: 'new-review',
-        text: 'Newer review ready',
-        tone: 'accent',
-        action: 'openReview',
-        tip: 'Open the review',
-      }
-    : null;
-
 /** No write for this long and a run reads as stopped. A big diff's one submit can take minutes, so it's generous. */
 const RUN_QUIET_MS = 20 * 60 * 1000;
 
@@ -291,7 +280,6 @@ const NOTICE_SOURCES: NoticeSource[] = [
   guessedBase,
   changedOnDisk,
   staleReview,
-  newReview,
   reviewStalled,
   typescriptServer,
 ];

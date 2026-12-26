@@ -4,7 +4,7 @@
 import { commit, type ConcernMark, getState, type PanelDock, type PanelTab, update } from '../store.ts';
 import { type PlacedFinding, panelFills, panelShown, reviewPhase } from '../model/review.ts';
 import { unitById } from '../model/signals.ts';
-import { jumpToLine, landOn, loadReview, stampWatcher } from './views.ts';
+import { jumpToLine, landOn, stampWatcher } from './views.ts';
 import { openRemovedRow } from './folds.ts';
 import { openFile } from './tabs.ts';
 import { saveMark } from './marks.ts';
@@ -82,22 +82,16 @@ export function showDrawing(id: string): void {
 }
 
 /**
- * What the status bar's review notices open: the review, once there is one (a newer one waiting is
- * loaded first), else the header's dropdown, which says what to do.
+ * What the status bar's review notices open: the review, once there is one, else the header's dropdown,
+ * which says what to do.
  */
 export function openReview(): void {
   const state = getState();
   if (reviewPhase(state) === 'done' && panelShown(state)) {
     setPanelClosed(false);
-    if (state.reviewDot) void loadReview();
     return;
   }
   document.getElementById('review-more')?.click();
-}
-
-/** The newer review that waits on the server takes the place of the one shown (the panel's strip). */
-export function showNewerReview(): void {
-  void loadReview();
 }
 
 /**

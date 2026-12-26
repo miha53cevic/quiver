@@ -155,8 +155,6 @@ export interface LensState {
   panelSize: { bottom: number; right: number };
   /** The finding last opened from the panel: its row is selected, its card ringed, and a dismissed one's card shows */
   focusedFinding: string | null;
-  /** A newer review waits on the server */
-  reviewDot: boolean;
   /** The change on disk isn't the one this page shows anymore, as the last stamp poll found it (a refresh takes it) */
   changedOnDisk: boolean;
   /** The agent's review run, as the last stamp poll found it; null: none is going */
@@ -351,7 +349,6 @@ const defaultState: LensState = {
   panelDrawing: null,
   ...panelState(INITIAL_DATA.view, INITIAL_DATA.repoView),
   focusedFinding: null,
-  reviewDot: false,
   changedOnDisk: false,
   reviewBuild: null,
   agentRun: null,

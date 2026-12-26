@@ -105,11 +105,8 @@ pageTest('a refresh says how many files it changed', async () => {
   undo();
 });
 
-pageTest('a standing notice shows only while it has something to say, and leads to it', async () => {
+pageTest('a review the agent submitted loads at once: nothing waits to be shown', async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
-  assert.deepEqual(notices(), []);
-  await key('p');
-  assert.ok($('#review-panel').hasAttribute('data-closed'));
   // the agent submitted a review while the reader was away
   const undo = answering((path) =>
     path === '/api/stamp'
@@ -119,12 +116,9 @@ pageTest('a standing notice shows only while it has something to say, and leads 
   window.dispatchEvent(new Event('focus'));
   await settle();
   undo();
-  assert.deepEqual(notices(), ['Newer review ready']);
-  await click($('#status-bar [data-part="status-notice"]'));
-  await settle();
-  assert.ok(!$('#review-panel').hasAttribute('data-closed'), 'the review panel, open with the newer review');
   assert.deepEqual(notices(), []);
   assert.deepEqual(status(), { kind: 'done', label: 'New review loaded', detail: '' });
+  assert.equal($$('#review-panel [data-part="review-fresh"]').length, 0);
 });
 
 /** The stamp poll answering with a run going: `building` as the run left it */
@@ -169,7 +163,7 @@ pageTest(
   },
 );
 
-pageTest("a run's writes along the way aren't a newer review ready: its end is", async () => {
+pageTest("a run's writes along the way don't load: its end does", async () => {
   const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
   let build: unknown = { done: 12, total: 30, stage: 'changes', drawings: false, quietMs: 1000 };
   // a submit merged into review.json while the run goes on
@@ -185,7 +179,9 @@ pageTest("a run's writes along the way aren't a newer review ready: its end is",
   build = null;
   await poll();
   undo();
-  assert.deepEqual(notices(), ['Newer review ready'], 'the run is done');
+  await settle();
+  assert.deepEqual(notices(), []);
+  assert.deepEqual(status(), { kind: 'done', label: 'New review loaded', detail: '' }, 'the run is done');
 });
 
 test('a run over a review written before: the header says where it is, and a stalled one offers it again', async () => {
@@ -391,22 +387,6 @@ pageTest(
     assert.deepEqual(status(), { kind: 'done', label: 'Refreshed', detail: 'nothing changed' });
   },
 );
-
-pageTest('a refresh brings the newest review: none is left waiting', async () => {
-  const notices = () => $$('#status-bar [data-part="status-notices"] > *').map((notice) => notice.textContent);
-  const undo = answering((path) =>
-    path === '/api/stamp'
-      ? new Response(JSON.stringify({ review: payload.review!.stamp! + 1, change: payload.changeStamp }))
-      : undefined,
-  );
-  window.dispatchEvent(new Event('focus'));
-  await settle();
-  undo();
-  assert.deepEqual(notices(), ['Newer review ready']);
-  await key('r');
-  await settle();
-  assert.deepEqual(notices(), []);
-});
 
 test("the page the server sends carries its theme's colors on <html>, before any script runs", () => {
   const light = lightTokens as {

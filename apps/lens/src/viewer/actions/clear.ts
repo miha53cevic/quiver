@@ -26,7 +26,6 @@ export async function clearData(picks: Record<string, ClearScope>): Promise<void
     const body: ClearRequest = { picks };
     const answer = await api('POST /api/clear', { body });
     update((state) => ({
-      reviewDot: false,
       data: answer.review ? { ...state.data, review: answer.review } : state.data,
       // "this review" or "all": either way the open review's are gone
       ...(answer.cleared.notes && { notes: [], noteDraft: null }),

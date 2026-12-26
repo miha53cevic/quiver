@@ -232,7 +232,7 @@ test('findings on code that changed since: dimmed, marked, and the panel says th
   }
 });
 
-pageTest('a newer review ready: the strip shows it in place of this one', async () => {
+pageTest('a newer review takes the place of this one, with nothing to press', async () => {
   const undo = (() => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async (input: string | URL, init?: RequestInit) =>
@@ -244,10 +244,6 @@ pageTest('a newer review ready: the strip shows it in place of this one', async 
   window.dispatchEvent(new Event('focus'));
   await settle();
   undo();
-  const strip = $('#review-panel [data-part="review-fresh"]');
-  assert.equal(strip.dataset.fresh, 'newer');
-  await click(strip.querySelector('button')!);
-  await settle();
   assert.equal($$('[data-part="review-fresh"]').length, 0);
   assert.deepEqual(status(), { kind: 'done', label: 'New review loaded', detail: '' });
 });

@@ -1,4 +1,4 @@
-// What moved on the server (the stamp poll), the newer review it brings, and jumping to a line.
+// What moved on the server (the stamp poll), the new review it brings, and jumping to a line.
 
 import type { StampResponse } from '../../cli-app/api/contract.ts';
 import { commit, getState, toggled, update } from '../store.ts';
@@ -11,7 +11,6 @@ import { revealInTree } from './tree.ts';
 import { isBusy, runGoing } from '../model/status.ts';
 import type { Watcher } from '../../ui/poll.ts';
 import { api, noteDone, reach, tracked } from './status.ts';
-import { hasReview } from '../model/review.ts';
 import { revealColumn } from './reveal.ts';
 
 /** `branch`: another branch was checked out, and the review is read under its key now. */
@@ -21,7 +20,7 @@ export async function loadReview(why: 'new' | 'branch' = 'new'): Promise<void> {
     async () => {
       const review = await api('GET /api/review');
       // only once it's loaded: a failed load is tried again
-      update((state) => ({ reviewDot: false, data: review ? { ...state.data, review } : state.data }));
+      update((state) => ({ data: review ? { ...state.data, review } : state.data }));
       if (why === 'branch') noteDone('Another branch is checked out: the review is read for it');
       else noteDone(review && review.stamp === null ? 'The review was cleared' : 'New review loaded');
     },
@@ -31,7 +30,7 @@ export async function loadReview(why: 'new' | 'branch' = 'new'): Promise<void> {
 /**
  * What moved since this page's analysis, asked in one request: a review the agent submitted
  * (it lands in review.json), and the code itself (an edit, a `git add`, a new file).
- * The reader is told, and a newer review waits for them to show it; the first one shows at once.
+ * The reader is told; a new review takes the shown one's place once its run is over.
  */
 export async function checkStamp(): Promise<void> {
   try {
@@ -39,7 +38,7 @@ export async function checkStamp(): Promise<void> {
     const response = await reach('/api/stamp');
     if (!response.ok) return;
     const stamp: StampResponse = await response.json();
-    const { data, changedOnDisk, reviewBuild, reviewDot } = getState();
+    const { data, changedOnDisk, reviewBuild } = getState();
     // only what both sides know: a review without a fingerprint (a PR) claims nothing
     const changed = stamp.change !== null && data.changeStamp !== null && stamp.change !== data.changeStamp;
     if (changed !== changedOnDisk) update({ changedOnDisk: changed });
@@ -58,13 +57,9 @@ export async function checkStamp(): Promise<void> {
       return;
     }
     // null too: the review was cleared, here or from another viewer of the same repository.
-    // A run writes review.json at every step (prepare, each submit): it's taken once the run is over,
-    // at once when nothing is shown yet, else when the reader shows it ("Newer review ready")
-    if (data.review && stamp.review !== data.review.stamp && runGoing(getState()) === null) {
-      // a cleared review goes at once too: there's nothing newer to wait for
-      if (!hasReview(data.review) || stamp.review === null) await loadReview();
-      else if (!reviewDot) update({ reviewDot: true });
-    }
+    // A run writes review.json at every step (prepare, each submit): it's taken once the run is over, in
+    // place of the one shown (the reader asked for it, here or through their agent)
+    if (data.review && stamp.review !== data.review.stamp && runGoing(getState()) === null) await loadReview();
   } catch {
     /* server gone — nothing to do */
   }
