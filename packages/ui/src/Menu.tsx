@@ -5,7 +5,7 @@
 // (`#theme-<name>`), and the page tests read a menu's rows without opening it.
 
 import { Menu as Base } from '@base-ui/react/menu';
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from './cn.ts';
 import { IconButton } from './IconButton.tsx';
@@ -109,16 +109,29 @@ interface MenuPanelProps extends PopupProps {
   open: boolean;
   /** Esc, a click outside or a pick closed it: the page's state follows */
   onOpenChange: (open: boolean) => void;
+  /** It's shut and gone from sight, its exit over: for what mustn't draw under it (a pick that opens something there) */
+  onClosed?: () => void;
 }
 
 /**
  * A menu the page opens itself, at a spot or against an element of its own (a right-click's point: `afterPress`
  * says when). Its `open` is the page's state.
  */
-export function MenuPanel({ open, onOpenChange, ...popup }: MenuPanelProps) {
+export function MenuPanel({ open, onOpenChange, onClosed, anchor, ...popup }: MenuPanelProps) {
+  // A page clears its anchor as the menu closes (its state says no menu): placed then as if under a button, the menu
+  // would jump its own width to the left for its exit. It closes where it was opened instead.
+  // (a ref, not state: a page may pass a new point each render)
+  const last = useRef(anchor);
+  if (anchor) last.current = anchor;
   return (
-    <Base.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <Popup {...popup} />
+    <Base.Root
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) onClosed?.();
+      }}
+    >
+      <Popup anchor={anchor ?? last.current} {...popup} />
     </Base.Root>
   );
 }

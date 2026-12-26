@@ -60,7 +60,7 @@ test/         the rules over the package's own sources, and its tokens against i
   `Select` (its value in `data-value`), `ChipSelect` (a list of names, on Combobox), `Menu` (under its
   `trigger`, or a `button` of the page's own; `MenuItem` (`checked`: one of a few, a tick at its end),
   `MenuSwitch`, `MenuSection`, `MenuPanel` (open where the page says: `anchor` an element or a point,
-  `afterPress` for a right-click); every menu stays in the page while shut and names its trigger in
+  `afterPress` for a right-click, `onClosed` once its exit is over); every menu stays in the page while shut and names its trigger in
   `data-menu-of`), `Segmented`, `Switch`,
   `Stepper` (`home` resets; `zoom.ts`'s `stepIn` / `stepZoom` step a value), `Tab` (`flat` for editor
   tabs; `label` for an icon tab; a strip's tabs move by dragging with `tabSort`'s `startTabDrag` from

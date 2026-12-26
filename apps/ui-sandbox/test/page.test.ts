@@ -386,6 +386,8 @@ pageTest('the states can be tried: a field clears, a modal opens and closes, a b
   assert.equal($('#sample-context').dataset.open, '', 'a right-click opens it');
   await click($$('#sample-context [role="menuitem"]').find((item) => item.textContent === 'Copy')!);
   assert.equal($('#g-menu [data-part="context-target"]').textContent, 'Picked: Copy');
+  // the page cleared its point as the menu closed: it still closes there, not lined up as under a button
+  assert.equal($('#sample-context').dataset.align, 'start', 'a closing right-click menu stays at its point');
 
   await click($('[data-mic="airpods"]'));
   assert.equal($('[data-mic="airpods"]').getAttribute('aria-checked'), 'true', 'a pick moves the tick');
