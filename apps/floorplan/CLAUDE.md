@@ -10,7 +10,7 @@ Read quiver's root `CLAUDE.md` first: its rules hold here too (running and testi
 - `bun run install-local` / `uninstall-local` (`scripts/link.ts`): symlinks the CLI onto the PATH and the skill into `~/.claude/skills`.
 - Releases are quiver's (root `CLAUDE.md`): macOS arm64 binaries only. `scripts/release.ts` builds the binary (`bun run release build` alone tries it) and first checks every Whisper model still downloads. In the binary `isBinary()` is true.
 - `bun run bench` (`scripts/bench.ts`): run it before a release, and to back a claimed speed-up.
-- `bun run test`: the typechecks, then `bun test --isolate test/`. Server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom.
+- `bun run test`: the typechecks, then `bun test --parallel test/` (files spread over the cores). Server tests start a real server on a temp folder (`test/helpers.ts`), SDK tests run in happy-dom. Under that load the server can answer before the page has caught up: a page test waits for what the page shows (`until`), never for the server's state alone, before it acts on it.
 - From source the server watches `src/page`, `src/ui`, `src/shared` and `@quiver/ui`'s sources and rebundles the page and the SDK; open pages reload. The server's own code (`src/cli`) needs `floorplan stop` and a new start; `floorplan ps` flags a server older than it.
 - Timings (`cli/timings.ts`): a new step worth watching gets a `record(...)`/`timed(...)` or an `addTiming(...)`; `floorplan timings` reads them.
 

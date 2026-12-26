@@ -19,7 +19,7 @@
   "scripts": {
     "planner": "bun src/cli/cli.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json",
-    "test": "bun run typecheck && bun test --isolate test/",
+    "test": "bun run typecheck && bun test --parallel test/",
     "install-local": "bun scripts/link.ts install",
     "uninstall-local": "bun scripts/link.ts uninstall",
     "release": "bun scripts/release.ts",

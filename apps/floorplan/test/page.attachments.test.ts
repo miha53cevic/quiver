@@ -85,7 +85,8 @@ describe('attachments', () => {
   });
 
   test('a send with only the message’s attachment and the comment goes; the chat shows both; a click opens the lightbox', async () => {
-    await click('[data-part=send]');
+    // the composer is the message box again once the page has the comment (the server may have it first)
+    await click(await until(() => $('[data-part=send]'), 'the message box back'));
     await until(() => state(planner).outbox.length === 1, 'the send');
     expect(state(planner).outbox[0]!.attachments?.map((one) => one.name)).toEqual(['shot.png']);
     expect(state(planner).attachments).toEqual([]);

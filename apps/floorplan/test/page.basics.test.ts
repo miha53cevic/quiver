@@ -123,8 +123,8 @@ describe('the planner page', () => {
     await click('[data-part=send]');
     await until(() => state(planner).outbox.length === 1, 'the send');
     expect(state(planner).outbox[0]).toMatchObject({ kind: 'feedback', message: 'Looks close.' });
-    // what was sent is in the chat
-    await click('#drawer-chat');
+    // what was sent is in the chat: the open drawer turns to it once the send is through (a click on its tab
+    // here would race that, and close it when the send won)
     await until(() => $$('[data-part=user-send]').length === 1, 'the conversation');
     expect((must('[name=message]') as HTMLTextAreaElement).value).toBe('');
   });

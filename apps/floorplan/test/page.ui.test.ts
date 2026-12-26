@@ -170,8 +170,10 @@ describe('comments and the message box', () => {
 
   test('a pin clicked opens its comment in the composer, its row shown; Enter saves, Delete takes it out', async () => {
     const id = state(planner).queue[0]!.id;
+    // a pin names a comment the page has: the server may have had it first
+    await until(() => $('[data-part=chip-comments]'), 'the comment in the page');
     await fromSdk({ type: 'comment-edit', id });
-    expect(must('[data-part=composer]').dataset.mode).toBe('edit');
+    await until(() => must('[data-part=composer]').dataset.mode === 'edit', 'the comment in the composer');
     expect(text('[data-part=composer-mode]')).toContain('Editing comment 1');
     expect((must('[name=edit-text]') as HTMLTextAreaElement).value).toBe('Why?');
     await type('[name=edit-text]', 'Why so?');
