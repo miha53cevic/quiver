@@ -1,9 +1,9 @@
 {
   "floorplan": {
-    "version": "0.5.6",
-    "tag": "floorplan-v0.5.6",
-    "asset": "https://github.com/miha53cevic/quiver/releases/download/floorplan-v0.5.6/floorplan-darwin-arm64",
-    "notes": "- chore(floorplan): trim the README to a first look\n- refactor(floorplan): on the shared packages, without Report an issue\n- chore: the design rules live in @quiver/ui\n- test(ui): the design checks, for every app\n- refactor(ui): one motion core, floorplan's own motion built on it\n- refactor(ui): move the primitives all three apps share\n- feat(ui): @quiver/ui with the design tokens, Tailwind theme and base reset\n- chore: one version of lucide-react, electron-forge and tailwind-merge across the apps, and lens's repository in quiver\n- refactor(floorplan): import updates from @quiver/update, and test only its own\n- refactor(floorplan): read its release and time its daily check with @quiver/update\n- refactor(release): drop the finished bridge, share isNewer, and fix stale release comments\n- chore(floorplan): drop the bridge, now that v0.5.5 is on the old repository"
+    "version": "0.5.7",
+    "tag": "floorplan-v0.5.7",
+    "asset": "https://github.com/miha53cevic/quiver/releases/download/floorplan-v0.5.7/floorplan-darwin-arm64",
+    "notes": "- chore(floorplan): tests run in parallel: the page tests wait for the page, not the server alone\n- fix(floorplan): a refresh begun before a plan switch doesn't put the old plan back; server.json is written whole\n- feat(floorplan): empty states with a visual: no plans yet, nothing to decide\n- fix(ui): a pressed toggle stays on under the pointer; floorplan's Comment on ghost\n- refactor(floorplan): the ? dialog closes by its ✕, as lens's and sprig's do\n- refactor(floorplan): its own surfaces on @quiver/ui's Card, Progress, Count and Message\n- refactor(ui): move @quiver/ui onto shadcn/ui (Base UI)"
   },
   "sprig": {
     "version": "0.1.6",
