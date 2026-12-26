@@ -29,6 +29,24 @@ export function closeContextMenu(): void {
   update({ contextMenu: null });
 }
 
+/** What a pick asked to run once the menu is gone (a callback for the menu's close, not state anything shows) */
+let afterClose: (() => void) | null = null;
+
+/**
+ * Runs `action` once the menu has closed and faded (`menuClosed`): for a pick that opens something under the menu (a
+ * note's composer), which would otherwise be drawn beneath it while it fades.
+ */
+export function afterMenu(action: () => void): void {
+  afterClose = action;
+}
+
+/** The menu's exit is over (MenuPanel's `onClosed`). */
+export function menuClosed(): void {
+  const action = afterClose;
+  afterClose = null;
+  action?.();
+}
+
 export async function copy(text: string, what: string) {
   try {
     await navigator.clipboard.writeText(text);

@@ -39,7 +39,16 @@ pageTest(
       ['Ask about these lines', 'Add a note', 'Copy lines', 'Copy file:line'],
     );
 
+    // drawn while the menu is open or fading, the composer would show through it
+    let menuWhenDrawn: string | null = null;
+    const watcher = new MutationObserver(() => {
+      if (menuWhenDrawn === null && document.getElementById('note-composer'))
+        menuWhenDrawn = $('#code-menu').parentElement!.hidden ? 'gone' : 'showing';
+    });
+    watcher.observe(document.body, { subtree: true, childList: true, attributes: true });
     await click($('#code-menu-note'));
+    watcher.disconnect();
+    assert.equal(menuWhenDrawn, 'gone', 'the composer opens once the menu is gone');
     assert.equal(document.activeElement, $('#note-input'), 'the composer takes the keys');
     assert.equal($('#note-composer [data-part="rn-meta"]').textContent, 'orders.ts:10');
     assert.ok(!line(10).classList.contains('ask-sel'), 'the noted lines are no longer the Ask selection');
