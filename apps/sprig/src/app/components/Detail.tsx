@@ -5,7 +5,7 @@
 
 import { getFiletypeFromFileName, preloadHighlighter, type SupportedLanguages } from '@pierre/diffs';
 import { PatchDiff } from '@pierre/diffs/react';
-import { ChevronRight, Code, FolderOpen, PanelTop, Trash2, X } from 'lucide-react';
+import { ChevronRight, CircleCheck, Code, FolderOpen, FolderX, Ghost, PanelTop, Trash2, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type {
@@ -68,7 +68,13 @@ import { PrMark } from './Sidebar.tsx';
 export function Detail() {
   const { selection, snapshot } = useFront();
   if (!snapshot) return null;
-  if (!selection) return <Empty>Pick a commit, a branch, a worktree or a stash to see it here.</Empty>;
+  if (!selection) {
+    return (
+      <Empty ghost='rows' title='Nothing picked'>
+        Pick a commit, a branch, a worktree or a stash to see it here.
+      </Empty>
+    );
+  }
   switch (selection.kind) {
     case 'wip':
       return <WipPanel key='wip' />;
@@ -190,7 +196,11 @@ const Loading = () => (
     </div>
   </Pending>
 );
-const Gone = ({ what }: { what: string }) => <Empty>That {what} isn't there any more.</Empty>;
+const Gone = ({ what }: { what: string }) => (
+  <Empty icon={<Ghost />} title='Gone'>
+    That {what} isn't there any more.
+  </Empty>
+);
 
 // ---- panels ----
 
@@ -225,7 +235,13 @@ function WipPanel() {
 }
 
 function StatusLists({ status, cwd }: { status: StatusDetail; cwd: string | undefined }) {
-  if (!status.staged.length && !status.unstaged.length) return <Empty>Nothing uncommitted: clean.</Empty>;
+  if (!status.staged.length && !status.unstaged.length) {
+    return (
+      <Empty icon={<CircleCheck />} title='Clean'>
+        Nothing uncommitted.
+      </Empty>
+    );
+  }
   return (
     <>
       {status.staged.length > 0 && (
@@ -485,7 +501,9 @@ function WorktreePanel({ path }: { path: string }) {
       </Head>
       <div className={SCROLL}>
         {tree.prunable ? (
-          <Empty>Its folder is gone; only git's record of it is left. Worktree cleanup prunes it.</Empty>
+          <Empty icon={<FolderX />} title='Folder gone'>
+            Only git's record of it is left. Worktree cleanup prunes it.
+          </Empty>
         ) : status === undefined ? (
           <FilesSkeleton />
         ) : (

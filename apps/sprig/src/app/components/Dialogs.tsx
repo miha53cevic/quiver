@@ -1,9 +1,11 @@
 // The two cleanups, the only dialogs left: each is a list with a tick per row, too tall for the
 // bar (Bar.tsx), where every other question is asked. Cancel is focused; the red button names the action.
 
+import { Sparkles } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Checkbox } from '@quiver/ui/Choice.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { Choice } from '@quiver/ui/Choice.tsx';
 import { Modal } from '@quiver/ui/Modal.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
@@ -41,6 +43,8 @@ interface CleanupProps {
   part: Dialog['kind'];
   title: string;
   description: string;
+  /** The line under "Nothing to clean up": what none of them is */
+  none: string;
   /** The red button's words, for how many are ticked */
   go: string;
   count: number;
@@ -52,7 +56,7 @@ interface CleanupProps {
   children?: ReactNode;
 }
 
-function Cleanup({ part, title, description, go, count, onGo, rows, skipped, children }: CleanupProps) {
+function Cleanup({ part, title, description, none, go, count, onGo, rows, skipped, children }: CleanupProps) {
   const open = useStore((state) => state.dialog?.kind === part);
   return (
     <Modal
@@ -86,7 +90,9 @@ function Cleanup({ part, title, description, go, count, onGo, rows, skipped, chi
           ))}
         </div>
       ) : !rows.length ? (
-        <p className='text-xs text-muted-foreground'>Nothing to clean up.</p>
+        <Empty icon={<Sparkles />} title='Nothing to clean up' className='py-6'>
+          {none}
+        </Empty>
       ) : (
         <div className='flex flex-col gap-1'>{rows}</div>
       )}
@@ -129,6 +135,7 @@ function BranchCleanup() {
       part='branch-cleanup'
       title='Clean up branches'
       description='Merged, stacked, or deleted on origin.'
+      none='No branch here is merged, stacked or gone from origin.'
       go={`Delete ${ticked.size}`}
       count={ticked.size}
       onGo={run}
@@ -192,6 +199,7 @@ function WorktreeCleanup() {
       part='worktree-cleanup'
       title='Clean up worktrees'
       description='Merged, or their folder is gone.'
+      none='No worktree here is merged or missing its folder.'
       go={`Remove ${ticked.size}`}
       count={ticked.size}
       onGo={run}
