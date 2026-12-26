@@ -19,8 +19,6 @@ import { Disclosure } from '@quiver/ui/Disclosure.tsx';
 interface FindingCardProps {
   placed: PlacedFinding;
   mark: ConcernMark | null;
-  /** Opened from the panel: ringed, so the eye finds it */
-  focused: boolean;
 }
 
 /** What the top line says after the kind: who raised it, and where it stands */
@@ -30,7 +28,9 @@ function findingState(stale: boolean, resolved: boolean): string {
   return 'from the review · goes along to your agent';
 }
 
-export function FindingCard({ placed, mark, focused }: FindingCardProps) {
+// Opened from the panel, a finding lands as a note does (its line marked and flashed, landOn): no ring of its own,
+// which read as another kind of card and stayed until another finding was opened.
+export function FindingCard({ placed, mark }: FindingCardProps) {
   const { finding, stale } = placed;
   const resolved = mark === 'dismissed';
   return (
@@ -41,8 +41,7 @@ export function FindingCard({ placed, mark, focused }: FindingCardProps) {
       data-kind={finding.kind}
       data-resolved={resolved || undefined}
       data-changed={stale || undefined}
-      data-focused={focused || undefined}
-      className={clsx(LINE_NOTE, 'k-' + finding.kind, 'data-focused:ring-2 data-focused:ring-(--k)')}
+      className={clsx(LINE_NOTE, 'k-' + finding.kind)}
     >
       <NoteHeader kind={finding.kind} meta={findingState(stale, resolved)}>
         {/* the same mark again takes it back (setMark) */}
@@ -113,7 +112,7 @@ export function addFindingMarks(
     const { finding, label } = placed;
     const mark = findingMark(concernMarks, finding);
     if (mark === 'dismissed' && finding.key !== focused) continue;
-    const card = <FindingCard key={finding.key} placed={placed} mark={mark} focused={finding.key === focused} />;
+    const card = <FindingCard key={finding.key} placed={placed} mark={mark} />;
     marks.notes.set(label, [...(marks.notes.get(label) ?? []), card]);
     if (mark !== 'dismissed') marks.classes.set(label, clsx(marks.classes.get(label), 'flagged', 'k-' + finding.kind));
   }

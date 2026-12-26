@@ -97,25 +97,28 @@ test("the agent's title heads the overview; its backticks read as code, and its 
   }
 });
 
-pageTest('the Findings tab lists them by file, one line each; a click lands on its line, its card ringed', async () => {
-  await click($('#review-tab-findings'));
-  const file = $('[data-part="finding-file"]');
-  assert.equal(file.dataset.path, 'src/orders.ts');
-  assert.match(file.firstElementChild!.textContent!, /orders\.tssrc3$/);
-  assert.deepEqual(findingRows(), [
-    'bug deleted is a string column',
-    'question did anything still call it?',
-    'breaks callers of legacyTotal no longer compile',
-  ]);
-  assert.equal($$('[data-part="findings-resolved"]').length, 0);
-  await click($$('[data-part="finding-row"]')[1]);
-  assert.ok($('#code .row[data-old="17"]').classList.contains('landed'), 'on the removed line it cites');
-  assert.ok($('#code [data-part="line-note"][data-kind="question"]').hasAttribute('data-focused'));
-  assert.ok($('[data-part="finding-row"][data-kind="question"]').hasAttribute('data-selected'));
-  // its file's row folds its findings
-  await click(file.firstElementChild!);
-  assert.deepEqual(findingRows(), []);
-});
+pageTest(
+  "the Findings tab lists them by file, one line each; a click lands on its line, as a note's does",
+  async () => {
+    await click($('#review-tab-findings'));
+    const file = $('[data-part="finding-file"]');
+    assert.equal(file.dataset.path, 'src/orders.ts');
+    assert.match(file.firstElementChild!.textContent!, /orders\.tssrc3$/);
+    assert.deepEqual(findingRows(), [
+      'bug deleted is a string column',
+      'question did anything still call it?',
+      'breaks callers of legacyTotal no longer compile',
+    ]);
+    assert.equal($$('[data-part="findings-resolved"]').length, 0);
+    await click($$('[data-part="finding-row"]')[1]);
+    assert.ok($('#code .row[data-old="17"]').classList.contains('landed'), 'on the removed line it cites');
+    assert.ok($('#code [data-part="line-note"][data-kind="question"]'), 'its card under the line');
+    assert.ok($('[data-part="finding-row"][data-kind="question"]').hasAttribute('data-selected'));
+    // its file's row folds its findings
+    await click(file.firstElementChild!);
+    assert.deepEqual(findingRows(), []);
+  },
+);
 
 pageTest(
   "each finding sits under its line, flagged in its kind's color; a caller it may break on its unit's first",

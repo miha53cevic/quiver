@@ -153,7 +153,7 @@ export interface LensState {
   panelDock: PanelDock;
   /** The panel's height under the code and its width beside it, in CSS px */
   panelSize: { bottom: number; right: number };
-  /** The finding last opened from the panel: its row is selected, its card ringed, and a dismissed one's card shows */
+  /** The finding last opened from the panel: its row is selected, and a dismissed one's card shows */
   focusedFinding: string | null;
   /** The change on disk isn't the one this page shows anymore, as the last stamp poll found it (a refresh takes it) */
   changedOnDisk: boolean;

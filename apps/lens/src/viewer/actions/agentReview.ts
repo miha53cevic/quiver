@@ -112,7 +112,7 @@ export function jumpToLabel(path: string, label: string): void {
   if (row) landOn(row, path, label);
 }
 
-/** A finding from the panel: its line in the code, its card ringed (and shown, for a dismissed one). */
+/** A finding from the panel: its line in the code, its card shown (also a dismissed one). */
 export function openFinding(placed: PlacedFinding): void {
   update({ focusedFinding: placed.finding.key });
   jumpToLabel(placed.path, placed.label);
