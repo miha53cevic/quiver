@@ -1,8 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Brand } from '@quiver/ui/Brand.tsx';
-import { Card } from '@quiver/ui/Card.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
-import { TopBar } from '@quiver/ui/TopBar.tsx';
+import { TopBar, TopBarDivider } from '@quiver/ui/TopBar.tsx';
 
 /** The sidebar's rows: how deep each sits, and its name's length in characters. */
 const TREE = [
@@ -42,45 +41,56 @@ const CODE = [
 ];
 const CODE_ROWS = Array.from({ length: 48 }, (_, row) => CODE[row % CODE.length]);
 
-const ICONS = [0, 1, 2];
+/** The tabs open at first: each name's length in characters */
+const TABS = [14, 10];
 
 // where an icon button will be
 const ICON_SLOT = 'grid size-8 flex-none place-items-center';
+const icons = (count: number) =>
+  Array.from({ length: count }, (_, icon) => (
+    <span key={icon} className={ICON_SLOT}>
+      <Skeleton size='icon' />
+    </span>
+  ));
 
 /**
- * A review on its way, in the viewer's shape: its bar, its sidebar, the open file's card. What
- * is known is real (the name); what the analysis decides (the files, the code) is a placeholder,
- * in the boxes the viewer will fill, so little moves when it does.
+ * A review on its way, in the viewer's shape (`App.tsx`): its bar, its sidebar (the progress ring, the filter,
+ * the tree), the file tabs over the open file's editor. What is known is real (the name); what the analysis
+ * decides (the files, the code) is a placeholder, in the boxes the viewer will fill, so little moves when it does.
+ * Its sizes follow the viewer's (Nav, Tree's `indentAt`, Tabs, CodeCard, `.code`'s `--row-h`): change them together.
  */
 export function ReviewSkeleton() {
   return (
     <div className='flex min-h-0 flex-1 flex-col overflow-hidden bg-background' data-part='review-skeleton'>
       <TopBar>
-        <span className={ICON_SLOT}>
-          <Skeleton size='icon' />
-        </span>
+        {icons(1)}
         <Brand name='lens' />
         <span className='flex-1' />
-        <Skeleton size='lg' round width='168px' />
+        <Skeleton size='sm' width='152px' />
         <span className='flex-1' />
-        {ICONS.map((icon) => (
-          <span key={icon} className={ICON_SLOT}>
-            <Skeleton size='icon' />
-          </span>
-        ))}
+        {icons(2)}
+        <TopBarDivider />
+        {icons(3)}
       </TopBar>
       <div className='flex min-h-0 flex-1'>
-        <div className='flex w-[270px] flex-none flex-col gap-3 overflow-hidden px-3 py-4 text-xs'>
-          <div className='flex items-center gap-2 px-2'>
-            <Skeleton size='xs' round width='22px' />
-            <Skeleton width='14ch' />
+        <div className='flex w-[270px] flex-none flex-col overflow-hidden px-3 pt-4 pb-6 text-xs'>
+          <div className='flex items-center gap-3 px-2 pt-1 pb-3'>
+            <Skeleton className='size-[40px] rounded-full' />
+            <div className='flex flex-col gap-2'>
+              <Skeleton width='7ch' className='h-3' />
+              <Skeleton width='11ch' />
+            </div>
           </div>
-          <Skeleton size='sm' />
-          <div>
+          <div className='mb-1 flex h-6 items-center'>
+            <Skeleton width='13ch' />
+          </div>
+          <Skeleton size='md' className='mb-2' />
+          <div className='-mx-3'>
             {TREE.map(([depth, length], row) => (
               <div
                 key={row}
-                className='flex h-7 items-center pr-2 pl-[calc(calc(var(--spacing)*2)+var(--depth)*calc(var(--spacing)*3))] font-mono'
+                // a row's indent and its chevron's room, as Tree's indentAt and TWISTIE
+                className='flex h-6 items-center pr-3 pl-[calc(calc(var(--spacing)*7)+var(--depth)*calc(var(--spacing)*3))] font-mono'
                 style={{ '--depth': depth } as CSSProperties}
               >
                 <Skeleton width={length + 'ch'} />
@@ -89,33 +99,42 @@ export function ReviewSkeleton() {
           </div>
         </div>
         <div className='flex min-w-0 flex-1 flex-col'>
-          <div className='flex flex-none px-6 pt-3 pb-2'>
-            <Skeleton size='sm' round width='132px' />
-          </div>
-          <div className='flex min-h-0 flex-1 px-6 pb-4'>
-            <Card flush className='min-w-0 flex-1'>
-              <div className='flex flex-none items-center gap-2 border-b border-border px-4 pt-3 pb-2 font-mono text-xs/[1.5]'>
-                <Skeleton width='30ch' />
-                <Skeleton width='5ch' />
-                <span className='flex-1' />
-                <Skeleton size='xs' round width='64px' />
-                <Skeleton size='xs' round width='80px' />
+          <div className='flex h-9 flex-none items-stretch shadow-[inset_0_-1px_0_var(--border)]'>
+            {TABS.map((length, tab) => (
+              <div
+                key={tab}
+                className='flex items-center gap-2 border-r border-border px-4 font-mono text-xs first:bg-card first:shadow-[inset_0_1px_0_var(--border)]'
+              >
+                <Skeleton width='1ch' />
+                <Skeleton width={length + 'ch'} />
               </div>
-              <div className='min-h-0 flex-1 overflow-hidden pt-1 pb-3 font-code text-code/[1.75]'>
+            ))}
+          </div>
+          <div className='flex min-h-0 flex-1 flex-col overflow-hidden bg-card'>
+            <div className='flex h-8 flex-none items-center gap-2 border-b border-border pr-3 pl-4 font-mono text-xs'>
+              <Skeleton width='30ch' />
+              <Skeleton width='5ch' />
+              <span className='flex-1' />
+              <Skeleton size='xs' round width='64px' />
+              <Skeleton size='xs' round width='80px' />
+            </div>
+            <div className='flex min-h-0 flex-1'>
+              <div className='min-h-0 min-w-0 flex-1 overflow-hidden pt-1 pb-3 font-code text-code/[1.55]'>
                 {CODE_ROWS.map(([indent, length], row) => (
                   <div
                     key={row}
-                    className='flex h-[1.75em] items-center gap-4 pr-5 pl-4'
+                    className='flex h-[1.55em] items-center gap-4 pr-5 pl-4'
                     style={{ '--indent': indent } as CSSProperties}
                   >
-                    <span className='flex w-[3.2ch] flex-none justify-end'>
+                    <span className='flex w-[4ch] flex-none justify-end'>
                       <Skeleton width='2ch' />
                     </span>
                     {length > 0 && <Skeleton className='ml-[calc(var(--indent)*1ch)]' width={length + 'ch'} />}
                   </div>
                 ))}
               </div>
-            </Card>
+              <div className='w-[14px] flex-none border-l border-border bg-[color-mix(in_oklab,var(--muted)_60%,transparent)]' />
+            </div>
           </div>
         </div>
       </div>

@@ -784,7 +784,7 @@ pageTest(
   async (page) => {
     // its repository is still being read: not Start's button and recents
     assert.deepEqual(reopening(), ['Reading storefront', 'true', true, 0]);
-    assert.equal($$('#reopening .font-code > .h-\\[1\\.75em\\]').length, 48, "the review's rows of code, in shape");
+    assert.equal($$('#reopening .font-code > .h-\\[1\\.55em\\]').length, 48, "the review's rows of code, in shape");
     assert.equal(
       text('#reopening [data-part="brand"]'),
       'lens.',
