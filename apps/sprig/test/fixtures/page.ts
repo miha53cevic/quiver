@@ -46,6 +46,8 @@ export async function openPage(repo: Fixture | null, settings: Partial<AppSettin
   chmodSync(gh, 0o755);
   process.env.SPRIG_GH = gh;
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
+  /** After close(): calls and events no longer reach the page, so React has nothing left to render */
+  let closed = false;
   const platformLog = { copied: [] as string[], opened: [] as string[], zooms: [] as number[], titles: [] as string[] };
   const platform: Platform = {
     pickFolder: async () => null,
@@ -82,7 +84,9 @@ export async function openPage(repo: Fixture | null, settings: Partial<AppSettin
         if (!parsed) throw new Error('bad arguments for ' + name);
         calls.push([name, parsed]);
         await held.get(name);
-        return (core.handlers[name] as (...args: unknown[]) => unknown)(...parsed);
+        const result = await (core.handlers[name] as (...args: unknown[]) => unknown)(...parsed);
+        // closed meanwhile: an answer now would render into a window that's gone
+        return closed ? new Promise(() => {}) : result;
       },
       on: (name: keyof Events, listener: (payload: unknown) => void) => {
         if (!listeners.has(name)) listeners.set(name, new Set());
@@ -114,6 +118,8 @@ export async function openPage(repo: Fixture | null, settings: Partial<AppSettin
     },
     callsSince: (since) => calls.slice(since).map(([name]) => name),
     async close() {
+      closed = true;
+      listeners.clear();
       core.dispose();
       await Bun.sleep(50);
       await GlobalRegistrator.unregister();
