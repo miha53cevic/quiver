@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.17.4](https://github.com/miha53cevic/quiver/releases/tag/lens-v0.17.4) (2026-12-26)
+
+- chore(lens): faster tests: no highlight threads warmed in tests, a short stop grace and agent timeouts
+- fix(lens): the retired-skill rule reads only the skill folders, not a .DS_Store beside them
+- feat(lens): empty states with a visual: the code pane, Ask rail, findings, Running, no-match lines, no open PRs
+- fix(lens): the sidebar no longer counts the notes for the agent
+- fix(lens): the sidebar counts the notes for the agent without a copy of its own
+- feat(lens): slicker note cards: a ringed card, quiet top line, icons on hover, findings Dismiss
+- fix(theme): a workbench color is taken only where it shows on the page
+- feat(lens): the Editor layout leaves Experimental, picked from a Layout menu
+- fix(lens): the loading skeleton takes the viewer's current shape
+- fix(lens): an opened finding's card lands like a note, with no ring
+- feat(lens): a finished review takes the shown one's place on its own
+- fix(lens): Add a note opens once the code menu is gone
+- feat(lens): the agent's findings work as notes, and one AI settings page
+- refactor(lens): an Ask question is about a file, and nothing from the review
+- feat(lens): the file tree marks the agent's findings with your notes
+- feat(lens): the review stays open while the agent writes a new one
+- fix(lens): the App page asks to install skills an update changed
+- refactor(lens): the review drops flows; no Summary wording left
+- refactor(lens): summary is review everywhere
+- feat(lens): the review panel opens where it was left in each repository
+- feat(lens): the agent's review joins the code view; the agent writes only findings
+- feat(ui): Resizer takes a y axis, for a panel's top or bottom edge
+- refactor(lens): its own surfaces, Copied label and settings rail on @quiver/ui
+- refactor(ui): drop what no app uses since shadcn, and one focus ring
+- refactor(lens): its own surfaces on @quiver/ui's Card, Banner, Progress and Message
+- refactor(ui): move @quiver/ui onto shadcn/ui (Base UI)
+
 ## [0.17.3](https://github.com/miha53cevic/quiver/releases/tag/lens-v0.17.3) (2026-12-22)
 
 - chore(lens): trim the README to a first look
