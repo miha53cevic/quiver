@@ -68,10 +68,14 @@
   --input: color-mix(in oklab, var(--code-fg) 24%, var(--code-bg));
   --muted-foreground: var(--muted-foreground-src, color-mix(in oklab, var(--foreground) 64%, var(--code-bg)));
   --faint: color-mix(in oklab, var(--foreground) 42%, var(--code-bg));
-  /* the theme's accent: primary actions, what's on or ticked, focus */
-  --primary: var(--theme-accent);
+  /* the theme's accent: primary actions, what's on or ticked, focus. Its lightness held where its label (the code's
+     background) and a switch or tick on the page read, as the signals' are */
+  --primary: oklch(from var(--theme-accent) clamp(var(--primary-l-min), l, var(--primary-l-max)) c h);
   --primary-foreground: var(--code-bg);
   --ring: var(--ring-src, var(--primary));
+  /* menus, tooltips, cards that float: the card's color, as shadcn's dark set has it (their ring and shadow lift
+     them), so --muted shows on one */
+  --popover: var(--popover-src, var(--card));
   /* shadcn's accent: under the pointer or the keyboard's highlight, whatever it sits on */
   --accent: var(--accent-src, color-mix(in oklab, var(--foreground) 7%, transparent));
   --add-bg: color-mix(in oklab, var(--add) 10%, transparent);
@@ -97,12 +101,12 @@
   --mod: oklch(from var(--mod-src, var(--mod-own)) clamp(var(--diff-l-min), l, var(--diff-l-max)) c h / 1);
 
   /* ---- semantic: dark themes ---- */
+  /* the page, where the theme paints none (@quiver/theme's PAGE_MIX: the same shares) */
   --background: var(--background-src, color-mix(in oklab, var(--code-bg) 82%, #000));
-  /* a quiet fill: a tab strip, a badge, a key */
+  /* a quiet fill: a tab strip, a badge, a key; lighter than a popover (the card), so it shows on one */
   --muted: color-mix(in oklab, var(--code-bg) 90%, var(--code-fg));
+  /* --muted's, written out: no token reads --muted (the header) */
   --secondary: color-mix(in oklab, var(--code-bg) 90%, var(--code-fg));
-  /* menus, tooltips, cards that float: lifted off the page */
-  --popover: var(--popover-src, color-mix(in oklab, var(--code-bg) 92%, var(--code-fg)));
   --foreground: color-mix(in oklab, var(--code-fg) 90%, #fff);
   --shadow: var(--shadow-src, #000000b0);
   /* over the page, under a dialog */
@@ -119,6 +123,8 @@
   --breaks: #c4a5ff;
   --diff-l-min: 0.6;
   --diff-l-max: 0.8;
+  --primary-l-min: 0.72;
+  --primary-l-max: 1;
   --diff-add-text-default: #9ccc2c33;
   color-scheme: dark;
 }
@@ -126,9 +132,9 @@
 /* a light code theme: warm paper around the code */
 :root[data-appearance='light'] {
   --background: var(--background-src, color-mix(in oklab, var(--code-bg) 94%, #9c7f3c));
-  --muted: color-mix(in oklab, var(--code-bg) 89%, #9c7f3c);
-  --secondary: color-mix(in oklab, var(--code-bg) 89%, #9c7f3c);
-  --popover: var(--popover-src, var(--code-bg));
+  /* from the page, toward the text: paper on lens's own paper page, the theme's tint on one it paints */
+  --muted: color-mix(in oklab, var(--background) 88%, var(--code-fg));
+  --secondary: color-mix(in oklab, var(--background) 88%, var(--code-fg));
   --foreground: color-mix(in oklab, var(--code-fg) 78%, #000);
   --shadow: var(--shadow-src, #1c223038);
   --scrim: #1c223052;
@@ -143,6 +149,8 @@
   --breaks: #7c3aed;
   --diff-l-min: 0.45;
   --diff-l-max: 0.62;
+  --primary-l-min: 0;
+  --primary-l-max: 0.52;
   --diff-add-text-default: #9ccc2c40;
   color-scheme: light;
 }
