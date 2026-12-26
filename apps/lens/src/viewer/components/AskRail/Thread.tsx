@@ -5,6 +5,7 @@ import { askGoto, askOpenCite } from '../../ask/answers.ts';
 import { askMarkdown } from '../../ask/markdown.ts';
 import { askSelLabel } from '../../ask/selection.ts';
 import { CopyCommand } from '@quiver/ui/CopyCommand.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { Message } from '@quiver/ui/Message.tsx';
 import { Skeleton } from '@quiver/ui/Skeleton.tsx';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
@@ -35,16 +36,21 @@ export function Thread() {
       }}
     >
       {questions.length === 0 ? (
-        <div data-part='ask-empty' className='leading-[1.55] text-muted-foreground'>
+        <Empty
+          data-part='ask-empty'
+          ghost='thread'
+          title='Ask about this change'
+          action={listening ? undefined : <CopyCommand command='/lens-ask' />}
+        >
           {listening ? (
-            'Ask about the open change. Select code first to ask about those lines.'
+            'Select code first to ask about those lines.'
           ) : (
             <>
-              Run <CopyCommand command='/lens-ask' /> in your agent to get answers here. Until then,{' '}
-              <b>Copy as prompt</b> puts your question and the code on the clipboard.
+              Run /lens-ask in your agent to get answers here. Until then, <b>Copy as prompt</b> puts your question and
+              the code on the clipboard.
             </>
           )}
-        </div>
+        </Empty>
       ) : (
         questions.map((question) => (
           <QuestionAndAnswer key={question.id} question={question} listening={listening} files={files} />

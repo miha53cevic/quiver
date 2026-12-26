@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, SearchX } from 'lucide-react';
 import { useLens } from '../../store.ts';
 import { closeDialog } from '../../actions/dialogs.ts';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { Field } from '@quiver/ui/Field.tsx';
 import { Modal } from '@quiver/ui/Modal.tsx';
 import { KeyGroup as KeyGroupBox, KeyGroups, KeyRow } from '@quiver/ui/KeyList.tsx';
@@ -65,7 +66,9 @@ export function KeysDialog() {
       bodyClassName='block text-sm'
     >
       {groups.length === 0 ? (
-        <div className='no-match'>no shortcut matches</div>
+        <Empty size='sm' icon={<SearchX />}>
+          No shortcut matches
+        </Empty>
       ) : (
         <KeyGroups>
           {groups.map((group) => (

@@ -1,3 +1,4 @@
+import { Activity } from 'lucide-react';
 import { useLens } from '../store.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Modal } from '@quiver/ui/Modal.tsx';
@@ -17,7 +18,7 @@ export function RunningDialog() {
   return (
     <Modal open={open} onClose={closeDialog} id='runs-modal' part='runs-dialog' width='md' title='Running' closeButton>
       <div data-part='runs' className='-mx-3 grid gap-1'>
-        {runs.length === 0 && <Empty>Nothing is running.</Empty>}
+        {runs.length === 0 && <Empty icon={<Activity />} title='Nothing is running' />}
         {runs.map((run) => (
           <div
             key={run.id}

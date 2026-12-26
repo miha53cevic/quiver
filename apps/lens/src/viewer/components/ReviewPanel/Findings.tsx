@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import clsx from 'clsx';
-import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, RefreshCw, ShieldCheck } from 'lucide-react';
 import { toggled, useLens } from '../../store.ts';
 import { findingLists, type PlacedFinding } from '../../model/review.ts';
 import { openFinding } from '../../actions/agentReview.ts';
@@ -13,6 +13,7 @@ import { baseName, fileStatus } from '../../shared.ts';
 import { SignalIcon } from '../SignalIcon.tsx';
 import { AgentText } from '../AgentText.tsx';
 import { Count } from '@quiver/ui/Count.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
 import { StatusLetter } from '@quiver/ui/FileStatus.tsx';
 import { tipAttrs } from '@quiver/ui/Tip.tsx';
@@ -89,11 +90,16 @@ export function Findings() {
           </div>
         );
       })}
-      {lists.open.length === 0 && (
-        <div data-part='findings-empty' className='px-3 py-2 text-xs text-muted-foreground'>
-          {lists.dismissed.length === 0 ? 'The agent flagged nothing in this diff.' : 'No open findings.'}
-        </div>
-      )}
+      {lists.open.length === 0 &&
+        (lists.dismissed.length === 0 ? (
+          <Empty data-part='findings-empty' icon={<ShieldCheck />} title='Nothing flagged'>
+            The agent found nothing to flag in this diff.
+          </Empty>
+        ) : (
+          <Empty data-part='findings-empty' icon={<ShieldCheck />} title='No open findings'>
+            Every finding is resolved.
+          </Empty>
+        ))}
       {lists.dismissed.length > 0 && (
         <div data-part='findings-resolved' className='mt-1'>
           <ListRow

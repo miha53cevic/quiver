@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { SearchX } from 'lucide-react';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { useLens } from '../../store.ts';
 import { openFoundFile } from '../../actions/dialogs.ts';
 import { StatusLetter } from '@quiver/ui/FileStatus.tsx';
@@ -18,7 +20,13 @@ export function FileResults({ query, found, selected }: FileResultsProps) {
   const files = useLens((state) => state.data.files);
   const wanted = query.trim().toLowerCase();
   if (wanted === '') return <div className='no-match'>find one of the {files.length} files by its path</div>;
-  if (found.length === 0) return <div className='no-match'>no files match</div>;
+  if (found.length === 0) {
+    return (
+      <Empty size='sm' icon={<SearchX />} className='px-4 py-3'>
+        No files match
+      </Empty>
+    );
+  }
   return (
     <>
       {found.map(({ fileIndex, positions }, rowIndex) => {

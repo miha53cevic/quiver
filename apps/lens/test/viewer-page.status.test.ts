@@ -463,7 +463,7 @@ pageTest('? opens every shortcut on one page, in groups', async () => {
   assert.deepEqual(rows(), ['d Word diff']);
   assert.deepEqual(groups(), ['diff-display']);
   await type($('#keys-filter'), 'nothing like it');
-  assert.equal($('#keys-modal .no-match')?.textContent, 'no shortcut matches');
+  assert.equal($('#keys-modal [data-part="empty"]')?.textContent, 'No shortcut matches');
 
   // as Esc closes it
   $('#keys-modal').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

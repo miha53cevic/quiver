@@ -1,7 +1,7 @@
 @layer base {
   /* lens's own helpers, beside @quiver/ui's base.css: what its review screens draw, in generated HTML too. */
 
-  /* a list that came up empty: a filter or a search with nothing to show (italic is a preview tab's) */
+  /* a search's hint line, in place of results: what to type, a limit reached (one with nothing to show is an Empty) */
   .no-match {
     padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     color: var(--muted-foreground);

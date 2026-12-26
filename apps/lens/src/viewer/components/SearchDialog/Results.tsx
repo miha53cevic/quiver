@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { SearchX } from 'lucide-react';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { useLens } from '../../store.ts';
 import { jumpToHit } from '../../actions/dialogs.ts';
 import { listRow } from '@quiver/ui/ListRow.tsx';
@@ -25,7 +27,13 @@ export function Results({ query, hits, selected }: ResultsProps) {
       </div>
     );
   }
-  if (hits.length === 0) return <div className='no-match'>no matches</div>;
+  if (hits.length === 0) {
+    return (
+      <Empty size='sm' icon={<SearchX />} className='px-4 py-3'>
+        No matches
+      </Empty>
+    );
+  }
 
   const rows: ReactNode[] = [];
   const definitionCount = hits.filter((hit) => hit.declares).length;

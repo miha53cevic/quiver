@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import { useLens } from '../../../store.ts';
@@ -6,6 +6,7 @@ import { type TreeDir, treeModel } from '../../../model/tree.ts';
 import { toggleDir } from '../../../actions/tree.ts';
 import { fileMarkKinds } from '../../../model/review.ts';
 import { ListRow } from '@quiver/ui/ListRow.tsx';
+import { Empty } from '@quiver/ui/Empty.tsx';
 import { FileRow } from './FileRow.tsx';
 import type { TreeContext } from './types.ts';
 import { dirState, indentAt, TWISTIE } from './util.ts';
@@ -23,7 +24,11 @@ export function Tree() {
   }));
   if (!tree.hasTree) return null;
   if (tree.filter !== '' && tree.root.dirs.size === 0 && tree.root.files.length === 0) {
-    return <div className='no-match'>no files match "{tree.filter}"</div>;
+    return (
+      <Empty size='sm' icon={<SearchX />}>
+        No files match "{tree.filter}"
+      </Empty>
+    );
   }
   const rows: ReactNode[] = [];
   addRows(tree.root, '', 0, { ...context, filter: tree.filter }, rows);

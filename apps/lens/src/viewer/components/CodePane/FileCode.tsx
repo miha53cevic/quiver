@@ -26,6 +26,8 @@ import { restoreFileScroll, saveFileScroll } from './util.ts';
 import { SplitScrollbars, wheelHalves } from '../CodeRows/SplitScroll.tsx';
 import { findUsages, splitWidth } from '../CodeRows/util.ts';
 import { Empty } from '@quiver/ui/Empty.tsx';
+import { Button } from '@quiver/ui/Button.tsx';
+import { setHideTests } from '../../actions/prefs.ts';
 
 /** The open file's code card, or why there's none. */
 export function FileCode() {
@@ -106,19 +108,42 @@ export function FileCode() {
   const restoreScroll = useCallback((body: HTMLDivElement | null) => restoreFileScroll(body, path), [path]);
 
   if (!file || !plan || !items) {
+    if (fileCount > 0) {
+      return (
+        <Empty ghost='code' title='No file open'>
+          Pick one from the tree.
+        </Empty>
+      );
+    }
+    if (listedOnly > 0) {
+      return (
+        <Empty ghost='code' title='Nothing to analyze'>
+          This diff only renamed, deleted or excluded files, or changed binary ones, links, submodules or modes. The
+          tree lists them.
+        </Empty>
+      );
+    }
+    // a refresh after the changes were undone: lens opens no empty diff, but one can become empty
     return (
-      <Empty>
-        {fileCount > 0
-          ? 'No file open: pick one from the tree.'
-          : listedOnly > 0
-            ? 'Nothing to analyze: this diff only renamed, deleted or excluded files, or changed binary ones, links, submodules or modes (see the tree).'
-            : // a refresh after the changes were undone: lens opens no empty diff, but one can become empty
-              'Nothing changed yet. When there is, the status bar offers a refresh.'}
+      <Empty ghost='code' title='Nothing changed yet'>
+        When something does, the status bar offers a refresh.
       </Empty>
     );
   }
   if (hiddenAsTest) {
-    return <Empty>Every file here is a test file. Turn off "Hide tests" in ⋯ to see them.</Empty>;
+    return (
+      <Empty
+        ghost='code'
+        title='Only tests here'
+        action={
+          <Button size='sm' onClick={() => setHideTests(false)}>
+            Show tests
+          </Button>
+        }
+      >
+        "Hide tests" is on, and every file in this diff is a test.
+      </Empty>
+    );
   }
   const { lines, removed, replaced } = codeLines(file, wordDiff, showRemoved);
   // side by side numbers the old side too, which may be the longer one
