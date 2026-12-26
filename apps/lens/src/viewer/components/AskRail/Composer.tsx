@@ -2,9 +2,7 @@ import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useLens } from '../../store.ts';
-import { askContext, askFindings, askSelection } from '../../model/askContext.ts';
-import { isBreak } from '../../model/signals.ts';
-import { plural } from '../../shared.ts';
+import { askContext, askSelection } from '../../model/askContext.ts';
 import { askSelLabel } from '../../ask/selection.ts';
 import { waitingQuestion } from '../../model/status.ts';
 import { askSend, growInput, setAsk } from '../../ask/rail.ts';
@@ -23,13 +21,9 @@ export function Composer() {
   const composer = useLens((state) => {
     const context = askContext(state);
     const selection = askSelection(state);
-    const findings = askFindings(state);
-    const breakCount = findings.filter(isBreak).length;
     return {
       contextLabel: context?.label ?? null,
       selectionLabel: selection ? askSelLabel(selection) : null,
-      concernCount: findings.length - breakCount,
-      breakCount,
       listening: state.ask.data.listening,
       waiting: !!waitingQuestion(state),
       error: state.ask.error,
@@ -63,17 +57,6 @@ export function Composer() {
         {composer.contextLabel && composer.selectionLabel && (
           <Tag className='' mono color='var(--question)'>
             {composer.selectionLabel}
-          </Tag>
-        )}
-        {/* the unit's open concerns go along: the agent knows what "the risk here" is */}
-        {composer.contextLabel && composer.concernCount > 0 && (
-          <Tag className='' mono color='var(--question)'>
-            {plural(composer.concernCount, 'concern')}
-          </Tag>
-        )}
-        {composer.contextLabel && composer.breakCount > 0 && (
-          <Tag className='' mono color='var(--question)'>
-            {plural(composer.breakCount, 'possible break')}
           </Tag>
         )}
       </div>

@@ -2,8 +2,6 @@
 // questions, `lens ask listen` takes them one at a time, `lens ask reply`
 // answers them. Lens never answers anything itself.
 
-import type { Break, Concern } from '../review/store.ts';
-
 /** One selected row: new-side rows carry their line number, removed rows their old-side one when known. */
 export interface AskLine {
   n: number | null;
@@ -28,19 +26,13 @@ export interface AskQuestion {
   /** "q1", "q2", … — short, the agent types it */
   id: string;
   text: string;
-  /** Display path of the open file or unit */
+  /** Display path of the open file */
   file: string;
-  /** The open unit on the Review tab; null on the Code tab */
-  unitId: string | null;
-  /** What the rail shows for the change: the unit's name, or the file */
+  /** What the rail shows for it: the file's name */
   label: string;
-  /** The unit's placed hash (its code and where it is), or the file's content hash — a different one later means stale */
+  /** The file's content hash — a different one later means stale */
   hash: string;
   selection: AskSelection | null;
-  /** The unit's concerns the reader hadn't dismissed when asking; none on the Code tab */
-  concerns: Concern[];
-  /** The unit's possible breaks the reader hadn't dismissed when asking; none on the Code tab */
-  breaks: Break[];
   askedAt: number;
   /** When `listen` handed it to an agent */
   handedAt: number | null;
@@ -55,10 +47,7 @@ export interface AskState {
   questions: AskQuestion[];
 }
 
-export type NewQuestion = Pick<
-  AskQuestion,
-  'text' | 'file' | 'unitId' | 'label' | 'hash' | 'selection' | 'concerns' | 'breaks'
->;
+export type NewQuestion = Pick<AskQuestion, 'text' | 'file' | 'label' | 'hash' | 'selection'>;
 
 /**
  * A question handed out this long ago without an answer goes to the next listener (its agent likely died).

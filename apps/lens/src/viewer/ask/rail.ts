@@ -2,8 +2,7 @@
 // reader's agent answers through `lens ask listen` / `lens ask reply`.
 
 import { commit, getState, type LensState, update } from '../store.ts';
-import { askContext, askFindings, askSelection } from '../model/askContext.ts';
-import { isBreak, isConcern } from '../model/signals.ts';
+import { askContext, askSelection } from '../model/askContext.ts';
 import { waitingQuestion } from '../model/status.ts';
 import { saveView } from '../actions/viewSettings.ts';
 import type { AskRequest } from '../../cli-app/api/contract.ts';
@@ -114,16 +113,11 @@ export async function askSend(text: string): Promise<'sent' | 'copied' | null> {
   const context = askContext(state);
   if (!context) return null;
   const selection = askSelection(state);
-  const findings = askFindings(state);
   const body: AskRequest = {
     text,
     file: context.file,
-    unitId: context.unitId,
     label: context.label,
     selection: selection ? { file: selection.file, lines: selection.lines } : null,
-    concerns: findings.filter(isConcern).map((finding) => finding.concern),
-    // named by what they say: the server sends the unit's own along
-    breaks: findings.filter(isBreak).map((finding) => finding.text),
   };
   let result: 'sent' | 'copied' | null = null;
   startActivity('ask-send', 'Sending your question…');

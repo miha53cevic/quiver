@@ -15,7 +15,6 @@ import type { ReaderNote } from '../notes/store.ts';
 import type { ThemeTokens, ViewerPayload } from '../render/web/server.ts';
 import type { ViewerToken } from '../render/highlight.ts';
 import type { BuildProgress } from '../review/progress.ts';
-import type { Concern } from '../review/store.ts';
 import type { ReviewView } from '../review/view.ts';
 
 /** One endpoint: its JSON body (null: none) and its JSON answer. */
@@ -243,17 +242,12 @@ export type NewNote = Pick<ReaderNote, 'file' | 'side' | 'start' | 'end' | 'line
 /** What POST /api/notes/<id> takes */
 export type NoteEdit = Pick<ReaderNote, 'kind' | 'text'>;
 
-/** A question as the viewer sends it: the server keeps only the findings the unit really has. */
+/** A question as the viewer sends it: about a file, and the lines selected in it */
 export interface AskRequest {
   text: string;
   file: string;
-  unitId: string | null;
   label: string;
   selection: AskSelection | null;
-  /** The unit's open concerns, as the review has them */
-  concerns: Concern[];
-  /** Its open possible breaks, named by what they say */
-  breaks: string[];
 }
 
 export interface AskPromptResponse {

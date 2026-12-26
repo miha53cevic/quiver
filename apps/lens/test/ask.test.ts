@@ -29,12 +29,9 @@ import type { ViewerInput } from '../src/cli-app/render/web/server.ts';
 const Q: NewQuestion = {
   text: 'why?',
   file: 'a.ts',
-  unitId: null,
   label: 'a.ts',
   hash: 'h1',
   selection: null,
-  concerns: [],
-  breaks: [],
 };
 
 /** Runs `fn` in a fresh temp git repo (branch "main"), cleaned up afterwards. */
@@ -216,17 +213,14 @@ test('selectionLabel names the new-side lines, or the removed ones', () => {
   );
 });
 
-test("questionText: rules, the question, the selection and the unit's code, then how to reply", async () => {
+test('questionText: rules, the question, the selection and the file, then how to reply', async () => {
   await withRepo(async (dir, git) => {
     const input = await changedRepo(dir, git);
-    const unit = input.review!.units.find((u) => u.id === 'calc.ts#total')!;
-    assert.ok(unit, 'the changed function is a unit');
     const q = {
       id: 'q1',
       text: '  is reduce safe on an empty list?  ',
       file: 'calc.ts',
-      unitId: unit.id,
-      label: 'total',
+      label: 'calc.ts',
       selection: {
         file: 'calc.ts',
         lines: [
@@ -234,46 +228,15 @@ test("questionText: rules, the question, the selection and the unit's code, then
           { n: 2, side: 'new' as const, text: '  return items.reduce((a, b) => a + b, 0);' },
         ],
       },
-      concerns: [
-        { kind: 'risk' as const, text: 'an empty list has no first item', line: 'N2' },
-        { kind: 'question' as const, text: 'why drop the loop?', line: 'O3' },
-      ],
-      breaks: [{ text: 'callers expecting a loop count', callers: ['main.ts:4', 'cli.ts:9'] }],
     };
     const text = questionText(q, changeContext(input, q), { root: dir, cwd: dir, port: 5326 });
-    assert.ok(
-      text.includes(
-        "CONCERNS  the review's open notes on this change — claims to check, not facts\n" +
-          '  risk · line 2 · an empty list has no first item\n  question · removed line 3 · why drop the loop?\n',
-      ),
-    );
-    assert.ok(
-      !questionText({ ...q, concerns: [] }, changeContext(input, q), { root: dir, cwd: dir, port: 5326 }).includes(
-        'CONCERNS',
-      ),
-      'no open concern, no block',
-    );
-    assert.ok(
-      text.includes(
-        "CALLERS IT MAY BREAK  the review's open notes on callers outside the change — claims to check, not facts\n" +
-          '  callers expecting a loop count\n    callers: main.ts:4, cli.ts:9\n',
-      ),
-    );
-    assert.ok(
-      !questionText({ ...q, breaks: [] }, changeContext(input, q), { root: dir, cwd: dir, port: 5326 }).includes(
-        'CALLERS IT MAY BREAK',
-      ),
-      'no open break, no block',
-    );
-    assert.ok(text.startsWith('lens ask · q1 · total (calc.ts)\n'));
+    assert.ok(text.startsWith('lens ask · q1 · calc.ts\n'));
     assert.ok(text.includes(RULES));
     assert.ok(text.includes('QUESTION\nis reduce safe on an empty list?\n'));
     assert.ok(
       text.includes('SELECTION  calc.ts:2 (removed lines marked −)\n  2−   let sum = 0;\n  2    return items.reduce'),
     );
-    assert.ok(text.includes('THE CHANGE  total'));
-    assert.ok(text.includes('  2+   return items.reduce((a, b) => a + b, 0);'), 'changed lines are marked +');
-    assert.ok(text.includes('−   for (const i of items) sum += i;'), 'removed lines are in the change');
+    assert.ok(text.includes('THE FILE  calc.ts — changed lines 2\n  (read it from disk)'), 'the file, not its code');
     assert.match(
       text,
       /lens ask reply q1 ".*\/\.lens\/answer\.md" --port 5326/,
@@ -293,28 +256,13 @@ test("questionText: rules, the question, the selection and the unit's code, then
       assert.ok(HOW_TO_ANSWER.includes(rule), rule);
     }
 
-    const wholeFileUnit = { ...q, label: 'calc.ts' };
-    assert.ok(
-      questionText(
-        wholeFileUnit,
-        { ...changeContext(input, q), label: 'calc.ts' },
-        { root: dir, cwd: dir, port: 5326 },
-      ).startsWith('lens ask · q1 · calc.ts\n'),
-      "a whole-file unit (json, md, …) isn't named twice",
-    );
-
     const copy = questionText(q, changeContext(input, q), { forCopy: true, root: dir, cwd: dir, port: 5326 });
     assert.ok(!copy.includes('RULES'), 'a chat paste carries no agent rules');
     assert.ok(!copy.includes('lens ask reply'));
     assert.ok(!copy.includes('HOW TO ANSWER'), "nor the agent's brief");
     assert.ok(copy.includes('is reduce safe on an empty list?'));
 
-    const whole = { ...q, unitId: null, label: 'calc.ts', selection: null };
-    const fileText = questionText(whole, changeContext(input, whole), { root: dir, cwd: dir, port: 5326 });
-    assert.ok(
-      fileText.includes('THE FILE  calc.ts — changed lines 2\n  (read it from disk)'),
-      'a Code-tab question names the file, not its code',
-    );
+    const whole = { ...q, selection: null };
     const prText = questionText(
       whole,
       { ...changeContext(input, whole), blob: 'abc123' },
@@ -381,20 +329,12 @@ test('ask routes: ask, listen, answer, and stale after the code changes', async 
       assert.equal((await post('/api/ask', { text: 'hi', file: 'nope.ts' })).status, 400);
       assert.equal((await post('/api/ask', null)).status, 400);
 
-      // the unit's review has one concern; the viewer names it (not dismissed) and one the unit doesn't have
-      const real = { kind: 'risk' as const, text: 'an empty list has no first item', line: 'N2' };
+      // the review's findings never go along: a question is about the file
       input.review!.units.find((u) => u.id === 'calc.ts#total')!.review = {
         breaks: [{ text: 'a caller sums strings', callers: [{ file: 'main.ts', line: 1, lines: [] }] }],
-        concerns: [real],
+        concerns: [{ kind: 'risk', text: 'an empty list has no first item', line: 'N2' }],
       };
-      const asked = await post('/api/ask', {
-        text: 'why reduce?',
-        file: 'calc.ts',
-        unitId: 'calc.ts#total',
-        label: 'total',
-        concerns: [real, { kind: 'bug', text: 'made up', line: 'N2' }],
-        breaks: ['a caller sums strings', 'an invented break'],
-      });
+      const asked = await post('/api/ask', { text: 'why reduce?', file: 'calc.ts', label: 'calc.ts' });
       assert.equal(asked.status, 200);
       assert.equal((await asked.json()).id, 'q1');
       assert.equal((await post('/api/ask', { text: 'and?', file: 'calc.ts' })).status, 409, 'one question at a time');
@@ -406,16 +346,8 @@ test('ask routes: ask, listen, answer, and stale after the code changes', async 
       const handed = await next.json();
       assert.equal(handed.id, 'q1');
       assert.ok(handed.text.includes('why reduce?'));
-      assert.ok(
-        handed.text.includes('  risk · line 2 · an empty list has no first item\n'),
-        "the unit's open concern goes along",
-      );
-      assert.ok(!handed.text.includes('made up'), "only the unit's own concerns do");
-      assert.ok(
-        handed.text.includes('  a caller sums strings\n    callers: main.ts:1\n'),
-        "the unit's open break goes along",
-      );
-      assert.ok(!handed.text.includes('an invented break'), "only the unit's own breaks do");
+      assert.ok(handed.text.includes('THE FILE  calc.ts — changed lines 2'));
+      assert.ok(!handed.text.includes('an empty list has no first item') && !handed.text.includes('a caller sums'));
       assert.equal((await fetch(base + '/api/ask')).status, 200);
       assert.equal((await (await fetch(base + '/api/ask')).json()).listening, true, 'a listen just ended');
 
@@ -491,12 +423,12 @@ test("lens ask: listen gets the viewer's question, reply answers it, server.json
       const listening = lens(join(dir), 'ask', 'listen');
       const asked = await fetch(base + '/api/ask', {
         method: 'POST',
-        body: JSON.stringify({ text: 'why reduce?', file: 'calc.ts', unitId: 'calc.ts#total', label: 'total' }),
+        body: JSON.stringify({ text: 'why reduce?', file: 'calc.ts', label: 'calc.ts' }),
       });
       assert.equal(asked.status, 200);
       const heard = await listening;
       assert.equal(heard.code, 0, heard.stderr);
-      assert.ok(heard.stdout.startsWith('lens ask · q1 · total (calc.ts)'));
+      assert.ok(heard.stdout.startsWith('lens ask · q1 · calc.ts'));
       assert.ok(heard.stdout.includes('why reduce?'));
 
       writeFileSync(join(dir, 'answer.md'), 'It replaces the loop at calc.ts:2.\n');
@@ -533,8 +465,8 @@ test("lens ask: listen gets the viewer's question, reply answers it, server.json
 test('questionText for an agent lens runs: the answer is its final message, and the conversation so far goes along', async () => {
   await withRepo(async (dir, git) => {
     const input = await changedRepo(dir, git);
-    const q = { id: 'q3', text: 'and empty?', file: 'calc.ts', unitId: null, label: 'calc.ts', selection: null };
-    const plain = { ...q, concerns: [], breaks: [] };
+    const q = { id: 'q3', text: 'and empty?', file: 'calc.ts', label: 'calc.ts', selection: null };
+    const plain = q;
     const opts = { root: dir, cwd: dir, port: 5326 };
     const agent = questionText(plain, changeContext(input, q), opts);
     assert.ok(!agent.includes("THE READER'S INSTRUCTIONS"), 'none set: no block');
@@ -621,13 +553,13 @@ test('ask routes with an agent picked: it answers each question with the convers
       const denied = run.args.slice(run.args.indexOf('--disallowedTools') + 1);
       assert.deepEqual(denied, ['Edit', 'Write', 'NotebookEdit'], 'it can read, never write');
 
-      // a follow-up on the same change carries the first exchange; one on another change doesn't
+      // a follow-up on the same file carries the exchanges before it
       assert.equal((await post({ text: 'and empty lists?', file: 'calc.ts' })).status, 200);
       await answered('q2');
       assert.ok(prompts()[1].prompt.includes('Q: why reduce?\nA: **Shorter.** calc.ts:2'));
-      assert.equal((await post({ text: 'whole thing?', file: 'calc.ts', unitId: 'calc.ts#total' })).status, 200);
+      assert.equal((await post({ text: 'whole thing?', file: 'calc.ts' })).status, 200);
       await answered('q3');
-      assert.ok(!prompts()[2].prompt.includes('EARLIER'), 'the unit is another change than its file');
+      assert.ok(prompts()[2].prompt.includes('Q: why reduce?') && prompts()[2].prompt.includes('Q: and empty lists?'));
 
       // what went wrong is where the reader waits
       process.env.FAKE_CLAUDE_MODE = 'fail';

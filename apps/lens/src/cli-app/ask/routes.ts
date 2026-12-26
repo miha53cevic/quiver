@@ -3,7 +3,6 @@ import type { AskRequest } from '../api/contract.ts';
 import { createRouter, HttpError, noBody, type Router } from '../api/router.ts';
 import { readBody, sendJson as send } from '../render/web/http.ts';
 import type { ViewerInput } from '../render/web/server.ts';
-import { placedHash } from '../review/units.ts';
 import { agentRunner, runAgent, STOPPED } from '../agents/index.ts';
 import { agentPicks, readerInstructions } from '../review/settings.ts';
 import { findCites } from './cites.ts';
@@ -48,42 +47,27 @@ export function createAskRoutes(current: () => ViewerInput, port: number): AskRo
     const f = input.files.find((x) => x.file === file);
     return f ? createHash('sha256').update(f.source).digest('hex').slice(0, 16) : null;
   };
-  const hashOf = (input: ViewerInput, q: Pick<AskQuestion, 'file' | 'unitId'>): string | null => {
-    // by place: an answer cites lines, which a unit that moved has elsewhere
-    const unit = q.unitId ? input.review?.units.find((u) => u.id === q.unitId) : undefined;
-    return q.unitId ? (unit ? placedHash(unit) : null) : fileHash(input, q.file);
-  };
 
   /** A question from the viewer's request body, or why it's not acceptable. */
   const parseQuestion = (body: unknown): NewQuestion | { error: string } => {
     const question = parseRequest(body);
     if ('error' in question) return question;
-    const { text, file, unitId, label } = question;
-    const input = current();
-    const hash = hashOf(input, { file, unitId });
-    if (!hash) return { error: "that change isn't in the viewer anymore — refresh" };
-    // the unit's own concerns, those the viewer names: which ones are dismissed only the reader's browser knows
-    const named = new Set(question.concerns.map(concernId));
-    const unit = unitId ? input.review?.units.find((u) => u.id === unitId) : undefined;
-    const concerns = (unit?.review?.concerns ?? []).filter((c) => named.has(concernId(c)));
-    // its possible breaks likewise, named by what they say
-    const namedBreaks = new Set(question.breaks);
-    const breaks = (unit?.review?.breaks ?? [])
-      .filter((b) => namedBreaks.has(b.text))
-      .map((b) => ({ text: b.text, callers: b.callers.map((c) => `${c.file}:${c.line}`) }));
-    return { text, file, unitId, label, hash, selection: question.selection, concerns, breaks };
+    const { text, file, label } = question;
+    const hash = fileHash(current(), file);
+    if (!hash) return { error: "that file isn't in the viewer anymore — refresh" };
+    return { text, file, label, hash, selection: question.selection };
   };
 
-  /** What was asked and answered before on the same change, while its code is still the same */
-  const earlierOn = (q: Pick<AskQuestion, 'id' | 'file' | 'unitId'>): AskExchange[] =>
+  /** What was asked and answered before on the same file, while its code is still the same */
+  const earlierOn = (q: Pick<AskQuestion, 'id' | 'file'>): AskExchange[] =>
     session
       .state()
-      .questions.filter((x) => x.id !== q.id && x.answer && !x.stale && x.file === q.file && x.unitId === q.unitId)
+      .questions.filter((x) => x.id !== q.id && x.answer && !x.stale && x.file === q.file)
       .slice(-MAX_EARLIER)
       .map((x) => ({ text: x.text, answer: x.answer!.markdown }));
 
   const textFor = (
-    q: Pick<AskQuestion, 'id' | 'text' | 'selection' | 'concerns' | 'breaks' | 'file' | 'unitId' | 'label'>,
+    q: Pick<AskQuestion, 'id' | 'text' | 'selection' | 'file' | 'label'>,
     mode: { forCopy?: boolean; headless?: boolean },
   ) => {
     const input = current();
@@ -193,16 +177,10 @@ export function createAskRoutes(current: () => ViewerInput, port: number): AskRo
     ...router,
     refresh() {
       const input = current();
-      session.refreshStale((q) => hashOf(input, q));
+      session.refreshStale((q) => fileHash(input, q.file));
     },
     kick,
   };
-}
-
-/** What makes a concern that one: its kind, its line and its text. */
-function concernId(raw: unknown): string {
-  const { kind, line, text } = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  return JSON.stringify([kind, line, text]);
 }
 
 function parseSelection(raw: unknown): AskSelection | null {
@@ -230,11 +208,7 @@ function parseRequest(raw: unknown): AskRequest | { error: string } {
   return {
     text,
     file: body.file,
-    unitId: typeof body.unitId === 'string' ? body.unitId : null,
     label: typeof body.label === 'string' && body.label ? body.label : body.file,
     selection: parseSelection(body.selection),
-    // checked against the unit's own by the caller: anything else is dropped there
-    concerns: Array.isArray(body.concerns) ? body.concerns : [],
-    breaks: Array.isArray(body.breaks) ? body.breaks.filter((b): b is string => typeof b === 'string') : [],
   };
 }

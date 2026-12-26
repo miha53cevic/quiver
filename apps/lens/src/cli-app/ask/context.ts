@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 import { relPath, toPosix } from '../paths.ts';
 import type { ViewerInput } from '../render/web/server.ts';
-import type { ViewUnit } from '../review/view.ts';
 import type { AskQuestion, AskSelection } from './session.ts';
 
 // The text an agent gets for a question — `lens ask listen` prints it, and the
@@ -54,66 +53,23 @@ const EARLIER_ANSWER_CHARS = 2000;
 
 const clip = (text: string, max: number) => (text.length > max ? text.slice(0, max) + ' …' : text);
 
-/** Past this many lines the change is cut short — the agent can read the file. */
-const MAX_CHANGE_LINES = 400;
-
-interface ChangeRow {
-  n: number | null;
-  side: 'new' | 'old';
-  text: string;
-  changed: boolean;
-}
-
 /** What the question was asked about, ready to print. */
 export interface ChangeContext {
   /** Repo-relative path */
   file: string;
-  label: string;
-  /** A unit's lines (removed ones included); null for a whole file */
-  rows: ChangeRow[] | null;
-  /** Whole-file questions in diff mode: the changed new-side lines */
+  /** In diff mode: the changed new-side lines */
   changedLines: number[];
   /** The shown code's git blob (PR, ref ranges): the agent reads that, not the working tree */
   blob: string | null;
 }
 
-export function changeContext(input: ViewerInput, q: Pick<AskQuestion, 'file' | 'unitId' | 'label'>): ChangeContext {
-  const file = relPath(input.root, join(input.cwd, q.file));
+export function changeContext(input: ViewerInput, q: Pick<AskQuestion, 'file'>): ChangeContext {
   const source = input.files.find((f) => f.file === q.file);
-  const blob = source?.blob ?? null;
-  const unit = q.unitId ? input.review?.units.find((u) => u.id === q.unitId) : undefined;
-  if (unit)
-    return {
-      file,
-      label: q.label,
-      rows: unitRows(unit, source ? source.source.split('\n') : []),
-      changedLines: [],
-      blob,
-    };
-  return { file, label: q.label, rows: null, changedLines: source?.changedLines ?? [], blob };
-}
-
-function unitRows(u: ViewUnit, lines: string[]): ChangeRow[] {
-  const changed = new Set(u.changedLines);
-  const rows: ChangeRow[] = [];
-  const removedAfter = (anchor: number) => {
-    for (const b of u.removals.filter((r) => r.anchor === anchor)) {
-      b.lines.forEach((text, i) => rows.push({ n: b.oldStart + i, side: 'old', text, changed: true }));
-    }
+  return {
+    file: relPath(input.root, join(input.cwd, q.file)),
+    changedLines: source?.changedLines ?? [],
+    blob: source?.blob ?? null,
   };
-  if (u.ranges.length === 0) {
-    for (const b of u.removals)
-      b.lines.forEach((text, i) => rows.push({ n: b.oldStart + i, side: 'old', text, changed: true }));
-    return rows;
-  }
-  for (const r of u.ranges) {
-    removedAfter(r.start - 1);
-    for (let l = r.start; l <= r.end; l++) {
-      rows.push({ n: l, side: 'new', text: lines[l - 1] ?? '', changed: changed.has(l) });
-      removedAfter(l);
-    }
-  }
-  return rows;
 }
 
 /** "src/a.ts:43–44" for the rail and the prompt. */
@@ -143,7 +99,7 @@ function ranges(nums: number[]): string {
   return out.join(', ');
 }
 
-/** An earlier question on the same change, and the answer it got */
+/** An earlier question on the same file, and the answer it got */
 export interface AskExchange {
   text: string;
   answer: string;
@@ -156,7 +112,7 @@ export interface QuestionTextOptions {
   headless?: boolean;
   /** What the reader tells the agent in every answer (Settings); a chat paste goes without, its agent has its own */
   instructions?: string;
-  /** The conversation so far on this change, oldest first */
+  /** The conversation so far on this file, oldest first */
   earlier?: AskExchange[];
   /** Repo root, printed so the agent knows what paths are relative to */
   root: string;
@@ -166,18 +122,15 @@ export interface QuestionTextOptions {
 }
 
 export function questionText(
-  q: Pick<AskQuestion, 'id' | 'text' | 'selection' | 'concerns' | 'breaks'>,
+  q: Pick<AskQuestion, 'id' | 'text' | 'selection'>,
   change: ChangeContext,
   opts: QuestionTextOptions,
 ): string {
   const out: string[] = [];
-  // a whole-file question (or a whole-file unit: json, md, …) is labeled with the file's name
-  const about =
-    change.rows && change.label !== change.file.split('/').pop() ? `${change.label} (${change.file})` : change.file;
   out.push(
     opts.forCopy
-      ? `Question about ${about}, from the lens code viewer:`
-      : `lens ask · ${q.id} · ${about}\nrepo: ${toPosix(opts.root)} — paths below are relative to it`,
+      ? `Question about ${change.file}, from the lens code viewer:`
+      : `lens ask · ${q.id} · ${change.file}\nrepo: ${toPosix(opts.root)} — paths below are relative to it`,
   );
   if (!opts.forCopy) out.push(opts.headless ? RULES : RULES + '\n' + SUBAGENT_RULE);
   if (!opts.forCopy && opts.instructions)
@@ -186,7 +139,7 @@ export function questionText(
     );
   if (opts.earlier && opts.earlier.length > 0) {
     out.push(
-      'EARLIER  what the reader already asked about this change, and the answers, oldest first — the question may follow up on them\n' +
+      'EARLIER  what the reader already asked about this file, and the answers, oldest first — the question may follow up on them\n' +
         opts.earlier.map((e) => `Q: ${e.text.trim()}\nA: ${clip(e.answer.trim(), EARLIER_ANSWER_CHARS)}`).join('\n\n'),
     );
   }
@@ -208,40 +161,11 @@ export function questionText(
   const readIt = change.blob
     ? `read it with \`git show ${change.blob}\` — not from disk, which may differ`
     : 'read it from disk';
-  if (change.rows) {
-    const rows = change.rows.slice(0, MAX_CHANGE_LINES);
-    const width = Math.max(...rows.map((r) => String(r.n ?? '').length), 1);
-    const more = change.rows.length - rows.length;
-    out.push(
-      `THE CHANGE  ${change.label} — changed lines marked +, removed lines marked −\n` +
-        rows.map((r) => rowText(r, r.side === 'old' ? '−' : r.changed ? '+' : ' ', width)).join('\n') +
-        (more > 0 ? `\n  … ${more} more lines — ${readIt}` : ''),
-    );
-  } else {
-    out.push(
-      `THE FILE  ${change.file}` +
-        (change.changedLines.length > 0 ? ` — changed lines ${ranges(change.changedLines)}` : '') +
-        `\n  (${readIt})`,
-    );
-  }
-
-  if (q.concerns.length > 0) {
-    // "N31" is the change's line 31, "O16" its removed line 16
-    const where = (line: string) => (line.startsWith('O') ? 'removed line ' : 'line ') + line.slice(1);
-    out.push(
-      "CONCERNS  the review's open notes on this change — claims to check, not facts\n" +
-        q.concerns.map((c) => `  ${c.kind} · ${where(c.line)} · ${c.text}`).join('\n'),
-    );
-  }
-
-  if (q.breaks.length > 0) {
-    out.push(
-      "CALLERS IT MAY BREAK  the review's open notes on callers outside the change — claims to check, not facts\n" +
-        q.breaks
-          .map((b) => `  ${b.text}` + (b.callers.length > 0 ? `\n    callers: ${b.callers.join(', ')}` : ''))
-          .join('\n'),
-    );
-  }
+  out.push(
+    `THE FILE  ${change.file}` +
+      (change.changedLines.length > 0 ? ` — changed lines ${ranges(change.changedLines)}` : '') +
+      `\n  (${readIt})`,
+  );
 
   if (opts.headless) {
     out.push(HOW_TO_ANSWER);
