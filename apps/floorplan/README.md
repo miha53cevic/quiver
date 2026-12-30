@@ -5,7 +5,7 @@
 **Plan with your agent before it builds.**
 
 Your agent writes the plan as a page. You answer its decisions, comment on any part of it, and send.
-Nothing gets built until you press **Build it**. Part of the [quiver](https://github.com/miha53cevic/quiver) family.
+Nothing gets built until you press **Build it**.
 
 ## Install
 

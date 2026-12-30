@@ -9,6 +9,8 @@ every app and package follows. Each app's `CLAUDE.md` adds only what is its own:
 - Each app's README is for its users and stays short: what it does, install, use, and the list its
   `CLAUDE.md` gives. Update it in the same change as what it lists. quiver's own README is for
   developers.
+- Each package's README says in a few plain sentences what it does, with one example, and names no app
+  (more may come).
 
 ## Layout
 

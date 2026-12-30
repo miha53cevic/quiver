@@ -7,16 +7,12 @@ Agents write code faster than anyone can read it. lens makes reading it fast: it
 noise, has your own coding agent review the change, its findings under their lines, and lets you ask it
 questions as you read. lens needs no API key (your agent does the writing) and never edits your code.
 
-![The agent's review: the overview and its sequence diagram, then one change, its possible bug marked real](docs/media/summary.gif)
-
 - **Code**: folds what carries no review signal (imports, comments, guards, logging,
   boilerplate) into one-line pills, so you see where the behavior lives.
 - **Review**: your agent reviews the change: possible bugs, risks, questions and callers it may
   break, each under its line, with an overview and drawings in a panel under the code. lens checks
   every claim against the code.
 - **Ask**: ask your agent about the code you're reading; answers cite the lines.
-
-![The Code view: a file's folds opened one by one, then side by side](docs/media/code.gif)
 
 ## Install
 
