@@ -1,5 +1,5 @@
 // floorplan's mark: a room with its front door open at the bottom, the door in the accent.
-// The page wears it only as its favicon, in the default theme's colors; docs/logo.svg (the README's) draws it on lens's README tile, 256 px.
+// The page wears it only as its favicon, in the default theme's colors; assets/logo.svg (the README's) draws it on lens's README tile, 256 px.
 
 const MARK_VIEWBOX = '0 0 64 64';
 const MARK_WALLS = 'M20 58H6V6H58V58H34M36 6V34H58';

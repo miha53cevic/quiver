@@ -29,7 +29,7 @@ skills/         the /floorplan skill (pastes in `floorplan guide` as it loads; e
 scripts/        link.ts (install-local), release.ts, bench.ts
 test/           bun tests; fixtures/
 install.sh      the curl | sh installer for the release binary
-docs/           the README's logo
+assets/         the README's logo
 ```
 
 `src/page/` imports from `src/shared/` and `src/ui/` only. `src/cli/` never imports `src/page/`; it bundles it by path. The page is checked by `tsconfig.page.json`, the rest by `tsconfig.json`.

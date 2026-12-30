@@ -1,4 +1,4 @@
-![](docs/logo.svg)
+![](assets/logo.svg)
 
 # floorplan
 

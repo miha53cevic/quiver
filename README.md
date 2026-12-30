@@ -1,4 +1,4 @@
-![](docs/logo.svg)
+![](.github/assets/logo.svg)
 
 # quiver
 

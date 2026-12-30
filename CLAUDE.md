@@ -25,7 +25,7 @@ packages/desktop/   @quiver/desktop: the Electron apps' shared parts (Forge conf
 packages/tools/     @quiver/tools: the CLIs the apps run (finding a binary, the editors, gh)
 packages/timings/   @quiver/timings: the timings file lens and floorplan keep, and its report
 packages/release/   @quiver/release: how every app releases
-docs/               quiver's logo (logo.svg: the README's; the sandbox's favicon draws it bare)
+.github/assets/     quiver's logo (logo.svg: the README's; the sandbox's favicon draws it bare)
 ```
 
 The apps were separate repositories (now archived), imported with their history (`git log -- apps/<app>` reaches
