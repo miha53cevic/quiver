@@ -109,6 +109,8 @@ test/         the rules over the package's own sources, and its tokens against i
   place is kept (a line of the same height, a skeleton of the real size, the widest words' width: an `inline-grid`
   with them in an invisible `after:`, as `Tab` keeps its selected width). What must take space grows into it
   (`growOpen`, `growClosed`; `morphWidth` for a control whose words change).
+  Never by stretching a button past its words: a floating bar that changes width on the reader's own click (lens's
+  Viewed pill) is fine, and looks better than a wide button with empty space in it.
 - **Motion** is short and only for what just changed, never what the page arrives with. Popovers,
   menus, dialogs and tooltips play shadcn's (tw-animate-css's `animate-in` / `animate-out`); the
   page's own timings come from the `--motion*` tokens; CSS where it can, otherwise `motion.ts`: ref callbacks `riseIn` / `fadeIn` / `widenIn`, or after the change
