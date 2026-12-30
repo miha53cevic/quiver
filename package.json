@@ -19,6 +19,7 @@
     "floorplan": "bun run --filter floorplan",
     "sprig": "bun run --filter sprig",
     "sandbox": "bun run --filter ui-sandbox start",
+    "site": "bun run --filter site",
     "themes": "bun run --filter @quiver/theme generate"
   },
   "devDependencies": {

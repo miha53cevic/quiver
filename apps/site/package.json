@@ -1,0 +1,32 @@
+{
+  "name": "site",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "quiver's website: one page that shows what floorplan, lens and sprig do, served by GitHub Pages",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "scripts": {
+    "dev": "bun src/server.ts",
+    "build": "bun src/build.ts",
+    "shots": "bun shots/shots.ts",
+    "deploy": "bun scripts/deploy.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json",
+    "test": "bun run typecheck && bun test test/"
+  },
+  "dependencies": {
+    "@quiver/theme": "workspace:*",
+    "@quiver/ui": "workspace:*",
+    "@quiver/update": "workspace:*",
+    "bun-plugin-tailwind": "0.1.2",
+    "clsx": "^2.1.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@quiver/release": "workspace:*",
+    "playwright-core": "^1.66.1"
+  }
+}

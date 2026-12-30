@@ -1,0 +1,14 @@
+{
+  // The build, the dev server, the picture and deploy scripts and the tests (Bun's types). The page (React, no Node)
+  // is checked by tsconfig.page.json too.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["bun"]
+  },
+  "include": ["src/*.ts", "scripts/**/*.ts", "shots/**/*.ts", "test/**/*.ts"]
+}

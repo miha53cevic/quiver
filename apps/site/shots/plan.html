@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Share a list by link</title><link rel="stylesheet" href="planner.css"></head><body><main>
+<section id="goal"><p class="eyebrow">pantry</p><h1>Share a list by link</h1>
+<p>Someone without an account should be able to open your shopping list. Today <code>getList</code> returns a list to its owner and nobody else.</p></section>
+<section id="flow"><h2>What happens</h2>
+<svg viewBox="0 0 1000 120" role="img" aria-label="Share makes a token, the token opens the list" style="width:100%;font:15px var(--font-sans)">
+<g fill="var(--surface)" stroke="var(--line)"><rect x="1" y="30" width="230" height="60" rx="10"/><rect x="385" y="30" width="230" height="60" rx="10"/><rect x="769" y="30" width="230" height="60" rx="10"/></g>
+<g fill="var(--text)" text-anchor="middle"><text x="116" y="65">You press Share</text><text x="500" y="65">A link is made</text><text x="884" y="65">They see the list</text></g>
+<g stroke="var(--accent)" stroke-width="2" fill="none"><path d="M241 60H371M361 52l10 8-10 8"/><path d="M625 60H755M745 52l10 8-10 8"/></g></svg></section>
+<section id="who"><h2>The link</h2>
+<fieldset data-decision="can"><legend>What can someone with the link do?</legend>
+<label><input type="radio" name="can" value="read" checked><span>Read the list <span class="recommended">recommended</span><small>One new route. They can't tick things off.</small></span></label>
+<label><input type="radio" name="can" value="tick"><span>Read it and tick items off <small>Needs a way to tell who ticked what.</small></span></label></fieldset>
+<fieldset data-decision="lasts"><legend>How long does it work?</legend>
+<label><input type="radio" name="lasts" value="week" checked><span>A week <span class="recommended">recommended</span><small>Stores when it runs out, checked when it's opened.</small></span></label>
+<label><input type="radio" name="lasts" value="always"><span>Until you turn it off <small>Needs a page that lists your links.</small></span></label></fieldset></section>
+<section id="files"><h2>What changes</h2><table><tr><th>File</th><th>Change</th></tr>
+<tr><td><code>src/share.ts</code></td><td>New: makes a link, and opens a list from one</td></tr>
+<tr><td><code>src/routes.ts</code></td><td>Two routes: make a link, open a link</td></tr>
+<tr><td><code>src/lists.ts</code></td><td>Deleting a list deletes its links</td></tr></table></section>
+</main></body></html>

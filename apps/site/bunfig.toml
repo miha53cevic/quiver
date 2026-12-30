@@ -1,0 +1,3 @@
+# The dev server bundles the page's HTML import (src/server.ts) with Tailwind, as src/build.ts does.
+[serve.static]
+plugins = ["bun-plugin-tailwind"]
