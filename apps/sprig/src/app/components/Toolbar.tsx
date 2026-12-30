@@ -127,32 +127,57 @@ function GhState() {
   );
 }
 
+/** A fetch shorter than this only pulses its dot: the words don't change and change back */
+const FETCH_SLOW_MS = 1000;
+
+/** Whether `on` has held for FETCH_SLOW_MS */
+function useSlow(on: boolean): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!on) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), FETCH_SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [on]);
+  return on && slow;
+}
+
 /** When the last fetch was, with a live dot; a click fetches. */
 export function FetchState() {
   const { snapshot } = useFront();
   const app = useStore((state) => state.app);
   useTick(15_000);
+  const slow = useSlow(!!snapshot?.fetching);
   if (!snapshot || !app) return null;
   if (!snapshot.hasOrigin) return <span className='px-2'>no origin</span>;
   const minutes = app.repoSettings?.fetchMinutes ?? app.settings.fetchMinutes;
   const every = minutes ? `fetches every ${minutes} min while this tab is on screen` : 'auto-fetch is off';
+  const fetched = snapshot.fetchError ? 'fetch failed' : `fetched ${agoMs(snapshot.fetchedAt)}`;
   return (
     <Button
       variant='ghost'
       size='xs'
       className={FACT}
       data-part='fetch-state'
-      disabled={snapshot.fetching}
+      data-fetching={snapshot.fetching || undefined}
+      // not `disabled`: it would dim for every quick fetch
+      aria-disabled={snapshot.fetching}
       {...tipAttrs(snapshot.fetchError ?? every[0]!.toUpperCase() + every.slice(1))}
-      onClick={() => void fetchNow()}
+      onClick={() => snapshot.fetching || void fetchNow()}
     >
       <span
         className={cn(
           'dot',
+          snapshot.fetching && 'pulse',
           snapshot.fetchError ? '[--dot:var(--del)]' : minutes ? '[--dot:var(--add)]' : '[--dot:var(--faint)]',
         )}
       />
-      {snapshot.fetchError ? 'fetch failed' : snapshot.fetching ? 'fetching…' : `fetched ${agoMs(snapshot.fetchedAt)}`}
+      {/* the words it had keep their width while it says it's fetching, so nothing beside it moves */}
+      <span
+        className='inline-grid justify-items-start after:invisible after:h-0 after:overflow-hidden after:content-[attr(data-room)]'
+        data-room={fetched}
+      >
+        {slow ? 'fetching…' : fetched}
+      </span>
     </Button>
   );
 }

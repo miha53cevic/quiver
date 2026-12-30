@@ -216,16 +216,15 @@ function WipPanel() {
           </IconButton>
         }
       >
-        {status && (
-          <div className={FACTS}>
-            <span>
-              <b className='font-medium text-foreground'>{status.staged.length}</b> staged
-            </span>
-            <span>
-              <b className='font-medium text-foreground'>{status.unstaged.length}</b> not staged
-            </span>
-          </div>
-        )}
+        {/* its line is there from the start, unseen until it's read, so the files under it don't move */}
+        <div className={cn(FACTS, !status && 'invisible')}>
+          <span>
+            <b className='font-medium text-foreground'>{status?.staged.length ?? 0}</b> staged
+          </span>
+          <span>
+            <b className='font-medium text-foreground'>{status?.unstaged.length ?? 0}</b> not staged
+          </span>
+        </div>
       </Head>
       <div className={SCROLL}>
         {status === undefined ? <FilesSkeleton /> : status && <StatusLists status={status} cwd={undefined} />}
@@ -757,18 +756,21 @@ function FileDiff({ spec, folder, path, lines }: FileDiffProps) {
   );
 }
 
+/** Widths for the skeleton's lines, in turn */
 const SKELETON_LINES = ['72%', '55%', '84%', '38%', '66%', '47%'];
+/** The skeleton of a longer diff stops here */
+const SKELETON_MAX = 30;
 
-/** A diff on its way: a hunk's header, then about as many lines of code as it has, beside their numbers */
+/** A diff on its way: a row as tall as the diff's own for each line it changes, so what's under it hardly moves */
 function DiffSkeleton({ lines }: { lines: number }) {
-  const count = lines > 0 ? Math.min(lines, SKELETON_LINES.length) : SKELETON_LINES.length;
+  const count = Math.min(lines || SKELETON_LINES.length, SKELETON_MAX);
   return (
-    <div className='flex flex-col gap-2 border-t border-border p-3' aria-hidden='true'>
-      <Skeleton width='45%' />
-      {SKELETON_LINES.slice(0, count).map((width, index) => (
-        <span key={index} className='flex items-center gap-3'>
+    // py-2: the room the diff leaves over its first line and under its last
+    <div className='flex flex-col border-t border-border px-3 py-2' aria-hidden='true'>
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className='flex h-(--code-line,18px) items-center gap-3'>
           <Skeleton width='18px' />
-          <Skeleton width={width} />
+          <Skeleton width={SKELETON_LINES[index % SKELETON_LINES.length]} />
         </span>
       ))}
     </div>

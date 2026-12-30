@@ -6,9 +6,8 @@ import { PANE_WIDTHS } from '../../shared/contract.ts';
 import { applyTheme } from '@quiver/theme';
 import { Wordmark } from '../../ui/Wordmark.tsx';
 import { Resizer } from '@quiver/ui/Resizer.tsx';
-import { slideIn } from '@quiver/ui/motion.ts';
 import { Pending, Skeleton } from '@quiver/ui/Skeleton.tsx';
-import { holdMessages, setPanes, undoLast } from '../actions.ts';
+import { setPanes, slideDetailIn, undoLast } from '../actions.ts';
 import { call } from '../bridge.ts';
 import { getState, update, useFront, useStore } from '../store.ts';
 import { Bar } from './Bar.tsx';
@@ -112,7 +111,7 @@ function Panes() {
       {panes.detailOpen && (
         <>
           <PaneEdge edge='detail' />
-          <div className={PANE} id='detail-pane' data-part='detail' ref={slideInRight} style={{ width: panes.detail }}>
+          <div className={PANE} id='detail-pane' data-part='detail' ref={slideDetailIn} style={{ width: panes.detail }}>
             <Detail />
           </div>
         </>
@@ -120,10 +119,6 @@ function Panes() {
     </div>
   );
 }
-
-const slideInRight = (element: HTMLElement | null) => {
-  if (element) holdMessages(() => slideIn(element, 'right'));
-};
 
 /** A pane's edge: drag it, or focus it and use the arrow keys (the main process keeps the widths). */
 function PaneEdge({ edge }: { edge: 'side' | 'detail' }) {

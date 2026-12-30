@@ -82,7 +82,7 @@ test('⌘⏎ answers yes: the branch goes, and the result offers Undo', async ()
   await until(() => question() === 'Delete done?', 'the question');
   const since = page.calls.length;
   await press('Enter', { metaKey: true });
-  await until(() => $('[data-part="bar-undo"]'), 'Undo');
+  await until(() => $('[data-part="bar-over"] [data-part="bar-undo"]'), 'Undo, over the panes');
   assert.deepEqual(
     page.calls.slice(since).find(([name]) => name === 'repo:delete'),
     ['repo:delete', [page.core.state().active, 'done', false, false]],
@@ -250,6 +250,8 @@ test('a paused rebase: Abort asks first, saying what is lost; yes aborts it', as
   await click($$('[data-kind="paused"] button').find((button) => button.textContent === 'Abort')!);
   await until(() => question() === 'Abort the rebase?', 'the question');
   assert.match(text('[data-part="bar-confirm"] [data-part="banner-text"]'), /Resolved conflicts are lost/);
+  assert.ok($('[data-part="bar-over"] [data-part="bar-confirm"]'), 'the question lies over the panes');
+  assert.ok($('[data-kind="paused"]') && !$('[data-part="bar-over"] [data-kind="paused"]'), 'its row keeps its room');
   assert.ok(!page.callsSince(since).includes('repo:operation'));
   await click(go());
   await until(() => !$('[data-kind="paused"]'), 'the rebase gone', 15_000);

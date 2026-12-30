@@ -1,9 +1,9 @@
 // The bar under the toolbar: the one place sprig asks, works and answers. One thing at a time, in
 // this order: a question (it waits for you: a confirm, a new branch's name, a rename, the drop's
-// choice, a pull that can't fast-forward), then a paused rebase, merge or cherry-pick, then the
-// writes on their way, then the last result (with Undo while the session offers it). With none of
-// those it isn't there: the last fetch and gh's state are in the toolbar. A paused operation keeps its
-// row while a write or a result shows under it, so its buttons' answers aren't hidden.
+// choice, a pull that can't fast-forward), then the writes on their way, then the last result (with Undo
+// while the session offers it). They lie over the panes, so nothing on screen moves as they come and go. A paused
+// rebase, merge or cherry-pick stays until it's finished, so its row takes its own room, and the rest shows
+// under it. With none of those the bar isn't there: the last fetch and gh's state are in the toolbar.
 
 import {
   ArrowRightLeft,
@@ -49,8 +49,10 @@ const NAME_LIST =
   'm-0 max-h-[120px] list-none overflow-y-auto rounded-sm border border-border bg-background px-3 py-2 font-mono text-xs [&>li]:truncate [&>li]:leading-[1.7]';
 /** What a confirm warns of (the work that would be lost) */
 const WARN = 'm-0 text-xs text-risk';
-/** The bar: its rows, each with the line under it */
-const BAR = 'flex flex-none flex-col bg-card';
+/** The bar in the page's flow: a paused operation's row, or no height at all */
+const BAR = 'relative z-50 flex-none';
+/** What comes and goes, over the panes: its rows, each with the line under it */
+const OVER = 'absolute inset-x-0 top-full flex flex-col bg-card shadow-md';
 /**
  * A row of the bar that isn't a Banner (it holds a field, ticks or several answers): Banner's height and sides, so
  * the rows line up
@@ -107,19 +109,17 @@ export function Bar() {
   const { snapshot } = useFront();
   const op = snapshot?.operation ?? null;
   useAskKeys(ask !== null);
-  if (ask) {
-    return (
-      <div className={BAR} data-part='bar'>
-        <Question key={askKey(ask)} ask={ask} />
-      </div>
-    );
-  }
-  const under = working.length ? <Working /> : note ? <Result /> : null;
-  if (!op && !under) return null;
+  const over = ask ? <Question key={askKey(ask)} ask={ask} /> : working.length ? <Working /> : note ? <Result /> : null;
+  if (!op && !over) return null;
   return (
-    <div className={BAR} data-part='bar' aria-live='polite'>
+    // a question takes the focus, so it isn't also read out
+    <div className={BAR} data-part='bar' aria-live={ask ? undefined : 'polite'}>
       {op && <Paused />}
-      {under}
+      {over && (
+        <div className={OVER} data-part='bar-over'>
+          {over}
+        </div>
+      )}
     </div>
   );
 }

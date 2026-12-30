@@ -4,7 +4,7 @@
 
 import type { DropKind, WriteResult } from '../shared/contract.ts';
 import type { RepoSnapshot } from '../shared/types.ts';
-import { slideOut } from '@quiver/ui/motion.ts';
+import { slideIn, slideOut } from '@quiver/ui/motion.ts';
 import { call, on } from './bridge.ts';
 import { plural, worktreeName } from './format.ts';
 import {
@@ -92,6 +92,7 @@ export function loadMore(tab: number): void {
 export function select(selection: Selection | null): void {
   const tab = getState().app?.active;
   if (tab === undefined) return;
+  if (selection && !getState().panes.detailOpen) detailOpening = true;
   update((state) => ({
     selection: { ...state.selection, [tab]: selection },
     panes: selection && !state.panes.detailOpen ? { ...state.panes, detailOpen: true } : state.panes,
@@ -128,10 +129,23 @@ export function setPanes(next: Partial<ReturnType<typeof getState>['panes']>): v
   panesTimer = setTimeout(() => void call('app:setPanes', getState().panes), 400);
 }
 
+/** The detail pane was just opened, and isn't drawn yet: it slides in then, not when a screen that covered it closes */
+let detailOpening = false;
+
+/** The detail pane's ref callback */
+export function slideDetailIn(element: HTMLElement | null): void {
+  if (!element || !detailOpening) return;
+  detailOpening = false;
+  holdMessages(() => slideIn(element, 'right'));
+}
+
 export function toggleDetail(): void {
-  if (!getState().panes.detailOpen) return setPanes({ detailOpen: true });
+  if (!getState().panes.detailOpen) {
+    detailOpening = true;
+    return setPanes({ detailOpen: true });
+  }
   holdMessages(() =>
-    slideOut(document.querySelector<HTMLElement>('.pane.detail'), 'right', () => setPanes({ detailOpen: false })),
+    slideOut(document.querySelector<HTMLElement>('#detail-pane'), 'right', () => setPanes({ detailOpen: false })),
   );
 }
 
@@ -140,7 +154,7 @@ export function toggleDetail(): void {
  * they end at), so their text is cut once, not again in every frame; the columns after them still
  * move with the pane's edge.
  */
-export function holdMessages(slide: () => Animation | null): void {
+function holdMessages(slide: () => Animation | null): void {
   const graph = document.querySelector<HTMLElement>('[data-part="graph"]');
   const width = graph?.querySelector<HTMLElement>('[data-part="graph-row"] [data-part="graph-msg"]')?.offsetWidth;
   const animation = slide();

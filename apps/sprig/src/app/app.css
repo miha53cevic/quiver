@@ -16,7 +16,8 @@
   }
 
   /* a new line in the bar (a question, a result, work starting) flows in from the left, all its parts together */
-  .motion [data-part='bar'] > :not([data-part='bar-more']) > *,
+  .motion [data-part='bar'] > :not([data-part='bar-over']) > *,
+  .motion [data-part='bar-over'] > :not([data-part='bar-more']) > *,
   .motion [data-part='bar-more'] {
     transition:
       opacity var(--motion-move),
