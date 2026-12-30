@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { RepoInfo } from '../../../shared/api.ts';
 import { plural } from '../../../../cli-app/text.ts';
 import { Field } from '@quiver/ui/Field.tsx';
 import { Choice, ChoiceList } from '@quiver/ui/Choice.tsx';
+import { growClosed, growOpen, stay } from '@quiver/ui/motion.ts';
 import { Select } from '@quiver/ui/Select.tsx';
 import { Commits } from './Commits.tsx';
 import { baseOptions, runRows, type Range, type Run } from './util.ts';
@@ -51,7 +52,29 @@ function RangeChoice({ value, picked, onPick, name, sub, meta, disabled }: Range
 export function Changes({ repo, range, onRange, base, onBase, custom, onCustom, run, onRun }: ChangesProps) {
   const bases = baseOptions(repo);
   const rows = runRows(repo, run);
-  const shared = { picked: range, onPick: onRange };
+  // the commits' list grows open under its choice, and shrinks away once another is picked
+  const card = useRef<HTMLDivElement | null>(null);
+  const picked = useRef(false);
+  const [closing, setClosing] = useState(false);
+  const pick = (next: Range) => {
+    if (next === 'commits' && range !== 'commits') {
+      picked.current = !stay(card.current);
+      setClosing(false);
+    } else if (next !== 'commits') closeCommits();
+    onRange(next);
+  };
+  const closeCommits = () => {
+    if (range !== 'commits') return;
+    setClosing(true);
+    growClosed(card.current, () => setClosing(false));
+  };
+  const [cardRef] = useState(() => (element: HTMLDivElement | null) => {
+    card.current = element;
+    // only when it was just picked: not when the picker opens on it
+    if (element && picked.current) growOpen(element);
+    picked.current = false;
+  });
+  const shared = { picked: range, onPick: pick };
   return (
     <ChoiceList type='radio' label='Changes'>
       <RangeChoice
@@ -83,8 +106,9 @@ export function Changes({ repo, range, onRange, base, onBase, custom, onCustom, 
         }
         meta={rows ? plural(rows.oldest - rows.newest + 1, 'commit') : ''}
       />
-      {range === 'commits' && (
+      {(range === 'commits' || closing) && (
         <Commits
+          cardRef={cardRef}
           repo={repo}
           run={run}
           onRun={(next) => {
@@ -106,7 +130,10 @@ export function Changes({ repo, range, onRange, base, onBase, custom, onCustom, 
                 label='The branch to compare against'
                 value={base}
                 options={bases}
-                onChange={onBase}
+                onChange={(next) => {
+                  closeCommits();
+                  onBase(next);
+                }}
               />
             )}
           </>
@@ -137,9 +164,9 @@ export function Changes({ repo, range, onRange, base, onBase, custom, onCustom, 
             aria-label='git diff arguments'
             placeholder='HEAD~3 -- src/'
             value={custom}
-            onFocus={() => onRange('custom')}
+            onFocus={() => pick('custom')}
             onChange={(event) => {
-              onRange('custom');
+              pick('custom');
               onCustom(event.target.value);
             }}
           />

@@ -12,6 +12,7 @@ import { runAgentReview, togglePanel } from '../../../actions/agentReview.ts';
 import { Checkout, Failed, OwnAgent, Running, Stalled } from './Status.tsx';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Menu } from '@quiver/ui/Menu.tsx';
+import { morphWidth } from '@quiver/ui/motion.ts';
 import { Spinner } from '@quiver/ui/Spinner.tsx';
 
 /** The dropdown's content: a popover of words, its action last */
@@ -19,7 +20,30 @@ const MENU = 'flex w-[380px] flex-col gap-2 p-3 text-xs/[1.6] text-muted-foregro
 
 const dot = (color: string) => <span className='dot' style={{ '--dot': color } as React.CSSProperties} />;
 
+/** A ref callback: the button in `box` glides to its new width when its words change */
+function glideWidth(box: HTMLElement | null) {
+  if (!box) return;
+  const width = () => box.querySelector('button')?.offsetWidth ?? 0;
+  let was = width();
+  // called once React has changed the words, before they're painted
+  const observer = new MutationObserver(() => {
+    const from = was;
+    was = width();
+    if (from && was) morphWidth(box.querySelector('button'), from);
+  });
+  observer.observe(box, { childList: true, subtree: true, characterData: true });
+  return () => observer.disconnect();
+}
+
 export function ReviewButton() {
+  return (
+    <span ref={glideWidth} className='inline-flex [&_button]:overflow-hidden'>
+      <PhaseButton />
+    </span>
+  );
+}
+
+function PhaseButton() {
   const state = useLens((state) => ({
     phase: reviewPhase(state),
     written: hasReview(state.data.review),

@@ -39,7 +39,8 @@ export function SettingsDialog() {
       // the rail and the page side by side, edge to edge under a line: the page scrolls on its own
       bodyClassName='flex-row gap-0 overflow-hidden border-y border-border p-0'
       footer={
-        <span className='min-w-0 flex-1 text-xs [overflow-wrap:anywhere] text-faint [&_code]:text-foreground'>
+        // one height, whether the line has a key in it or not
+        <span className='flex min-h-5 min-w-0 flex-1 items-center text-xs [overflow-wrap:anywhere] text-faint [&_code]:text-foreground'>
           {page === 'config' ? <ConfigFoot /> : <SettingsFile />}
         </span>
       }

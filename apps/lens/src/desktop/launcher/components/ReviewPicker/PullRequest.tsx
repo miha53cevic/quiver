@@ -96,18 +96,24 @@ function PrsHeader({ count }: { count: number }) {
   );
 }
 
-/** The list on its way, row for row as OpenPrRow draws it; hidden for the first 150 ms, so a quick answer shows none. */
+/** The list on its way: its header, then row for row as OpenPrRow draws it; hidden for the first 150 ms, so a quick answer shows none. */
 function PrsSkeleton() {
   return (
-    <div data-part='prs-loading' aria-busy='true' className='mt-2 grid animate-[wait-hidden_150ms] gap-1'>
-      {['60%', '45%', '52%'].map((width) => (
-        <div key={width} className='grid grid-cols-[20px_48px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2'>
-          <Skeleton size='icon' round className='size-5' />
-          <Skeleton width='4ch' />
-          <Skeleton width={width} />
-          <Skeleton width='9ch' />
-        </div>
-      ))}
+    <div data-part='prs-loading' aria-busy='true' className='animate-[wait-hidden_150ms]'>
+      {/* PrsHeader's words and height; nothing to ask again yet */}
+      <div className='mt-3 mb-1 flex h-6 items-center px-2'>
+        <span className='eyebrow'>Open pull requests</span>
+      </div>
+      <div className='grid gap-1'>
+        {['60%', '45%', '52%'].map((width) => (
+          <div key={width} className='grid grid-cols-[20px_48px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2'>
+            <Skeleton size='icon' round className='size-5' />
+            <Skeleton width='4ch' />
+            <Skeleton width={width} />
+            <Skeleton width='9ch' />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 import { COMMIT_COUNTS, type CommitCount, type RepoInfo } from '../../../shared/api.ts';
 import { shortSha } from '../../../shared/choice.ts';
 import { plural } from '../../../../cli-app/text.ts';
@@ -18,10 +18,12 @@ interface CommitsProps {
   repo: RepoInfo;
   run: Run | null;
   onRun: (run: Run | null) => void;
+  /** On its card, for the motion it opens with */
+  cardRef: Ref<HTMLDivElement>;
 }
 
 /** HEAD's last commits, to pick one or a run: click, ⇧ click to reach another; ↑↓ move, ⇧↑↓ extend. */
-export function Commits({ repo, run, onRun }: CommitsProps) {
+export function Commits({ repo, run, onRun, cardRef }: CommitsProps) {
   const { commits } = repo;
   const commitCount = useApp((state) => state.commitCount);
   const rows = runRows(repo, run);
@@ -41,7 +43,7 @@ export function Commits({ repo, run, onRun }: CommitsProps) {
   };
 
   return (
-    <Card size='sm' flush data-part='commits'>
+    <Card ref={cardRef} size='sm' flush data-part='commits'>
       <div
         data-part='commits-bar'
         className='flex min-h-8 items-center gap-2 border-b border-border px-3 py-1 text-xs text-muted-foreground'

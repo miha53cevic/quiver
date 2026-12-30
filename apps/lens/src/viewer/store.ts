@@ -102,6 +102,11 @@ export interface LensState {
   openCats: ReadonlySet<string>;
   /** Regions the reader opened or closed one by one (regionKey in model/plans.ts); overrides openCats */
   foldOverrides: ReadonlyMap<string, boolean>;
+  /**
+   * Folds a card kept open (`regionKey`), once it has left: still open, so the code under them doesn't jump, until
+   * a file is opened or the fold controls are used
+   */
+  heldFolds: ReadonlySet<string>;
   /** Hidden stretches the reader expanded: "path:start" */
   expandedGaps: ReadonlySet<string>;
   showRemoved: boolean;
@@ -317,6 +322,7 @@ const defaultState: LensState = {
   lspStatus: null,
   openCats: new Set(),
   foldOverrides: new Map(),
+  heldFolds: new Set(),
   expandedGaps: new Set(),
   showRemoved: true,
   hideTests: true,

@@ -10,17 +10,16 @@ export function FilesProgress() {
   const { done, total, changed } = useLens((state) => fileProgress(state));
   return (
     <ProgressRing done={done} total={total} label={total === 1 ? 'file viewed' : 'files viewed'} className={RING_ROOM}>
-      <DiffLinesLine />
-      <ChangedLegend changed={changed} />
+      {/* in the lines' place, so the tree under it doesn't move when it comes */}
+      {changed > 0 ? <ChangedLegend changed={changed} /> : <DiffLinesLine />}
     </ProgressRing>
   );
 }
 
 /** How many were viewed, then changed: they count as not viewed again, and this says why. */
 function ChangedLegend({ changed }: { changed: number }) {
-  if (changed === 0) return null;
   return (
-    <span data-part='legend' data-changed='' className='text-xs text-mod'>
+    <span data-part='legend' data-changed='' className='truncate text-xs text-mod'>
       {changed} changed since viewed
     </span>
   );

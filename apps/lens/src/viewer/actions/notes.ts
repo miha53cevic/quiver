@@ -9,8 +9,9 @@ import { askSelection } from '../model/askContext.ts';
 import { fileByPath, fileText, placeOn } from '../model/notes.ts';
 import { setAsk } from '../ask/rail.ts';
 import type { RealConcerns } from '../model/realConcerns.ts';
+import { holdFoldAround } from './folds.ts';
 import { api, noteDone, noteFailure, tracked } from './status.ts';
-import { growClosed, pop } from '@quiver/ui/motion.ts';
+import { growClosed, growOpen, pop } from '@quiver/ui/motion.ts';
 
 const NOTE_INPUT = 'note-input';
 
@@ -48,6 +49,7 @@ export function startNote(): void {
   setAsk({ selection: null });
   document.getSelection()?.removeAllRanges();
   focusComposer();
+  growOpen(document.getElementById('note-composer'));
 }
 
 /** The note's composer opens where it is now, with its kind and text. */
@@ -63,7 +65,12 @@ export function editNote(note: ReaderNote): void {
 }
 
 export function cancelNote(): void {
-  update({ noteDraft: null });
+  const draft = getState().noteDraft;
+  // another note may have been started while this one closes: that one stays
+  const close = () => update((state) => (state.noteDraft === draft ? { noteDraft: null } : {}));
+  // an edit goes back to the note's card, in its place
+  if (draft?.editing) close();
+  else growClosed(document.getElementById('note-composer'), close);
 }
 
 /** Keeps the draft as a note, or the edit of one. A failure leaves the composer as it was. */
@@ -90,6 +97,8 @@ export async function resolveNote(note: ReaderNote): Promise<void> {
     const card = [...document.querySelectorAll<HTMLElement>('#code [data-note]')].find(
       (element) => element.dataset.note === note.id,
     );
+    // a fold the card kept open stays open
+    if (card) holdFoldAround(card, note.file);
     await new Promise<void>((done) => growClosed(card ?? null, done));
     update((state) => ({
       notes: answer.notes,

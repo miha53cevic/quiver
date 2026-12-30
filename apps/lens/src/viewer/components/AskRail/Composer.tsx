@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLens } from '../../store.ts';
 import { askContext, askSelection } from '../../model/askContext.ts';
 import { askSelLabel } from '../../ask/selection.ts';
 import { waitingQuestion } from '../../model/status.ts';
-import { askSend, growInput, setAsk } from '../../ask/rail.ts';
+import { askSend, setAsk } from '../../ask/rail.ts';
 import { Button } from '@quiver/ui/Button.tsx';
 import { Kbd } from '@quiver/ui/Kbd.tsx';
 import { Tag } from '@quiver/ui/Tag.tsx';
@@ -17,7 +17,6 @@ export function Composer() {
   /** A send or copy in flight */
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const composer = useLens((state) => {
     const context = askContext(state);
     const selection = askSelection(state);
@@ -39,7 +38,6 @@ export function Composer() {
     setBusy(false);
     if (result === 'sent') {
       setDraft('');
-      if (inputRef.current) inputRef.current.style.height = ''; // back to its two rows
     } else if (result === 'copied') {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -62,7 +60,7 @@ export function Composer() {
       </div>
       <TextArea
         id='ask-input'
-        ref={inputRef}
+        grow
         rows={2}
         spellCheck={false}
         value={draft}
@@ -73,7 +71,6 @@ export function Composer() {
         onChange={(event) => {
           setDraft(event.target.value);
           if (composer.error) setAsk({ error: null }); // the reader typing: a failed send's message goes
-          growInput(event.target);
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {

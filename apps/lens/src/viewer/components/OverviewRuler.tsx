@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import type { FoldRegion } from '../../cli-app/model.ts';
 import type { CodeItem } from '../rows.ts';
 import { useLens } from '../store.ts';
-import { isRegionOpen, isSplit } from '../model/plans.ts';
+import { isRegionOpen, regionKey, isSplit } from '../model/plans.ts';
 import { rulerTicks, type RegionShows } from '../model/ruler.ts';
 import { openRemovedRow } from '../actions/folds.ts';
 import { landOn } from '../actions/views.ts';
@@ -28,6 +28,7 @@ interface OverviewRulerProps {
 export function OverviewRuler({ path, items, changedLines, flagged, thumb }: OverviewRulerProps) {
   const folds = useLens((state) => ({
     foldOverrides: state.foldOverrides,
+    heldFolds: state.heldFolds,
     openCats: state.openCats,
     threshold: state.threshold,
   }));
@@ -36,6 +37,7 @@ export function OverviewRuler({ path, items, changedLines, flagged, thumb }: Ove
     // as Region shows it: a fold holding a concern's note stays open whatever the fold controls say
     const regionShows = (region: FoldRegion, body: CodeItem[]): RegionShows => {
       if (region.score > folds.threshold) return 'lines';
+      if (folds.heldFolds.has(regionKey(path, region))) return 'lines';
       const noted = body.some(
         (item) =>
           (item.kind === 'line' && flagged.has('N' + item.line)) ||

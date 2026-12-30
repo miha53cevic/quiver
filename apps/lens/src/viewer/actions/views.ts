@@ -6,6 +6,8 @@ import { flashRow } from '../shared.ts';
 import { fileSpans } from '../rows.ts';
 import { showsHunksOnly } from '../model/plans.ts';
 import { revealIfTest, withTab } from './tabs.ts';
+import { panelShown } from '../model/review.ts';
+import { panelArrived } from './agentReview.ts';
 import { openFoldAround } from './folds.ts';
 import { revealInTree } from './tree.ts';
 import { isBusy, runGoing } from '../model/status.ts';
@@ -20,7 +22,9 @@ export async function loadReview(why: 'new' | 'branch' = 'new'): Promise<void> {
     async () => {
       const review = await api('GET /api/review');
       // only once it's loaded: a failed load is tried again
-      update((state) => ({ data: review ? { ...state.data, review } : state.data }));
+      const had = panelShown(getState());
+      commit((state) => ({ data: review ? { ...state.data, review } : state.data }));
+      if (!had) panelArrived();
       if (why === 'branch') noteDone('Another branch is checked out: the review is read for it');
       else noteDone(review && review.stamp === null ? 'The review was cleared' : 'New review loaded');
     },

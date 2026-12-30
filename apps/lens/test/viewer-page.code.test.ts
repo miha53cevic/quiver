@@ -541,6 +541,7 @@ pageTest(
     assert.match($('#tree [data-part="file"]').getAttribute('data-tip')!, /changed since you viewed it/);
     assert.equal($('#nav [data-part="progress-count"]').textContent, '0 of 1');
     assert.equal($('#nav [data-part="legend"][data-changed]').textContent, '1 changed since viewed');
+    assert.equal($$('#nav [data-part="diff-lines"]').length, 0, "in the lines' place: the tree stays put");
 
     // its folder: each file viewed, one changed since: the dot, not the tick
     const folder = () => $('#tree [data-part="dir"]');
@@ -551,6 +552,7 @@ pageTest(
     assert.equal(box().getAttribute('aria-checked'), 'true');
     assert.ok(!box().hasAttribute('data-changed'));
     assert.equal($$('#nav [data-part="legend"][data-changed]').length, 0);
+    assert.equal($$('#nav [data-part="diff-lines"]').length, 1);
     assert.ok(folder().dataset.through === 'done', 'every file in it viewed: the tick');
     await key('m');
     assert.ok(!box().hasAttribute('data-changed'), 'unticked now: never viewed, as far as it shows');

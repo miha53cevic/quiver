@@ -146,6 +146,21 @@ test('a note is edited in place and resolved; one whose line changed says so; on
   }
 });
 
+test('a fold a note kept open stays open once the note is resolved, until the folds are used', async () => {
+  await openWithNotes([storedNote({ start: 9, end: 9, lines: ['the log line'] })], { review: null });
+  try {
+    const fold = () => $('#code .row[data-line="9"]').closest('.region')!;
+    assert.ok(fold().classList.contains('has-note'), 'its note keeps it open');
+    await click($('#code [data-part="line-note"][data-note="n1"] [data-part="rn-resolve"]'));
+    assert.equal($$('#code [data-part="line-note"]').length, 0);
+    assert.ok(fold().classList.contains('has-note'), 'as it was, so the code under it stays put');
+    await key('c');
+    assert.ok(!fold().classList.contains('has-note') && !fold().classList.contains('open'));
+  } finally {
+    await close();
+  }
+});
+
 test("the review's open findings count as notes: one copy hands both over, the panel has none", async () => {
   await openWithNotes([storedNote()]);
   try {

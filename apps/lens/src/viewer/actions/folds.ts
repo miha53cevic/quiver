@@ -17,6 +17,7 @@ export function toggleRegion(path: string, region: FoldRegion): void {
 export function setCategoryOpen(category: string, open: boolean): void {
   update((state) => ({
     openCats: toggled(state.openCats, category, open),
+    heldFolds: new Set(),
     foldOverrides: new Map([...state.foldOverrides].filter(([key]) => !key.startsWith(category + '|'))),
   }));
 }
@@ -35,24 +36,36 @@ export function expandAll(): void {
     const openCats = new Set(state.openCats);
     for (const region of scope.regions) openCats.add(region.category);
     const inScope = '|' + scope.path + ':';
-    return { openCats, foldOverrides: new Map([...state.foldOverrides].filter(([key]) => !key.includes(inScope))) };
+    return {
+      openCats,
+      heldFolds: new Set(),
+      foldOverrides: new Map([...state.foldOverrides].filter(([key]) => !key.includes(inScope))),
+    };
   });
 }
 
 export function collapseAll(): void {
-  update({ openCats: new Set(), foldOverrides: new Map() });
+  update({ openCats: new Set(), foldOverrides: new Map(), heldFolds: new Set() });
+}
+
+/** The key (`regionKey`) of the shut fold around something on screen; null: there's none, or it's open. */
+function shutFoldAround(element: HTMLElement, path: string): string | null {
+  const fold = element.closest<HTMLElement>('.region');
+  const startLine = Number(fold?.querySelector<HTMLElement>('.row[data-line]')?.dataset.line);
+  if (!fold || !startLine || fold.classList.contains('open')) return null;
+  return fold.dataset.cat + '|' + path + ':' + startLine;
 }
 
 /** The fold around a row on screen opens (a jump or a cite lands inside it). */
 export function openFoldAround(row: HTMLElement, path: string) {
-  const fold = row.closest<HTMLElement>('.region');
-  const startLine = Number(fold?.querySelector<HTMLElement>('.row[data-line]')?.dataset.line);
-  if (!fold || !startLine || fold.classList.contains('open')) return;
-  commit((state) => {
-    const foldOverrides = new Map(state.foldOverrides);
-    foldOverrides.set(fold.dataset.cat + '|' + path + ':' + startLine, true);
-    return { foldOverrides };
-  });
+  const key = shutFoldAround(row, path);
+  if (key) commit((state) => ({ foldOverrides: new Map(state.foldOverrides).set(key, true) }));
+}
+
+/** A card about to leave: the fold it kept open stays as it is (`heldFolds`). */
+export function holdFoldAround(card: HTMLElement, path: string) {
+  const key = shutFoldAround(card, path);
+  if (key) update((state) => ({ heldFolds: toggled(state.heldFolds, key, true) }));
 }
 
 /** Editor layout: a change opens, with the fold around its removed lines, or closes. */

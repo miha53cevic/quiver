@@ -12,7 +12,6 @@ import { slideIn, slideOut, stay } from '@quiver/ui/motion.ts';
 
 const ASK_POLL_MS = 1000;
 export const ASK_MAX_LINES = 400;
-const ASK_MAX_INPUT_ROWS = 8;
 const ASK_GONE = "the lens viewer isn't running anymore";
 
 export function setAsk(patch: Partial<LensState['ask']>) {
@@ -58,13 +57,6 @@ export function askOpenAndFocus(): void {
 export function askSetWidth(width: number): void {
   setAsk({ width });
   void saveView({ askWidth: width });
-}
-
-/** The textarea grows with its text, up to ASK_MAX_INPUT_ROWS lines. */
-export function growInput(input: HTMLTextAreaElement) {
-  input.style.height = 'auto';
-  const lineHeight = parseFloat(getComputedStyle(input).lineHeight) || 18;
-  input.style.height = Math.min(input.scrollHeight, lineHeight * ASK_MAX_INPUT_ROWS + 12) + 'px';
 }
 
 /** Reads the chat once: the questions, their answers, whether an agent listens. */

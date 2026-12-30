@@ -103,6 +103,7 @@ export function refresh(theme = getState().data.theme): Promise<boolean> {
         expandedGaps: new Set(), // keyed by line numbers, which an edit moves
         openRemoved: new Set(),
         foldOverrides: new Map(),
+        heldFolds: new Set(),
         changedOnDisk: false, // and with the code as it is now
       };
     });

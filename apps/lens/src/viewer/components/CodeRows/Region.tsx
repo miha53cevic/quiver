@@ -6,7 +6,7 @@ import { plural } from '../../../cli-app/text.ts';
 import type { OldStretch } from '../../rows.ts';
 import { catColor } from '../../shared.ts';
 import { useLens } from '../../store.ts';
-import { isRegionOpen } from '../../model/plans.ts';
+import { isRegionOpen, regionKey } from '../../model/plans.ts';
 import { toggleRegion } from '../../actions/folds.ts';
 import { EmptyHalf } from './Rows.tsx';
 import type { RowContext } from './types.ts';
@@ -27,14 +27,15 @@ interface RegionProps {
 /** A fold: its pill, and its lines underneath (shown when it's open, or pinned by the fold level). */
 export function Region({ region, labels, context, hidesRemoval, split, children }: RegionProps) {
   const { path, changedLines, gutter, marks } = context;
-  const { open, pinned } = useLens((state) => ({
+  const { open, pinned, held } = useLens((state) => ({
     open: isRegionOpen(state, path, region),
     pinned: region.score > state.threshold,
+    held: state.heldFolds.has(regionKey(path, region)),
   }));
   let touchesChange = false;
   for (let line = region.startLine; line <= region.endLine; line++) if (changedLines.has(line)) touchesChange = true;
   const notes = marks?.notes;
-  const hasNote = !!notes && labels.some((label) => notes.has(label));
+  const hasNote = held || (!!notes && labels.some((label) => notes.has(label)));
 
   const head = (
     <>

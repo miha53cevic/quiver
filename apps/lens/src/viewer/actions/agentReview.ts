@@ -3,15 +3,16 @@
 
 import { commit, type ConcernMark, getState, type PanelDock, type PanelTab, update } from '../store.ts';
 import { type PlacedFinding, panelFills, panelShown, reviewPhase } from '../model/review.ts';
+import { activeFile } from '../model/plans.ts';
 import { unitById } from '../model/signals.ts';
 import { jumpToLine, landOn, stampWatcher } from './views.ts';
-import { openRemovedRow } from './folds.ts';
+import { holdFoldAround, openRemovedRow } from './folds.ts';
 import { openFile } from './tabs.ts';
 import { saveMark } from './marks.ts';
 import { saveRepoView } from './viewSettings.ts';
 import { api, tracked } from './status.ts';
 import { check } from '../../ui/poll.ts';
-import { growClosed } from '@quiver/ui/motion.ts';
+import { growClosed, growOpen, slideIn } from '@quiver/ui/motion.ts';
 
 /** The picked agent starts writing the review; the stamp poll follows the run from there. */
 export function runAgentReview(): Promise<boolean> {
@@ -41,6 +42,15 @@ function setPanelClosed(panelClosed: boolean): void {
   if (getState().panelClosed === panelClosed) return;
   update({ panelClosed });
   void saveRepoView({ panelClosed });
+}
+
+/** The first review landed by itself: the panel slides out of its edge, so the reader sees where the code went. */
+export function panelArrived(): void {
+  const state = getState();
+  if (!panelShown(state) || panelFills(state) || state.panelClosed) return;
+  const panel = document.getElementById('review-panel');
+  if (state.panelDock === 'right') slideIn(panel, 'right');
+  else growOpen(panel);
 }
 
 /** The panel folds to its tab row, or opens again (p, its ✕, the header's Review). */
@@ -139,7 +149,12 @@ export function setMark(key: string, mark: ConcernMark): void {
           (element) => element.dataset.finding === key,
         )
       : undefined;
-  if (leaving) return growClosed(leaving, () => applyMark(key, mark));
+  if (leaving) {
+    // a fold its card kept open stays open: folding too, the code would jump
+    const file = activeFile(getState());
+    if (file) holdFoldAround(leaving, file.file);
+    return growClosed(leaving, () => applyMark(key, mark));
+  }
   applyMark(key, mark);
 }
 

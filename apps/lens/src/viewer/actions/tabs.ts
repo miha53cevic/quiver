@@ -43,7 +43,13 @@ export function openFile(fileIndex: number, pin?: boolean): void {
   const file = state.data.files[fileIndex];
   if (fileIndex !== state.active && file) measure('open file', file.file + ', ' + file.lineCount + ' lines')();
   const tabs = withTab(state.tabs, state.active, fileIndex, pin);
-  const patch = { ...revealIfTest(state, fileIndex), ...revealInTree(state, fileIndex), tabs, active: fileIndex };
+  const patch = {
+    ...revealIfTest(state, fileIndex),
+    ...revealInTree(state, fileIndex),
+    tabs,
+    active: fileIndex,
+    heldFolds: new Set<string>(),
+  };
   // a tab that joins the bar widens into its place; one that replaces the preview just shows
   if (tabs.length <= state.tabs.length) return update(patch);
   commit(patch);
