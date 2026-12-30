@@ -21,11 +21,6 @@ type Stage = 'hidden' | 'todo' | 'last' | 'done' | 'all';
 /** It floats over the code: the popover look, as a menu's */
 const PILL =
   'absolute bottom-4 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-1 rounded-lg bg-popover p-1 whitespace-nowrap shadow-md ring-1 ring-foreground/10';
-/**
- * The middle: Next, or where the review stands with Undo and Next. As wide as the widest of them, so the pill keeps its
- * width and its buttons their places when a file is marked
- */
-const MIDDLE = 'inline-flex min-w-55 items-center gap-1';
 /** Where the review stands, in Next's place and sized as a small Button: nothing clicks it. Green: viewed */
 const STATE = 'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-add';
 
@@ -67,46 +62,44 @@ export function ReviewPill() {
       >
         <ArrowLeft size={13} /> <span className='@max-[800px]/editor:hidden'>Prev</span>
       </Button>
-      <span className={MIDDLE}>
-        {/* the review's state where Next was, sized as that button: nothing clicks it, so a span, not a Button */}
-        {pill.stage === 'all' && (
-          <span ref={riseIn} className={STATE} id='review-next'>
-            <Check size={13} /> All {pill.handoffLabel ? pill.total : plural(pill.total, 'file')} viewed
-          </span>
-        )}
-        {pill.stage === 'done' && (
-          <span ref={riseIn} className={STATE} id='review-next'>
-            <Check size={13} /> Viewed
-          </span>
-        )}
-        {(pill.stage === 'todo' || pill.stage === 'last') && (
-          <Button variant='primary' size='sm' id='review-next' className='flex-1' onClick={viewedNextFile}>
-            <Check size={13} />
-            {pill.stage === 'todo' ? (
-              <>
-                {/* on a narrow pane: "Viewed →" */}
-                <span>
-                  Viewed
-                  <span className='@max-[800px]/editor:hidden'> · next file</span>
-                </span>
-                <ArrowRight size={13} className='hidden @max-[800px]/editor:inline' />
-              </>
-            ) : (
-              'Mark viewed'
-            )}
-          </Button>
-        )}
-        {(pill.stage === 'done' || pill.stage === 'all') && (
-          <Button variant='ghost' size='sm' id='review-undo' onClick={undo}>
-            Undo
-          </Button>
-        )}
-        {pill.stage === 'done' && !pill.atEnd && (
-          <Button variant='ghost' size='sm' onClick={nextFile}>
-            Next <ArrowRight size={13} />
-          </Button>
-        )}
-      </span>
+      {/* the review's state where Next was, sized as that button: nothing clicks it, so a span, not a Button */}
+      {pill.stage === 'all' && (
+        <span ref={riseIn} className={STATE} id='review-next'>
+          <Check size={13} /> All {pill.handoffLabel ? pill.total : plural(pill.total, 'file')} viewed
+        </span>
+      )}
+      {pill.stage === 'done' && (
+        <span ref={riseIn} className={STATE} id='review-next'>
+          <Check size={13} /> Viewed
+        </span>
+      )}
+      {(pill.stage === 'todo' || pill.stage === 'last') && (
+        <Button variant='primary' size='sm' id='review-next' onClick={viewedNextFile}>
+          <Check size={13} />
+          {pill.stage === 'todo' ? (
+            <>
+              {/* on a narrow pane: "Viewed →" */}
+              <span>
+                Viewed
+                <span className='@max-[800px]/editor:hidden'> · next file</span>
+              </span>
+              <ArrowRight size={13} className='hidden @max-[800px]/editor:inline' />
+            </>
+          ) : (
+            'Mark viewed'
+          )}
+        </Button>
+      )}
+      {(pill.stage === 'done' || pill.stage === 'all') && (
+        <Button variant='ghost' size='sm' id='review-undo' onClick={undo}>
+          Undo
+        </Button>
+      )}
+      {pill.stage === 'done' && !pill.atEnd && (
+        <Button variant='ghost' size='sm' onClick={nextFile}>
+          Next <ArrowRight size={13} />
+        </Button>
+      )}
       {/* something for the agent: once the review is done, handing it over is what's next */}
       {pill.handoffLabel && (
         <Button
