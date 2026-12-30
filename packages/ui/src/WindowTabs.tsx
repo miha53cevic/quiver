@@ -123,7 +123,10 @@ export function WindowTabs({
                 )}
               </span>
               <span className='font-semibold'>{tab.title}</span>
-              {tab.detail && <span className='overflow-hidden text-ellipsis text-muted-foreground'>{tab.detail}</span>}
+              {tab.detail && (
+                // one weight, in front or not: the tabs after it don't move
+                <span className='overflow-hidden font-normal text-ellipsis text-muted-foreground'>{tab.detail}</span>
+              )}
             </Tab>
           );
         })}

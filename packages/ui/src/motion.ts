@@ -180,16 +180,24 @@ export function widenIn(element: Element | null): void {
   void animation.finished.then(done, done);
 }
 
+/** A closed box's height, and the margins and padding that would otherwise go or come in one jump at the end */
+const SHUT = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' };
+
+/** The same as `element` has them now */
+function openBox(element: HTMLElement) {
+  const { marginTop, marginBottom, paddingTop, paddingBottom } = getComputedStyle(element);
+  return { height: element.offsetHeight + 'px', marginTop, marginBottom, paddingTop, paddingBottom };
+}
+
 /** What the reader just opened grows from nothing to its height, under what opened it (a folder's files). */
 export function growOpen(element: Element | null): void {
   if (!(element instanceof HTMLElement)) return;
-  const height = element.offsetHeight;
-  if (!height) return;
+  if (!element.offsetHeight) return;
   const animation = animate(
     element,
     [
-      { height: '0px', opacity: 0 },
-      { height: height + 'px', opacity: 1 },
+      { ...SHUT, opacity: 0 },
+      { ...openBox(element), opacity: 1 },
     ],
     MOTION.move,
   );
@@ -308,8 +316,8 @@ export function growClosed(element: Element | null, then: () => void, each: Iter
   leave(
     element,
     [
-      { height: element.offsetHeight + 'px', opacity: 1, overflow: 'hidden' },
-      { height: '0px', opacity: 0, overflow: 'hidden' },
+      { ...openBox(element), opacity: 1, overflow: 'hidden' },
+      { ...SHUT, opacity: 0, overflow: 'hidden' },
     ],
     then,
     {
@@ -355,6 +363,20 @@ export function narrowOut(element: Element | null, then: () => void, hold = fals
     then,
     { hold },
   );
+}
+
+const widths = new WeakMap<Element, Animation>();
+
+/** A box whose content just changed glides from the width it had (`from`) to the one it has now, overshooting a little. */
+export function morphWidth(element: Element | null, from: number): void {
+  if (!(element instanceof HTMLElement)) return;
+  // one still gliding stops where it is (`from` was taken there), so the new width is the one it rests at
+  widths.get(element)?.cancel();
+  const to = element.offsetWidth;
+  if (Math.abs(to - from) < 2) return;
+  const spring = 'cubic-bezier(0.34, 1.36, 0.64, 1)';
+  const glide = animate(element, [{ width: from + 'px' }, { width: to + 'px' }], 420, spring);
+  if (glide) widths.set(element, glide);
 }
 
 /** Something the reader just did, done: a short swell (the review pill, the ring at 100%). */

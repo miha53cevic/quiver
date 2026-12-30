@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
+import { Children, type MouseEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { cn } from './cn.ts';
 import { X } from 'lucide-react';
 import { IconButton } from './IconButton.tsx';
@@ -53,6 +53,19 @@ interface TabProps {
   /** Data attributes, for the page's own use (`data-file`, `data-tab`) */
   [data: `data-${string}`]: string | number | undefined;
 }
+
+/**
+ * A tab's words, with room for how wide they are in front (`font-medium`), so picking a tab doesn't move the
+ * ones after it. Words in an element of the page's own keep one weight, or a font whose weights are as wide.
+ */
+const TabWords = ({ children }: { children: string }) => (
+  <span
+    className='inline-grid after:invisible after:h-0 after:overflow-hidden after:font-medium after:content-[attr(data-words)]'
+    data-words={children}
+  >
+    {children}
+  </span>
+);
 
 /**
  * One tab of a row of them (`role='tablist'` on the row): a soft pill, the selected look in front.
@@ -132,7 +145,7 @@ export function Tab({
         onClick={onSelect}
         onDoubleClick={onDoubleClick}
       >
-        {children}
+        {Children.map(children, (child) => (typeof child === 'string' ? <TabWords>{child}</TabWords> : child))}
       </button>
       {floatButtons ? (
         <span

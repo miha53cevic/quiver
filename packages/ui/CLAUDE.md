@@ -105,10 +105,14 @@ test/         the rules over the package's own sources, and its tokens against i
   `bg-tone-tint`, `border-tone-line`). Small-caps labels are `.eyebrow`.
 - **Window size** is `--screen-w` / `--screen-h`, never `vw`/`vh`/`w-screen` (the UI zoom zooms
   those). A screen length set as a style or `scrollTop` goes through `cssPx` (`zoom.ts`).
+- **Nothing jumps**: what appears by itself doesn't move what's on screen: it floats over it (sprig's bar), or its
+  place is kept (a line of the same height, a skeleton of the real size, the widest words' width: an `inline-grid`
+  with them in an invisible `after:`, as `Tab` keeps its selected width). What must take space grows into it
+  (`growOpen`, `growClosed`; `morphWidth` for a control whose words change).
 - **Motion** is short and only for what just changed, never what the page arrives with. Popovers,
   menus, dialogs and tooltips play shadcn's (tw-animate-css's `animate-in` / `animate-out`); the
   page's own timings come from the `--motion*` tokens; CSS where it can, otherwise `motion.ts`: ref callbacks `riseIn` / `fadeIn` / `widenIn`, or after the change
-  `slideIn`, `growOpen`, `pop`, `flip`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`,
+  `slideIn`, `growOpen`, `morphWidth`, `pop`, `flip`, `crossFade`; exits `slideOut`, `growClosed`, `narrowOut`,
   called off by `stay`. An app's own motion builds on `animate`, `leave` and `MOTION` (floorplan's
   dock), in the app.
 - **States are shadcn's**: hover and the row a menu or list has highlighted are `bg-accent`; selected
