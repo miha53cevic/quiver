@@ -48,9 +48,10 @@ import { MicButton, useVoiceOn, useVoiceRow, VoiceRow, VoiceText } from './Voice
 import { getState } from '../../store.ts';
 
 /** The card, in shadcn's input look: the list (when unfolded) and the mode's own part share its border and shadow, and while the agent works a
- * light runs round that border (`orbit`) */
+ * light runs round that border (`orbit`). It stands on the page's bottom, so while its height glides its content keeps
+ * to the bottom too: only its top edge moves */
 const BOX =
-  'orbit flex flex-col overflow-hidden rounded-lg border bg-card shadow-md [transition:border-color_var(--motion),box-shadow_var(--motion)]';
+  'orbit flex flex-col justify-end overflow-hidden rounded-lg border bg-card shadow-md [transition:border-color_var(--motion),box-shadow_var(--motion)] [&>*]:flex-none';
 /** A mode's part of the card */
 const PAD = 'flex flex-col gap-2 py-3 pr-3 pl-4';
 

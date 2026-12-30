@@ -10,7 +10,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { cn } from '@quiver/ui/cn.ts';
 import { riseIn } from '@quiver/ui/motion.ts';
 import { rollLabel } from '@quiver/ui/motion.ts';
-import { morphWidth } from '../../../ui/motion.ts';
+import { morphWidth } from '@quiver/ui/motion.ts';
 import { Ticker } from '@quiver/ui/Ticker.tsx';
 import { tabPlace, toggleDock } from '../../actions.ts';
 import { onIt } from '../../../shared/agent.ts';

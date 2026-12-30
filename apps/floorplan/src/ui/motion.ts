@@ -34,25 +34,17 @@ export function morphHeight(element: Element | null, from: number): void {
   animate(element, [{ height: from + 'px' }, { height: to + 'px' }], MOTION.move);
 }
 
-/** A box whose content just changed glides from the width it had (`from`) to the one it has now, overshooting a little. */
-export function morphWidth(element: Element | null, from: number): void {
-  if (!(element instanceof HTMLElement)) return;
-  // one still gliding stops where it is (`from` was taken there), so the new width is the one it rests at
-  widths.get(element)?.cancel();
-  const to = element.offsetWidth;
-  if (Math.abs(to - from) < 2) return;
-  const glide = animate(element, [{ width: from + 'px' }, { width: to + 'px' }], 420, EASE.spring);
-  if (glide) widths.set(element, glide);
-}
-
-const widths = new WeakMap<Element, Animation>();
+/** How long the box stays empty after a send: by then the text that flies off (`flyInto`) has left it */
+const LAUNCH_CLEAR_MS = 260;
 
 /**
  * A send leaving the box: its text lifts out (and stays hidden), the arrow flies up and comes back.
- * Returns what puts the text back once the send is through, emptied or not.
+ * Returns what puts the text back once the send is through, emptied or not: not before the text has flown off,
+ * or the box's placeholder shows under it, but at once when the reader types.
  */
 export function launch(text: Element | null, arrow: Element | null): () => void {
   if (!(text instanceof HTMLElement) || typeof text.animate !== 'function' || !motionAllowed()) return () => {};
+  const started = performance.now();
   const lift = text.animate(
     [
       { opacity: 1, translate: '0 0' },
@@ -73,8 +65,14 @@ export function launch(text: Element | null, arrow: Element | null): () => void 
     420,
   );
   return () => {
-    lift.cancel();
-    animate(text, [{ opacity: 0 }, { opacity: 1 }], MOTION.enter);
+    const show = () => {
+      clearTimeout(timer);
+      text.removeEventListener('input', show);
+      lift.cancel();
+      animate(text, [{ opacity: 0 }, { opacity: 1 }], MOTION.enter);
+    };
+    const timer = setTimeout(show, LAUNCH_CLEAR_MS - (performance.now() - started));
+    text.addEventListener('input', show);
   };
 }
 

@@ -195,15 +195,21 @@ function Changes() {
     <span data-part='changes' className='flex flex-none items-center gap-1'>
       <Button size='sm' data-part='changes-count' onClick={() => stepChange(0)}>
         <span className='dot [--dot:var(--risk)]' />
-        {at < 0 ? (
-          <span>
-            <Roll value={count} /> changed
-          </span>
-        ) : (
-          <span>
-            <Roll value={at + 1} /> of <Roll value={count} /> changed
-          </span>
-        )}
+        {/* as wide as it gets while stepping, so the arrows stay under the pointer */}
+        <span
+          className='inline-grid after:invisible after:h-0 after:overflow-hidden after:content-[attr(data-room)]'
+          data-room={`${count} of ${count} changed`}
+        >
+          {at < 0 ? (
+            <span>
+              <Roll value={count} /> changed
+            </span>
+          ) : (
+            <span>
+              <Roll value={at + 1} /> of <Roll value={count} /> changed
+            </span>
+          )}
+        </span>
       </Button>
       <IconButton label='Previous change' shortcut='⇧N' data-part='changes-prev' onClick={() => stepChange(-1)}>
         <ChevronUp size={16} />
@@ -243,9 +249,16 @@ export function Top() {
       >
         <MousePointerClick size={14} /> Comment
       </Button>
-      {/* the loop's last step, so the one button in the accent; it asks first (ConfirmDialog) */}
-      {open && (
-        <Button size='sm' variant='primary' data-part='build' disabled={busy} onClick={() => askConfirm('build')}>
+      {/* the loop's last step, so the one button in the accent; it asks first (ConfirmDialog). A closed plan
+          keeps it, off, so the buttons beside it stay where they are */}
+      {view && (
+        <Button
+          size='sm'
+          variant='primary'
+          data-part='build'
+          disabled={busy || !open}
+          onClick={() => askConfirm('build')}
+        >
           <Hammer size={13} /> Build it…
         </Button>
       )}

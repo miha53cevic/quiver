@@ -469,7 +469,8 @@ describe('Build it and End plan ask first', () => {
     await until(() => $('[data-part=ended]'), 'the Ended view');
     expect(text('[data-part=ended]')).toContain('floorplan open sample');
     // a closed plan has no composer: one line, and how to reopen it
-    expect($('[data-part=build]')).toBeNull();
+    // off, not gone: the buttons beside it stay where they are
+    expect(must('[data-part=build]').hasAttribute('disabled')).toBe(true);
     expect($('[data-part=composer]')).toBeNull();
     expect(text('[data-part=dock-closed]')).toContain('floorplan open sample');
     await click('[data-part=show-ended]');
